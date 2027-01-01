@@ -123,7 +123,7 @@ GT_FUNCTION(0x08B07ACCu, build_and_solve_constraints, Void, (Game &game, Ptr<Obj
                     put(game, frame.at(0x8Cu), 0u);
                 }
                 while (element != 0u) {
-                    const s32 target = node->f2;
+                    const s32 target = node->target;
                     const u32 kind = u8_at(game, element + 0x50u);
                     u32 result;
                     if (target >= 0) {
@@ -162,7 +162,7 @@ GT_FUNCTION(0x08B07ACCu, build_and_solve_constraints, Void, (Game &game, Ptr<Obj
                     const s32 next_element = s16_at(game, element + 0x52u);
                     element = next_element < 0 ? 0u : record->node_array.begin + static_cast<u32>(next_element) * 84u;
                 }
-                const s32 next_node = node->f6;
+                const s32 next_node = node->next_node;
                 node = next_node < 0 ? 0u : bits(record->record_array.rest_limit) + (static_cast<u32>(next_node) << 3);
             }
         }

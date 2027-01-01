@@ -132,10 +132,10 @@ GT_FUNCTION(0x08B90DB0u, erase_eight_byte_element_range, Void, (Game &game, Ptr<
     Ptr<Object_08B90DA0> destination = first;
     Ptr<Object_08B90DB0_2> source = last;
     for (s32 i = 0; i < count; ++i, ++source, ++destination) {
-        const u32 low = source->f0;
-        const u32 high = source->f4;
+        const u32 low = source->low_word;
+        const u32 high = source->high_word;
         destination->f0 = low;
-        destination->f4 = high;
+        destination->high_word = high;
     }
     func_08B90DA0(game, destination, vector->end);
     vector->end -= ((last - first) & ~7u);
@@ -170,29 +170,29 @@ GT_FUNCTION(0x08B92A3Cu, insert_record_unguarded, Void, (Game &game, Ptr<Object_
 
 // Quicksort partition of the (float key, signed tag) records in [a0, a1) around the pivot record at object. Returns the cut.
 GT_FUNCTION(0x08B92AA4u, partition_around_pivot, Word, (Game &game, Ptr<Object_08B92AA4> up, u32 down, Ptr<Object_08B92AA4_2> object)) {
-    const float pivot_key = object->f0;
-    const s32 pivot_tag = object->f4;
+    const float pivot_key = object->key;
+    const s32 pivot_tag = object->tag;
     for (;;) {
-        float up_key = up->f0;
-        while (up_key < pivot_key || (!(pivot_key < up_key) && signed_of(up->f4) < pivot_tag)) {
+        float up_key = up->key;
+        while (up_key < pivot_key || (!(pivot_key < up_key) && signed_of(up->tag) < pivot_tag)) {
             ++up;
-            up_key = up->f0;
+            up_key = up->key;
         }
         for (;;) {
             down -= 8u;
-            const float down_key = Ptr<Object_08B929A0_1>(down)->f0;
+            const float down_key = Ptr<Object_08B929A0_1>(down)->key;
             if (pivot_key < down_key) continue;
-            if (down_key < pivot_key || pivot_tag >= signed_of(Ptr<Object_08B929A0_1>(down)->f4)) break;
+            if (down_key < pivot_key || pivot_tag >= signed_of(Ptr<Object_08B929A0_1>(down)->tag)) break;
         }
         if (up >= down) break;
-        const u32 low = bits(Ptr<Object_08B929A0_1>(down)->f0);
-        const u32 high = Ptr<Object_08B929A0_1>(down)->f4;
-        const u32 up_tag = up->f4;
-        bits(up->f0) = low;
-        up->f4 = high;
+        const u32 low = bits(Ptr<Object_08B929A0_1>(down)->key);
+        const u32 high = Ptr<Object_08B929A0_1>(down)->tag;
+        const u32 up_tag = up->tag;
+        bits(up->key) = low;
+        up->tag = high;
         ++up;
-        Ptr<Object_08B929A0_1>(down)->f4 = up_tag;
-        Ptr<Object_08B929A0_1>(down)->f0 = up_key;
+        Ptr<Object_08B929A0_1>(down)->tag = up_tag;
+        Ptr<Object_08B929A0_1>(down)->key = up_key;
     }
     return up;
 }
@@ -265,14 +265,14 @@ GT_FUNCTION(0x08B92DB0u, sort_float_tag_heap, Void, (Game &game, Ptr<Object_08B9
     s32 count;
     do {
         last -= 8u;
-        const u32 tag = Ptr<Object_08B929A0_1>(last)->f4;
-        const float key = Ptr<Object_08B929A0_1>(last)->f0;
+        const u32 tag = Ptr<Object_08B929A0_1>(last)->tag;
+        const float key = Ptr<Object_08B929A0_1>(last)->key;
         const u32 top_low = bits(first->key);
         local_0.tag = tag;
         local_0.key = key;
         const u32 top_high = first->tag;
-        bits(Ptr<Object_08B929A0_1>(last)->f0) = top_low;
-        Ptr<Object_08B929A0_1>(last)->f4 = top_high;
+        bits(Ptr<Object_08B929A0_1>(last)->key) = top_low;
+        Ptr<Object_08B929A0_1>(last)->tag = top_high;
         bytes -= 8;
         count = bytes >> 3;
         adjust_float_tag_heap(game, pointer_cast<Object_08B92790>(first), 0u, static_cast<u32>(count), &local_0);

@@ -108,7 +108,7 @@ GT_FUNCTION(0x08C00860u, erase_subtree, Void, (Game &game, Ptr<Object_08C00860> 
     GT_FRAME(0x20u);
     do {
         (void)erase_subtree(game, owner, node->rightmost.f0);
-        const Ptr<Object_08B5F174> left = node->leftmost.f0;
+        const Ptr<Object_08B5F174> left = node->leftmost.leftmost;
         (void)gt_core_holder_destroy(game, node + 0x14u);
         (void)Symbol_release(game, node + 0x10u);
         free_memory(game, node);
@@ -174,7 +174,7 @@ GT_FUNCTION(0x08C00AD4u, create_chars_from_bytes, Void, (Game &game, Ptr<mBlob> 
 // hFileStream_get_string_copy(o, p) -> o: String_copy(o, p + 28).
 GT_FUNCTION(0x08C00FC0u, hFileStream_get_string_copy, Word, (Game &game, Ptr<Object_08A88C48> o, Ptr<Object_08C00FC0_1> object)) {
     GT_FRAME(0x10u);
-    (void)String_copy(game, pointer_cast<Object_08B88F44>(o), address_of(object->f1C));
+    (void)String_copy(game, pointer_cast<Object_08B88F44>(o), address_of(object->string));
     return o;
 }
 
@@ -191,8 +191,8 @@ GT_FUNCTION(0x08C01094u, insert_string_keyed_record, Word, (Game &game, Ptr<Obje
     u32 selector = 1u;
     if (flag == 0u && other != self4) {
         selector = 0u;
-        const Ptr<Object_08838DA8_1> left = record->f0;
-        const Ptr<Object_08838DA8_1> right = other->f10;
+        const Ptr<Object_08838DA8_1> left = record->left;
+        const Ptr<Object_08838DA8_1> right = other->right;
         const u32 left_adjust = word(game, left - 0xCu);
         const u32 right_adjust = word(game, right - 0xCu);
         local_0 = left_adjust;
@@ -205,12 +205,12 @@ GT_FUNCTION(0x08C01094u, insert_string_keyed_record, Word, (Game &game, Ptr<Obje
     }
     const Ptr<Object_08C01094_result> block = allocate_memory(game, 0x1Cu, 4u);
     if (block + 0x10u != 0u) {
-        String_copy(game, block + 0x10u, address_of(record->f0));
+        String_copy(game, block + 0x10u, address_of(record->left));
         block->f14 = record->f4;
         func_089BAC2C(game, block + 0x18u, record + 8u);
     }
     tree_insert_and_rebalance(game, selector, pointer_cast<Object_08B5F2B8_1>(block), pointer_cast<Object_08B5F2B8_1>(other), self4);
-    self->f14 += 1u;
+    self->record_count += 1u;
     return block;
 }
 
@@ -218,9 +218,9 @@ GT_FUNCTION(0x08C01C34u, destroy_mmanager_item_subtree, Void, (Game &game, Ptr<O
     GT_FRAME(0x30u);
     if (node != 0u) {
         do {
-            destroy_mmanager_item_subtree(game, context, node->fC);
-            const Ptr<Object_08C01C34_1> next = node->f8;
-            gt_core_holder_destroy(game, address_of(node->f14));
+            destroy_mmanager_item_subtree(game, context, node->child);
+            const Ptr<Object_08C01C34_1> next = node->next;
+            gt_core_holder_destroy(game, address_of(node->holder));
             {
                 u32 data = node->f10;
                 const u32 representation = data - 0xCu;
@@ -504,7 +504,7 @@ GT_FUNCTION(0x08C0241Cu, func_08C0241C, Word, (Game &game, u32 subobject, Ptr<Ob
 // Whether the other object's id (vtable slot 0x114) is the one kept at +0x1C.
 GT_FUNCTION(0x08C02440u, has_matching_id, Word, (Game &game, Ptr<Object_08C02440> self, Ptr<Object_08C02440_1> other)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08C02440_table> table = other->f0;
+    const Ptr<Object_08C02440_table> table = other->table;
     const u32 id = call_pointer(game, table->f114, {other}).v0;
     const u32 kept = self->f1C;
     return id == kept ? 1u : 0u;

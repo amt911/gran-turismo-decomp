@@ -21,7 +21,7 @@
 // `.value()`. A field must not be named `address` or `memory` (the view's own accessors).
 #pragma once
 
-#include "psprecomp/guest_memory.hpp"
+#include "gt/memory_access.hpp"
 
 #include <bit>
 #include <cstdint>
@@ -34,10 +34,10 @@ namespace gt::guest {
 class Layout {
 public:
     [[nodiscard]] std::uint32_t address() const noexcept { return address_; }
-    [[nodiscard]] psprecomp::GuestMemory &memory() const noexcept { return *memory_; }
+    [[nodiscard]] gt::Memory &memory() const noexcept { return *memory_; }
 
 protected:
-    psprecomp::GuestMemory *memory_ = nullptr;
+    gt::Memory *memory_ = nullptr;
     std::uint32_t address_ = 0u;
 };
 
@@ -47,7 +47,7 @@ class View : public T {
     static_assert(std::is_base_of_v<Layout, T>, "View<T> needs a layout deriving from gt::guest::Layout");
 
 public:
-    View(psprecomp::GuestMemory &memory, std::uint32_t address) {
+    View(gt::Memory &memory, std::uint32_t address) {
         this->memory_ = &memory;
         this->address_ = address;
     }
@@ -66,56 +66,56 @@ template <typename T>
 struct Scalar;  // how a scalar field type is loaded and stored
 template <> struct Scalar<std::uint8_t> {
     using value_type = std::uint8_t;
-    static value_type load(const psprecomp::GuestMemory &m, std::uint32_t a) { return m.load8(a); }
-    static void store(psprecomp::GuestMemory &m, std::uint32_t a, value_type v) { m.store8(a, v); }
+    static value_type load(const gt::Memory &m, std::uint32_t a) { return m.load8(a); }
+    static void store(gt::Memory &m, std::uint32_t a, value_type v) { m.store8(a, v); }
 };
 template <> struct Scalar<std::int8_t> {
     using value_type = std::int8_t;
-    static value_type load(const psprecomp::GuestMemory &m, std::uint32_t a) { return static_cast<std::int8_t>(m.load8(a)); }
-    static void store(psprecomp::GuestMemory &m, std::uint32_t a, value_type v) { m.store8(a, static_cast<std::uint8_t>(v)); }
+    static value_type load(const gt::Memory &m, std::uint32_t a) { return static_cast<std::int8_t>(m.load8(a)); }
+    static void store(gt::Memory &m, std::uint32_t a, value_type v) { m.store8(a, static_cast<std::uint8_t>(v)); }
 };
 template <> struct Scalar<std::uint16_t> {
     using value_type = std::uint16_t;
-    static value_type load(const psprecomp::GuestMemory &m, std::uint32_t a) { return m.load16(a); }
-    static void store(psprecomp::GuestMemory &m, std::uint32_t a, value_type v) { m.store16(a, v); }
+    static value_type load(const gt::Memory &m, std::uint32_t a) { return m.load16(a); }
+    static void store(gt::Memory &m, std::uint32_t a, value_type v) { m.store16(a, v); }
 };
 template <> struct Scalar<std::int16_t> {
     using value_type = std::int16_t;
-    static value_type load(const psprecomp::GuestMemory &m, std::uint32_t a) { return static_cast<std::int16_t>(m.load16(a)); }
-    static void store(psprecomp::GuestMemory &m, std::uint32_t a, value_type v) { m.store16(a, static_cast<std::uint16_t>(v)); }
+    static value_type load(const gt::Memory &m, std::uint32_t a) { return static_cast<std::int16_t>(m.load16(a)); }
+    static void store(gt::Memory &m, std::uint32_t a, value_type v) { m.store16(a, static_cast<std::uint16_t>(v)); }
 };
 template <> struct Scalar<std::uint32_t> {
     using value_type = std::uint32_t;
-    static value_type load(const psprecomp::GuestMemory &m, std::uint32_t a) { return m.load32(a); }
-    static void store(psprecomp::GuestMemory &m, std::uint32_t a, value_type v) { m.store32(a, v); }
+    static value_type load(const gt::Memory &m, std::uint32_t a) { return m.load32(a); }
+    static void store(gt::Memory &m, std::uint32_t a, value_type v) { m.store32(a, v); }
 };
 template <> struct Scalar<std::int32_t> {
     using value_type = std::int32_t;
-    static value_type load(const psprecomp::GuestMemory &m, std::uint32_t a) { return static_cast<std::int32_t>(m.load32(a)); }
-    static void store(psprecomp::GuestMemory &m, std::uint32_t a, value_type v) { m.store32(a, static_cast<std::uint32_t>(v)); }
+    static value_type load(const gt::Memory &m, std::uint32_t a) { return static_cast<std::int32_t>(m.load32(a)); }
+    static void store(gt::Memory &m, std::uint32_t a, value_type v) { m.store32(a, static_cast<std::uint32_t>(v)); }
 };
 template <> struct Scalar<float> {
     using value_type = float;
-    static value_type load(const psprecomp::GuestMemory &m, std::uint32_t a) { return std::bit_cast<float>(m.load32(a)); }
-    static void store(psprecomp::GuestMemory &m, std::uint32_t a, value_type v) { m.store32(a, std::bit_cast<std::uint32_t>(v)); }
+    static value_type load(const gt::Memory &m, std::uint32_t a) { return std::bit_cast<float>(m.load32(a)); }
+    static void store(gt::Memory &m, std::uint32_t a, value_type v) { m.store32(a, std::bit_cast<std::uint32_t>(v)); }
 };
 template <> struct Scalar<be16> {
     using value_type = std::uint16_t;
-    static value_type load(const psprecomp::GuestMemory &m, std::uint32_t a) {
+    static value_type load(const gt::Memory &m, std::uint32_t a) {
         const std::uint16_t v = m.load16(a);
         return static_cast<std::uint16_t>((v << 8) | (v >> 8));
     }
-    static void store(psprecomp::GuestMemory &m, std::uint32_t a, value_type v) {
+    static void store(gt::Memory &m, std::uint32_t a, value_type v) {
         m.store16(a, static_cast<std::uint16_t>((v << 8) | (v >> 8)));
     }
 };
 template <> struct Scalar<be32> {
     using value_type = std::uint32_t;
-    static value_type load(const psprecomp::GuestMemory &m, std::uint32_t a) {
+    static value_type load(const gt::Memory &m, std::uint32_t a) {
         const std::uint32_t v = m.load32(a);
         return (v << 24) | ((v << 8) & 0x00FF0000u) | ((v >> 8) & 0x0000FF00u) | (v >> 24);
     }
-    static void store(psprecomp::GuestMemory &m, std::uint32_t a, value_type v) {
+    static void store(gt::Memory &m, std::uint32_t a, value_type v) {
         m.store32(a, (v << 24) | ((v << 8) & 0x00FF0000u) | ((v >> 8) & 0x0000FF00u) | (v >> 24));
     }
 };
@@ -125,7 +125,7 @@ template <typename T>
 class Ref {
 public:
     using value_type = typename Scalar<T>::value_type;
-    Ref(psprecomp::GuestMemory &memory, std::uint32_t address) : memory_(&memory), address_(address) {}
+    Ref(gt::Memory &memory, std::uint32_t address) : memory_(&memory), address_(address) {}
     Ref(const Ref &) = default;  // copies the reference (the field), not the value
     operator value_type() const { return Scalar<T>::load(*memory_, address_); }  // NOLINT: a field reads as its value
     const Ref &operator=(value_type value) const {
@@ -142,7 +142,7 @@ public:
     [[nodiscard]] std::uint32_t address() const noexcept { return address_; }
 
 private:
-    psprecomp::GuestMemory *memory_;
+    gt::Memory *memory_;
     std::uint32_t address_;
 };
 
@@ -150,7 +150,7 @@ private:
 template <typename T>
 class PointerRef {
 public:
-    PointerRef(psprecomp::GuestMemory &memory, std::uint32_t address) : memory_(&memory), address_(address) {}
+    PointerRef(gt::Memory &memory, std::uint32_t address) : memory_(&memory), address_(address) {}
     [[nodiscard]] std::uint32_t target() const { return memory_->load32(address_); }
     operator std::uint32_t() const { return target(); }  // NOLINT: the raw guest address
     const PointerRef &operator=(std::uint32_t address) const {
@@ -165,7 +165,7 @@ public:
     }
 
 private:
-    psprecomp::GuestMemory *memory_;
+    gt::Memory *memory_;
     std::uint32_t address_;
     mutable std::optional<View<T>> view_;
 };
@@ -178,7 +178,7 @@ struct is_pointer_field<Pointer<T>> : std::true_type {
 };
 
 template <typename T>
-auto field(psprecomp::GuestMemory &memory, std::uint32_t address) {
+auto field(gt::Memory &memory, std::uint32_t address) {
     if constexpr (std::is_base_of_v<Layout, T>) {
         return View<T>(memory, address);
     } else if constexpr (is_pointer_field<T>::value) {

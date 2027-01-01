@@ -55,11 +55,11 @@ GT_FUNCTION(0x08A1AAB8u, Class_08CD0698_update_current_with_time, Word, (Game &g
     if (query_exit_game_flag(game) != 0u) return 0x08D00000u;
     const Ptr<Object_08A1AAB8_block> block = g_global_manager;
     const u32 skip = g_notify_disabled;
-    const float ticks = static_cast<float>(block->fF0);
+    const float ticks = static_cast<float>(block->ticks);
     const float seconds = psp_mul(ticks, float_of(0x358637BDu));
     if (skip == 0u) call_virtual(game, object, 0x11Cu, {object}, {seconds});
-    const Ptr<Object_08A1AAB8_table> table = object->f0;
-    const u32 target = table->f120;
+    const Ptr<Object_08A1AAB8_table> table = object->table;
+    const u32 target = table->target;
     frame.close();
     low_word_before(game, table);
     return call_address(game, target, {object}, {seconds}).v0;

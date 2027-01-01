@@ -134,7 +134,7 @@ GT_FUNCTION(0x08B22B80u, index_record_groups, Void, (Game &game, Ptr<Object_08B2
     self->f10 = value;
     self->f0 = first;
     self->f4 = second;
-    self->f8 = out;
+    self->out = out;
     self->fC = records;
     u32 start = 0u;
     for (;;) {
@@ -147,7 +147,7 @@ GT_FUNCTION(0x08B22B80u, index_record_groups, Void, (Game &game, Ptr<Object_08B2
             ++record;
         } while (used != 0u);
         if (start + 1u == next) break;
-        out->f2 = start;
+        out->start = start;
         ++out;
         start = next;
     }
@@ -157,8 +157,8 @@ GT_FUNCTION(0x08B22B80u, index_record_groups, Void, (Game &game, Ptr<Object_08B2
 GT_FUNCTION(0x08B22D68u, call_member_virtual_3, Word, (Game &game, Ptr<Object_08B22D68> self)) {
     const Ptr<Object_08B22D68_result> object = self->f4;
     if (object == 0u) return object;
-    const Ptr<Object_08B22D68_vtable> vtable = object->f0;
-    const u32 method = vtable->fC;
+    const Ptr<Object_08B22D68_vtable> vtable = object->method_table;
+    const u32 method = vtable->method;
     low_word_before(game, vtable);
     return call_address(game, method, {object}).v0;
 }
@@ -168,7 +168,7 @@ GT_FUNCTION(0x08B22E20u, record_group_starts, Void, (Game &game, Ptr<Object_08B2
     self->f10 = value;
     self->f0 = first;
     self->f4 = second;
-    self->f8 = out;
+    self->out = out;
     self->fC = records;
     u32 start = 0u;
     for (;;) {
@@ -181,7 +181,7 @@ GT_FUNCTION(0x08B22E20u, record_group_starts, Void, (Game &game, Ptr<Object_08B2
             ++record;
         } while (used != 0u);
         if (start + 1u == next) break;
-        out->f2 = start;
+        out->start = start;
         ++out;
         start = next;
     }

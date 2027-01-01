@@ -92,8 +92,8 @@ GT_FUNCTION(0x08A073D4u, mColorFace_enlist_at_start, Word, (Game &game)) {
 // Sets bit 3 of the word at self + 0x1A0 to whether the float at self + 0x13C equals 1.0 (false for NaN); returns the new word.
 GT_FUNCTION(0x08A075E4u, update_value_is_one_flag, Word, (Game &game, Ptr<Object_08A075E4> self)) {
     const bool is_one = self->emission_color.fC == 1.0f;
-    const u32 flags = with_bit_field(self->f1A0, is_one ? 1u : 0u, 3u, 1u);
-    self->f1A0 = flags;
+    const u32 flags = with_bit_field(self->flags, is_one ? 1u : 0u, 3u, 1u);
+    self->flags = flags;
     return flags;
 }
 

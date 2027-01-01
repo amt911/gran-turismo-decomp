@@ -124,7 +124,7 @@ GT_FUNCTION(0x08A2E264u, MPDINetwork_setTimeoutSecond, Void, (Game &game, u32, u
         const u32 object = arguments->f0;
         receiver = g_pdi_network;
         first = value_of_361(game.rt, game.ctx, object);
-        second = value_of_361(game.rt, game.ctx, arguments->f4);
+        second = value_of_361(game.rt, game.ctx, arguments->timeout_second);
     }
     set_timeout(game, receiver, first, second);
 }

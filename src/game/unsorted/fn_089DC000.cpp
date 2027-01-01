@@ -67,7 +67,7 @@ GT_FUNCTION(0x089DC2C0u, mImageShape_outline_color, Word, (Game &game, u32 out, 
     } else if (mode == 1u) {
         Ptr<Object_089DC2C0_object> object = objects->f0;
         if (object == 0u) gt_core_null_object_check(game);
-        const u32 count = call_pointer(game, object->f0->f7C, {object}).v0;
+        const u32 count = call_pointer(game, object->method_table->f7C, {object}).v0;
         put_float(game, frame.at(0x20), 1.0f);
         put(game, frame.at(0x30), 0xFFFFFFFFu);
         put_float(game, frame.at(0x2C), 1.0f);
@@ -81,7 +81,7 @@ GT_FUNCTION(0x089DC2C0u, mImageShape_outline_color, Word, (Game &game, u32 out, 
                 if (object == 0u) gt_core_null_object_check(game);
                 const u32 current = index;
                 ++index;
-                call_pointer(game, object->f0->f84, {frame.at(0), object, current});
+                call_pointer(game, object->method_table->f84, {frame.at(0), object, current});
                 const Ptr<Object_089DC2C0_text> text = word(game, frame.at(0));
                 if (text == 0u) gt_core_null_object_check(game);
                 const float measured = call_pointer(game, text->f0->f54, {text}).f0;
@@ -120,7 +120,7 @@ GT_FUNCTION(0x089DC564u, mImageShape_base_color, Void, (Game &game, u32 destinat
             const u32 temporary = frame.at(0x10u - index * 4u);
             const float value = values[index];
             const Ptr<Object_089DC564_base> base = vector;
-            const u32 previous = index == 0u ? u32(base->f14) : base->f14 + index * 4u;
+            const u32 previous = index == 0u ? u32(base->base_offset) : base->base_offset + index * 4u;
             adhoc_new_float_object(game, temporary, value);
             if (previous != temporary) (void)gt_core_holder_reset(game, previous, word(game, temporary));
             gt_core_holder_destroy(game, temporary);
@@ -143,7 +143,7 @@ GT_FUNCTION(0x089DC564u, mImageShape_base_color, Void, (Game &game, u32 destinat
             call_virtual(game, current, 0x84u, {frame.at(0u), current, index});
             current = word(game, frame.at(0u));
             if (current == 0u) (void)gt_core_null_object_check(game);
-            const float value = call_pointer(game, current->f0->f54, {current}).f0;
+            const float value = call_pointer(game, current->method_table->f54, {current}).f0;
             put_float(game, buffer + index * 4u, value);
             gt_core_holder_destroy(game, frame.at(0u));
         }
@@ -156,9 +156,9 @@ GT_FUNCTION(0x089DC564u, mImageShape_base_color, Void, (Game &game, u32 destinat
 
 // Element count of the vector picked by one flag bit.
 GT_FUNCTION(0x089DCAACu, get_color_count, Word, (Game &game, Ptr<Object_089DCAAC> self)) {
-    const u32 which = (self->f140 >> 9) & 1u;
-    const u32 begin = self->f11C[which].f0;
-    const u32 end = self->f11C[which].f4;
+    const u32 which = (self->color_list_index >> 9) & 1u;
+    const u32 begin = self->color_lists[which].f0;
+    const u32 end = self->color_lists[which].f4;
     return static_cast<u32>(static_cast<s32>(end - begin) >> 4);
 }
 
@@ -170,12 +170,12 @@ GT_FUNCTION(0x089DCADCu, get_colors_as_array, Void, (Game &game, u32 object, Ptr
     const u32 vector = frame.at(0x14u);
     const u32 saved_object = frame.at(0x20u);
     put(game, saved_object, object);
-    const u32 list = source + 12u * ((source->f140 >> 9) & 1u);
+    const u32 list = source + 12u * ((source->color_list_index >> 9) & 1u);
     const u32 count = static_cast<u32>(signed_of(word(game, list + 0x120u) - word(game, list + 0x11Cu)) >> 4);
     ArrayObject_make(game, &rows, count);
     for (u32 index = 0u; index < count; ++index) {
-        const u32 selected = (source->f140 >> 9) & 1u;
-        const Ptr<float> row = source->f11C[selected].f0 + (index << 4);
+        const u32 selected = (source->color_list_index >> 9) & 1u;
+        const Ptr<float> row = source->color_lists[selected].f0 + (index << 4);
         ArrayObject_make(game, vector, 3u);
         for (u32 component = 0u; component < 4u; ++component) {
             const u32 temporary = frame.at(0x0Cu - 4u * component);
@@ -389,7 +389,7 @@ GT_FUNCTION(0x089DDA80u, mImageShape_copy_from, Void, (Game &game, Ptr<mImageSha
     GT_FRAME(0x30u);
     mWidget_copy_from(game, pointer_cast<Object_08808D54>(self), other);
     if (other == 0u) return;
-    const u32 answer = other->color.f0;
+    const u32 answer = other->color.begin;
     self->digit_count = answer;
     Ptr<Object_089E8408_current> a = self + 0xECu;
     u32 a_other = other + 0xECu;
@@ -409,7 +409,7 @@ GT_FUNCTION(0x089DDA80u, mImageShape_copy_from, Void, (Game &game, Ptr<mImageSha
     Ptr<Object_089DDA80_member_other> member_other = other + 0x150u;
     if (member != member_other) {
         Vector4_assign(game, member, member_other);
-        member->color_index = member_other->f10;
+        member->color_index = member_other->color_index;
         flags = word(game, self + 0x140u);
     }
     flags &= ~(0x3Fu << 7);
@@ -418,7 +418,7 @@ GT_FUNCTION(0x089DDA80u, mImageShape_copy_from, Void, (Game &game, Ptr<mImageSha
     put(game, self + 0x144u, answer_2);
     if (member != member_other) {
         Vector4_assign(game, member, member_other);
-        member->color_index = member_other->f10;
+        member->color_index = member_other->color_index;
     }
     for (const u32 offset : {0x170u, 0x190u}) {
         if (self + offset != other + offset) {
@@ -452,7 +452,7 @@ GT_FUNCTION(0x089DDCC4u, get_vertices_as_array, Void, (Game &game, u32 output, P
     GT_LOCAL(u32, pair_value_2, 0xCu);
     GT_LOCAL(u32, text, 4u);
     GT_LOCAL(u32, other, 0u);
-    const auto descriptor = [&]() -> u32 { return object + 12u * ((object->f140 >> 7) & 1u); };
+    const auto descriptor = [&]() -> u32 { return object + 12u * ((object->descriptor_index >> 7) & 1u); };
     const u32 first_entry = word(game, descriptor() + 0xE0u + 0xCu);
     const u32 count = static_cast<u32>((static_cast<s32>(word(game, descriptor() + 0xE0u + 0x10u) - first_entry)) >> 3);
     ArrayObject_make(game, &list, count);
@@ -486,9 +486,9 @@ GT_FUNCTION(0x089DDCC4u, get_vertices_as_array, Void, (Game &game, u32 output, P
 
 // Element count of the vector picked by one flag bit.
 GT_FUNCTION(0x089DDE74u, get_texcoord_count, Word, (Game &game, Ptr<Object_089DDE74> self)) {
-    const u32 which = (self->f140 >> 8) & 1u;
+    const u32 which = (self->texcoord_list_index >> 8) & 1u;
     const Ptr<Object_089DDE74_list> list = address_of(self->f100[which]);
-    const u32 begin = list->f4;
+    const u32 begin = list->begin_index;
     const u32 end = list->f8;
     return static_cast<u32>(static_cast<s32>(end - begin) >> 3);
 }
@@ -504,7 +504,7 @@ GT_FUNCTION(0x089DDEA4u, get_texcoords_as_array, Void, (Game &game, u32 output, 
     GT_LOCAL(u32, pair_value_2, 0xCu);
     GT_LOCAL(u32, text, 4u);
     GT_LOCAL(u32, other, 0u);
-    const auto descriptor = [&]() -> u32 { return object + 12u * ((object->f140 >> 8) & 1u); };
+    const auto descriptor = [&]() -> u32 { return object + 12u * ((object->descriptor_index >> 8) & 1u); };
     const u32 first_entry = word(game, descriptor() + 0x104u);
     const u32 count = static_cast<u32>((static_cast<s32>(word(game, descriptor() + 0x100u + 8u) - first_entry)) >> 3);
     ArrayObject_make(game, &list, count);
@@ -577,7 +577,7 @@ GT_FUNCTION(0x089DE324u, set_texture_coords_from_list, Void, (Game &game, Ptr<Ob
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u32, local_C, 0xCu);
     put(game, frame.at(0x30u), holder);
-    const u32 bit = ((self->f140 ^ 0x100u) >> 8) & 1u;
+    const u32 bit = ((self->texture_coord_list_index ^ 0x100u) >> 8) & 1u;
     u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const u32 count = call_virtual(game, object, 0x7Cu, {object}).v0;
@@ -585,18 +585,18 @@ GT_FUNCTION(0x089DE324u, set_texture_coords_from_list, Void, (Game &game, Ptr<Ob
         put(game, frame.at(0x18u), 0u);
         put(game, frame.at(0x1Cu), 0u);
         put(game, frame.at(0x20u), 0u);
-        put(game, frame.at(0x18u), self->f104[bit].f0[0u]);
-        self->f104[bit].f0[0u] = 0u;
-        put(game, frame.at(0x1Cu), self->f104[bit].f0[1u]);
-        self->f104[bit].f0[1u] = 0u;
-        put(game, frame.at(0x20u), self->f104[bit].capacity[0u]);
-        self->f104[bit].capacity[0u] = 0u;
+        put(game, frame.at(0x18u), self->texture_coord_lists[bit].f0[0u]);
+        self->texture_coord_lists[bit].f0[0u] = 0u;
+        put(game, frame.at(0x1Cu), self->texture_coord_lists[bit].f0[1u]);
+        self->texture_coord_lists[bit].f0[1u] = 0u;
+        put(game, frame.at(0x20u), self->texture_coord_lists[bit].capacity[0u]);
+        self->texture_coord_lists[bit].capacity[0u] = 0u;
         func_08BF0BF0(game, word(game, frame.at(0x18u)), word(game, frame.at(0x1Cu)));
         const u32 old_begin = word(game, frame.at(0x18u));
         if (old_begin != 0u) gt_libc_free(game, old_begin);
         return;
     }
-    const Ptr<Object_089E8408_current> vector = address_of(self->f104[bit]);
+    const Ptr<Object_089E8408_current> vector = address_of(self->texture_coord_lists[bit]);
     const Ptr<Object_089DCCD0_begin> begin = vector->f0[0u];
     const u32 elements = static_cast<u32>(static_cast<s32>(vector->f0[1u] - begin) >> 3);
     if (count < elements) {
@@ -742,17 +742,17 @@ GT_FUNCTION(0x089DFA38u, func_089DFA38, Word, (Game &, u32 self)) {
 }
 
 GT_FUNCTION(0x089DFA40u, mImageFace_call_member, Word, (Game &game, u32 self, Ptr<Object_089DFA40_1> pointer, u32 argument_value)) {
-    const u32 packed = pointer->f8;
+    const u32 packed = pointer->packed_data;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_089DFA40_object> object = self + adjustment;
     u32 method = 0u;
     if ((packed & 1u) != 0u) {
-        const u32 offset = pointer->f4;
-        const Ptr<Object_089DFA40_slot> slot = object->f0 + offset;
-        method = slot->f0;
+        const u32 offset = pointer->offset;
+        const Ptr<Object_089DFA40_slot> slot = object->slot_base + offset;
+        method = slot->method;
         low_word_before(game, slot);
     } else {
-        method = pointer->f4;
+        method = pointer->offset;
         low_word_before(game, adjustment);
     }
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;

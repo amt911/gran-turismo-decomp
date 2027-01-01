@@ -34,10 +34,10 @@ using namespace st_08B08B60;
 GT_FUNCTION(0x08B0B7DCu, for_each_entry_word_2, Void, (Game &game, Ptr<Object_08B0B7DC> self, u32 callback)) {
     GT_FRAME(0x20u);
     if (callback == 0u) return;
-    const u32 raw = self->fC;
+    const u32 raw = self->count;
     const s32 count = signed_of(__builtin_bswap32(raw));
     if (count <= 0) return;
-    Ptr<Object_08B0B7DC_entry> entry = address_of(self->f24);
+    Ptr<Object_08B0B7DC_entry> entry = address_of(self->entries);
     s32 index = 0;
     do {
         const u32 value = __builtin_bswap32(entry->f0);

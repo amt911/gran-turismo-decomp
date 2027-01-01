@@ -25,9 +25,9 @@ using namespace st_08BADF14;
 
 // Tail-calls the virtual method at slot 0x80 of the object at *self with (self, 0).
 GT_FUNCTION(0x08BADF14u, func_08BADF14, Word, (Game &game, Ptr<Object_08BADF14> self)) {
-    const Ptr<Object_08BADF14_table> table = self->f0;
+    const Ptr<Object_08BADF14_table> table = self->table;
     low_word_before(game, table);
-    return call_address(game, table->f80, {self, 0u}).v0;
+    return call_address(game, table->function_address, {self, 0u}).v0;
 }
 
 // Assigns the pooled handle *other (count at +0x10 raised when non-null) to *self, releasing the old one through
@@ -35,7 +35,7 @@ GT_FUNCTION(0x08BADF14u, func_08BADF14, Word, (Game &game, Ptr<Object_08BADF14> 
 GT_FUNCTION(0x08BB2660u, assign_counted_handle, Void, (Game &game, Ptr<Object_08BB2660> self, Ptr<Object_08BB2660_1> other)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08BB1D0C_2, local_0, 0u);
-    const Ptr<Object_08BB2660_head> incoming = other->f0;
+    const Ptr<Object_08BB2660_head> incoming = other->handle;
     if (incoming != 0u) incoming->use_count += 1u;
     const Ptr<Object_08BB2660_head> old = self->head;
     self->head = incoming;
@@ -79,8 +79,8 @@ GT_FUNCTION(0x08BB2660u, assign_counted_handle, Void, (Game &game, Ptr<Object_08
 // Tail-calls the virtual method at slot +8 of the object in a1 on itself, or returns immediately when it is null.
 GT_FUNCTION(0x08BDAEBCu, Class_08CC5708_call_virtual_if_present, Void, (Game &game, u32, Ptr<Object_08BDAEBC_1> object)) {
     if (object == 0u) return;
-    const Ptr<Object_08BDAEBC_table> table = object->f0;
-    call_address(game, table->f8, {object, object});
+    const Ptr<Object_08BDAEBC_table> table = object->method_table;
+    call_address(game, table->method_address, {object, object});
 }
 
 } // namespace gt::game

@@ -42,11 +42,11 @@ GT_FUNCTION(0x08B5C2F8u, install_slot_entry, Void, (Game &game, Ptr<Object_08B5C
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
     g_08D6E12C = platform::cpu_suspend_intr(game);
     const OnException resume([&] { platform::cpu_resume_intr(game, g_08D6E12C); });
-    const Ptr<u32> slot = owner->fC + index;
+    const Ptr<u32> slot = owner->slot_array + index;
     if (*slot == 0u) {
         func_08B6085C(game, address_of(handle->f4), 1u);
-        const Ptr<Object_08B5C2F8_target> target = owner->fC + index;
-        target->f0 = handle;
+        const Ptr<Object_08B5C2F8_target> target = owner->slot_array + index;
+        target->handle = handle;
     } else if (handle != 0u) {
         call_virtual(game, handle, 4u, {handle});
     }
@@ -72,9 +72,9 @@ GT_FUNCTION(0x08B5D3DCu, install_facet, Void, (Game &game, Ptr<Object_08B5D3DC> 
         u32 old_count = container->facet_count;
         if (old_count != 0u) {
             const Ptr<Object_08B5D3DC_first> source = container->first_table;
-            for (u32 i = 0u; i < old_count; ++i) first[i].f0 = source[i].f0;
+            for (u32 i = 0u; i < old_count; ++i) first[i].previous = source[i].previous;
         }
-        for (u32 i = old_count; i < new_count; ++i) first[i].f0 = 0u;
+        for (u32 i = old_count; i < new_count; ++i) first[i].previous = 0u;
         const Ptr<Object_08B5D788_result> old_second = container->second_table;
         const Ptr<Object_08B5D788_result> second = static_cast<u32>(operator_new_array(game, new_count * 4u));
         old_count = container->facet_count;
@@ -89,11 +89,11 @@ GT_FUNCTION(0x08B5D3DCu, install_facet, Void, (Game &game, Ptr<Object_08B5D3DC> 
         if (old_first != 0u) operator_delete_array(game, old_first);
         if (old_second != 0u) operator_delete_array(game, old_second);
     }
-    func_08B6085C(game, address_of(element->f4), 1u);
+    func_08B6085C(game, address_of(element->reference_count), 1u);
     const Ptr<Object_08B5D3DC_first> slot = container->first_table + index * 4u;
-    const Ptr<Object_08B5D3DC_2> previous = slot->f0;
+    const Ptr<Object_08B5D3DC_2> previous = slot->previous;
     catching(game, [&] {
-        if (previous != 0u && exchange_and_add(game, address_of(previous->f4), 0xFFFFFFFFu) == 1u) {
+        if (previous != 0u && exchange_and_add(game, address_of(previous->reference_count), 0xFFFFFFFFu) == 1u) {
             call_virtual(game, previous, 4u, {previous});
         }
     }, [&](u32 exception) {
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08B5D3DCu, install_facet, Void, (Game &game, Ptr<Object_08B5D3DC> 
         end_catch(game);
     });
     u32 count = container->facet_count;
-    slot->f0 = element;
+    slot->previous = element;
     if (count == 0u) return;
     Ptr<Object_08B5D788_result> items = container->second_table;
     u32 position = 0u;
@@ -126,7 +126,7 @@ GT_FUNCTION(0x08B5D3DCu, install_facet, Void, (Game &game, Ptr<Object_08B5D3DC> 
 // either marks the control word (same object, or the probe's node is 0x22) or writes the float result to destination (a1).
 GT_FUNCTION(0x08B61BD8u, parse_float_in_c_locale, Void, (Game &game, Ptr<u8> object, Ptr<float> destination, Ptr<Object_08B61BD8_2> control)) {
     GT_FRAME(0x40u);
-    const u32 done = control->f0 & 0x4u;
+    const u32 done = control->flags & 0x4u;
     if (done != 0u) return;
     const u32 handle = set_name_if_known(game, 0u, 0u);
     const Ptr<u8> list = duplicate_string_2(game, handle);
@@ -141,8 +141,8 @@ GT_FUNCTION(0x08B61BD8u, parse_float_in_c_locale, Void, (Game &game, Ptr<u8> obj
         mark = *node == 0x22u;
     }
     if (mark) {
-        const u32 flags = control->f0 | 0x4u;
-        control->f0 = flags;
+        const u32 flags = control->flags | 0x4u;
+        control->flags = flags;
     } else {
         *destination = previous;
     }

@@ -39,7 +39,7 @@ GT_FUNCTION(0x08AC1788u, find_name_record_string, Word, (Game &game, Ptr<Object_
     GT_LOCAL(Object_08AC2864, local_4, 4u);
     u32 cursor = table + table->f0;
     Ptr<u8> result = 0u;
-    if (signed_of(table->f2) > 0) {
+    if (signed_of(table->count) > 0) {
         s32 index = 0;
         for (;;) {
             func_08AC26A4(game, pointer_cast<Object_08AC26A4>(&local_0), cursor);
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08AC1788u, find_name_record_string, Word, (Game &game, Ptr<Object_
             const u32 step = u8_at(game, cursor + 6u);
             cursor += step;
             func_08AC26B4(game);
-            if (!(index < signed_of(table->f2))) break;
+            if (!(index < signed_of(table->count))) break;
         }
     }
     return result;
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08AC2324u, advance_stream, Void, (Game &game, Ptr<Object_08AC2230>
 
     const auto first_chunk = [&]() {
         const Ptr<Object_08AC2324_head> head = stream->head;
-        return head + head->f4;
+        return head + head->size;
     };
     u32 chunk = stream->chunk;
     u32 offset = stream->offset;
@@ -139,8 +139,8 @@ GT_FUNCTION(0x08AC2324u, advance_stream, Void, (Game &game, Ptr<Object_08AC2230>
                 func_08AC26A4(game, frame.at(0u), chunk);
                 const Ptr<Object_08AC2324_listener> listener = stream->listener;
                 stream->frame = frame.at(0u);
-                const Ptr<Object_08AC2324_table> table = listener->f0;
-                call_pointer(game, table->f1C, {listener, stream, frame.at(0u)});
+                const Ptr<Object_08AC2324_table> table = listener->method_table;
+                call_pointer(game, table->method, {listener, stream, frame.at(0u)});
                 stream->frame = 0u;
                 func_08AC26B4(game);
                 offset = stream->offset;
@@ -225,17 +225,17 @@ GT_FUNCTION(0x08AC3030u, initialize_record_3, Word, (Game &game, Ptr<Object_08AC
 GT_FUNCTION(0x08AC31B4u, ensure_thread_started, Word, (Game &game, Ptr<Object_08AC31B4> self)) {
     GT_FRAME(0x20u);
     u32 ready = 1u;
-    if (self->f4 == 0u) {
+    if (self->thread_started == 0u) {
         self->f5 = 0u;
         put(game, frame.at(0u), 0x08AC3DD4u);
         put(game, frame.at(4u), self);
         const u32 answer = create_thread_record_with_empty_callback(game, frame.at(0u), 0u, 0u);
         const u32 handle = answer;
-        self->f0 = handle;
+        self->thread_handle = handle;
         ready = 0u;
         if (handle != 0u) {
-            initialize_record_3(game, address_of(self->fC94));
-            self->f4 = 1u;
+            initialize_record_3(game, address_of(self->record));
+            self->thread_started = 1u;
             ready = 1u;
         }
     }
@@ -250,28 +250,28 @@ GT_FUNCTION(0x08AC338Cu, dispatch_command_to_accepting_object, Void, (Game &game
     GT_FRAME(0x20u);
     const u32 flag = flag_word & 0xFFu;
     bool tail = true;
-    const u32 count = object->f4;
+    const u32 count = object->count;
     if (count != 0u) {
-        if (object->f8 != 0u) {
-            const u32 owner = object->f0;
-            object->f8 = 0u;
+        if (object->is_accepting != 0u) {
+            const u32 owner = object->owner;
+            object->is_accepting = 0u;
             call_virtual(game, owner, 0x30u, {owner, count, 0u}, {0.0f});
             tail = false;
         } else {
-            const u32 first_owner = object->f0;
+            const u32 first_owner = object->owner;
             call_virtual(game, first_owner, 0x34u, {first_owner, count, 0u}, {0.0f});
-            const u32 owner = object->f0;
-            const u32 pending = object->f4;
+            const u32 owner = object->owner;
+            const u32 pending = object->count;
             call_virtual(game, owner, 0x38u, {owner, pending, 0u});
-            object->f4 = 0u;
+            object->count = 0u;
         }
     }
     if (tail) {
         const u32 made = find_first_accepting_object(game, text_08CB46F8);
-        object->f0 = made;
+        object->owner = made;
         if (made != 0u) {
             const u32 value = call_virtual(game, made, 0x28u, {made, destination, flag, 0u}, {first, second}).v0;
-            object->f4 = value;
+            object->count = value;
         }
     }
 }

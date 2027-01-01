@@ -21,15 +21,15 @@ using namespace structured;
 // element address *cache[8] + index * 0xF0 (0 for a negative index), +0xC = the second object }. v0 = out.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): index != -1 on every compared case: the element address (index * 0xF0, `bltz` not taken) is never computed (the answer's +8 is always 0), and the `bne` of the second-object case that skips the `(object - base) >> 4` fixup is not taken either.
 GT_FUNCTION(0x08C48120u, erase_record_list_node, Void, (Game &game, Ptr<Object_08C48120> out, Ptr<Object_08C48120_1> cache, Ptr<Object_08C48120_2> source)) {
-    const Ptr<Object_08C48120_entry> entry = source->f8;
+    const Ptr<Object_08C48120_entry> entry = source->entry;
     const u32 counter = cache->count;
     const Ptr<Object_08C48120_second> second = source->fC;
     const s32 index = static_cast<s16>(entry->fE8);
     cache->count = counter - 1u;
     if (second != 0u) {
-        second->fE8 = static_cast<u16>(index);
+        second->index = static_cast<u16>(index);
         if (index == -1) {
-            const u32 base = cache->table->f0;
+            const u32 base = cache->table->record_base;
             const u32 quotient = static_cast<u32>(signed_of(second - base) >> 4);
             cache->position = static_cast<u16>(quotient * 0xEEEEEEEFu);
         }
@@ -38,11 +38,11 @@ GT_FUNCTION(0x08C48120u, erase_record_list_node, Void, (Game &game, Ptr<Object_0
         if (index == -1) cache->position = static_cast<u16>(index);
     }
     u32 element = 0u;
-    if (index >= 0) element = cache->table->f0 + (static_cast<u32>(index) << 8) - (static_cast<u32>(index) << 4);
-    const u32 kept = source->f4;
+    if (index >= 0) element = cache->table->record_base + (static_cast<u32>(index) << 8) - (static_cast<u32>(index) << 4);
+    const u32 kept = source->kept;
     out->fC = second;
-    out->f4 = kept;
-    out->f8 = element;
+    out->kept = kept;
+    out->element = element;
 }
 
 // 0x08C481C8 (a0 = first record, a1 = end pointer, a2 = destination): copies the 0xF0-byte records from a0 up to (not
@@ -160,11 +160,11 @@ GT_FUNCTION(0x08C48FC4u, insert_index_sorted_by_key, Void, (Game &game, Ptr<u16>
     u32 position = end - 2u;
     for (;;) {
         const u32 neighbour = static_cast<u32>(static_cast<s32>(static_cast<s16>((*Ptr<u16>{position}))));
-        const u32 table = table_base->f0;  // reloaded every pass, as the original does
+        const u32 table = table_base->table;  // reloaded every pass, as the original does
         const Ptr<Object_08C48FC4_theirs_at_> theirs_at = table + ((neighbour << 8u) - (neighbour << 4u)) + count_offset;
         const Ptr<Object_08C48FC4_ours_at_> ours_at = table + new_offset + count_offset;
-        const float theirs = theirs_at->f98;
-        const float ours = ours_at->f98;
+        const float theirs = theirs_at->key;
+        const float ours = ours_at->key;
         *hole = static_cast<u16>(neighbour);  // the branch's delay slot
         if (!(ours < theirs)) break;
         hole = position;
@@ -181,9 +181,9 @@ GT_FUNCTION(0x08C48FC4u, insert_index_sorted_by_key, Void, (Game &game, Ptr<u16>
 // in registers; the table pointer is re-read after the stores). No frame: a leaf.
 GT_FUNCTION(0x08C491E4u, partition_indices_by_key, Word, (Game &game, Ptr<u16> begin, u32 high, u32 raw_pivot_index, Ptr<Object_08C491E4_3> descriptor)) {
     const s32 pivot_index = static_cast<s16>(static_cast<u16>(raw_pivot_index));
-    const Ptr<Object_08C491E4_table_holder> table_holder = descriptor->f4;
+    const Ptr<Object_08C491E4_table_holder> table_holder = descriptor->table_holder;
     const u32 fixed = descriptor->f0 << 2;
-    u32 table = table_holder->f0;
+    u32 table = table_holder->table;
     const float pivot = float_at(game, table + static_cast<u32>(pivot_index) * 240u + fixed + 0x98u);
     Ptr<u16> low = begin;
     for (;;) {
@@ -206,7 +206,7 @@ GT_FUNCTION(0x08C491E4u, partition_indices_by_key, Word, (Game &game, Ptr<u16> b
         *low = static_cast<u16>(other);
         ++low;
         *Ptr<u16>{high} = static_cast<u16>(index);
-        table = table_holder->f0;
+        table = table_holder->table;
     }
 }
 
@@ -221,7 +221,7 @@ GT_FUNCTION(0x08C491E4u, partition_indices_by_key, Word, (Game &game, Ptr<u16> b
 GT_FUNCTION(0x08C496A4u, introsort_indices_by_column, Void, (Game &game, Ptr<u16> first, Ptr<u16> last, u32 depth, Ptr<Object_08C496A4_3> comp)) {
     GT_FRAME(0x40u);
     const Ptr<Object_08C496A4_object> object = comp->f4;
-    const u32 field = comp->f0;
+    const u32 field = comp->column;
     put(game, frame.at(4u), object);
     put(game, frame.at(0u), field);
     u32 count = static_cast<u32>(signed_of(last - first) >> 1);
@@ -234,7 +234,7 @@ GT_FUNCTION(0x08C496A4u, introsort_indices_by_column, Void, (Game &game, Ptr<u16
             return;
         }
         const Ptr<u16> mid = first + ((count + (count >> 31u)) & ~1u);
-        const u32 base = object->f0;
+        const u32 base = object->base;
         const auto key = [&](Ptr<u16> at) {
             const u32 index = static_cast<u32>(static_cast<s32>(static_cast<s16>(*at)));
             return float_at(game, base + index * 240u + key_offset + 0x98u);
@@ -642,7 +642,7 @@ GT_FUNCTION(0x08C4AFB4u, copy_24_byte_records_2, Void, (Game &game, Ptr<Object_0
 
 GT_FUNCTION(0x08C4B014u, fill_halfword_pair_range, Void, (Game &game, Ptr<Object_08C4B014> dest, Ptr<Object_08BF0C9C_1> end, Ptr<Object_08C4B014_2> source)) {
     while (dest != end) {
-        const u32 answer = source->f0;
+        const u32 answer = source->answer;
         const u32 value = source->f2;
         dest->first_half = answer;
         dest->second_half = value;

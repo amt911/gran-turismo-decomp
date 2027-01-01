@@ -88,7 +88,7 @@ GT_FUNCTION(0x08B07630u, build_two_body_constraints, Word,
     keep_pair(0x38u, func_08BAE264(game, slot(0x90u), source));
     build_last(out + 0x24u, 0x10u, func_08C4ACC8(game, frame.at(0x38u)));
 
-    const float initial = source->f0[0u].f34[0u];
+    const float initial = source->records[0u].f34[0u];
     out->f68 = 0u;
     out->f60 = initial;
     const float scored = compute_four_product_total(game, out, source, other, slot(0x9Cu), weight_a, weight_b);
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08B07630u, build_two_body_constraints, Word,
     bits = with_bit_field(bits, slot(0xA4u), 22u, 10u);
     out->f6C = bits;
     prepare_two_body_constraint(game, pointer_cast<Object_08B057F0_1>(out), other, slot(0x9Cu), slot(0x98u));
-    const float scale = source->f0[0u].f28;
+    const float scale = source->records[0u].f28;
     if (scale == 0.0f) {
         return 1u;
     }

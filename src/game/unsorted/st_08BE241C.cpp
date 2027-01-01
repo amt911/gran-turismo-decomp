@@ -192,7 +192,7 @@ GT_FUNCTION(0x08BE72E0u, mButtonReleaseEvent_destroy_and_free, Void, (Game &game
 
 // Forwards to virtual slot 0x38 of the object as (object, a1, data, count - 1, data + 4), from a2 = count, a3 = data.
 GT_FUNCTION(0x08BE8C18u, forward_split_arguments, Word, (Game &game, Ptr<Object_08BE8C18> object, u32 a1, u32 count, u32 data)) {
-    const Ptr<Object_08BE8C18_table> table = object->f0;
+    const Ptr<Object_08BE8C18_table> table = object->table;
     const u32 target = table->f38;
     low_word_before(game, table);
     return call_address(game, target, {object, a1, data, count - 1u, data + 4u}).v0;
@@ -214,8 +214,8 @@ GT_FUNCTION(0x08BE9188u, mWidget_set_screen_position, Void, (Game &game, Ptr<Obj
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
-    const u32 x = source->f0;
-    const u32 y = source->f4;
+    const u32 x = source->x;
+    const u32 y = source->y;
     bits(local_4) = x;
     bits(local_0) = y;
     set_rectangle_from_screen_coords(game, object, &local_4, &local_0, 0u, 0u);

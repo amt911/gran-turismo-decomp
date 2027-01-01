@@ -100,7 +100,7 @@ GT_FUNCTION(0x08916138u, set_value_and_find_index, Void, (Game &game, Ptr<Object
         if (value != 0u) {
             self->f0 = value;
             const u32 answer = find_entry_index_by_name(game, value, text_08CA1A38);
-            self->fC = answer;
+            self->index = answer;
         }
     }
 }
@@ -124,7 +124,7 @@ GT_FUNCTION(0x089162E4u, func_089162E4, Word, (Game &game)) {
 // Under the heap lock of the sub-object at object +0x38 (a0): copies the four floats of `source` (a1) to the vector at
 // object +0x28, then tail-calls heap_unlock on +0x38 with v0 = the vector.
 GT_FUNCTION(0x0891635Cu, set_four_floats_under_lock, Void, (Game &game, Ptr<Object_0891635C> object, Ptr<float> source)) {
-    const Ptr<float> vector = address_of(object->f28);
+    const Ptr<float> vector = address_of(object->vector);
     const u32 lock = object + 0x38u;
     {
         GT_FRAME(0x10u);
@@ -160,7 +160,7 @@ GT_FUNCTION(0x08916408u, store_vector_under_lock, Void, (Game &game, Ptr<Object_
         GT_FRAME(0x10u);
         const Saved saved(game.rt, game.ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
         gt_libc_page_heap_heap_lock(game, lock);
-        const Ptr<Vector3> target = address_of(object->f1C);
+        const Ptr<Vector3> target = address_of(object->vector);
         const float x = vector->x;
         const float y = vector->y;
         const float z = vector->z;

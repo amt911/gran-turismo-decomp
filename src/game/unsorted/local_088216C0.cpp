@@ -148,23 +148,23 @@ GT_FUNCTION(0x088216C0u, adhoc_init_01D3BC_sortCarCodeListByPower, Void, (Game &
 GT_FUNCTION(0x08AE8A1Cu, dispatch_scaled_voice_channel_events, Void, (Game &game, Ptr<Object_08AE8A1C> object, Ptr<Object_08AE8A1C_1> params)) {
     GT_FRAME(0x50u);
     s32 variant = 0;
-    const s32 flags = params->f2;
-    const Ptr<Object_08AE8A1C_table> table = object->f10;
-    s32 scale = object->f40;
-    const Ptr<Object_08AE8A1C_extra> extra = table->f10;
+    const s32 flags = params->flags;
+    const Ptr<Object_08AE8A1C_table> table = object->table;
+    s32 scale = object->scale;
+    const Ptr<Object_08AE8A1C_extra> extra = table->extra;
     if ((flags & 0x10) != 0) scale = (static_cast<s32>(static_cast<u32>(scale) * static_cast<u32>(params->f8)) >> 12);
     if (table->f14 == 1u) {
-        variant = object->fB;
-        scale = (static_cast<s32>(static_cast<u32>(scale) * static_cast<u32>((static_cast<s32>(table->f3A[variant].f0)))) >> 7);
-        scale = (static_cast<s32>(static_cast<u32>(scale) * static_cast<u32>((static_cast<s32>(table->f3A[variant].f1)))) >> 7);
-        scale = (static_cast<s32>(static_cast<u32>(scale) * static_cast<u32>((static_cast<s32>(extra->fD4[variant])))) >> 7);
+        variant = object->variant;
+        scale = (static_cast<s32>(static_cast<u32>(scale) * static_cast<u32>((static_cast<s32>(table->variant_scales[variant].f0)))) >> 7);
+        scale = (static_cast<s32>(static_cast<u32>(scale) * static_cast<u32>((static_cast<s32>(table->variant_scales[variant].f1)))) >> 7);
+        scale = (static_cast<s32>(static_cast<u32>(scale) * static_cast<u32>((static_cast<s32>(extra->variant_scales[variant])))) >> 7);
     }
     s32 scale_x = scale;
-    if ((flags & 4) != 0) scale_x = (static_cast<s32>(static_cast<u32>(scale) * static_cast<u32>(params->f4)) >> 12);
+    if ((flags & 4) != 0) scale_x = (static_cast<s32>(static_cast<u32>(scale) * static_cast<u32>(params->scale_x_factor)) >> 12);
     s32 scale_y = scale;
-    if ((flags & 8) != 0) scale_y = (static_cast<s32>(static_cast<u32>(scale) * static_cast<u32>(params->f6)) >> 12);
-    const s32 factor_x = object->f48;
-    const s32 factor_y = object->f4A;
+    if ((flags & 8) != 0) scale_y = (static_cast<s32>(static_cast<u32>(scale) * static_cast<u32>(params->scale_y_factor)) >> 12);
+    const s32 factor_x = object->factor_x;
+    const s32 factor_y = object->factor_y;
     const s32 mode = object->f50;
     const s32 x = (static_cast<s32>(static_cast<u32>(scale_x) * static_cast<u32>(factor_x)) >> 12);
     const s32 y = (static_cast<s32>(static_cast<u32>(scale_y) * static_cast<u32>(factor_y)) >> 12);
@@ -174,14 +174,14 @@ GT_FUNCTION(0x08AE8A1Cu, dispatch_scaled_voice_channel_events, Void, (Game &game
     s32 y_out = y;
     if (mode == 1) y_out = signed_square12(y);
     put(game, frame.at(8u), static_cast<u32>(y_out));
-    s32 position = object->f42;
+    s32 position = object->position;
     if ((flags & 0x20) != 0) position += params->fA;
     if (table->f14 == 1u) {
-        position += (static_cast<s32>(table->f3A[variant].f2) - 0x40) << 4;
+        position += (static_cast<s32>(table->variant_scales[variant].f2) - 0x40) << 4;
     }
     const u32 byte_flags = extra->f11;
     if ((byte_flags & 0xCu) != 0u) {
-        const s32 base = static_cast<s32>(get_table_value_or_default(game, address_of(extra->f70), 5u));
+        const s32 base = static_cast<s32>(get_table_value_or_default(game, address_of(extra->base), 5u));
         position -= base;
         if ((byte_flags & 4u) != 0u) position = 0x2000 - position;
         if ((byte_flags & 8u) != 0u) position = 0;
@@ -191,14 +191,14 @@ GT_FUNCTION(0x08AE8A1Cu, dispatch_scaled_voice_channel_events, Void, (Game &game
     put(game, frame.at(0xCu), static_cast<u32>(position));
     s32 limit = 0x1000;
     if ((flags & 0x1000) != 0) limit = params->f18;
-    const u32 count_byte = object->f30.f6;
+    const u32 count_byte = object->cell.f6;
     put(game, frame.at(0x10u), static_cast<u32>(limit));
     put(game, frame.at(0x24u), static_cast<u32>(static_cast<s32>(static_cast<s8>(count_byte))));
     put(game, frame.at(0x20u), 0u);
     s32 first = object->f44;
     s32 second = object->f46;
     if ((flags & 0x40) != 0) first = (static_cast<s32>(static_cast<u32>(first) * static_cast<u32>(params->fC)) >> 12);
-    if ((flags & 0x80) != 0) second = (static_cast<s32>(static_cast<u32>(second) * static_cast<u32>(params->fE)) >> 12);
+    if ((flags & 0x80) != 0) second = (static_cast<s32>(static_cast<u32>(second) * static_cast<u32>(params->second_factor)) >> 12);
     s32 first_out = first;
     if (mode == 1) first_out = signed_square12(first);
     put(game, frame.at(0x14u), static_cast<u32>(first_out));
@@ -214,7 +214,7 @@ GT_FUNCTION(0x08AE8A1Cu, dispatch_scaled_voice_channel_events, Void, (Game &game
         if (id >= 0) {
             put(game, frame.at(0x1Cu), static_cast<u32>(i));
             dispatch_channel_event(game, static_cast<u32>(id), 4u, frame.at(0u), 0u);
-            count = static_cast<s8>(object->f30.f6);
+            count = static_cast<s8>(object->cell.f6);
         }
         ++i;
         if (!(i < count)) break;
@@ -228,7 +228,7 @@ GT_FUNCTION(0x08B23454u, Class_08CD95C0_get_provider_packet, Word, (Game &game, 
     GT_FRAME(0x4C0u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08B218A4, local_1DC, 0x1DCu);
-    const u32 provider = source->f4;
+    const u32 provider = source->provider;
     GT_LOCAL(Object_08B215B8, shaped, 0xEEu); // s1
     if (provider != 0u) {
         own_call_virtual(game, provider, 8u, {frame.at(0x2D0u), provider});

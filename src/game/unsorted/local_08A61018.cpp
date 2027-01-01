@@ -25,7 +25,7 @@ u32 current_object(Game &game, u32 list) {
 GT_FUNCTION(0x08A61018u, func_08A61018, Void, (Game &game, u32 result, Ptr<Object_08A61018_1> list)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08A61E3C_1, local_0, 0u);
-    const Ptr<Object_089613A8> sentinel = address_of(list->f18);
+    const Ptr<Object_089613A8> sentinel = address_of(list->sentinel_node);
     const u32 slot = list + 0x14u;
     Holder_make_empty(game, result);
     Ptr<Object_08A61018_node> node = pointer_cast<Object_08A61018_node>(sentinel->next);

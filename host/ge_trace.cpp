@@ -1,3 +1,4 @@
+#include "gt/memory_access.hpp"
 #include "ge_trace.hpp"
 
 #include "list_walk.hpp"
@@ -17,7 +18,7 @@ std::atomic<bool> g_requested{false};  // set by request_ge_trace() (the F8 key,
 
 void request_ge_trace() noexcept { g_requested.store(true, std::memory_order_release); }
 
-void trace_ge_list(const psprecomp::GuestMemory &memory, std::uint32_t list, std::uint64_t vblank) {
+void trace_ge_list(const gt::Memory &memory, std::uint32_t list, std::uint64_t vblank) {
     static const long long wanted = [] {
         const char *text = std::getenv("GT_GE_LOG");
         return text != nullptr ? std::strtoll(text, nullptr, 0) : -1ll;

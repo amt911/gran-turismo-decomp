@@ -48,7 +48,7 @@ inline void release_cell(Game &game, u32 data) {
 GT_FUNCTION(0x08A6F4D8u, split_string, Void, (Game &game, Ptr<u32> self, Ptr<Object_08A6BFFC> source, Ptr<Object_08A6F4D8_2> separator_slot)) {
     GT_FRAME(0x50u);
     hArray_new_object(game, self);
-    const Ptr<s8> separator = separator_slot->f0;
+    const Ptr<s8> separator = separator_slot->separator;
     const Ptr<s8> text = func_08A6BFFC(game, source);
     Ptr<s8> start = text;
     u32 found = find_substring(game, text, separator);

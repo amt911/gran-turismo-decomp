@@ -121,9 +121,9 @@ GT_FUNCTION(0x089786D0u, MUpdateContext_leaveEventLoop, Void, (Game &game, u32, 
     GT_LOCAL(u32, local_0, 0u);
     u32 value = 0xFFFFFFFFu;
     if (static_cast<s32>(n) > 0) {
-        const Ptr<Object_089786D0_held> held = holder->f0;
+        const Ptr<Object_089786D0_held> held = holder->held;
         if (held == 0u) (void)gt_core_null_object_check(game);
-        value = call_pointer(game, held->f0->f3C, {held}).v0;
+        value = call_pointer(game, held->method_table->f3C, {held}).v0;
     }
     (void)mUpdateContext_holder_from(game, &local_0, a);
     const Ptr<Object_089771F4> target = local_0;
@@ -165,8 +165,8 @@ GT_FUNCTION(0x0897876Cu, dispatch_matching_events, Void, (Game &game, Ptr<Object
 
 // mUpdateContext_getEventLoopLevel(this) -> the free room: +0x80 + (+0x7C - +0x74) * 8 - +0x78.
 GT_FUNCTION(0x089788A8u, mUpdateContext_getEventLoopLevel, Word, (Game &game, Ptr<Object_089788A8> self)) {
-    const u32 value = (self->f7C - self->f74) << 3;
-    return self->f80 + value - self->f78;
+    const u32 value = (self->end_word - self->f74) << 3;
+    return self->end_offset + value - self->begin_offset;
 }
 
 // queue_value(this, x): queues the value func_08973DA0 makes of x on +0x184 (a 12-byte node,
@@ -179,7 +179,7 @@ GT_FUNCTION(0x089788CCu, queue_value, Void, (Game &game, Ptr<Object_089788CC> se
     (void)func_08973DA0(game, &local_4, address_of(local_0));
     const u32 node = allocate_memory(game, 12u, 4u);
     if (node + 8u != 0u) (void)func_08973DB0(game, node + 8u, &local_4);
-    (void)ListNode_hook(game, pointer_cast<Object_089613A8>(Ptr<Object_089788CC_node>(node)), address_of(self->f184));
+    (void)ListNode_hook(game, pointer_cast<Object_089613A8>(Ptr<Object_089788CC_node>(node)), address_of(self->list_hook));
     gt_core_holder_destroy(game, &local_4);
 }
 
@@ -337,16 +337,16 @@ GT_FUNCTION(0x0897A244u, MUpdateContext_translate, Void, (Game &game, u32 out, u
     };
     if (type == 2) {
         GT_LOCAL(u32, holder, 0x20u);
-        mRootWindow_holder_from(game, address_of(holder), address_of(arguments->f0));
+        mRootWindow_holder_from(game, address_of(holder), address_of(arguments->root_window));
         const Ptr<Object_08968668> object = holder;
         if (object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_089B3448> table = resolve_translation_lookup_target(game, object);
-        const Ptr<Object_0897A244_first> named = arguments->f4.f0;
+        const Ptr<Object_0897A244_first> named = arguments->named.f0;
         const Ptr<Object_08968668> key = holder;
-        const Ptr<Object_0897A244_second> second = address_of(arguments->f4);
+        const Ptr<Object_0897A244_second> second = address_of(arguments->named);
         if (named == 0u) gt_core_null_object_check(game);
         GT_LOCAL(Object_0897A244_string_at_release, text, 0x1Cu);
-        call_pointer(game, named->f0->fC, {address_of(text), named});
+        call_pointer(game, named->method_table->fC, {address_of(text), named});
         const u32 found = call_with_joined_path(game, table, key, address_of(text));
         release(&text, frame.at(4u));
         if (found != 0u) {
@@ -364,17 +364,17 @@ GT_FUNCTION(0x0897A244u, MUpdateContext_translate, Void, (Game &game, u32 out, u
     } else if (type < 3) {
     } else {
         GT_LOCAL(u32, holder, 0x10u);
-        mWidget_holder_from(game, address_of(holder), address_of(arguments->f0));
+        mWidget_holder_from(game, address_of(holder), address_of(arguments->root_window));
         const Ptr<Object_08968668> object = holder;
         if (object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0897A244_table> table = resolve_translation_lookup_target(game, object);
         gt_core_holder_destroy(game, &holder);
-        const Ptr<Object_0897A244_first> first = arguments->f4.f0;
+        const Ptr<Object_0897A244_first> first = arguments->named.f0;
         const Ptr<Object_08B487AC> courses = address_of(table->f120);
         if (first == 0u) gt_core_null_object_check(game);
         GT_LOCAL(Object_0897A244_string_at_release, first_text, 0x20u);
         const u32 second_slot = arguments + 8u;
-        call_pointer(game, first->f0->fC, {address_of(first_text), first});
+        call_pointer(game, first->method_table->fC, {address_of(first_text), first});
         const Ptr<Object_0897A244_second_v2> second = arguments->f8;
         if (second == 0u) gt_core_null_object_check(game);
         GT_LOCAL(Object_0897A244_string_at_release, second_text, 0x24u);
@@ -407,10 +407,10 @@ GT_FUNCTION(0x0897A9C4u, MUpdateContext_loadGpbFromMC, Void, (Game &game, u32, u
         get_shared_manager_singleton(game, address_of(local_8));
         const Ptr<Object_0897A9C4_object> object = local_8;
         if (object == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_0897A9C4_slot_object> slot_object = slot->f0;
+        const Ptr<Object_0897A9C4_slot_object> slot_object = slot->slot_object;
         const u32 hook = object->f0->f108;
         if (slot_object == 0u) gt_core_null_object_check(game);
-        call_pointer(game, slot_object->f0->fC, {address_of(local_4), slot_object});
+        call_pointer(game, slot_object->method_table->fC, {address_of(local_4), slot_object});
         call_address(game, hook, {object, address_of(local_4)});
         const u32 value = local_4;
         const u32 record = value - 0x0Cu;
@@ -433,7 +433,7 @@ GT_FUNCTION(0x0897AEE4u, MUpdateContext_loadFile, Void, (Game &game, u32 self, u
     local_C = 0u;
     const Ptr<Object_0897AEE4_member> member = member_pointer->f0;
     if (member == 0u) gt_core_null_object_check(game);
-    call_pointer(game, member->f0->fC, {frame.at(0x10u), member});
+    call_pointer(game, member->method_table->fC, {frame.at(0x10u), member});
     GT_LOCAL(u32, local, 8u);
     get_shared_manager_singleton(game, address_of(local));
     const u32 handle = local;
@@ -513,7 +513,7 @@ GT_FUNCTION(0x0897BC08u, run_nested_event_loop, Void, (Game &game, Ptr<Object_08
     destroy_nodes_of_class_locked(game, self, state);
 
     const Ptr<u32> old_end = end_word->f0;
-    if (old_end != limit->f0) {
+    if (old_end != limit->limit) {
         const u32 bit = self->signal_waiter.node.f8.interrupt_state;
         const u32 at = self->signal_waiter.node.f8.count;
         const u32 next = bit + 1u;
@@ -525,7 +525,7 @@ GT_FUNCTION(0x0897BC08u, run_nested_event_loop, Void, (Game &game, Ptr<Object_08
         Ptr<Object_0897876C_end_word>(at)->f0[0u] |= (1u << (bit & 31u));
     } else {
         const u32 size = ((self->signal_waiter.node.f8.count - self->signal_waiter.node.f0) << 3) + self->signal_waiter.node.f8.interrupt_state - begin_bit->f0;
-        const u32 old_bit = end_bit->f0;
+        const u32 old_bit = end_bit->bit_index;
         const u32 capacity = size == 0u ? 0x3Fu : (size << 1) + 0x1Fu;
         const u32 bytes = (capacity >> 5) << 2;
         const Ptr<Object_0897BC08_begin_now> storage = allocate_memory(game, bytes, 4u);
@@ -576,7 +576,7 @@ GT_FUNCTION(0x0897BC08u, run_nested_event_loop, Void, (Game &game, Ptr<Object_08
         u32 to_bit = after;
         Ptr<u32> to = tail;
         const Ptr<u32> end_now = end_word->f0;
-        const s32 rest = static_cast<s32>(((end_now - old_end) << 3) + end_bit->f0 - old_bit);
+        const s32 rest = static_cast<s32>(((end_now - old_end) << 3) + end_bit->bit_index - old_bit);
         if (rest > 0) {
             Ptr<u32> in = old_end;
             u32 in_bit = old_bit;
@@ -602,18 +602,18 @@ GT_FUNCTION(0x0897BC08u, run_nested_event_loop, Void, (Game &game, Ptr<Object_08
             }
         }
         const Ptr<Object_0897BC08_begin_now> old_storage = begin_word->begin_word;
-        end_bit->f0 = to_bit;
+        end_bit->bit_index = to_bit;
         end_word->f0 = to;
         if (old_storage != 0u) {
             free_memory(game, old_storage);
         }
-        limit->f0 = storage + bytes;
+        limit->limit = storage + bytes;
         begin_word->begin_word = storage;
         begin_bit->f0 = 0u;
     }
 
     for (;;) {
-        const s32 bit_count = static_cast<s32>(end_bit->f0);
+        const s32 bit_count = static_cast<s32>(end_bit->bit_index);
         const Ptr<u32> word_pointer = end_word->f0;
         const s32 last = static_cast<s32>(static_cast<u32>(bit_count) - 1u);
         const s32 quotient_source = last < 0 ? static_cast<s32>(static_cast<u32>(bit_count) + 0x1Eu) : last;
@@ -634,17 +634,17 @@ GT_FUNCTION(0x0897BC08u, run_nested_event_loop, Void, (Game &game, Ptr<Object_08
         query_exit_game_flag(game);
     }
     const Ptr<u32> word_pointer = end_word->f0;
-    const u32 popped = end_bit->f0 - 1u;
-    end_bit->f0 = popped;
+    const u32 popped = end_bit->bit_index - 1u;
+    end_bit->bit_index = popped;
     if (popped == 0xFFFFFFFFu) {
-        end_bit->f0 = 0x1Fu;
+        end_bit->bit_index = 0x1Fu;
         end_word->f0 = word_pointer - 4u;
     }
     state = mKeyEvent_the_class(game);
     destroy_nodes_of_class_locked(game, self, state);
     const Ptr<u32> end_now = end_word->f0;
     const Ptr<Object_0897BC08_begin_now> begin_now = begin_word->begin_word;
-    if (begin_now != end_now || begin_bit->f0 != end_bit->f0) return;
+    if (begin_now != end_now || begin_bit->f0 != end_bit->bit_index) return;
     if (static_cast<s32>(count_ring_links(game, self)) <= 0) return;
     frame.close();
     reset_two_holder_lists(game, self);

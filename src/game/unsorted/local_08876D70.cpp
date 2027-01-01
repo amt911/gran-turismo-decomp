@@ -118,7 +118,7 @@ GT_FUNCTION(0x08B64DB0u, Ctype_do_toupper_range, Word, (Game &game, Ptr<Object_0
     if (first < last) {
         for (u32 at = first; at != last; ++at) {
             const u32 character = sext(*Ptr<u8>{at}, 8);
-            const u32 converted = call_pointer(game, facet->f0->f8, {facet, character}).v0;
+            const u32 converted = call_pointer(game, facet->method_table->f8, {facet, character}).v0;
             *Ptr<u8>{at} = static_cast<u8>(converted);
         }
     }
@@ -130,7 +130,7 @@ GT_FUNCTION(0x08B64E74u, Ctype_do_tolower_range, Word, (Game &game, Ptr<Object_0
     if (first < last) {
         for (u32 at = first; at != last; ++at) {
             const u32 character = sext(*Ptr<u8>{at}, 8);
-            const u32 converted = call_pointer(game, facet->f0->f10, {facet, character}).v0;
+            const u32 converted = call_pointer(game, facet->method_table->f10, {facet, character}).v0;
             *Ptr<u8>{at} = static_cast<u8>(converted);
         }
     }

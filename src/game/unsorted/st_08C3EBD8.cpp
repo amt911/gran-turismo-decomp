@@ -132,8 +132,8 @@ GT_FUNCTION(0x08C3EBD8u, insert_eight_byte_element, Word, (Game &game, Ptr<Objec
     if (slot != 0u) {
         const u32 high = value->weight;
         const u32 low = value->f0;
-        slot->f4 = high;
-        slot->f0 = low;
+        slot->high = high;
+        slot->low = low;
     }
     const Ptr<Object_08C3EB40_1> new_end = copy_eight_byte_elements(game, pointer_cast<Object_08BD319C>(position), pointer_cast<Object_08C3EB40_1>(vector->end),
         address_of(slot->f8));
@@ -154,7 +154,7 @@ GT_FUNCTION(0x08C40A80u, lower_bound_by_name, Word, (Game &game, Ptr<Object_08C4
     GT_LOCAL(u8, local_0, 0u);
     local_0 = flag;
     if (count > 0) {
-        const Ptr<u8> key = key_address->f0;
+        const Ptr<u8> key = key_address->key;
         do {
             const s32 half = count >> 1;
             const u32 middle = first + static_cast<u32>(half) * 4u;
@@ -179,7 +179,7 @@ GT_FUNCTION(0x08C42424u, find_string_equal_range, DoubleWord, (Game &game, Ptr<O
     GT_LOCAL(u8, local_10, 0x10u);
     local_10 = flag;
     if (count > 0) {
-        const Ptr<u8> key = key_address->f0;
+        const Ptr<u8> key = key_address->key;
         do {
             const s32 half = count >> 1;
             const u32 middle = first + static_cast<u32>(half) * 8u;
@@ -203,14 +203,14 @@ GT_FUNCTION(0x08C42424u, find_string_equal_range, DoubleWord, (Game &game, Ptr<O
 // record table pointer}.
 GT_FUNCTION(0x08C49038u, insertion_sort_indices_by_key, Void, (Game &game, Ptr<Object_08C49038> first, Ptr<Object_08C46E38_1> end, Ptr<Object_08C49038_2> order)) {
     GT_FRAME(0x40u);
-    const u32 column = order->f0;
-    const Ptr<Object_08C49038_table> table = order->f4;
+    const u32 column = order->column;
+    const Ptr<Object_08C49038_table> table = order->table;
     if (end == first || first + 2u == end) return;
     Ptr<Object_08C49038_cursor> cursor = address_of(first->cursor);
     do {
-        const s32 index = s16(cursor->f0[0u]);
+        const s32 index = s16(cursor->index[0u]);
         const s32 front = first->front_key[0u];
-        const u32 records = table->f0;
+        const u32 records = table->records;
         const float key = record_key_206(game, records, index, column);
         const float front_key = record_key_206(game, records, front, column);
         const u32 bytes = (cursor - first) & ~1u;
@@ -220,7 +220,7 @@ GT_FUNCTION(0x08C49038u, insertion_sort_indices_by_key, Void, (Game &game, Ptr<O
             gt_libc_memmove(game, next - bytes, pointer_cast<u8>(first), bytes);
             first->front_key[0u] = static_cast<u32>(index);
         } else {
-            const Ptr<u16> hole = address_of(cursor->f0[0u]);
+            const Ptr<u16> hole = address_of(cursor->index[0u]);
             ++cursor;
             put(game, frame.at(0u), column);
             put(game, frame.at(4u), table);
@@ -235,14 +235,14 @@ GT_FUNCTION(0x08C4929Cu, push_heap_index, Void, (Game &game, Ptr<s16> first, s32
     const s32 value = static_cast<s16>(value_word);
     s32 parent = signed_of(static_cast<u32>(hole) - 1u) / 2;
     const u32 column = order->f0;
-    const Ptr<Object_08C4929C_table> table = order->f4;
+    const Ptr<Object_08C4929C_table> table = order->table;
     if (!(top < hole)) {
         first[hole] = static_cast<u32>(value);
         return;
     }
     do {
         const s32 element = first[parent];
-        const u32 records = table->f0;
+        const u32 records = table->records;
         const float parent_key = record_key_206(game, records, element, column);
         const float value_key = record_key_206(game, records, value, column);
         const s32 grandparent = signed_of(static_cast<u32>(parent) - 1u) / 2;

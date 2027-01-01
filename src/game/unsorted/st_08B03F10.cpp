@@ -37,7 +37,7 @@ GT_FUNCTION(0x08B03F10u, solve_record_chain_constraints, Void, (Game &game, Ptr<
     const Ptr<Object_08B03F10_list> list = self->node_array.f40;
     const s32 first_index = s16_at(game, self + 0x98u);
     Ptr<Object_08B059D0_2> record = 0u;
-    if (first_index >= 0) record = list->f0 + static_cast<u32>(first_index) * 6u;
+    if (first_index >= 0) record = list->records + static_cast<u32>(first_index) * 6u;
     const u32 stale = local_0;
     local_10 = stale;
     local_C = 0u;
@@ -53,7 +53,7 @@ GT_FUNCTION(0x08B03F10u, solve_record_chain_constraints, Void, (Game &game, Ptr<
         }
         const s32 next_index = record->next_index;
         if (next_index < 0) break;
-        const Ptr<Object_08B020EC_base> table = list->f0;
+        const Ptr<Object_08B020EC_base> table = list->records;
         record = table + static_cast<u32>(next_index) * 6u;
     }
 }
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08B04A40u, visit_element_nodes, Void, (Game &game, Ptr<Object_08B0
     const s32 first = object->first_index;
     if (first < 0) return;
     const Ptr<Object_08B04A40_links> links = address_of(owner->links);
-    Ptr<Object_08B047D0_3> record = links->f0 + static_cast<u32>(first) * 8u;
+    Ptr<Object_08B047D0_3> record = links->records + static_cast<u32>(first) * 8u;
     const u32 garbage = local_10;
     local_30 = garbage;
     local_1C = 0u;
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08B04A40u, visit_element_nodes, Void, (Game &game, Ptr<Object_08B0
         }
         const s32 next_index = record->next_index;
         if (next_index < 0) break;
-        const Ptr<Object_08B047D0_3> table = links->f0;
+        const Ptr<Object_08B047D0_3> table = links->records;
         record = table + static_cast<u32>(next_index) * 8u;
     }
 }

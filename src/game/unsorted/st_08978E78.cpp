@@ -95,7 +95,7 @@ GT_FUNCTION(0x0897A8BCu, MUpdateContext_existGpbBinary, Void, (Game &game, u32 r
     if (value == 0u) gt_core_null_object_check(game);
 
     GT_LOCAL(Object_089A32C4_1, text, 4u);
-    const Ptr<Object_0897A8BC_table> table = value->f0;
+    const Ptr<Object_0897A8BC_table> table = value->method_table;
     low_word_before(game, table);
     call_address(game, table->fC, {address_of(text), value});
 

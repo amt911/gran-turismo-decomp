@@ -75,8 +75,8 @@ GT_FUNCTION(0x08B95E40u, initialise_shared_type_info, Word, (Game &game)) {
     constexpr u32 name = data_shared_type_name;
     GT_FRAME(0x10u);
     if (*guard == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
-        object->f8 = data_static_type_info_table;
-        object->f4 = name;
+        object->type_info_table = data_static_type_info_table;
+        object->name = name;
         object->f0 = 0u;
         cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
     }

@@ -56,14 +56,14 @@ GT_FUNCTION(0x08B16824u, update_value_by_kind_ten, Word, (Game &game, u32 self, 
         GT_FRAME(0x10u);
         handle = call_virtual(game, self, 0xA0u, {self}).v0;
         const u32 second = func_08B17A98(game, handle);
-        const u32 kind = record->f7C;
+        const u32 kind = record->kind;
         u32 answer;
         if (kind == 0xAu) {
             answer = call_virtual(game, self, 0xC0u, {self, second, second}).v0;
         } else {
             answer = call_virtual(game, self, 0xC4u, {self, second, second}).v0;
         }
-        record->fA8 = answer;
+        record->answer = answer;
     }
     return func_08B17AA8(game, handle);
 }
@@ -83,11 +83,11 @@ GT_FUNCTION(0x08B18534u, read_directory_entries, Void, (Game &game, Ptr<Object_0
     reset_fields_and_records(game, pointer_cast<Object_08B0CE58>(self));
     const s32 handle = platform::dopen(game, name);
     if (handle < 0) {
-        self->f0 = classify_status_code(game, handle);
+        self->status_code = classify_status_code(game, handle);
         return;
     }
     const u32 count = entries != 0u ? capacity : 0xFFFFFFFFu;
-    self->f10 = count;
+    self->count = count;
     self->f14 = 0u;
     if (count != 0u) {
         u32 index = 0u;
@@ -95,11 +95,11 @@ GT_FUNCTION(0x08B18534u, read_directory_entries, Void, (Game &game, Ptr<Object_0
             put(game, frame.at(0x2A8u), 0u);
             const s32 status = platform::dread(game, handle, record);
             if (status < 0) {
-                self->f0 = classify_status_code(game, status);
+                self->status_code = classify_status_code(game, status);
                 break;
             }
             if (status == 0) {
-                self->f10 = index;
+                self->count = index;
                 self->f14 = 0u;
                 break;
             }
@@ -121,8 +121,8 @@ GT_FUNCTION(0x08B18534u, read_directory_entries, Void, (Game &game, Ptr<Object_0
                 }
                 const u32 size = word(game, frame.at(0x158u));
                 entry->f8 = size;
-                entry->f4 = size;
-                libc_strncpy(game, address_of(entry->fC), entry_name, 0x33u);
+                entry->size = size;
+                libc_strncpy(game, address_of(entry->name), entry_name, 0x33u);
                 if (word(game, frame.at(0x2F0u)) != 0u && entry->f0 != 3u) {
                     put(game, builder + 4u, 0x100u);
                     put(game, builder, frame.at(0x4Cu));
@@ -130,13 +130,13 @@ GT_FUNCTION(0x08B18534u, read_directory_entries, Void, (Game &game, Ptr<Object_0
                     put8(game, frame.at(0x4Cu), 0u);
                     assign_bounded_string_and_terminate(game, builder, name);
                     append_string_to_buffer(game, builder, table_directory_entry_text);
-                    append_string_to_buffer(game, builder, address_of(entry->fC));
+                    append_string_to_buffer(game, builder, address_of(entry->name));
                     read_file_info(game, parsed, word(game, builder));
                     copy_words_r2091(game, result, parsed, 15u);
                     if (word(game, result) != 0u) {
                         entry->f8 = 0u;
                         entry->f0 = 0u;
-                        entry->f4 = 0u;
+                        entry->size = 0u;
                     } else {
                         const u32 attributes = word(game, result + 8u);
                         const u32 parsed_size = word(game, result + 0x10u);
@@ -145,7 +145,7 @@ GT_FUNCTION(0x08B18534u, read_directory_entries, Void, (Game &game, Ptr<Object_0
                         if ((attributes & 1u) != 0u) {
                             const u32 parsed_value = word(game, result + 0x18u);
                             entry->f0 = 2u;
-                            entry->f4 = parsed_value;
+                            entry->size = parsed_value;
                         }
                     }
                 }
@@ -170,7 +170,7 @@ GT_FUNCTION(0x08B19030u, find_entry_by_name_suffix, Word, (Game &game, Ptr<u8> s
         return 0u;
     }
     for (;;) {
-        const Ptr<u8> text = node->f8;
+        const Ptr<u8> text = node->name;
         const u32 length = gt_libc_strlen(game, text);
         if (length >= key) {
             if (length == key) {
@@ -179,7 +179,7 @@ GT_FUNCTION(0x08B19030u, find_entry_by_name_suffix, Word, (Game &game, Ptr<u8> s
                 if (gt_libc_strcmp(game, text + (length - key), self) == 0u) break;
             }
         }
-        node = node->f4;
+        node = node->next;
         if (node == 0u) {
             return 0u;
         }
@@ -205,8 +205,8 @@ GT_FUNCTION(0x08B3141Cu, handle_matching_event, Word, (Game &game, Ptr<Object_08
     case 2u: {
         if (self->f6 == 0u) {
             const Ptr<Object_08B2F44C_base> base = address_of(self->f10000);
-            const u32 high = base->f963C;
-            const u32 low = base->f9638;
+            const u32 high = base->high;
+            const u32 low = base->low;
             // v0 is the last value the checks loaded.
             Ptr<Object_08B2F44C_base> checked = base;
             bool matches = false;

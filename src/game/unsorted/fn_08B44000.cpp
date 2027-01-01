@@ -141,7 +141,7 @@ GT_FUNCTION(0x08B46800u, handle_adhoc_error_event, Word, (Game &game, Ptr<Object
         if (event != 0x80410B03u) return 0x80410B03u;
         call_pointer(game, self->f0->f14, {self, a1});
         const Ptr<Object_08B46800_again> table = self->f0;
-        call_pointer(game, table->f4C, {self, table});
+        call_pointer(game, table->callback, {self, table});
         const Ptr<Object_08B46800_again> again = self->f0;
         method = again->f18;
     }
@@ -172,12 +172,12 @@ GT_FUNCTION(0x08B46D9Cu, Class_08CDAAB8_open_ptp_connection, Word, (Game &game, 
         return 0xFFFFFFFFu;
     }
     const Ptr<Object_08B46D9C_object> object = call_pointer(game, self->method_table->fA0, {self, 0x2400u}).v0;
-    object->f0 = handle;
-    set_six_byte_key(game, address_of(object->f4), object_base);
-    copy_record_4(game, address_of(object->f1A), record);
+    object->handle = handle;
+    set_six_byte_key(game, address_of(object->key), object_base);
+    copy_record_4(game, address_of(object->record), record);
     put8(game, object + 0x30u, 1u);
     append_new_record(game, self, object);
-    return object->f0;
+    return object->handle;
 }
 
 // When the byte at self + 0x8C is set, sends `message` to `destination` with platform::net_adhoc_pdp_send: the socket is the word
@@ -367,10 +367,10 @@ GT_FUNCTION(0x08B47B54u, func_08B47B54, Word, (Game &game, u32 base, u32 offset)
 
 // Calls on with the smaller of the halfword count and a2.
 GT_FUNCTION(0x08B47B5Cu, copy_payload, Word, (Game &game, Ptr<Object_08B47B5C> self, Ptr<Object_0880D054_2> source, u32 wanted)) {
-    u32 count = self->f0;
+    u32 count = self->payload_size;
     const u32 smaller = wanted < count ? 1u : 0u;
     if (smaller != 0u) count = wanted;
-    return gt_libc_memcpy(game, source, address_of(self->f18), count);
+    return gt_libc_memcpy(game, source, address_of(self->payload_buffer), count);
 }
 
 GT_FUNCTION(0x08B47BB4u, func_08B47BB4, Word, (Game &game, Ptr<u16> message)) {
@@ -379,7 +379,7 @@ GT_FUNCTION(0x08B47BB4u, func_08B47BB4, Word, (Game &game, Ptr<u16> message)) {
 
 GT_FUNCTION(0x08B47BC0u, get_data_with_optional_size, Word, (Game &game, Ptr<u16> self, Ptr<Object_08B47BC0_1> out)) {
     GT_FRAME(0x10u);
-    if (out != 0u) out->f0 = func_08B47BB4(game, self);
+    if (out != 0u) out->size = func_08B47BB4(game, self);
     return self;
 }
 
@@ -415,22 +415,22 @@ GT_FUNCTION(0x08B47DCCu, func_08B47DCC, DoubleWord, (Game &game, Ptr<Object_08B4
 
 // Finds in the list at +0x30 the item whose first word is a1; 0 without one.
 GT_FUNCTION(0x08B47DD8u, find_item_by_key, Word, (Game &game, Ptr<Object_08B47DD8> self, u32 key)) {
-    Ptr<Object_08B47DD8_node> node = self->f30;
+    Ptr<Object_08B47DD8_node> node = self->head;
     Ptr<Object_08B47DD8_result> found = 0u;
     while (node != 0u) {
-        const Ptr<Object_08B47DD8_result> item = node->f0;
+        const Ptr<Object_08B47DD8_result> item = node->item;
         const u32 first = item->f0;
         if (first == key) {
             found = item;
             break;
         }
-        node = node->f8;
+        node = node->next;
     }
     return found;
 }
 
 GT_FUNCTION(0x08B47E20u, func_08B47E20, Word, (Game &game, Ptr<Object_08B47E20> self)) {
-    const Ptr<Object_08B47E20_vtable> vtable = self->f0;
+    const Ptr<Object_08B47E20_vtable> vtable = self->method_table;
     const u32 method = vtable->f7C;
     low_word_before(game, method);
     return call_pointer(game, method, {self}).v0;
@@ -443,8 +443,8 @@ GT_FUNCTION(0x08B47E34u, dispatch_to_handler, Word, (Game &game, Ptr<Object_08B4
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08B47E34_table> table = object->f0;
-        const Ptr<Object_08B47E34_owner> owner = self->f10;
-        const u32 method = table->f9C;
+        const Ptr<Object_08B47E34_owner> owner = self->owner;
+        const u32 method = table->method;
         const u32 key = owner->f14;
         const Ptr<Object_08B47E34_result> found = call_pointer(game, method, {object, key, owner}).v0;
         if (found == 0u) return found;
@@ -467,14 +467,14 @@ GT_FUNCTION(0x08B47FD8u, append_three_word_record, Word, (Game &game, Ptr<Object
     GT_FRAME(0x20u);
     const Ptr<Object_08C524C4_1> first = allocate_aligned_block_3(game, self->f28, 0xCu, 0x10u);
     if (first != 0u) {
-        first->f0 = word1;
-        first->f4 = word2;
-        first->f8 = word3;
+        first->word1 = word1;
+        first->word2 = word2;
+        first->word3 = word3;
     }
     const Ptr<Object_0886B5A4> second = allocate_aligned_block_3(game, self->f28, 0xCu, 0x10u);
     if (second != 0u) func_08C524C4(game, second, first);
     frame.close();
-    return append_node_to_doubly_linked_list(game, address_of(self->fC), second);
+    return append_node_to_doubly_linked_list(game, address_of(self->list_node), second);
 }
 
 } // namespace gt::game

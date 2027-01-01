@@ -30,7 +30,7 @@ u32 guard_static_init(Game &game, u32 registered, u32 phase, u32 priority) {
                 g_static_objects_low = next_low;
                 g_static_objects_high = next_high;
                 if (next_low == phase && next_high == 0u) {
-                    const u32 flag = static_cast<u32>(static_cast<s32>(static_cast<s8>(g_pool_state_is_ready->f0)));
+                    const u32 flag = static_cast<u32>(static_cast<s32>(static_cast<s8>(g_pool_state_is_ready->is_initialized)));
                     result = flag;
                     if (flag == 0u) {
                         const u32 accepted = static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_pool_state_is_ready)));

@@ -21,7 +21,7 @@ GT_FUNCTION(0x089A3FECu, MRootWindow_isClosed, Word, (Game &game, u32 self, Ptr<
     mRootWindow_holder_from(game, address_of(source), window_holder);
     const Ptr<Object_089A3FEC_object> object = source;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 flag = bit_field(object->f138, 9u, 1u);
+    const u32 flag = bit_field(object->flags, 9u, 1u);
     adhoc_new_integer_object(game, address_of(value), flag);
     if (self != address_of(value)) gt_core_holder_reset(game, self, value);
     gt_core_holder_destroy(game, &value);

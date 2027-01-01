@@ -157,7 +157,7 @@ GT_FUNCTION(0x08A8207Cu, find_entry_as_pair, Void, (Game &game, Ptr<u32> object,
             gt_core_holder_destroy(game, &created);
             Ptr<Object_08A8207C_target> target = word(game, *object + 0x14u);
             if (target != entry + 0x10u) {
-                gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(target), entry->f10);
+                gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(target), entry->key);
                 target = word(game, *object + 0x14u);
             }
             if (target + 4u != entry + 0x14u) {
@@ -222,16 +222,16 @@ GT_FUNCTION(0x08A882A0u, compute_float_remainder_3, Word, (Game &game, Ptr<Objec
 
     Ptr<Object_08A882A0_object> object = object_holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    Ptr<Object_08A882A0_table> table = object->f0;
-    u32 method = table->f54;
+    Ptr<Object_08A882A0_table> table = object->method_table;
+    u32 method = table->method;
     low_word_before(game, table);
     call_address(game, method, {object});
 
     object = object_holder->f0;
-    const float base = descriptor->f14;
+    const float base = descriptor->base_value;
     if (object == 0u) gt_core_null_object_check(game);
-    table = object->f0;
-    method = table->f54;
+    table = object->method_table;
+    method = table->method;
     low_word_before(game, method);
     const float asked = call_pointer(game, method, {object}).f0;
     const float combined = compute_float_remainder_checked(game, base, asked);
@@ -249,8 +249,8 @@ GT_FUNCTION(0x08A886C8u, compare_float_virtual_less_equal, Word, (Game &game, Pt
     const Ptr<Object_08A886C8_object> object = object_holder->f0;
     const float limit = self->f14;
     if (object == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_08A886C8_table> table = object->f0;
-    const u32 method = table->f54;
+    const Ptr<Object_08A886C8_table> table = object->method_table;
+    const u32 method = table->method;
     low_word_before(game, method);
     const float asked = call_pointer(game, method, {object}).f0;
 

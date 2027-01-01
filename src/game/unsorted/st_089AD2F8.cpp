@@ -124,10 +124,10 @@ GT_FUNCTION(0x089C0450u, mMovieFace_audio_track, Void, (Game &game, u32 out, u32
         mMovieFace_holder_from(game, address_of(local_8), source);
         const Ptr<Object_089C0450_object> object = local_8;
         if (object == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_089C0450_node> node = source_holder->f0;
+        const Ptr<Object_089C0450_node> node = source_holder->track_node;
         if (node == 0u) gt_core_null_object_check(game);
         const Ptr<Object_089C0450_vtable> vtable = node->f0;
-        const u32 value = call_pointer(game, vtable->f3C, {node}).v0;
+        const u32 value = call_pointer(game, vtable->track_method, {node}).v0;
         object->f248 = value;
         gt_core_holder_destroy(game, &local_8);
         return;

@@ -142,11 +142,11 @@ GT_FUNCTION(0x08BDB52Cu, insert_int64_in_order, Void, (Game &game, u32 hole, Ptr
         const u32 previous_low = word(game, hole - 8u);
         const bool before = signed_of(high) < signed_of(previous_high) || (high == previous_high && low < previous_low);
         if (!before) break;
-        Ptr<Object_08BDB52C>(hole)->f0 = previous_low;
+        Ptr<Object_08BDB52C>(hole)->low = previous_low;
         Ptr<Object_08BDB52C>(hole)->f4 = previous_high;
         hole -= 8u;
     }
-    Ptr<Object_08BDB52C>(hole)->f0 = low;
+    Ptr<Object_08BDB52C>(hole)->low = low;
     Ptr<Object_08BDB52C>(hole)->f4 = high;
 }
 
@@ -158,7 +158,7 @@ GT_FUNCTION(0x08BDB8A0u, insertion_sort_int64, Void, (Game &game, Ptr<Object_08B
         const u32 high = current->f4;
         const u32 first_high = word(game, first + 4u);
         const u32 span = (current - first) & ~7u;
-        const u32 low = current->f0;
+        const u32 low = current->low;
         if (signed_of(high) < signed_of(first_high) || (first_high == high && low < word(game, first))) {
             gt_libc_memmove(game, current + 8u - span, address_of(first->f0[0u].f0), span);
             put(game, first, low);
@@ -177,13 +177,13 @@ GT_FUNCTION(0x08BDBA80u, partial_sort_int64, Void, (Game &game, Ptr<Object_08BDB
         if (middle < last) {
             const s32 count = signed_of(middle - first) >> 3;
             for (Ptr<Object_08BDB740_1> current = middle; current < last; ++current) {
-                const u32 high = current->f4;
+                const u32 high = current->high;
                 const u32 top_high = first->high;
-                const u32 low = current->f0;
+                const u32 low = current->low;
                 const u32 top_low = first->low;
                 if (signed_of(high) < signed_of(top_high) || (high == top_high && low < top_low)) {
-                    current->f0 = top_low;
-                    current->f4 = top_high;
+                    current->low = top_low;
+                    current->high = top_high;
                     adjust_heap_int64(game, pointer_cast<Object_08BDB598>(first), 0u, static_cast<u32>(count), 0u, low, high);
                 }
             }
@@ -197,8 +197,8 @@ GT_FUNCTION(0x08BDBFE0u, copy_shared_pointer_range, Void, (Game &game, Ptr<Objec
     for (; source != last; ++source, ++destination) {
         if (destination == 0u) continue;
         destination->f0 = source->f0;
-        const u32 block = source->f4;
-        destination->f4 = block;
+        const u32 block = source->block;
+        destination->block = block;
         retain_block(game, block);
     }
 }
@@ -210,7 +210,7 @@ GT_FUNCTION(0x08BDC228u, fill_shared_pointers, Void, (Game &game, Ptr<Object_08B
         const u32 value = source->f0;
         const u32 old_block = current->f4;
         current->f0 = value;
-        const u32 block = source->f4;
+        const u32 block = source->block;
         if (block != old_block) {
             retain_block(game, block);
             release_block(game, current->f4);
@@ -234,8 +234,8 @@ GT_FUNCTION(0x08BDEDECu, assign_28byte_record_range, Void, (Game &game, Ptr<Obje
     GT_FRAME(0x20u);
     for (Ptr<Object_08BDE44C> record = first; record != last; ++record) {
         record->f0 = source->f0;
-        assign_pair_vector(game, address_of(record->f4), source + 4u);
-        assign_pair_vector_2(game, address_of(record->f10), source + 0x10u);
+        assign_pair_vector(game, address_of(record->first_pair_vector), source + 4u);
+        assign_pair_vector_2(game, address_of(record->second_pair_vector), source + 0x10u);
     }
 }
 
@@ -253,7 +253,7 @@ GT_FUNCTION(0x08BDF054u, copy_records_for_reallocation, Word, (Game &game, Ptr<O
 GT_FUNCTION(0x08BDFB18u, assign_16byte_record_range, Void, (Game &game, Ptr<Object_08BDD878_1> first, Ptr<Object_08BDD878_1> last, Ptr<Object_08BDFB18_2> source)) {
     GT_FRAME(0x20u);
     for (Ptr<Object_08BDD878_1> record = first; record != last; ++record) {
-        const u32 key = source->f0;
+        const u32 key = source->key;
         record->key = key;
         assign_28byte_record_vector(game, address_of(record->record_vector), address_of(source->f4));
     }

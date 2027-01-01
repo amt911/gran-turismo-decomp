@@ -54,7 +54,7 @@ GT_FUNCTION(0x08AEEFD4u, check_or_wait_request, Word, (Game &game, u32 target, u
                 const s32 position = signed_of(base + index);
                 const Ptr<Object_08AEEFD4_slot> slot = table + static_cast<u32>(remainder(position, divisor)) * 32u;
                 index += 1u;
-                if (slot->f0 == target) {
+                if (slot->target == target) {
                     found = 1u;
                     break;
                 }
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08AF1378u, update_matrix_once, Void, (Game &game, Ptr<Object_08AF1
     const u32 flag = u8_at(game, self + 0x310u);
     if (flag != 0u) return;
     put8(game, self + 0x310u, 1u);
-    const Ptr<Object_0886CBE8_1> block = address_of(self->f2C0);
+    const Ptr<Object_0886CBE8_1> block = address_of(self->block);
     const u32 object = self->f2B0;
     if (object != 0u) {
         call_virtual(game, object, 0xCu, {frame.at(0u), object, 0u, 1u});
@@ -104,10 +104,10 @@ GT_FUNCTION(0x08AF1378u, update_matrix_once, Void, (Game &game, Ptr<Object_08AF1
     } else {
         render::get_matrix(game, 6u, block, 0u, 1u);
     }
-    self->f2C0.position.x = -block->m20;
-    self->f2C0.position.y = -block->m21;
+    self->block.position.x = -block->m20;
+    self->block.position.y = -block->m21;
     put(game, self + 0x30Cu, 0u);
-    self->f2C0.position.z = -block->m22;
+    self->block.position.z = -block->m22;
 }
 
 // Switches the graphics state around a draw: fills a 0x40-byte frame block, scales its +0x38 float by this[0x20], hands it
@@ -158,7 +158,7 @@ GT_FUNCTION(0x08AF2B70u, set_target_and_clear_elements, Void, (Game &game, Ptr<O
     const Ptr<Object_08AF1068_1> value = target;
     {
         GT_FRAME(0x10u);
-        self->f0 = value;
+        self->target = value;
         const Ptr<Object_08AF2B70_record> record = func_08AF296C(game, value);
         const u32 first = record->f0;
         const u32 second = record->f4;

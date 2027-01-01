@@ -56,7 +56,7 @@ GT_FUNCTION(0x088D351Cu, sweep_against_track_edges, Void, (Game &game, Ptr<Objec
     copy_vector(game, address_of(sum), from);
     put(game, query + 4u, 0xFFFFFFFFu);
     put(game, query, 0u);
-    add_vector3(game, &sum, &sum, address_of(to->f0));
+    add_vector3(game, &sum, &sum, address_of(to->x));
     copy_vector(game, address_of(middle), address_of(sum));
     scale_vector3(game, &middle.x, 0.5f);
     middle.y = middle.y + 2.0f;
@@ -76,18 +76,18 @@ GT_FUNCTION(0x088D351Cu, sweep_against_track_edges, Void, (Game &game, Ptr<Objec
         const s32 index = *cursor;
         ++cursor;
         const u32 vertex = vertices + (static_cast<u32>(index) << 4);
-        const s32 link = vertices->f0[index].fC;
+        const s32 link = vertices->vertex_entries[index].fC;
         u32 next = vertex + 0x10u;
         if (link < 0) next += static_cast<u32>(link) << 4;
 
-        sweep[0] = to->f0 - from->f0;
+        sweep[0] = to->x - from->f0;
         sweep[1] = to->f8 - from->f8;
-        put_float(game, edge, float_at(game, next) - vertices->f0[index].f0);
-        put_float(game, edge + 4u, float_at(game, next + 8u) - vertices->f0[index].f8);
+        put_float(game, edge, float_at(game, next) - vertices->vertex_entries[index].f0);
+        put_float(game, edge + 4u, float_at(game, next + 8u) - vertices->vertex_entries[index].f8);
         const float denominator = cross_vector2(game, pointer_cast<Object_088AB868_2>(&sweep[0]), edge);
         if (denominator == 0.0f) continue;
-        put_float(game, relative, vertices->f0[index].f0 - from->f0);
-        put_float(game, relative + 4u, vertices->f0[index].f8 - from->f8);
+        put_float(game, relative, vertices->vertex_entries[index].f0 - from->f0);
+        put_float(game, relative + 4u, vertices->vertex_entries[index].f8 - from->f8);
         const float along_sweep = cross_vector2(game, relative, pointer_cast<Object_088AB868_2>(&sweep[0]));
         const float along_edge = cross_vector2(game, relative, edge);
         const float fraction = along_edge / denominator;
@@ -127,8 +127,8 @@ GT_FUNCTION(0x088D351Cu, sweep_against_track_edges, Void, (Game &game, Ptr<Objec
         put_float(game, normal, x);
         result->f18 = -x;
         const Ptr<Object_088D351C_direction> direction = word(game, direction_slot);
-        direction->f8 = -z;
-        direction->f4 = -y;
+        direction->z = -z;
+        direction->y = -y;
         put_float(game, normal + 4u, y);
         put_float(game, normal + 8u, z);
         break;

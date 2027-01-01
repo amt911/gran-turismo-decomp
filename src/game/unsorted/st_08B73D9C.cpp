@@ -35,7 +35,7 @@ GT_FUNCTION(0x08B75F68u, get_augmentation_encoding, Word, (Game &game, Ptr<Objec
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(Object_08B75D48_1, local_8, 8u);
-    const Ptr<u8> header = address_of(text->f9);
+    const Ptr<u8> header = address_of(text->header);
     if (*header != 0x7Au) {
         return 0u;
     }
@@ -73,11 +73,11 @@ GT_FUNCTION(0x08B76940u, unlink_record_by_key, Word, (Game &game, Ptr<u32> key))
     const u32 token = platform::cpu_suspend_intr(game);
     u32 slot = &g_record_list_head;
     u32 node = Ptr<Object_08B76940_slot>(slot)->f0;
-    lock_word->f0 = token;
+    lock_word->token = token;
     while (node != 0u) {
         if (Ptr<Object_08B76940_next>(node)->fC == key) {
             const Ptr<Object_08B76940_next> next = Ptr<Object_08B76940_next>(node)->f14.f0;
-            const u32 held = lock_word->f0;
+            const u32 held = lock_word->token;
             Ptr<Object_08B76940_slot>(slot)->f0 = next;
             platform::cpu_resume_intr(game, held);
             return node;
@@ -92,12 +92,12 @@ GT_FUNCTION(0x08B76940u, unlink_record_by_key, Word, (Game &game, Ptr<u32> key))
             if (*Ptr<Object_08B76940_next_v2>(node)->fC == key) {
                 Ptr<Object_08B76940_slot_v2>(slot)->f0 = Ptr<Object_08B76940_next_v2>(node)->f14.f0;
                 gt_libc_free(game, Ptr<Object_08B76940_next_v2>(node)->fC);
-                platform::cpu_resume_intr(game, lock_word->f0);
+                platform::cpu_resume_intr(game, lock_word->token);
                 return node;
             }
         } else if (Ptr<Object_08B76940_next_v2>(node)->fC == key) {
             const Ptr<Object_08B76940_next_v2> next = Ptr<Object_08B76940_next_v2>(node)->f14.f0;
-            const u32 held = lock_word->f0;
+            const u32 held = lock_word->token;
             Ptr<Object_08B76940_slot_v2>(slot)->f0 = next;
             platform::cpu_resume_intr(game, held);
             return node;
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08B76940u, unlink_record_by_key, Word, (Game &game, Ptr<u32> key))
     const Ptr<Object_08B76940_next_v2> replacement = static_cast<u32>(func_08B77B04(game));
     Ptr<Object_08B76940_slot_v2>(slot)->f0 = replacement;
     gt_libc_free(game, Ptr<Object_08B76940_next_v2>(node)->fC);
-    platform::cpu_resume_intr(game, lock_word->f0);
+    platform::cpu_resume_intr(game, lock_word->token);
     return node;
 }
 

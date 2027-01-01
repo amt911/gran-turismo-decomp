@@ -207,9 +207,9 @@ GT_FUNCTION(0x089C7418u, MManager_loadGpbFromMC, Void, (Game &game, u32, u32 rec
     mManager_holder_from(game, &target_holder, receiver);
     const Ptr<Object_089C7418_target> target = target_holder;
     if (target == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_089C7418_table> table = target->f0;
-    const u32 source = value_ref->f0;
-    const u32 setter = table->f108;
+    const Ptr<Object_089C7418_table> table = target->table;
+    const u32 source = value_ref->source;
+    const u32 setter = table->setter;
     if (source == 0u) gt_core_null_object_check(game);
     call_virtual(game, source, 0xCu, {address_of(text_slot), source});
     call_address(game, setter, {target, address_of(text_slot)});
@@ -228,7 +228,7 @@ GT_FUNCTION(0x089C7508u, MManager_existGpbBinary, Void, (Game &game, u32 out, u3
     mManager_holder_from(game, &target_holder, receiver);
     const Ptr<Object_089C677C> target = target_holder;
     if (target == 0u) gt_core_null_object_check(game);
-    const u32 source = value_ref->f0;
+    const u32 source = value_ref->source;
     if (source == 0u) gt_core_null_object_check(game);
     call_virtual(game, source, 0xCu, {address_of(text_slot), source});
     const u32 number = has_key_in_entries(game, target, &text_slot);

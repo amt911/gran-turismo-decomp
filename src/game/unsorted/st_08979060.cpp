@@ -260,7 +260,7 @@ GT_FUNCTION(0x08981718u, mToolTipFace_scale_y, Word, (Game &game, u32 out, u32 s
     if (self == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08981718_object> object = entries->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 get_float = object->f0->f54;
+    const u32 get_float = object->method_table->f54;
     low_word_before(game, get_float);
     const float value = call_pointer(game, get_float, {object}).f0;
     const Ptr<Object_08981718_fields> fields = address_of(self->fF0);

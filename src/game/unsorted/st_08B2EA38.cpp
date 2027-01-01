@@ -53,7 +53,7 @@ GT_FUNCTION(0x08B2FAD0u, store_received_entry_table, Void, (Game &game, Ptr<Obje
         const u32 previous = self->member_slots[14u].f88;
         gt_libc_page_heap_heap_lock(game, lock);
         gt_libc_memset(game, self + 0x928u, 0u, 0x980u);
-        Ptr<Object_08B2FAD0_record> record = address_of(table->f4);
+        Ptr<Object_08B2FAD0_record> record = address_of(table->records);
         u32 slot = self;
         for (s32 i = 0; i < count; ++i) {
             const u32 first = record->f0;
@@ -112,11 +112,11 @@ GT_FUNCTION(0x08B31150u, clear_shared_objects_by_key, Void, (Game &game, Ptr<Obj
     s32 index = 0;
     do {
         const Ptr<Object_08B31150_entry> entry = func_08B2F948(game, self, static_cast<u32>(index));
-        const u32 link = entry->f4;
+        const u32 link = entry->link;
         ++index;
         if (link != 0u && entry->f8 == local_0) {
             const u32 key_high = word(game, frame.at(4u));
-            if (entry->fC == key_high) {
+            if (entry->key_high == key_high) {
                 update_shared_object(game, self, entry->f0, 0u, 0u);
                 count = signed_of(self->entry_count);
             }

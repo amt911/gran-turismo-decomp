@@ -100,7 +100,7 @@ GT_FUNCTION(0x08BCF61Cu, update_pending_data_and_nodes, Word, (Game &game, Ptr<O
     u32 returned = func_08906378(game, address_of(self->f34));
 
     const Ptr<Object_08BCF61C_head> head = address_of(self->head);
-    for (Ptr<Object_08BCF61C_node> node = head->f0; node != head; node = node->f0) {
+    for (Ptr<Object_08BCF61C_node> node = head->f0; node != head; node = node->next) {
         const u32 done = node->fC;
         returned = done;
         if (done != 0u) continue;
@@ -120,18 +120,18 @@ GT_FUNCTION(0x08BCF86Cu, Class_08CC53F8_destroy, Word, (Game &game, Ptr<Object_0
 // Fires the callback of the object at a0 while holding a reference, and returns the word it left at +0x1C.
 GT_FUNCTION(0x08BD3DE4u, invoke_stored_method_3, Word, (Game &game, Ptr<Object_08BD3DE4> self)) {
     GT_FRAME(0x10u);
-    const u32 block = self->f2C;
+    const u32 block = self->block;
     retain_block(game, block);
-    const u32 selector = self->f34;
+    const u32 selector = self->selector;
     self->fE = 0u;
     self->f1C = 0u;
-    const u32 base = self->f28;
+    const u32 base = self->base;
     const Ptr<Object_08BD3DE4_target> target = base + static_cast<u32>(signed_of(selector) >> 1);
     u32 function;
     if ((selector & 1u) != 0u) {
-        function = word(game, target->f0 + self->f30);
+        function = word(game, target->method_table + self->method_offset);
     } else {
-        function = self->f30;
+        function = self->method_offset;
     }
     call_pointer(game, function, {target, selector, base});
     const u32 result = self->f1C;
@@ -180,8 +180,8 @@ GT_FUNCTION(0x08BD5C88u, apply_to_table_entries, Void, (Game &game, u32 value, P
 GT_FUNCTION(0x08BD5F20u, call_or_queue_callback, Void, (Game &game, Ptr<Object_08BBCFA0> slot, u32 key, Ptr<Object_08BD5F20_2> callback, Ptr<Object_088AFBA4> receiver)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08BBD3B4> head = slot->f0;
-    const u32 function_field = callback->f0;
-    const u32 selector = callback->f4;
+    const u32 function_field = callback->function_field;
+    const u32 selector = callback->selector;
     if (head != 0u) {
         RecursiveLock_acquire(game, address_of(head->lock));
         const Ptr<Object_08BBEA18> node = find_node_by_string_key(game, slot->f0, key);
@@ -192,8 +192,8 @@ GT_FUNCTION(0x08BD5F20u, call_or_queue_callback, Void, (Game &game, Ptr<Object_0
                 const Ptr<Object_08BBD1B8> list = address_of(node->list);
                 entry->f0 = methods_08CC55F8;
                 entry->f8 = receiver;
-                entry->f10 = selector;
-                entry->fC = function_field;
+                entry->selector = selector;
+                entry->function_field = function_field;
                 entry->f4 = 0u;
                 const Ptr<Object_08BD6054> tail = pointer_cast<Object_08BD6054>(list->tail);
                 list->tail = pointer_cast<Object_08BBD5F8>(entry);
@@ -207,7 +207,7 @@ GT_FUNCTION(0x08BD5F20u, call_or_queue_callback, Void, (Game &game, Ptr<Object_0
             } else {
                 const Ptr<Object_08BD5F20_target> target = receiver + static_cast<u32>(signed_of(selector) >> 1);
                 u32 function = function_field;
-                if ((selector & 1u) != 0u) function = word(game, target->f0 + function_field);
+                if ((selector & 1u) != 0u) function = word(game, target->method_table + function_field);
                 call_pointer(game, function, {target});
             }
         }

@@ -146,7 +146,7 @@ GT_FUNCTION(0x08B2B188u, forward_to_accepting_object, Word, (Game &game, Ptr<Obj
     if (object == 0u) return result;
     const Ptr<Object_08B2B188_table> table = Ptr<Object_08B2B188_object>(object)->f0;
     low_word_before(game, table);
-    return call_address(game, table->f18, {object, self}).v0;
+    return call_address(game, table->callback, {object, self}).v0;
 }
 
 } // namespace gt::game

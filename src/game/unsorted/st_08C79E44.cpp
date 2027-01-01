@@ -26,7 +26,7 @@ GT_FUNCTION(0x08C79E44u, func_08C79E44, Word, (Game &game, Ptr<Object_08C79E44> 
     const u32 first_offset = word(game, first_table - 0xCu);
     object->f0 = first_table;
     put(game, object + first_offset, first_base);
-    Filebuf_destroy(game, address_of(object->f4));
+    Filebuf_destroy(game, address_of(object->file_buffer));
 
     const u32 table = source->f4;
     const u32 base = source->f8;

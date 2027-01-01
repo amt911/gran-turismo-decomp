@@ -133,10 +133,10 @@ GT_FUNCTION(0x08A746A8u, Class_08CD3A18_get_held_value, Void, (Game &game, Ptr<O
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08A746A8_object> object = self->held_value;
-    if (object != 0u && call_pointer(game, object->f0->f28, {object}).v0 != 0u) {
+    if (object != 0u && call_pointer(game, object->method_table->f28, {object}).v0 != 0u) {
         const Ptr<Object_08A746A8_object> source = self->held_value;
         if (source == 0u) (void)gt_core_null_object_check(game);
-        call_pointer(game, source->f0->f60, {address_of(local_0), source});
+        call_pointer(game, source->method_table->f60, {address_of(local_0), source});
         if (out != address_of(local_0)) (void)gt_core_holder_reset(game, out, local_0);
         gt_core_holder_destroy(game, &local_0);
     } else if (self + 0x14u != out) {
@@ -430,14 +430,14 @@ GT_FUNCTION(0x08A7593Cu, create_and_add_object_2, Word, (Game &game, u32 self, u
 
 // get_item_count_minus_one(vector) -> the item count (4-byte items) minus one, at least 1.
 GT_FUNCTION(0x08A759BCu, get_item_count_minus_one, Word, (Game &game, Ptr<Object_08A759BC> self)) {
-    const auto count = static_cast<s32>(self->f4 - self->f0) >> 2;
+    const auto count = static_cast<s32>(self->end - self->f0) >> 2;
     return count < 2 ? 1u : static_cast<u32>(count - 1);
 }
 
 // copy_symbol_at_index(holder *out, holder **array, i) -> out, after Symbol_copy(out, &(*array)[i]).
 GT_FUNCTION(0x08A759E0u, copy_symbol_at_index, Void, (Game &game, Ptr<u32> out, Ptr<Object_08A759E0_1> object, u32 index)) {
     GT_FRAME(0x10u);
-    (void)Symbol_copy(game, out, object->f0 + (index << 2));
+    (void)Symbol_copy(game, out, object->symbols + (index << 2));
 }
 
 // copy_last_symbol(this, other) -> this, after copying the counted pointer at other's +0x4 minus 4
@@ -500,7 +500,7 @@ GT_FUNCTION(0x08A75BDCu, make_single_element_vector, Void, (Game &game, Ptr<Obje
 GT_FUNCTION(0x08A75C80u, construct_from_range, Word, (Game &game, Ptr<Object_08A75C80> object, Ptr<Object_08A75C80_1> range)) {
     GT_FRAME(0x20u);
     // The asm loads both range words before the first store (object+4 may alias range).
-    u32 size = range->f4 - range->f0;
+    u32 size = range->f4 - range->begin;
     size &= ~3u;
     object->f4 = 0u;
     object->f0 = 0u;
@@ -511,7 +511,7 @@ GT_FUNCTION(0x08A75C80u, construct_from_range, Word, (Game &game, Ptr<Object_08A
     object->f4 = begin;
     // Both range words are reloaded before the store of object+8 (the call's delay slot), which may alias them.
     const u32 last = range->f4;
-    const u32 first = range->f0;
+    const u32 first = range->begin;
     object->f8 = end;
     const u32 result = copy_construct_symbol_range(game, first, last, begin);
     object->f4 = result;
@@ -524,13 +524,13 @@ GT_FUNCTION(0x08A75D04u, copy_construct_symbol_vector, Word, (Game &game, Ptr<u3
     dst[1u] = 0u;
     *dst = 0u;
     dst[2u] = 0u;
-    const u32 bytes = (src->f4 - src->f0) & ~3u;
+    const u32 bytes = (src->end - src->begin) & ~3u;
     GT_FRAME(0x20u);
     const Ptr<Object_08838DA8_1> data = allocate_memory(game, bytes, 4u);
     *dst = data;
     dst[1u] = data;
     dst[2u] = data + bytes;
-    const Ptr<Object_08838DA8_1> result = copy_construct_symbol_range(game, src->f0, src->f4, data);
+    const Ptr<Object_08838DA8_1> result = copy_construct_symbol_range(game, src->begin, src->end, data);
     dst[1u] = result;
     return result;
 }
@@ -541,8 +541,8 @@ GT_FUNCTION(0x08A75D04u, copy_construct_symbol_vector, Word, (Game &game, Ptr<u3
 // 0x08A6A23C per element; every path but the two small ones ends in 0x08A75DB8 on a0. A negative count returns 1.
 GT_FUNCTION(0x08A760B4u, assign_name_path, Void, (Game &game, Ptr<Object_089E8408_current> self, Ptr<Object_08A760B4_1> source)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_08A6A23C_1> first = source->f0;
-    s32 count = static_cast<s32>(static_cast<s32>(source->f4 - first) >> 2);
+    const Ptr<Object_08A6A23C_1> first = source->begin;
+    s32 count = static_cast<s32>(static_cast<s32>(source->end - first) >> 2);
 
     if (count == 0) {
         GT_LOCAL(u32, temporary, 0xCu);
@@ -571,7 +571,7 @@ GT_FUNCTION(0x08A760B4u, assign_name_path, Void, (Game &game, Ptr<Object_089E840
             erase_symbol_range(game, pointer_cast<Object_08C24FDC>(self), begin + 4u, end);
         }
         Symbol_release(game, &temporary);
-        assign_reference_2(game, self->f0[0u], source->f0);
+        assign_reference_2(game, self->f0[0u], source->begin);
         return;
     }
     if (count < 2) {
@@ -592,7 +592,7 @@ GT_FUNCTION(0x08A760B4u, assign_name_path, Void, (Game &game, Ptr<Object_089E840
         count -= 1;
         Symbol_release(game, &temporary);
         for (u32 element = 0; element != static_cast<u32>(count); ++element) {
-            assign_reference_2(game, self->f0[0u] + element * 4u, source->f0 + (element + 1u) * 4u);
+            assign_reference_2(game, self->f0[0u] + element * 4u, source->begin + (element + 1u) * 4u);
         }
     } else {
         GT_LOCAL(u32, temporary, 0u);
@@ -608,7 +608,7 @@ GT_FUNCTION(0x08A760B4u, assign_name_path, Void, (Game &game, Ptr<Object_089E840
         }
         Symbol_release(game, &temporary);
         for (u32 element = 0; element < static_cast<u32>(count); ++element) {
-            assign_reference_2(game, self->f0[0u] + element * 4u, source->f0 + element * 4u);
+            assign_reference_2(game, self->f0[0u] + element * 4u, source->begin + element * 4u);
         }
     }
     join_leading_names_into_last(game, self);
@@ -737,7 +737,7 @@ GT_FUNCTION(0x08A76ACCu, SlotObject_construct, Void, (Game &game, Ptr<Object_08A
         GT_FRAME(0x10u);
         (void)Class_08CD2318_construct(game, pointer_cast<Object_08A5B828>(self));
     }
-    self->f0 = kListVtable2;
+    self->method_table = kListVtable2;
     self->f10 = 0u;
     self->fC = 0u;
 }
@@ -749,7 +749,7 @@ GT_FUNCTION(0x08A76B04u, hObject_construct, Void, (Game &game, Ptr<Object_08A76B
         Class_08CD2318_construct(game, pointer_cast<Object_08A5B828>(self));
     }
     const u32 vtable = methods_of_hObject;
-    self->f0 = vtable;
+    self->method_table = vtable;
     self->f10 = 0u;
     self->fC = 0u;
 }
@@ -933,7 +933,7 @@ GT_FUNCTION(0x08A76E3Cu, hObject_forward_to_class_method, Word, (Game &game, Ptr
     u32 cls;
     {
         GT_FRAME(0x10u);
-        cls = call_pointer(game, object->f0->f24, {object}).v0;
+        cls = call_pointer(game, object->class_object->f24, {object}).v0;
     }
     return call_address(game, Ptr<Object_08A76E3C_cls>(cls)->f0->f10C, {cls, a, b}).v0;
 }
@@ -945,8 +945,8 @@ GT_FUNCTION(0x08A76E88u, func_08A76E88, Word, (Game &game, Ptr<Object_08A76E88> 
 
 // func_08C5A5B4 with other constants:
 GT_FUNCTION(0x08A76EF0u, hObject_call_virtual_and_return_self, Word, (Game &game, u32 self, Ptr<Object_08A76EF0_1> object)) {
-    const Ptr<Object_08A76EF0_table> table = object->f0;
-    const u32 target = table->fC;
+    const Ptr<Object_08A76EF0_table> table = object->method_table;
+    const u32 target = table->target;
     GT_FRAME(0x10u);
     low_word_before(game, table);
     const GuestResult result = call_address(game, target, {self});
@@ -978,8 +978,8 @@ GT_FUNCTION(0x08A76FF0u, hObject_copy_of_value, Word, (Game &game, u32 self, u32
 GT_FUNCTION(0x08A77020u, hObject_create_iterator, Word, (Game &game, u32 out, Ptr<Object_08A77020_1> object)) {
     constexpr u32 kNullValue = &g_empty_holder;
     GT_FRAME(0x20u);
-    const Ptr<Object_08A77020_vtable> vtable = object->f0;
-    if (call_pointer(game, vtable->f78, {object, object}).v0 != 0u) {
+    const Ptr<Object_08A77020_vtable> vtable = object->method_table;
+    if (call_pointer(game, vtable->method, {object, object}).v0 != 0u) {
         const Ptr<Object_08C1E594> holder = static_cast<u32>(operator_new(game, 20u));
         holder->method_table = methods_08CD1F30;
         (void)Holder_make_empty(game, holder + 4u);
@@ -989,10 +989,10 @@ GT_FUNCTION(0x08A77020u, hObject_create_iterator, Word, (Game &game, u32 out, Pt
         put8(game, holder + 12u, 0u);
         put(game, holder + 16u, 0u);
         (void)hIterator_new_object_for_2(game, out, holder);
-    } else if (call_pointer(game, object->f0->f90, {object}).v0 != 0u) {
-        call_pointer(game, object->f0->fA8, {out, object});
-    } else if (call_pointer(game, object->f0->fAC, {object, object}).v0 != 0u) {
-        call_pointer(game, object->f0->fB0, {out, object, 0u, 0u});
+    } else if (call_pointer(game, object->method_table->f90, {object}).v0 != 0u) {
+        call_pointer(game, object->method_table->fA8, {out, object});
+    } else if (call_pointer(game, object->method_table->fAC, {object, object}).v0 != 0u) {
+        call_pointer(game, object->method_table->fB0, {out, object, 0u, 0u});
     } else {
         (void)func_08A84EE8(game, out, kNullValue);
     }
@@ -1009,7 +1009,7 @@ GT_FUNCTION(0x08A77148u, resolve_member_chain, Void, (Game &game, Ptr<Object_08A
     GT_LOCAL(u32, local_8, 8u);
     const auto n = static_cast<s32>(get_item_count_minus_one(game, pointer_cast<Object_08A759BC>(list)));
     if (n <= 0) return;
-    const u32 first = self->f0->f18;
+    const u32 first = self->method_table->f18;
     (void)copy_symbol_at_index(game, &local_8, pointer_cast<Object_08A759E0_1>(list), 0u);
     (void)call_address(game, first, {self, out, address_of(local_8)});
     (void)Symbol_release(game, &local_8);
@@ -1022,14 +1022,14 @@ GT_FUNCTION(0x08A77148u, resolve_member_chain, Void, (Game &game, Ptr<Object_08A
     for (s32 i = 1; i < n; ++i) {
         const Ptr<Object_08A77148_object> object = out->f0;
         if (object == 0u) (void)gt_core_null_object_check(game);
-        const u32 lookup = object->f0->f1C;
+        const u32 lookup = object->method_table->f1C;
         (void)Holder_make_empty(game, address_of(scratch));
         (void)call_address(game, lookup, {object, address_of(key), address_of(scratch)});
         (void)gt_core_holder_destroy(game, &scratch);
         (void)hModule_take_if_class(game, address_of(member), &key);
         const Ptr<Object_08A77148_found> found = member;
         if (found == 0u) (void)gt_core_null_object_check(game);
-        const u32 apply = found->f0->f10C;
+        const u32 apply = found->method_table->f10C;
         (void)copy_symbol_at_index(game, &local_0, pointer_cast<Object_08A759E0_1>(list), static_cast<u32>(i));
         (void)call_address(game, apply, {found, out, address_of(local_0)});
         (void)Symbol_release(game, &local_0);

@@ -49,14 +49,14 @@ GT_FUNCTION(0x08A930E8u, hClass_dispatch_head_node_insert, Void, (Game &game, Pt
     GT_LOCAL(u32, local_1C, 0x1Cu);
     GT_LOCAL(u32, local_30, 0x30u);
     hModule_dispatch_head_node_insert(game, pointer_cast<Object_08808D54>(self), first, container, pointer_cast<Object_08A76E94_3>(list));
-    const Ptr<Object_08A930E8_front> node = list->f0;
+    const Ptr<Object_08A930E8_front> node = list->front;
     if (node == list) {
         if (ready_holder(game, self) == 0u) return;
         GT_LOCAL(u32, key, 0x20u);
         Symbol_copy(game, &key, &g_hclass_key);
         const Ptr<Object_08A930E8_found> found = find_symbol_table_lower_bound(game, container, &key);
         Ptr<Object_08A930E8_found> placed = found;
-        if (found == container + 4u || key < found->f10) {
+        if (found == container + 4u || key < found->key) {
             GT_LOCAL(u32, spare, 0xCu);
             GT_LOCAL(u32, value, 0x2Cu);
             func_08A5D438(game, &spare);
@@ -86,13 +86,13 @@ GT_FUNCTION(0x08A930E8u, hClass_dispatch_head_node_insert, Void, (Game &game, Pt
     put(game, frame.at(0x24u), node_length);
     put(game, frame.at(0x28u), text_length);
     const Ptr<Object_08A930E8_shorter> shorter = text_length < node_length ? frame.at(0x28u) : frame.at(0x24u);
-    const u32 compare = gt_libc_memcmp(game, node->f0.f8, text, shorter->f0);
+    const u32 compare = gt_libc_memcmp(game, node->f0.f8, text, shorter->length);
     const u32 difference = compare != 0u ? compare : node_length - text_length;
     drop_string(game, text);
     if (difference != 0u) return;
     if (ready_holder(game, self) == 0u) return;
 
-    const Ptr<Object_08A930E8_front> front = list->f0;
+    const Ptr<Object_08A930E8_front> front = list->front;
     func_08B5C094(game, pointer_cast<Object_08B5C094>(front));
     drop_string(game, front->f0.f8);
     free_memory(game, front);
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08A930E8u, hClass_dispatch_head_node_insert, Void, (Game &game, Pt
     call_virtual(game, holder, 0x11Cu, {holder, first, container, list});
     GT_LOCAL(u32, name, 0x10u);
     String_from_text(game, pointer_cast<Object_08B85EB8>(&name), text_08CB1FD0, frame.at(4u));
-    const Ptr<Object_08A930E8_front> head = list->f0;
+    const Ptr<Object_08A930E8_front> head = list->front;
     const u32 fresh = allocate_memory(game, 0xCu, 4u);
     if (fresh + 8u != 0u) String_copy(game, fresh + 8u, &name);
     ListNode_hook(game, fresh, address_of(head->f0));

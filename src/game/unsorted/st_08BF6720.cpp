@@ -69,12 +69,12 @@ GT_FUNCTION(0x08BF6E48u, insert_tree_node_by_string, Word, (Game &game, Ptr<Obje
     const Ptr<Object_08BF6E48_entry> entry = address_of(node->f10);
     if (entry != 0u) {
         String_copy(game, pointer_cast<Object_08B88F44>(entry), address_of(value->f0));
-        const u32 counted = value->f4;
-        entry->f4 = counted;
+        const u32 counted = value->count;
+        entry->count = counted;
         if (counted != 0u) gt_core_object_retain_weak(game, counted);
     }
     tree_insert_and_rebalance(game, before, pointer_cast<Object_08B5F2B8_1>(node), pointer_cast<Object_08B5F2B8_1>(iterator), header);
-    container->f14 += 1u;
+    container->node_count += 1u;
     return node;
 }
 
@@ -82,21 +82,21 @@ GT_FUNCTION(0x08BF6E48u, insert_tree_node_by_string, Word, (Game &game, Ptr<Obje
 // which fills `out` (a0). Returns out.
 GT_FUNCTION(0x08BF8920u, Class_08CCE8C8_call_chain_into_output, Word, (Game &game, u32 out, Ptr<Object_08BF8920_1> binding, u32 base)) {
     GT_FRAME(0x10u);
-    const s32 first_adjust = binding->f18;
+    const s32 first_adjust = binding->first_adjust;
     const Ptr<Object_08BF8920_first_self> first_self = base + static_cast<u32>(first_adjust >> 1);
     const u32 first_function = binding->f14;
     u32 first_target = first_function;
-    if ((first_adjust & 1) != 0) first_target = word(game, first_self->f0 + first_function);
+    if ((first_adjust & 1) != 0) first_target = word(game, first_self->method_table + first_function);
     const u32 result = call_pointer(game, first_target, {first_self, first_function, base}).v0;
 
-    const s32 second_adjust = binding->f20;
+    const s32 second_adjust = binding->second_adjust;
     const Ptr<Object_08BF8920_second_self> second_self = result + static_cast<u32>(second_adjust >> 1);
     u32 second_target;
     if ((second_adjust & 1) != 0) {
-        const u32 offset = binding->f1C;
-        second_target = word(game, second_self->f0 + offset);
+        const u32 offset = binding->offset;
+        second_target = word(game, second_self->method_table + offset);
     } else {
-        second_target = binding->f1C;
+        second_target = binding->offset;
     }
     call_pointer(game, second_target, {out, second_self});
     return out;
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08BF8D48u, Class_08CCED78_call_bound_member, Word, (Game &game, Pt
     u32 target;
     if ((adjust & 1) != 0) {
         const u32 offset = binding->offset;
-        target = word(game, self->f0 + offset);
+        target = word(game, self->method_table + offset);
     } else {
         target = binding->offset;
     }
@@ -135,14 +135,14 @@ GT_FUNCTION(0x08BF8FC0u, insertion_sort_runs, Void, (Game &game, Ptr<Object_08BF
 GT_FUNCTION(0x08BF93C8u, merge_sorted_runs, Word, (Game &game, Ptr<Object_08BF93C8> first, Ptr<Object_08BF93C8_1> first_end, Ptr<Object_08BF93C8_1> second, Ptr<Object_08BF8FC0_1> second_end, Ptr<Object_08BF93C8_4> out)) {
     if (first != first_end && second != second_end) {
         do {
-            const Ptr<Object_08BF93C8_second_element> second_element = second->f0;
-            const Ptr<Object_08BF93C8_first_element> first_element = first->f0;
-            const s32 second_key = second_element->f134;
-            const s32 first_key = first_element->f134;
+            const Ptr<Object_08BF93C8_second_element> second_element = second->element;
+            const Ptr<Object_08BF93C8_first_element> first_element = first->element;
+            const s32 second_key = second_element->key;
+            const s32 first_key = first_element->key;
             bool take_second = second_key < first_key;
-            if (!take_second && !(first_key < second_key)) take_second = signed_of(second->f4) < signed_of(first->f4);
+            if (!take_second && !(first_key < second_key)) take_second = signed_of(second->tie_key) < signed_of(first->f4);
             if (take_second) {
-                const u32 order = second->f4;
+                const u32 order = second->tie_key;
                 ++second;
                 out->elements[0u].f0 = second_element;
                 out->elements[0u].f4 = order;
@@ -157,7 +157,7 @@ GT_FUNCTION(0x08BF93C8u, merge_sorted_runs, Word, (Game &game, Ptr<Object_08BF93
     }
     const s32 first_left = signed_of(first_end - first) >> 3;
     for (s32 index = 0; index < first_left; ++index) {
-        const u32 element = first->f0;
+        const u32 element = first->element;
         const u32 order = first->f4;
         out->elements[0u].f0 = element;
         ++first;
@@ -166,8 +166,8 @@ GT_FUNCTION(0x08BF93C8u, merge_sorted_runs, Word, (Game &game, Ptr<Object_08BF93
     }
     const s32 second_left = signed_of(second_end - second) >> 3;
     for (s32 index = 0; index < second_left; ++index) {
-        const u32 element = second->f0;
-        const u32 order = second->f4;
+        const u32 element = second->element;
+        const u32 order = second->tie_key;
         out->elements[0u].f0 = element;
         ++second;
         out->elements[0u].f4 = order;

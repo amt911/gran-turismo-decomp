@@ -126,10 +126,10 @@ GT_FUNCTION(0x08954898u, convert_byte_records, Void, (Game &game)) {
     const auto byte_float = [&](u32 k) { return static_cast<float>(static_cast<s32>(table->f0[k])); };
     const float start = out->f0[0u].f8;
     const float span = out->f0[2u].f8 - start;
-    out->fAC = hot::psp_mul(byte_float(0x31u), radians_per_degree);
+    out->angle_radians = hot::psp_mul(byte_float(0x31u), radians_per_degree);
     out->fA8 = hot::psp_mul(byte_float(0x30u), milli);
     out->fB0 = hot::psp_mul(byte_float(0x32u), milli);
-    out->fB8 = start;
+    out->start_value = start;
     if (span == 0.0f) out->fB4 = 0.0f;
     else out->fB4 = 1.0f / span;
     const u32 first_word = bits(out->f0[0u].fC);
@@ -249,7 +249,7 @@ GT_FUNCTION(0x08954E80u, interpolate_second_value, Float, (Game &game, Ptr<Car> 
         if (--segment == 0u) break;
     }
     const Ptr<Object_08954E80_row> row = (segment << 2) + &g_speed_state_table;
-    const float start = row->fBC;
+    const float start = row->start_value;
     const float slope = row->fD8;
     const float value = row->fCC;
     return value + hot::psp_mul(input - start, slope);
@@ -288,18 +288,18 @@ GT_FUNCTION(0x08954FF8u, update_wheel_temperatures, Void, (Game &game, Ptr<Car> 
     const Ptr<CarRecord> setup = self->record;
     for (u32 i = 0u; i < 4u; ++i) {
         const Ptr<Object_08954FF8_wheel> wheel = get_indexed_state_member(game, self, i);
-        float slip = wheel->f34;
+        float slip = wheel->slip;
         const float grip = hot::psp_mul(setup->brake[i >> 1], setup->vehicle_state.axle_torque_factors[i >> 1]);
         const float factor = float_at(game, kHeat);
         if (slip < 0.0f) slip = -slip;
-        const float temperature = wheel->fAC;
+        const float temperature = wheel->temperature;
         float heating = hot::psp_mul(hot::psp_mul(slip, hot::psp_mul(grip, wheel->f84)), factor);
         if (car->brake == 0.0f) heating = 0.0f;
         const float cooling = hot::psp_mul(hot::psp_mul(slip + float_at(game, kHeat + 8u), float_at(game, kHeat + 4u)), temperature + float_at(game, kHeat + 12u));
         float next = temperature + hot::psp_mul(dt, heating - cooling);
         if (1.0f < next) next = 1.0f;
         else if (next < 0.0f) next = 0.0f;
-        wheel->fAC = next;
+        wheel->temperature = next;
     }
 }
 
@@ -309,9 +309,9 @@ GT_FUNCTION(0x08954FF8u, update_wheel_temperatures, Void, (Game &game, Ptr<Car> 
 GT_FUNCTION(0x08955140u, get_squared_blended_temperature, Float, (Game &game, Ptr<Car> self, u32 index, float t)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08955140_table> table = func_089551B0(game, self);
-    const float a = table->f98[index];
+    const float a = table->temperature_values[index];
     const Ptr<Object_08955140_entry> entry = get_indexed_state_member(game, self, index);
-    const float b = entry->fAC;
+    const float b = entry->temperature;
     const float blend = b + hot::psp_mul(a - b, t);
     return hot::psp_mul(blend, blend);
 }
@@ -388,9 +388,9 @@ GT_FUNCTION(0x08955290u, get_negated_swizzled_vector, Void, (Game &game, Ptr<Car
     const Ptr<CarRecord> object = self->record;
     out->f0 = 0u;
     const float negated_y = std::bit_cast<float>(object->y_shift ^ 0x80000000u);
-    out->f4 = std::bit_cast<u32>(negated_y);
+    out->negated_y = std::bit_cast<u32>(negated_y);
     const float negated_x = std::bit_cast<float>(bits(object->x_shift) ^ 0x80000000u);
-    out->f8 = std::bit_cast<u32>(negated_x);
+    out->negated_x = std::bit_cast<u32>(negated_x);
 }
 
 GT_FUNCTION(0x089552B4u, func_089552B4, Float, (Game &game, Ptr<Object_089552B4> self)) {
@@ -437,9 +437,9 @@ GT_FUNCTION(0x08955340u, func_08955340, Float, (Game &game, Ptr<Object_08955340>
 // get_velocity(this, vec3 *out): *out = {v.x, v.z, -v.y} of this->ptr8's vector at +0x6CC.
 GT_FUNCTION(0x08955358u, get_velocity, Word, (Game &game, Ptr<Car> self, Ptr<Object_088A444C> out)) {
     const Ptr<Object_08955358_result> v = address_of(self->state->velocity);
-    out->x = bits(v->f0[0u]);
-    out->z = bits(v->f0[2u]);
-    out->f8 = std::bit_cast<u32>(-v->f0[1u]);
+    out->x = bits(v->velocity[0u]);
+    out->z = bits(v->velocity[2u]);
+    out->f8 = std::bit_cast<u32>(-v->velocity[1u]);
     return v;
 }
 
@@ -461,7 +461,7 @@ GT_FUNCTION(0x0895539Cu, func_0895539C, Word, (Game &game, Ptr<Object_0895539C> 
 GT_FUNCTION(0x089553A8u, func_089553A8, Word, (Game &game, Ptr<Object_089553A8> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_089553A8_inner> inner = self->f8;
-    const s32 count = static_cast<s8>(inner->f732);
+    const s32 count = static_cast<s8>(inner->count);
     u32 v = 0x20u;
     if (count > 0) {
         const Ptr<Object_089553A8_s0> settings = address_of(self->fC->f270);
@@ -591,7 +591,7 @@ GT_FUNCTION(0x08955730u, is_idle_with_kind, Word, (Game &game, Ptr<Object_089557
     const Ptr<Object_08955730_member> member = self->f8;
     u32 result = 0u;
     if (member->f2 == 0u) {
-        const s32 kind = member->f3;
+        const s32 kind = member->kind;
         if (kind == 0 || kind == 4) result = 1u;
     }
     return result;
@@ -634,8 +634,8 @@ GT_FUNCTION(0x089557E4u, func_089557E4, Word, (Game &game, Ptr<Object_089557E4> 
 // 1.4235551 - |a - b| of two floats of the owned object, clamped at zero.
 GT_FUNCTION(0x08955830u, get_clamped_closeness, Float, (Game &game, Ptr<Object_08955830> self)) {
     const Ptr<Object_08955830_object> object = self->f8;
-    const float other = object->f70C;
-    float difference = object->f700 - other;
+    const float other = object->other_closeness;
+    float difference = object->closeness - other;
     if (difference < 0.0f) difference = -difference;
     float result = std::bit_cast<float>(0x3FB5C9FEu) - difference;
     if (result < 0.0f) result = 0.0f;
@@ -694,10 +694,10 @@ GT_FUNCTION(0x08955A3Cu, get_remapped_wheel_blend, Float, (Game &game, Ptr<Car> 
     GT_FRAME(0x20u);
     const float u = func_089559C4(game, self) + t;
     const Ptr<Object_08955A3C_table> table = func_089551B0(game, self);
-    const float a = table->fF8[index];
+    const float a = table->blend_values[index];
     const Ptr<Object_08955A3C_entry> entry = get_indexed_state_member(game, self, index);
     const float rest = 1.0f - u;
-    const float b = entry->fF8;
+    const float b = entry->blend;
     const float blend = hot::psp_mul(u, a) + hot::psp_mul(b, rest);
     return hot::psp_mul(blend, 0.5f) + 0.5f;
 }
@@ -733,7 +733,7 @@ GT_FUNCTION(0x08956470u, interpolate_by_offset_fraction, Float, (Game &game, Ptr
     const Ptr<Object_08956470_second> second = func_089551B0(game, self);
     const Ptr<CarState> inner = self->state;
     const float rest = 1.0f - fraction;
-    const float scale = second->f10C;
+    const float scale = second->scale;
     const float base = inner->damped_x;
     return hot::psp_mul(fraction, scale) + hot::psp_mul(base, rest);
 }
@@ -828,9 +828,9 @@ GT_FUNCTION(0x089567C0u, save_interpolation_snapshot, Void, (Game &game, Ptr<Car
     const Ptr<Object_0894CFD8_result> extra = self->telemetry;
     for (u32 i = 0u; i < 3u; ++i) {
         record->f34[i] = bits(car->euler[i]);
-        extra->velocity.f0[i] = bits(car->velocity.f0[i]);
+        extra->velocity.f0[i] = bits(car->velocity.velocity[i]);
     }
-    for (u32 i = 0u; i < 2u; ++i) record->f40[i] = car->ground_pitch[i];
+    for (u32 i = 0u; i < 2u; ++i) record->ground_pitch[i] = car->ground_pitch[i];
     for (u32 w = 0u; w < 4u; ++w) {
         const Ptr<Object_089567C0_wheel> wheel = get_indexed_state_member(game, self, w);
         const Ptr<Object_089567C0_contact> contact = func_0893C780(game, self, w);
@@ -870,24 +870,24 @@ GT_FUNCTION(0x08956DC8u, update_motion_step, Void, (Game &game, Ptr<Car> self)) 
 
 // Ticks the signed counter at +0x74C: down while positive (0x7FFF holds), up while negative.
 GT_FUNCTION(0x08956E9Cu, tick_signed_counter, Word, (Game &game, Ptr<Object_08956E9C> self)) {
-    const Ptr<Object_08956E9C_state> state = self->f8;
-    const s32 counter = state->f74C;
+    const Ptr<Object_08956E9C_state> state = self->state;
+    const s32 counter = state->counter;
     u32 result;
     if (counter > 0) {
         result = 0x7FFFu;
         if (counter != 0x7FFF) {
             const s32 next = static_cast<s16>(counter - 1);
-            state->f74C = static_cast<u16>(next);
+            state->counter = static_cast<u16>(next);
             if (next == 0) {
                 state->f74B = 0u;
                 const u32 mode = self->f0->f8;
                 result = 0xFFFFFF4Cu;
-                if (static_cast<s32>(mode) >= 2) state->f74C = static_cast<u16>(result);
+                if (static_cast<s32>(mode) >= 2) state->counter = static_cast<u16>(result);
             }
         }
     } else {
         result = static_cast<u32>(counter + 1);
-        if (counter < 0) state->f74C = static_cast<u16>(result);
+        if (counter < 0) state->counter = static_cast<u16>(result);
     }
     return result;
 }
@@ -932,7 +932,7 @@ GT_FUNCTION(0x08957044u, update_shift_light, Void, (Game &game, Ptr<CarRecord> c
     const u32 side = 0.0f < car->engine.multiplier_limit ? 1u : 0u;
     const Ptr<Object_08957044_entry> entry = data_shift_light_table + (band * 2u + side) * 2u;
     const float low = static_cast<float>(static_cast<s32>(entry->f0 * 10u));
-    const float high = static_cast<float>(static_cast<s32>(entry->f1 * 10u));
+    const float high = static_cast<float>(static_cast<s32>(entry->high_threshold * 10u));
     if (rpm < low) *out = 0.0f;
     else if (high <= rpm) *out = 0.75f;
     else *out = hot::psp_mul(rpm - low, 0.5f) / (high - low) + 0.25f;
@@ -965,7 +965,7 @@ GT_FUNCTION(0x08957154u, update_shift_light_flag, Void, (Game &game, Ptr<Car> ca
     } else {
         flag = (q->f534 <= threshold || q->f512 != 11u) ? 0u : 1u;
     }
-    q->f737 = static_cast<u8>(flag);
+    q->shift_light_flag = static_cast<u8>(flag);
 }
 
 // load_settings_ratios(out): reads the settings table at 0x08CDE508 (bytes): out[0] = byte0 * 0.1f; out[4] = byte1 / byte0 and out[8] = byte2 / byte0 when byte0 != 0 (else both 0); out[0xC] = 10.0f / byte5 (1.0f
@@ -973,18 +973,18 @@ GT_FUNCTION(0x08957154u, update_shift_light_flag, Void, (Game &game, Ptr<Car> ca
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): byte 0 of the table equal to 0 (out[4] = out[8] = 0: `beqz` to 08957250), byte 5 equal to 0 (out[0xC] = 1.0f) and byte 6 equal to 0 (out[0x10] = 0.25f); the compared tables have all three non-zero.
 GT_FUNCTION(0x089571E0u, load_settings_ratios, Void, (Game &game, Ptr<Object_089571E0> out)) {
     constexpr Ptr<Object_089571E0_table> table = pointer_cast<Object_089571E0_table>(&g_settings_table);
-    out->f0 = hot::psp_mul(static_cast<float>(static_cast<s32>(table->f0)), float_of(0x3DCCCCCDu));
+    out->first_ratio = hot::psp_mul(static_cast<float>(static_cast<s32>(table->f0)), float_of(0x3DCCCCCDu));
     const u32 count = table->f0;
     if (count != 0u) {
-        out->f4 = static_cast<float>(static_cast<s32>(table->f1)) / static_cast<float>(static_cast<s32>(count));
-        out->f8 = static_cast<float>(static_cast<s32>(table->f2)) / static_cast<float>(static_cast<s32>(table->f0));
+        out->second_ratio = static_cast<float>(static_cast<s32>(table->f1)) / static_cast<float>(static_cast<s32>(count));
+        out->third_ratio = static_cast<float>(static_cast<s32>(table->f2)) / static_cast<float>(static_cast<s32>(table->f0));
     } else {
-        out->f4 = 0.0f;
-        out->f8 = 0.0f;
+        out->second_ratio = 0.0f;
+        out->third_ratio = 0.0f;
     }
-    const u32 five = table->f5;
+    const u32 five = table->five_value;
     out->fC = five != 0u ? float_of(0x41200000u) / static_cast<float>(static_cast<s32>(five)) : float_of(0x3F800000u);
-    const u32 six = table->f6;
+    const u32 six = table->six_value;
     out->f10 = six != 0u ? float_of(0x41200000u) / static_cast<float>(static_cast<s32>(six)) : float_of(0x3E800000u);
 }
 

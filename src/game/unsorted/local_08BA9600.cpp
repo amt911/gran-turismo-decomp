@@ -34,15 +34,15 @@ GT_FUNCTION(0x08BA9600u, copy_shared_pair_list, Void, (Game &game, Ptr<Object_08
     Ptr<Object_08BA8D90_1> current = dst;
     do {
         const u32 first = source->f0;
-        const u32 old_before = current->f4.f0;
+        const u32 old_before = current->f4.old_value;
         current->f0 = first;
-        const u32 incoming = source->f4;
+        const u32 incoming = source->incoming;
         const Ptr<Object_08BA9600_slot> slot = address_of(current->f4);
         if (incoming != old_before) {
             if (incoming != 0u) count_up(game, incoming + 4u);
-            const u32 old = slot->f0;
+            const u32 old = slot->old_value;
             if (old != 0u && drop_reference(game, old, 4u, 8u)) drop_reference(game, old, 8u, 0xCu);
-            slot->f0 = incoming;
+            slot->old_value = incoming;
         }
         ++current;
     } while (current != end);

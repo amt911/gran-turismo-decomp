@@ -36,7 +36,7 @@ GT_FUNCTION(0x08A53814u, STStructure_define, Void, (Game &game, u32, u32 self, u
     if (structure == 0u) {
         gt_core_null_object_check(game);
     }
-    const u32 name = argv->f0;
+    const u32 name = argv->name;
     if (name == 0u) gt_core_null_object_check(game);
     call_virtual(game, name, kToSymbol, {symbol, name});
     if (!array) {

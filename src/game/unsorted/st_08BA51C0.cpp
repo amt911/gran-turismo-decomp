@@ -84,7 +84,7 @@ GT_FUNCTION(0x08BA61DCu, Class_08CC1710_get_transformed_position, Void, (Game &g
     GT_FRAME(0x20u);
     GT_LOCAL(Object_088854DC_1, local_0, 0u);
     const u32 one = bits_of(1.0f);
-    const Ptr<Object_088737EC> object = self->slot.f0;
+    const Ptr<Object_088737EC> object = self->slot.matrix;
     const s32 count = s16_at(game, object + 0x7Au);
     if (count > 0) {
         local_0.w = one;
@@ -92,10 +92,10 @@ GT_FUNCTION(0x08BA61DCu, Class_08CC1710_get_transformed_position, Void, (Game &g
         local_0.y = 0u;
         local_0.z = 0u;
         copy_listed_entry_words(game, object, &local_0, 0u);
-        transform_vector4_by_matrix(game, address_of(local_0), self->slot.f0, address_of(local_0));
+        transform_vector4_by_matrix(game, address_of(local_0), self->slot.matrix, address_of(local_0));
     } else {
-        const Ptr<Object_088853F0_1> source = self->slot.f4.f4;
-        const Ptr<Object_088737EC> transform = self->slot.f4.f0;
+        const Ptr<Object_088853F0_1> source = self->slot.context.f4;
+        const Ptr<Object_088737EC> transform = self->slot.context.held_object;
         const Ptr<Object_08BA61DC_block> block = source->entries;
         const u32 z = word(game, block + 0xCu);
         const u32 x = word(game, block + 4u);
@@ -109,8 +109,8 @@ GT_FUNCTION(0x08BA61DCu, Class_08CC1710_get_transformed_position, Void, (Game &g
     const u32 y = local_0.y;
     const u32 z = local_0.z;
     const u32 x = local_0.x;
-    out->f4 = y;
-    out->f0 = x;
+    out->y = y;
+    out->x = x;
     out->f8 = z;
 }
 

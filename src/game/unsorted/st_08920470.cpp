@@ -88,9 +88,9 @@ GT_FUNCTION(0x089279E0u, query_looked_up_object, Word, (Game &game, Ptr<Object_0
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{31u, 0x0u}});
     const Ptr<Object_089279E0_answer> object = func_089277B4(game, self);
-    const Ptr<Object_089279E0_table> table = object->f0;
+    const Ptr<Object_089279E0_table> table = object->method_table;
     frame.close();
-    return call_pointer(game, table->f2C, {object}).v0;
+    return call_pointer(game, table->method_address, {object}).v0;
 }
 
 } // namespace gt::game

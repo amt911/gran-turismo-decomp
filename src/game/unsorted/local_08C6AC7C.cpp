@@ -110,29 +110,29 @@ void string_append(Game &game, u32 string, u32 character) {
 // std::num_get::_M_extract_int<unsigned short>: reads a number from [first, last) with the stream's base and locale grouping,
 // stores the halfword at value, ORs failbit/eofbit into *error and returns the advanced first iterator {streambuf, character}.
 GT_FUNCTION(0x08C6AC7Cu, extract_unsigned_short, DoubleWord, (Game &game, Ptr<Object_08C59B3C>, Ptr<Object_08C6AC7C_1> first, Ptr<Object_08C6AC7C_2> last, Ptr<Object_08C6AC7C_3> io, Ptr<Object_08C6AC7C_4> error, Ptr<u16> value)) {
-    StreamIterator begin{first->f0, first->f4};
-    StreamIterator end{last->f0, last->f4};
+    StreamIterator begin{first->begin_buffer, first->f4};
+    StreamIterator end{last->end_buffer, last->end_char};
 
     GT_FRAME(0x80u);
     const u32 grouping = frame.at(4u);  // the string of the group sizes found
     const u32 base_slot = frame.at(0x30u);
 
     const Ptr<Object_08C6AC7C_cache> cache = numpunct_cache(game, io);
-    const Ptr<Object_08C6AC7C_atoms> atoms = address_of(cache->f4A);  // "-+xX0123456789abcdefABCDEF"
-    const Ptr<u8> digits = address_of(atoms->f4);
-    const u32 basefield = io->fC & 0x4Au;
+    const Ptr<Object_08C6AC7C_atoms> atoms = address_of(cache->atoms);  // "-+xX0123456789abcdefABCDEF"
+    const Ptr<u8> digits = address_of(atoms->digits);
+    const u32 basefield = io->base_field & 0x4Au;
     s32 base = basefield == 0x40u ? 8 : (basefield == 0x08u ? 16 : 10);
     put(game, base_slot, static_cast<u32>(base));
-    const bool use_grouping = cache->f10 != 0u;
-    const s32 decimal_point = cache->f24;
-    const s32 thousands_sep = cache->f25;
+    const bool use_grouping = cache->use_grouping != 0u;
+    const s32 decimal_point = cache->decimal_point;
+    const s32 thousands_sep = cache->thousands_separator;
 
     bool at_end = iterator_equal(game, begin, end);
     s32 character = 0;
     if (!at_end) {
         // A leading '+' is skipped unless it is also the separator or the point.
         character = character_of(iterator_get(game, begin));
-        const bool plus = character == atoms->f1;
+        const bool plus = character == atoms->plus_sign;
         if (plus && !(use_grouping && character == thousands_sep) && !(character == decimal_point)) {
             iterator_advance(game, begin);
             if (!iterator_equal(game, begin, end)) character = character_of(iterator_get(game, begin));
@@ -144,7 +144,7 @@ GT_FUNCTION(0x08C6AC7Cu, extract_unsigned_short, DoubleWord, (Game &game, Ptr<Ob
     bool found_zero = false;
     while (!at_end) {
         if ((use_grouping && character == thousands_sep) || character == decimal_point) break;
-        if (character == s8(atoms->f4) && (!found_zero || base == 10)) {
+        if (character == s8(atoms->digits) && (!found_zero || base == 10)) {
             found_zero = true;
         } else if (found_zero) {
             if (character == atoms->f2 || character == atoms->f3) {
@@ -187,7 +187,7 @@ GT_FUNCTION(0x08C6AC7Cu, extract_unsigned_short, DoubleWord, (Game &game, Ptr<Ob
     while (!at_end) {
         if (use_grouping && character == thousands_sep) {
             if (separator_count == 0) {
-                error->f0 |= 0x04u;
+                error->error_flags |= 0x04u;
                 break;
             }
             string_append(game, grouping, static_cast<u32>(separator_count));
@@ -216,17 +216,17 @@ GT_FUNCTION(0x08C6AC7Cu, extract_unsigned_short, DoubleWord, (Game &game, Ptr<Ob
     // The grouping found has to match the locale's.
     if (word(game, word(game, grouping) - 0x0Cu) != 0u) {
         string_append(game, grouping, static_cast<u32>(separator_count));
-        const u32 verified = verify_digit_grouping(game, cache->f8, cache->fC, grouping);
-        if (verified == 0u) error->f0 |= 0x04u;
+        const u32 verified = verify_digit_grouping(game, cache->groups, cache->groups_size, grouping);
+        if (verified == 0u) error->error_flags |= 0x04u;
     }
 
-    const u32 state = error->f0;
+    const u32 state = error->error_flags;
     if ((state & 0x04u) != 0u || overflow || !(separator_count != 0 || found_zero || word(game, word(game, grouping) - 0x0Cu) != 0u)) {
-        error->f0 |= 0x04u;
+        error->error_flags |= 0x04u;
     } else {
         *value = result;
     }
-    if (at_end) error->f0 |= 0x02u;
+    if (at_end) error->error_flags |= 0x02u;
 
     // The string's destructor.
     const u32 data = word(game, grouping);

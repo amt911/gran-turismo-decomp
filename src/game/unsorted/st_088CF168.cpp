@@ -79,7 +79,7 @@ GT_FUNCTION(0x088E5A34u, destroy_members, Void, (Game &game, Ptr<Object_088DE24C
             Ptr<Object_088EB410> holder = object->f0;
             const Ptr<Object_088E5A34_child> child = holder->children[3u].f4;
             if (child != 0u) {
-                const Ptr<Object_088E5A34_table> table = child->f0;
+                const Ptr<Object_088E5A34_table> table = child->table;
                 const u32 method = table->f2C;
                 low_word_before(game, table);
                 call_address(game, method, {child});

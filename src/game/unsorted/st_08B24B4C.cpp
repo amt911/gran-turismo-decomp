@@ -176,16 +176,16 @@ GT_FUNCTION(0x08B2A680u, decrypt_and_verify_buffer, Word, (Game &game, Ptr<Objec
     }
     swap_ranges_at_scaled_offset(game, checksum_field, length_after_first, pointer_cast<u8>(checksum_field), 4u, scale);
     const u32 seed_word = data->encrypted_key;
-    const u32 seed = __builtin_bswap32(data->checksum.f0) + __builtin_bswap32(seed_word);
+    const u32 seed = __builtin_bswap32(data->checksum.checksum) + __builtin_bswap32(seed_word);
     local_4.state[0] = seed_word;
     func_08B1EDE0(game, address_of(local_9CC), seed);
     const u32 header = data->encrypted_key;
-    local_0 = __builtin_bswap32(data->checksum.f0) ^ __builtin_bswap32(header);
+    local_0 = __builtin_bswap32(data->checksum.checksum) ^ __builtin_bswap32(header);
     local_4.state[0] = header;
     decode_bytes_add_then_xor(game, body, body_length, &local_9CC, address_of(local_0));
-    checksum_field->f0 = __builtin_bswap32(key ^ __builtin_bswap32(checksum_field->f0));
+    checksum_field->checksum = __builtin_bswap32(key ^ __builtin_bswap32(checksum_field->checksum));
     const u32 crc = gt_game_crc32(game, 0u, body, body_length);
-    return crc == __builtin_bswap32(checksum_field->f0) ? body_length : 0xFFFFFFFFu;
+    return crc == __builtin_bswap32(checksum_field->checksum) ? body_length : 0xFFFFFFFFu;
 }
 
 // Puts a free block (+4 end, +8 previous, +0xC next) into the pool's list for its size class (heads at +0x10), kept sorted by size
@@ -328,7 +328,7 @@ GT_FUNCTION(0x08B2E55Cu, unregister_thread_stack_range, Void, (Game &game)) {
         GT_SHARED_FRAME(0x10u);
         saved_state = platform::cpu_suspend_intr(game);
         const u32 index = find_range_index(game, frame.at(0u));
-        const u32 count = count_address->f0;
+        const u32 count = count_address->count;
         const u32 last = count - 1u;
         for (s32 i = signed_of(index); i < signed_of(last); ++i) {
             const u32 destination = table + static_cast<u32>(i) * 12u;
@@ -340,7 +340,7 @@ GT_FUNCTION(0x08B2E55Cu, unregister_thread_stack_range, Void, (Game &game)) {
             put_unaligned(game, destination + 4u, second);
             put_unaligned(game, destination + 8u, third);
         }
-        count_address->f0 = last;
+        count_address->count = last;
     }
     platform::cpu_resume_intr(game, saved_state);
 }

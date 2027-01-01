@@ -183,11 +183,11 @@ GT_FUNCTION(0x08AA4C64u, normalize_path, Void, (Game &game, Ptr<Object_08AA4C64>
     put(game, frame.at(0x44u), out);
     put(game, frame.at(0x40u), path);
     {
-        const u32 first = static_cast<u32>(path->f0);
+        const u32 first = static_cast<u32>(path->first_character);
         const bool upper = (first - 0x41u) < 0x1Au;
         const bool lower = (first - 0x61u) < 0x1Au;
         if ((upper || lower) && static_cast<u32>(static_cast<s32>(static_cast<s8>(path->f1))) == 0x3Au) {
-            out->f0 = static_cast<u8>(first - (lower ? 0x20u : 0u));
+            out->first_character = static_cast<u8>(first - (lower ? 0x20u : 0u));
             put(game, frame.at(0x44u), out + 2u);
             put(game, frame.at(0x40u), path + 2u);
             out->f1 = path->f1;
@@ -201,7 +201,7 @@ GT_FUNCTION(0x08AA4C64u, normalize_path, Void, (Game &game, Ptr<Object_08AA4C64>
             // a run of slashes: step past all of them
             for (;;) {
                 const Ptr<Object_08AA4C64_cursor> next = cursor + 1u;
-                const bool another = static_cast<u32>(static_cast<s32>(static_cast<s8>(cursor->f1))) == 0x2Fu;
+                const bool another = static_cast<u32>(static_cast<s32>(static_cast<s8>(cursor->next_char))) == 0x2Fu;
                 cursor = next;
                 if (!another) break;
             }
@@ -557,7 +557,7 @@ GT_FUNCTION(0x08AA6150u, func_08AA6150, Word, (Game &game, Ptr<Object_08AA5D2C> 
 // -> func_08C312E4(the object at +0x4, x); write_key_stamp(this) -> write_variable_length_integer(the object at +0x4,
 // get_or_assign_key_stamp(this)). Null objects go through gt_core_null_object_check(message) first.
 GT_FUNCTION(0x08AA61D8u, read_bytes_from_held_object, Void, (Game &game, Ptr<Object_08AA61D8> self, u32 a, u32 b)) {
-    const Ptr<Object_08AA61D8_object> object = self->f0;
+    const Ptr<Object_08AA61D8_object> object = self->held_object;
     if (object == 0u) {
         GT_FRAME(0x10u);
         gt_core_null_object_check(game);
@@ -598,7 +598,7 @@ GT_FUNCTION(0x08AA62D4u, read_doubleword_into, Word, (Game &game, u32 self, Ptr<
 GT_FUNCTION(0x08AA6310u, read_uint64_3, Word, (Game &game, u32 self, Ptr<Object_08AA6310_1> out)) {
     GT_FRAME(0x10u);
     const u64 result = read_uint64(game, self);
-    out->f0 = static_cast<u32>(result);
+    out->low_word = static_cast<u32>(result);
     out->f4 = static_cast<u32>(result >> 32);
     return self;
 }
@@ -794,7 +794,7 @@ GT_FUNCTION(0x08AA6A4Cu, write_string_table, Word, (Game &game, Ptr<Object_08AA5
     GT_FRAME(0x30u);
     const u32 header = writer + 8u;
     const u32 count = writer->string_table.string_tree.entry.f0;
-    Ptr<Object_08AA6A4C_node> node = pointer_cast<Object_08AA6A4C_node>(writer->string_table.string_tree.leftmost.f0);
+    Ptr<Object_08AA6A4C_node> node = pointer_cast<Object_08AA6A4C_node>(writer->string_table.string_tree.leftmost.leftmost);
     const Ptr<Object_08C30F28> vector = writer + 0x1Cu;
 
     u32 result = write_variable_length_integer_2(game, writer, count);
@@ -819,8 +819,8 @@ GT_FUNCTION(0x08AA6A4Cu, write_string_table, Word, (Game &game, Ptr<Object_08AA5
     }
 
     while (node != header) {
-        const Ptr<Object_08AA6178_1> destination = vector->begin + (node->f14 << 2);
-        String_assign(game, pointer_cast<u32>(destination), address_of(node->f10));
+        const Ptr<Object_08AA6178_1> destination = vector->begin + (node->string_index << 2);
+        String_assign(game, pointer_cast<u32>(destination), address_of(node->string_value));
         node = tree_increment(game, pointer_cast<Object_08B5F100>(node));
     }
 
@@ -851,13 +851,13 @@ GT_FUNCTION(0x08AA6E38u, append_value_by_format, Void, (Game &game, u32 unsigned
         else if (letter == 'i' || letter == 'f') width = 4u;
         else if (letter == 'l' || letter == 'd') width = 8u;
         if (width != 0u) {
-            const Ptr<u8> cursor = cursor_holder->f0;
+            const Ptr<u8> cursor = cursor_holder->cursor;
             for (u32 index = 0u; index < width; ++index) {
                 const u32 value = cursor[index];
                 const u32 position = 8u * (format == letter ? index : width - 1u - index);
                 if (position >= 32u) high |= value << (position - 32u);
                 else low |= value << position;
-                cursor_holder->f0 = address_of(cursor[index + 1u]);
+                cursor_holder->cursor = address_of(cursor[index + 1u]);
             }
             second = high;
         }

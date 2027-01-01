@@ -22,7 +22,7 @@ GT_FUNCTION(0x08C74458u, clone_string_data, Word, (Game &game, Ptr<Object_08C744
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     const Ptr<Object_08C74458_block> block = func_08C74398(game, string->f0 + extra, string->length);
     u32 length = string->f0;
-    const Ptr<Object_0880D054_2> area = address_of(block->fC);
+    const Ptr<Object_0880D054_2> area = address_of(block->area);
     u32 terminator;
     if (length == 1u) {
         const u32 only_byte = string->inline_buffer.buffer[0u];
@@ -36,7 +36,7 @@ GT_FUNCTION(0x08C74458u, clone_string_data, Word, (Game &game, Ptr<Object_08C744
         }
         terminator = g_text_terminator;
     }
-    block->f0 = length;
+    block->length = length;
     block->f8 = 0u;
     area->buffer[length] = terminator;
     return area;
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08C75840u, reserve_string_capacity_2, Void, (Game &game, Ptr<Objec
     const Ptr<Object_0880D054_2> block = clone_string_data(game, data - 0xCu, frame.at(0u), wanted - length);
     const Ptr<Object_08C75840_header> header = string->f0 - 0xCu;
     if (header != &g_empty_string_rep) {
-        if (signed_of(exchange_and_add(game, address_of(header->f8), 0xFFFFFFFFu)) <= 0) {
+        if (signed_of(exchange_and_add(game, address_of(header->reference_count), 0xFFFFFFFFu)) <= 0) {
             func_08C74884(game, header);
         }
     }

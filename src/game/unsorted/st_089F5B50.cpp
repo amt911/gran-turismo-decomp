@@ -72,7 +72,7 @@ GT_FUNCTION(0x089FAEC0u, get_single_or_cached_value, Word, (Game &game, Ptr<Obje
     const u32 end = self->f4;
     const s32 count = signed_of(end - first) >> 5;
     if (count == 1) return first->f10;
-    else return self->fC;
+    else return self->cached_value;
 }
 
 // Tail call to 0x089FC45C with a0 = 1 and a1 = 0xFFFF.

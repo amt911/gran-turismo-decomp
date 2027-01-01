@@ -94,8 +94,8 @@ GT_FUNCTION(0x08935044u, copy_record_and_table_words, Void, (Game &game, Ptr<Obj
     u32 second;
     {
         GT_FRAME(0x10u);
-        create_linked_record_copy(game, self->f0, self->f4);
-        table = g_session_object->f0;
+        create_linked_record_copy(game, self->f0, self->key_high);
+        table = g_session_object->block;
         const u32 answer = Ptr<Object_08935044_table>(table)->fC0;
         const u32 value = Ptr<Object_08935044_table>(table)->fC4;
         self->f58 = answer;
@@ -136,7 +136,7 @@ GT_FUNCTION(0x08935C24u, func_08935C24, Word, (Game &game, u32 target, Ptr<Objec
 GT_FUNCTION(0x08935C2Cu, get_engine_sound_id, Word, (Game &game, Ptr<Object_08935C2C> self)) {
     GT_FRAME(0x90u);
     const Ptr<Object_089364AC> first = SpecDB_instance(game);
-    (void)load_record_by_key(game, first, 0u, self->f30, self->f34, frame.at(0x0u));
+    (void)load_record_by_key(game, first, 0u, self->key_low, self->key_high, frame.at(0x0u));
     return word(game, frame.at(0x0u));
 }
 
@@ -246,8 +246,8 @@ GT_FUNCTION(0x089361A8u, load_selected_model_record, Void, (Game &game, Ptr<Obje
 GT_FUNCTION(0x0893628Cu, get_record_sixth_string, Word, (Game &game, Ptr<Object_0893628C> self)) {
     GT_FRAME(0x90u);
     const Ptr<Object_089364AC> registry = SpecDB_instance(game);
-    const u32 key_low = self->f30;
-    const u32 key_high = self->f34;
+    const u32 key_low = self->key_low;
+    const u32 key_high = self->key_high;
     (void)load_record_by_key(game, registry, 0u, key_low, key_high, frame.at(0u));
     const Ptr<Object_0893628C_second> second = SpecDB_instance(game);
     const Ptr<Object_08937B28> handle = second->f1EC;
@@ -257,22 +257,22 @@ GT_FUNCTION(0x0893628Cu, get_record_sixth_string, Word, (Game &game, Ptr<Object_
 GT_FUNCTION(0x089362D8u, get_record_seventh_string, Word, (Game &game, Ptr<Object_089362D8> self)) {
     GT_FRAME(0x90u);
     const Ptr<Object_089364AC> registry = SpecDB_instance(game);
-    const u32 key_low = self->f30;
-    const u32 key_high = self->f34;
+    const u32 key_low = self->key_low;
+    const u32 key_high = self->key_high;
     (void)load_record_by_key(game, registry, 0u, key_low, key_high, frame.at(0u));
     const Ptr<Object_089362D8_second> second = SpecDB_instance(game);
-    const Ptr<Object_08937B28> handle = second->f1EC;
+    const Ptr<Object_08937B28> handle = second->string_table;
     return get_string_by_index(game, handle, word(game, frame.at(0x00000018u)));
 }
 
 GT_FUNCTION(0x08936324u, get_displacement_text, Word, (Game &game, Ptr<Object_08936324> self)) {
     GT_FRAME(0x90u);
     const Ptr<Object_089364AC> registry = SpecDB_instance(game);
-    const u32 key_low = self->f30;
+    const u32 key_low = self->key_low;
     const u32 key_high = self->f34;
     (void)load_record_by_key(game, registry, 0u, key_low, key_high, frame.at(0u));
     const Ptr<Object_08936324_second> second = SpecDB_instance(game);
-    const Ptr<Object_08937B28> handle = second->f1EC;
+    const Ptr<Object_08937B28> handle = second->string_table;
     return get_string_by_index(game, handle, word(game, frame.at(0x00000004u)));
 }
 
@@ -343,7 +343,7 @@ GT_FUNCTION(0x0893665Cu, count_entries_for_ids, Word, (Game &game, Ptr<Object_08
         GT_FRAME(0x20u);
         const u32 index = func_0893656C(game, self, context, id_low, id_high);
         key = func_08936578(game, self, context, id_low, id_high);
-        handler = self->f13C[index];
+        handler = self->handlers[index];
         if (handler == 0u) return 0xFFFFFFFFu;
     }
     return count_entries_with_key(game, handler, key);
@@ -356,7 +356,7 @@ GT_FUNCTION(0x089366ECu, func_089366EC, Word, (Game &game, Ptr<Object_089366EC> 
 }
 
 GT_FUNCTION(0x089366FCu, get_selected_table_entry, Word, (Game &game, Ptr<Object_089366FC> self)) {
-    const u32 value = (self->f8 << 2) + table_mode_names;
+    const u32 value = (self->table_mode_index << 2) + table_mode_names;
     return word(game, value);
 }
 
@@ -390,24 +390,24 @@ GT_FUNCTION(0x08936A00u, set_mode_by_name, Word, (Game &game, Ptr<Object_08936A0
             break;
         }
     }
-    if (mode == self->f8) {
+    if (mode == self->mode) {
         return 0x08CE0000u;  // the high half of the tables' address, loaded in the branch's delay slot
     }
-    self->f8 = mode;
+    self->mode = mode;
 
     GT_LOCAL(u8, text, 0u);
     const u32 prefix = self + 0xCu;
     const auto compose = [&](u32 item, u32 suffix) {
         libc_strcpy(game, address_of(text), prefix);
         append_c_string_at_end(game, &text, word(game, kItemNames + item * 4u));
-        append_c_string_at_end(game, &text, word(game, kModeNames + self->f8 * 4u));
+        append_c_string_at_end(game, &text, word(game, kModeNames + self->mode * 4u));
         append_c_string_at_end(game, &text, suffix);
     };
 
     for (u32 item = 0u; item != 0x2Cu; ++item) {
         if (func_08936498(game, self, item) != 0u) {
             compose(item, text_08CA21C8);
-            const Ptr<Object_089382B0> widget = self->f13C[item];
+            const Ptr<Object_089382B0> widget = self->item_widgets[item];
             load_gtdb_file(game, widget, address_of(text), widget->f4, widget->records);
         }
     }
@@ -417,14 +417,14 @@ GT_FUNCTION(0x08936A00u, set_mode_by_name, Word, (Game &game, Ptr<Object_08936A0
         const u32 index = static_cast<u32>(item);
         if (func_08936498(game, self, index) != 0u) {
             compose(index, text_08CA21D0);
-            const Ptr<Object_08937F60> widget = self->f8C[index];
+            const Ptr<Object_08937F60> widget = self->widgets[index];
             load_gtid_file(game, widget, address_of(text), widget->f4, widget->f8);
         }
     }
     libc_strcpy(game, address_of(text), prefix);
-    append_c_string_at_end(game, &text, word(game, kModeNames + self->f8 * 4u));
+    append_c_string_at_end(game, &text, word(game, kModeNames + self->mode * 4u));
     append_c_string_at_end(game, &text, text_08CA21D8);
-    const Ptr<Object_08936A00_title> title = self->f1F0;
+    const Ptr<Object_08936A00_title> title = self->title;
     return load_gtst_file(game, pointer_cast<Object_08937CA0>(title), address_of(text), title->f4, title->f8);
 }
 
@@ -544,7 +544,7 @@ GT_FUNCTION(0x08936FACu, Class_08CC67B8_destroy_and_free, Void, (Game &game, Ptr
         self->method_table = methods_08CC67B8;
         for (u32 i = 0; i < 0x2Cu; ++i) {
             const Ptr<Object_08936FAC_first> first = self->first_table[i];
-            if (first != 0u) call_pointer(game, first->f0->f4, {first});
+            if (first != 0u) call_pointer(game, first->method_table->f4, {first});
             const Ptr<Object_08936FAC_second> second = self->second_table[i];
             if (second != 0u) call_pointer(game, second->f0->f4, {second});
         }
@@ -601,9 +601,9 @@ GT_FUNCTION(0x089378D4u, set_display_text_by_key, Void, (Game &game, Ptr<Object_
 // null name) gives for name (gt_libc_strcmp == 0) is set in mask; false for an unknown name.
 GT_FUNCTION(0x08937A60u, is_named_flag_set, Word, (Game &game, Ptr<u8> name, u32 mask)) {
     GT_FRAME(0x20u);
-    for (Ptr<Object_08937A60_entry> entry = &g_named_flag_entries; entry->f0 != 0u; ++entry) {
-        if (gt_libc_strcmp(game, entry->f0, name) == 0u) {
-            return ((1u << (entry->f4 & 31u)) & mask) != 0u ? 1u : 0u;
+    for (Ptr<Object_08937A60_entry> entry = &g_named_flag_entries; entry->name_id != 0u; ++entry) {
+        if (gt_libc_strcmp(game, entry->name_id, name) == 0u) {
+            return ((1u << (entry->bit_index & 31u)) & mask) != 0u ? 1u : 0u;
         }
     }
     return 0u;
@@ -703,8 +703,8 @@ GT_FUNCTION(0x08937CA0u, load_gtst_file, Word, (Game &game, Ptr<Object_08937CA0>
 
 // Half-word of the indexed entry in the blob after the pointer table, or 0.
 GT_FUNCTION(0x08937D58u, get_string_length, Word, (Game &game, Ptr<Object_08937D58> self, u32 index)) {
-    const Ptr<Object_08937D58_blob> blob = self->f4;
-    const u32 count = blob->f4;
+    const Ptr<Object_08937D58_blob> blob = self->blob;
+    const u32 count = blob->string_count;
     u32 result = 0u;
     if (index < count) {
         const u32 offset = (count << 2) + blob->f10[index];
@@ -714,7 +714,7 @@ GT_FUNCTION(0x08937D58u, get_string_length, Word, (Game &game, Ptr<Object_08937D
 }
 
 GT_FUNCTION(0x08937DCCu, has_gtid_magic, Word, (Game &game, Ptr<Object_08937DCC> self)) {
-    const Ptr<u32> object = self->f4;
+    const Ptr<u32> object = self->gtid_magic;
     return (*object + 0xBBB6ABB9u) == 0u ? 1u : 0u;
 }
 

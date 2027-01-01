@@ -110,10 +110,10 @@ GT_FUNCTION(0x0887CDA4u, construct_allocated_block, Word, (Game &game, Ptr<Objec
     object->part.f20.z = 0.7f;
     object->part.f20.y = 0.7f;
     object->part.f20.w = 1.0f;
-    object->part.f30.x = 1.0f;
-    object->part.f30.w = 1.0f;
-    object->part.f30.y = 1.0f;
-    object->part.f30.z = 1.0f;
+    object->part.vector_4.x = 1.0f;
+    object->part.vector_4.w = 1.0f;
+    object->part.vector_4.y = 1.0f;
+    object->part.vector_4.z = 1.0f;
     object->part.f10 = 0u;
     object->part.f1C = 1.0f;
     object->part.f14 = 0u;

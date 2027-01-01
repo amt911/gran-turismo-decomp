@@ -141,7 +141,7 @@ GT_FUNCTION(0x08954AECu, init_state_from_speed, Void, (Game &game, Ptr<Car> self
     const Ptr<Object_08954AEC_table> table = pointer_cast<Object_08954AEC_table>(&g_speed_state_table);
     const Ptr<CarState> object = self->state;
     const Ptr<Object_08954AEC_record> record = object + 0x778u;
-    const float upper_threshold = table->f70;
+    const float upper_threshold = table->upper_threshold;
     const float value = object->speed;
     if (upper_threshold <= value) {
         record->f0 = 4u;
@@ -152,7 +152,7 @@ GT_FUNCTION(0x08954AECu, init_state_from_speed, Void, (Game &game, Ptr<Car> self
     }
     const u32 state = record->f0;
     record->f1 = 0u;
-    const Ptr<Object_08954AEC_row> row = address_of(table->f0[state]);
+    const Ptr<Object_08954AEC_row> row = address_of(table->state_rows[state]);
     record->f4 = row->f8;
     record->f8 = row->fC;
     record->fC = row->f14;

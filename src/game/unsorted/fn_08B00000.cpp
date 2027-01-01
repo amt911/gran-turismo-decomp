@@ -145,7 +145,7 @@ GT_FUNCTION(0x08B01070u, release_node_chain_2, Void, (Game &game, Ptr<Object_08B
 // gives the next index; v0 = 12 * the negative index that ended the chain, or 0 when a node is missing.
 GT_FUNCTION(0x08B01154u, clear_chain_flags, Void, (Game &game, Ptr<Object_08B01154> self, Ptr<Object_08AFD994_1> object)) {
     GT_FRAME(0x30u);
-    u32 index = static_cast<u32>(static_cast<s16>(self->f4));
+    u32 index = static_cast<u32>(static_cast<s16>(self->index));
     if (static_cast<s32>(index) < 0) {
         return;
     }
@@ -153,7 +153,7 @@ GT_FUNCTION(0x08B01154u, clear_chain_flags, Void, (Game &game, Ptr<Object_08B011
     for (;;) {
         if (node == 0u) return;
         node->f51 = 0u;
-        index = static_cast<u32>(static_cast<s16>(node->f52));
+        index = static_cast<u32>(static_cast<s16>(node->index));
         if (static_cast<s32>(index) < 0) return;
         node = object->node_array.begin + 84u * index;
     }
@@ -165,7 +165,7 @@ GT_FUNCTION(0x08B0151Cu, notify_array_objects, Void, (Game &game, Ptr<Object_08A
     GT_FRAME(0x10u);
     for (Ptr<u32> at = word(game, self + 0xA8u); at != end; ++at) {
         const Ptr<Object_08B0151C_object> object = *at;
-        call_pointer(game, object->f0->fC, {object, self});
+        call_pointer(game, object->method_table->fC, {object, self});
     }
 }
 
@@ -206,11 +206,11 @@ GT_FUNCTION(0x08B0162Cu, append_value_to_queue, Void, (Game &game, Ptr<Object_08
 // and the bits 0x2084 are cleared, that being v0. A clear bit changes nothing and answers 0.
 GT_FUNCTION(0x08B018A4u, clear_entry_flag_and_list, Word, (Game &game, Ptr<Object_08B018A4> self, u32 index)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08B018A4_record> record = self->f0 + index * 240u;
+    const Ptr<Object_08B018A4_record> record = self->records + index * 240u;
     const u32 flags = record->fE2;
     if ((flags & 0x80u) == 0u) return 0u;
     const u16 half = static_cast<u16>(index);
-    const Ptr<Object_089AFA10_2> container = address_of(self->f2C);
+    const Ptr<Object_089AFA10_2> container = address_of(self->container);
     const Ptr<Object_08C47EA4_1> cursor = pointer_cast<Object_08C47EA4_1>(container->end);
     if (cursor == container->capacity) {
         put16(game, frame.at(0u), half);
@@ -247,19 +247,19 @@ GT_FUNCTION(0x08B01A9Cu, find_or_add_node, Word, (Game &game, Ptr<Object_08AFD99
 // Pushes a 6-byte node on the list at +0x88 and returns the new count.
 GT_FUNCTION(0x08B0208Cu, push_node_and_count, Word, (Game &game, Ptr<Object_08B0208C> self, Ptr<Object_08B0208C_1> node)) {
     const Ptr<Object_08B0208C_list> list = address_of(self->f88);
-    node->f4 = self->f88.f0;
+    node->next_index = self->f88.head_index;
     s32 index = -1;
     if (node != 0u) {
-        const u32 base = self->f90->f0;
+        const u32 base = self->base_holder->f0;
         const u32 halves = static_cast<u32>(static_cast<s32>(node - base) >> 1);
         index = static_cast<s16>(halves * 0xAAAAAAABu);
     }
-    const s32 head = s16(list->f0);
+    const s32 head = s16(list->head_index);
     const u32 index16 = static_cast<u32>(index);
-    if (head == -1) list->f2 = static_cast<u16>(index16);
-    const u32 count = list->f4;
-    list->f0 = static_cast<u16>(index16);
-    list->f4 = count + 1u;
+    if (head == -1) list->tail_index = static_cast<u16>(index16);
+    const u32 count = list->count;
+    list->head_index = static_cast<u16>(index16);
+    list->count = count + 1u;
     return count + 1u;
 }
 
@@ -301,31 +301,31 @@ GT_FUNCTION(0x08B023C4u, acquire_item_slot, Word, (Game &game, Ptr<Object_08AFD9
 
 // Walks a list of nodes, returning each to the pool's free list, then empties the list.
 GT_FUNCTION(0x08B024DCu, release_list_nodes, Word, (Game &game, Ptr<Object_08B024DC> self)) {
-    const Ptr<Object_08B024DC_list> list = address_of(self->f98);
-    const s32 first = self->f98.f0;
+    const Ptr<Object_08B024DC_list> list = address_of(self->list);
+    const s32 first = self->list.head_index;
     GT_FRAME(0x20u);
     Ptr<Object_08B024DC_following> node = 0u;
-    if (first >= 0) node = self->f98.f8->f0 + static_cast<u32>(first) * 6u;
-    const Ptr<Object_08B024DC_table> table = list->f8;
+    if (first >= 0) node = self->list.table->nodes + static_cast<u32>(first) * 6u;
+    const Ptr<Object_08B024DC_table> table = list->table;
     const Ptr<Object_08B024DC_pool> pool = address_of(self->f88);
     while (node != 0u) {
-        const s32 next = node->f4;
+        const s32 next = node->next_index;
         Ptr<Object_08B024DC_following> following = 0u;
-        if (next >= 0) following = table->f0 + static_cast<u32>(next) * 6u;
-        node->f4 = self->f88.f0;
-        const u32 base = self->f90->f0;
+        if (next >= 0) following = table->nodes + static_cast<u32>(next) * 6u;
+        node->next_index = self->f88.f0;
+        const u32 base = self->base_holder->f0;
         const u32 halves = static_cast<u32>(static_cast<s32>(node - base) >> 1);
         const u32 index = halves * 0xAAAAAAABu;
         const auto half_index = static_cast<u16>(index);
         node = following;
-        if (s16(pool->f0) == -1) pool->f2 = half_index;
-        const u32 count = pool->f4;
+        if (s16(pool->f0) == -1) pool->tail_index = half_index;
+        const u32 count = pool->count;
         pool->f0 = half_index;
-        pool->f4 = count + 1u;
+        pool->count = count + 1u;
     }
-    list->f2 = 0xFFFFu;
-    list->f4 = 0u;
-    list->f0 = 0xFFFFu;
+    list->tail_index = 0xFFFFu;
+    list->count = 0u;
+    list->head_index = 0xFFFFu;
     return 0xFFFFFFFFu;
 }
 
@@ -548,7 +548,7 @@ GT_FUNCTION(0x08B03170u, find_closest_facing_plane, Word, (Game &game, Ptr<Objec
                 return 0xFFFFFFFFu;
             }
             const Ptr<Object_08B03170_second> second = func_08C45D7C(game, &local_0);
-            const float answer_2 = func_08BBBEC4(game, address_of(point->f0), address_of(second->f0));
+            const float answer_2 = func_08BBBEC4(game, address_of(point->point), address_of(second->f0));
             const float distance = answer_2;
             cursor = local_0.f0 + 0x10u;
             if (!(distance <= 0.0f) && !(reach <= best)) {
@@ -565,9 +565,9 @@ GT_FUNCTION(0x08B03170u, find_closest_facing_plane, Word, (Game &game, Ptr<Objec
 
 // Copies the three words of `source` into a four-part vector on the stack, with 1.0f as the fourth, and calls find_closest_facing_plane with it.
 GT_FUNCTION(0x08B03408u, find_closest_facing_plane_to_point, Word, (Game &game, Ptr<Object_08B03170> object, Ptr<Object_08B03408_1> owner, Ptr<Object_08B03408_2> source, Ptr<float> out)) {
-    const u32 x = source->f0;
-    const u32 y = source->f4;
-    const u32 z = source->f8;
+    const u32 x = source->x;
+    const u32 y = source->y;
+    const u32 z = source->z;
     {
         GT_FRAME(0x20u);
         GT_LOCAL(Vector4, position, 0u);
@@ -580,7 +580,7 @@ GT_FUNCTION(0x08B03408u, find_closest_facing_plane_to_point, Word, (Game &game, 
 }
 
 GT_FUNCTION(0x08B039F0u, func_08B039F0, Word, (Game &game, Ptr<Object_08B039F0> self)) {
-    return draw_element_chain(game, self->f0);
+    return draw_element_chain(game, self->element_chain);
 }
 
 // resize_work_arrays on the part at +0xC8 of the object that +0x0 points to.
@@ -593,11 +593,11 @@ GT_FUNCTION(0x08B03A04u, func_08B03A04, Void, (Game &game, Ptr<Object_088A386C_1
 }
 
 GT_FUNCTION(0x08B03A0Cu, func_08B03A0C, Word, (Game &game, Ptr<Object_08B03A0C> self, u32 index)) {
-    return clear_entry_flag_and_list(game, self->f0, index);
+    return clear_entry_flag_and_list(game, self->entry_list, index);
 }
 
 GT_FUNCTION(0x08B03A14u, func_08B03A14, Word, (Game &game, Ptr<Object_08B03A14> self, u32 index)) {
-    return set_entry_flag_and_unlist(game, self->f0, index);
+    return set_entry_flag_and_unlist(game, self->entry_list, index);
 }
 
 GT_FUNCTION(0x08B03A1Cu, func_08B03A1C, Void, (Game &game, Ptr<Object_0887ACD0_1> self, u32 value)) {
@@ -605,7 +605,7 @@ GT_FUNCTION(0x08B03A1Cu, func_08B03A1C, Void, (Game &game, Ptr<Object_0887ACD0_1
 }
 
 GT_FUNCTION(0x08B03A24u, func_08B03A24, Word, (Game &game, Ptr<Object_08B03A24> self, u32 value)) {
-    return remove_value_from_queue(game, self->f0, value);
+    return remove_value_from_queue(game, self->queue, value);
 }
 
 // func_08B03A2C(this, v): the byte +0xC4 of the object +0x0 = v.
@@ -614,7 +614,7 @@ GT_FUNCTION(0x08B03A2Cu, func_08B03A2C, Void, (Game &game, Ptr<Object_0887ACD0_1
 }
 
 GT_FUNCTION(0x08B03A38u, func_08B03A38, Word, (Game &game, Ptr<Object_08B03A38> self, Ptr<Object_08B01680_1> value)) {
-    return add_object_and_notify(game, self->f0, value);
+    return add_object_and_notify(game, self->object_list, value);
 }
 
 GT_FUNCTION(0x08B03A40u, func_08B03A40, Void, (Game &game, Ptr<Object_088A386C_1> self, u32 value)) {

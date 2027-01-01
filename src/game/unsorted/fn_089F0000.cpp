@@ -188,7 +188,7 @@ GT_FUNCTION(0x089F0C90u, mFunctionEvent_notify_listener, Word, (Game &game, Ptr<
         const u32 begin = self->begin;
         const u32 end = self->end;
         const u32 count = static_cast<u32>(static_cast<s32>(end - begin) >> 2);
-        call_pointer(game, table->fCC, {listener, address_of(local_0), count, begin});
+        call_pointer(game, table->notify_listener, {listener, address_of(local_0), count, begin});
         gt_core_holder_destroy(game, &local_0);
     }
     return 1;
@@ -409,21 +409,21 @@ GT_FUNCTION(0x089F177Cu, mFrameImageFace_set_owner_value_and_refresh, Word, (Gam
     }
     const Ptr<Object_089F177C_table> table = self->method_table;
     low_word_before(game, table);
-    return call_address(game, table->f230, {self, 1u}).v0;
+    return call_address(game, table->refresh_method, {self, 1u}).v0;
 }
 
 GT_FUNCTION(0x089F17B0u, mFrameImageFace_call_member, Word, (Game &game, Ptr<Object_089E1C90> self, Ptr<Object_089F17B0_1> pointer, u32 argument_value)) {
-    const u32 packed = pointer->f8;
+    const u32 packed = pointer->packed;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_089F17B0_object> object = self + adjustment;
     u32 method = 0u;
     if ((packed & 1u) != 0u) {
-        const u32 offset = pointer->f4;
+        const u32 offset = pointer->offset;
         const Ptr<Object_089F17B0_slot> slot = object->f0 + offset;
-        method = slot->f0;
+        method = slot->method;
         low_word_before(game, slot);
     } else {
-        method = pointer->f4;
+        method = pointer->offset;
         low_word_before(game, adjustment);
     }
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
@@ -624,7 +624,7 @@ GT_FUNCTION(0x089F2DC8u, func_089F2DC8, Void, (Game &game, Ptr<Object_089F2DC8> 
 GT_FUNCTION(0x089F2E30u, func_089F2E30, Void, (Game &game, Ptr<Object_089F2E30> self, Ptr<u32> path)) {
     constexpr u32 kLookupTable = &g_empty_holder;
     GT_FRAME(0x20u);
-    (void)String_assign(game, address_of(self->f230), path);
+    (void)String_assign(game, address_of(self->path), path);
     {
         u32 offset = 560u + 32u;
         u32 local = frame.at(0u);
@@ -685,7 +685,7 @@ GT_FUNCTION(0x089F2F68u, func_089F2F68, Void, (Game &game, Ptr<Object_089F2F68> 
 GT_FUNCTION(0x089F2FD0u, func_089F2FD0, Void, (Game &game, Ptr<Object_089F2FD0> self, Ptr<u32> path)) {
     constexpr u32 kLookupTable = &g_empty_holder;
     GT_FRAME(0x20u);
-    (void)String_assign(game, address_of(self->f240), path);
+    (void)String_assign(game, address_of(self->path), path);
     {
         u32 offset = 576u + 32u;
         u32 local = frame.at(0u);
@@ -699,7 +699,7 @@ GT_FUNCTION(0x089F2FD0u, func_089F2FD0, Void, (Game &game, Ptr<Object_089F2FD0> 
 GT_FUNCTION(0x089F3038u, func_089F3038, Void, (Game &game, Ptr<Object_089F3038> self, Ptr<u32> path)) {
     constexpr u32 kLookupTable = &g_empty_holder;
     GT_FRAME(0x20u);
-    (void)String_assign(game, address_of(self->f244), path);
+    (void)String_assign(game, address_of(self->path), path);
     {
         u32 offset = 580u + 32u;
         u32 local = frame.at(0u);

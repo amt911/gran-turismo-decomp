@@ -32,7 +32,7 @@ GT_FUNCTION(0x08A24008u, get_first_string, Word, (Game &game, u32 value, Ptr<Obj
     GT_FRAME(0x10u);
     {
         const u32 self = value;
-        String_copy(game, self, address_of(object->f14->f64));
+        String_copy(game, self, address_of(object->first_string_holder->f64));
         return self;
     }
 }
@@ -48,8 +48,8 @@ GT_FUNCTION(0x08A242F8u, MEngineSound_unloadPreset, Void, (Game &game, u32 outpu
     const Ptr<Object_08ABBB20> formatter = query_listeners_by_name(game, 0u);
     const Ptr<Object_08A242F8_source> source = local_C;
     if (source == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_08A242F8_table> table = source->f0;
-    call_pointer(game, table->fC, {address_of(local_8), source});
+    const Ptr<Object_08A242F8_table> table = source->method_table;
+    call_pointer(game, table->method, {address_of(local_8), source});
     const u32 result = forward_query_to_object(game, formatter, local_8);
     const u32 text = local_8;
     const u32 header = text - 0xCu;
@@ -112,7 +112,7 @@ GT_FUNCTION(0x08A24B9Cu, destroy_sound_buffer_and_members, Void, (Game &game, Pt
 }
 
 GT_FUNCTION(0x08A25054u, func_08A25054, Void, (Game &game, Ptr<Object_08A25054> self)) {
-    refresh_stream_name_strings(game, self->f14);
+    refresh_stream_name_strings(game, self->stream_name_object);
 }
 
 // MUpdateContext_clearTickCallback with other constants:
@@ -171,7 +171,7 @@ GT_FUNCTION(0x08A25258u, mEngineSound_new_into, Word, (Game &game, u32 out)) {
 GT_FUNCTION(0x08A25A48u, MUnit_IsCalendarTypeDayFirst, Word, (Game &game, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, slot, 0u);
-    const u32 mode = func_08B49688(game, g_language_setting->f0);
+    const u32 mode = func_08B49688(game, g_language_setting->language_index);
     adhoc_new_integer_object(game, address_of(slot), (mode ^ 1u) == 0u ? 1u : 0u);
     {
         if (out != address_of(slot)) gt_core_holder_reset(game, out, slot);
@@ -323,7 +323,7 @@ GT_FUNCTION(0x08A26DB0u, start_system_patch_worker, Word, (Game &game, Ptr<Objec
     local_0[0] = 0;
     const u32 first = get_ranged_priority(game, 1, 0);
     const u32 second = func_08B2E134(game, first);
-    self->f28 = (result = create_tagged_thread_record(game, frame.at(0x8), address_of(local_0[0]), second, 0));
+    self->thread_record = (result = create_tagged_thread_record(game, frame.at(0x8), address_of(local_0[0]), second, 0));
     return result;
 }
 

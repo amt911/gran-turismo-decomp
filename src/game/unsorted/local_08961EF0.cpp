@@ -108,12 +108,12 @@ GT_FUNCTION(0x08961EF0u, queue_load_job, Void, (Game &game, Ptr<Object_0889C2C0_
     job->f84 = 0u;
     const Ptr<Object_08961EF0_owner> owner = word(game, word(game, frame.at(0x14u)));
 
-    RecursiveLock_acquire(game, address_of(owner->f0));
+    RecursiveLock_acquire(game, address_of(owner->lock));
     add_owner_reference(game, owner);
     put(game, frame.at(0x4u), job);
-    RecursiveLock_acquire(game, address_of(owner->f0));
+    RecursiveLock_acquire(game, address_of(owner->lock));
     add_owner_reference(game, owner);
-    RecursiveLock_acquire(game, address_of(owner->f0));
+    RecursiveLock_acquire(game, address_of(owner->lock));
     add_owner_reference(game, owner);
 
     const Ptr<Object_08BE068C> handle = static_cast<u32>(operator_new(game, 0x14u));
@@ -122,22 +122,22 @@ GT_FUNCTION(0x08961EF0u, queue_load_job, Void, (Game &game, Ptr<Object_0889C2C0_
     handle->method_table = methods_08CC68A8;
     handle->child = job;
     handle->owner = owner;
-    RecursiveLock_acquire(game, address_of(owner->f0));
+    RecursiveLock_acquire(game, address_of(owner->lock));
     add_owner_reference(game, owner);
     put(game, frame.at(0x8u), handle);
-    RecursiveLock_acquire(game, address_of(owner->f0));
+    RecursiveLock_acquire(game, address_of(owner->lock));
 
     drop_owner_reference(game, owner);
     if (word(game, frame.at(0x8u)) == 0u) call_virtual(game, job, 0x4u, {job});
 
-    RecursiveLock_acquire(game, address_of(owner->f0));
+    RecursiveLock_acquire(game, address_of(owner->lock));
     drop_owner_reference(game, owner);
 
     assign_weak_pointer_3(game, frame.at(0x8u), job + 0x20u, job);
     update_load_state(game, word(game, frame.at(0x4u)));
     release_block(game, word(game, frame.at(0x8u)));
 
-    RecursiveLock_acquire(game, address_of(owner->f0));
+    RecursiveLock_acquire(game, address_of(owner->lock));
     drop_owner_reference(game, owner);
 
     release_block(game, counted);

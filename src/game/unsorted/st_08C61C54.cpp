@@ -162,7 +162,7 @@ GT_FUNCTION(0x08C61C54u, extract_money_amount, DoubleWord,
     if (has_mandatory_sign) put(game, mandatory_sign, 1u);
     const u32 grouped = facet->f10;
     if (!has_mandatory_sign) put(game, mandatory_sign, 0u);
-    groups.f0 = table_shared_empty_string;  // the empty string
+    groups.characters = table_shared_empty_string;  // the empty string
     const OnException release_groups_on_exception([&] { release_string_data_3(game, &groups); });
     if (grouped != 0u) reserve_string_capacity_2(game, pointer_cast<Object_08C75840>(&groups), 0x20u);
     digits.f0 = table_shared_empty_string;
@@ -334,7 +334,7 @@ GT_FUNCTION(0x08C61C54u, extract_money_amount, DoubleWord,
             }
         }
         bool grouping_matches = true;
-        if (word(game, groups.f0 - 0xCu) != 0u) {
+        if (word(game, groups.characters - 0xCu) != 0u) {
             push_back_r2282(game.rt, game.ctx, address_of(groups), word(game, word(game, point_found) != 0u ? digits_before_point : count));
             grouping_matches = verify_digit_grouping(game, facet->f8, facet->fC, pointer_cast<Object_08B60568_2>(&groups)) != 0u;
         }

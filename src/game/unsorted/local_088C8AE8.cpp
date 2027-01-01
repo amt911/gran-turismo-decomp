@@ -123,12 +123,12 @@ GT_FUNCTION(0x088C8AE8u, build_ground_band_vertices, Void, (Game &game, Ptr<Obje
 
         const s32 rows = trunc_w_s(length_a / kStep);
         if (rows > 0) {
-            self->fAC4 = static_cast<u32>(rows);
+            self->row_count = static_cast<u32>(rows);
         } else {
-            self->fAC4 = 1u;
+            self->row_count = 1u;
         }
 
-        if (static_cast<s32>(self->fAC4) >= 0) {
+        if (static_cast<s32>(self->row_count) >= 0) {
             u32 row = 0;
             for (;;) {
                 for (u32 column = 0; column < 2u; ++column) {
@@ -153,7 +153,7 @@ GT_FUNCTION(0x088C8AE8u, build_ground_band_vertices, Void, (Game &game, Ptr<Obje
                     if (push_vertex(game, self, address_of(local_60))) push_vertex(game, self, address_of(local_6C));
                 }
                 row += 1u;
-                if (static_cast<s32>(self->fAC4) >= static_cast<s32>(row)) continue;
+                if (static_cast<s32>(self->row_count) >= static_cast<s32>(row)) continue;
                 break;
             }
         }

@@ -1590,14 +1590,15 @@ Spec: `docs/superpowers/specs/2026-10-10-phase3-diff-harness-design.md`.
   - [x] Memoria con tipos, primera mitad (las estructuras del juego en su sitio): todo el juego (2026-12-28). 88.253 de 131.078 accesos a memoria son
         campos de una estructura (67,3 %; 77,6 % sin contar la pila); el resto son la pila, variables globales y direcciones que el código calcula de
         otra manera. Resultados en `docs/superpowers/specs/2026-12-27-typed-memory-design.md`. Muchas clases siguen en varios trozos.
-  - [ ] Memoria con tipos, segunda mitad: los objetos dejan la memoria emulada. Plan aprobado el 2026-12-28:
+  - [x] Memoria con tipos, segunda mitad: los objetos dejan la memoria emulada (5 de 5 partes, 2026-12-31). Plan aprobado el 2026-12-28:
         `docs/superpowers/specs/2026-12-28-native-memory-design.md`.
   - [ ] Sin interfaces de la PSP: el renderizado del juego llama a la API gráfica del sistema en vez de construir listas de
         la GE, y las bibliotecas de Sony (HLE) pasan a ser la capa de plataforma, como en un port de PC. Diseño:
         `docs/superpowers/specs/2026-12-28-platform-layer-design.md`. Hechos el sistema y el renderizador por su nombre, y el dibujo sin listas
         con la tarjeta gráfica (2026-12-30; el hilo de dibujo tarda un 18 % menos), el sonido por su nombre y los hilos: cada uno tiene su propia pila de C++ y espera como una función cualquiera, por turnos y en el
         orden de la PSP. Las últimas 22 funciones están escritas o sustituidas, y las 42 que la lista no tenía (2026-12-31: son 36.051 en total). El juego
-        se puede compilar sin nada de código recompilado (`-DGT_RECOMPILED=OFF`). Queda la quinta parte de la memoria: que el juego que se juega no use `GuestMemory`.
+        se puede compilar sin nada de código recompilado (`-DGT_RECOMPILED=OFF`). El que se juega
+        (`-DGT_PLAIN_MEMORY=ON -DGT_RECOMPILED=OFF`) no lleva la memoria emulada: la suya es `gt::PlacedMemory`, en las direcciones de la PSP. La versión que compara con el original la conserva a propósito.
 - [ ] **Mods**: cambios sobre la fuente decompilada (lógica, coches, circuitos, UI) sin tocar el
       binario original; carga de datos modificados de `GT.VOL` con las herramientas de Nenkai.
 - [ ] Otras plataformas.

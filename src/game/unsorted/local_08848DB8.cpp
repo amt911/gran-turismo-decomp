@@ -43,11 +43,11 @@ GT_FUNCTION(0x08857EE4u, make_car_parameter_holder, Void, (Game &game, u32 out, 
 // Clears bits 18-19 of +0x60, releases +0x74 (gt_core_object_release_weak) and resets the smart pointers +0x64..+0x70.
 GT_FUNCTION(0x08A105B8u, mActor_release_references, Word, (Game &game, Ptr<Object_08A105B8> self)) {
     GT_FRAME(0x30u);
-    const u32 flags = self->f60;
-    const u32 object = self->f74;
-    self->f60 = flags & ~0x000C0000u;
+    const u32 flags = self->flags;
+    const u32 object = self->child;
+    self->flags = flags & ~0x000C0000u;
     if (object != 0u) gt_core_object_release_weak(game, object);
-    self->f74 = 0u;
+    self->child = 0u;
     u32 result = 0u;
     for (u32 index = 0u; index < 4u; ++index) {
         const u32 member = self + 0x64u + index * 4u;

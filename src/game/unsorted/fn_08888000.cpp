@@ -366,9 +366,9 @@ GT_FUNCTION(0x08889244u, Class_08CC1950_refresh_entries_from_source, Void, (Game
         bool kept = false;
         if (entry->f0 != 0u) {
             if (item == 0u || call_virtual(game, item, 0x24u, {item}).v0 != 0u) {
-                const u32 shared = entry->f4;
+                const u32 shared = entry->shared;
                 entry->f0 = 0u;
-                entry->f4 = 0u;
+                entry->shared = 0u;
                 release_block(game, shared);
                 continue;
             }
@@ -383,7 +383,7 @@ GT_FUNCTION(0x08889244u, Class_08CC1950_refresh_entries_from_source, Void, (Game
             const u32 maker = self->maker_id;
             call_virtual(game, maker, 8u, {frame.at(8u), maker, item, first + (static_cast<u32>(element) << 4), vector + 0xCu});
             const u32 made = word(game, frame.at(8u));
-            const u32 old_block = entry->f4;
+            const u32 old_block = entry->shared;
             u32 block = word(game, frame.at(0xCu));
             entry->f0 = made;
             put(game, frame.at(0x10u), entry + 4u);
@@ -510,7 +510,7 @@ GT_FUNCTION(0x08889BCCu, update_model_from_event, Void, (Game &game, Ptr<Object_
         target->f10C = event->f20;
         store_accepted_value(game, address_of(handle->f0->selection), event->f10);
         Ptr<Object_08889BCC_object> object = handle->f0;
-        const s32 selected = static_cast<s32>(object->selection.f8);
+        const s32 selected = static_cast<s32>(object->selection.accepted_value);
         Ptr<Object_08889BCC_slot> slot = 0u;
         if (selected >= 0) slot = address_of(object->slots[selected]);
         object->slot = slot;

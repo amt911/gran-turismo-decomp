@@ -60,7 +60,7 @@ GT_FUNCTION(0x08B51F7Cu, skip_until_text_found, Word, (Game &game, Ptr<Object_08
         if (form == 0u) return 0u;
         const Ptr<Object_08B51F7C_offset> offset = static_cast<u32>(remainder(signed_of(round), signed_of(length)));
         u8 fill = 0u;
-        if (form->fC != 0u) fill = static_cast<u8>(form->f4);
+        if (form->is_valid != 0u) fill = static_cast<u8>(form->fill);
         round += 1u;
         put8(game, rotated + offset, fill);
         const u32 tail = length - offset - 1u;
@@ -85,7 +85,7 @@ GT_FUNCTION(0x08B73D9Cu, install_unwind_context, Word, (Game &game, Ptr<Object_0
     visible.set(6u, 0x08D70000u);
     visible.set(5u, scene);
     visible.set(4u, holder);
-    if (holder->f74 == 0u) {
+    if (holder->unwind_context == 0u) {
         if (g_unwind_context_state != 4u) {
             (void)func_08B77B04(game);
             const u32 result = evaluate_bytecode(game, scene, holder, arg2, arg3);
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08B73D9Cu, install_unwind_context, Word, (Game &game, Ptr<Object_0
             return result;
         }
         put(game, frame.at(0u), holder->f4CC);
-        holder->f74 = frame.at(0u);
+        holder->unwind_context = frame.at(0u);
     }
     visible.set(3u, data_bytecode_kinds_end);
     u32 target = scene;
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08B73D9Cu, install_unwind_context, Word, (Game &game, Ptr<Object_0
         put(game, frame.at(0x2Cu), 0x08B73ED0u);
         return result;
     }
-    const u32 result = *holder->f74 - scene->f4CC + holder->f4E4;
+    const u32 result = *holder->unwind_context - scene->f4CC + holder->f4E4;
     frame.~Frame();
     visible.~VisibleRegisters();
     return result;

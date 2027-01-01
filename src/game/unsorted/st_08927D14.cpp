@@ -101,7 +101,7 @@ GT_FUNCTION(0x0892AE14u, apply_parameter_command, Void, (Game &game, u32 flags_w
         return;
     case 4u:
         frame.close();
-        set_first_capped_value(game, parameters, amount, table->f4);
+        set_first_capped_value(game, parameters, amount, table->capped_value);
         return;
     case 5u:
         frame.close();
@@ -218,7 +218,7 @@ GT_FUNCTION(0x0892C8DCu, find_name_index, Word, (Game &game, Ptr<u8> self)) {
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
     Ptr<Object_0892C8DC_entry> entry = &g_name_index_entry;
     for (u32 index = 0u; index != 0x72u; ++index, ++entry) {
-        if (gt_libc_strcmp(game, entry->f0, self) == 0u) {
+        if (gt_libc_strcmp(game, entry->name, self) == 0u) {
             return index;
         }
     }
@@ -232,7 +232,7 @@ GT_FUNCTION(0x0892EE54u, init_display_text_and_clear_registers, Void, (Game &gam
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
     create_instance_2(game);
     const Ptr<Object_089364AC> answer = SpecDB_instance(game);
-    set_display_text_by_key(game, answer, g_language_setting->f0, self);
+    set_display_text_by_key(game, answer, g_language_setting->language_index, self);
     Ptr<u32> first = &g_ring_slot_table;
     Ptr<u32> second = table_ring_slots;
     do {
@@ -317,10 +317,10 @@ GT_FUNCTION(0x0893156Cu, pick_random_table_entries, Word, (Game &game, Ptr<Objec
     };
     for (u32 round = 0u; round != rounds; ++round, ++first_out, ++second_out) {
         const Ptr<Object_0893156C> entry = table + (next_random() % modulus) * 8u;
-        const u32 low = entry->f0;
+        const u32 low = entry->low;
         const u32 high = entry->f4;
-        first_out->f0 = low;
-        first_out->f4 = high;
+        first_out->low = low;
+        first_out->high = high;
         const u32 bound = get_car_entry_count(game, low, high);
         u32 value = 0u;
         if (signed_of(bound) > 0) value = next_random() % bound;

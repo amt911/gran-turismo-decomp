@@ -58,7 +58,7 @@ GT_FUNCTION(0x08B24238u, reset_fields_and_flags, Void, (Game &game, Ptr<Object_0
     self->fC = 0u;
     {
         GT_FRAME(0x10u);
-        (void)clear_flags_locked(game, address_of(self->f44));
+        (void)clear_flags_locked(game, address_of(self->flags));
         (void)clear_flags_locked(game, self + 112u);
     }
     put8(game, self + 156u, 0u);
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08B24278u, set_flag_and_signal_waiters, Void, (Game &game, Ptr<Obj
     put8(game, self + 156u, 1u);
     {
         GT_FRAME(0x10u);
-        (void)signal_waiter_locked(game, address_of(self->f44));
+        (void)signal_waiter_locked(game, address_of(self->waiter));
     }
     signal_waiter_locked(game, self + 112u);
 }
@@ -151,8 +151,8 @@ GT_FUNCTION(0x08B245FCu, get_readable_span, Word, (Game &game, Ptr<Object_08B245
     gt_libc_page_heap_heap_lock(game, lock);
     const u32 sum = src->base + src->start * src->stride;
     const u32 high = get_clamped_range_offset(game, src);
-    dest->f4 = high;
-    dest->f0 = sum;
+    dest->high = high;
+    dest->sum = sum;
     gt_libc_page_heap_heap_unlock(game, lock);
     return dest;
 }
@@ -164,8 +164,8 @@ GT_FUNCTION(0x08B24678u, get_writable_span, Word, (Game &game, Ptr<Object_08B246
     gt_libc_page_heap_heap_lock(game, field);
     const u32 lo = src->base + src->offset * src->stride;
     const u32 r = get_contiguous_free_count(game, src);
-    dst->f4 = r;
-    dst->f0 = lo;
+    dst->r = r;
+    dst->lo = lo;
     gt_libc_page_heap_heap_unlock(game, field);
     return dst;
 }
@@ -243,7 +243,7 @@ GT_FUNCTION(0x08B248FCu, Class_08CD9620_construct, Void, (Game &game, Ptr<Object
     constexpr u32 kVtable9620 = methods_08CD9620;
     {
         const Ptr<Object_08B248FC> self = value;
-        self->f0 = kVtable9620;
+        self->method_table = kVtable9620;
         self->f14 = 1u;
         self->f18 = 0u;
         self->f4 = 0u;
@@ -275,7 +275,7 @@ GT_FUNCTION(0x08B24928u, Class_08CD9620_construct_2, Word, (Game &game, Ptr<Obje
 GT_FUNCTION(0x08B24954u, Class_08CD9620_construct_3, Void, (Game &game, Ptr<Object_08B24954> self, u32 first, u32 second, u32 third)) {
     constexpr u32 kVtable9620 = methods_08CD9620;
     self->f18 = third;
-    self->f0 = kVtable9620;
+    self->method_table = kVtable9620;
     self->f10 = first;
     self->f14 = second;
     self->f4 = 0u;
@@ -287,7 +287,7 @@ GT_FUNCTION(0x08B24954u, Class_08CD9620_construct_3, Void, (Game &game, Ptr<Obje
 GT_FUNCTION(0x08B2497Cu, Class_08CD9620_construct_4, Word, (Game &game, Ptr<Object_08B2497C> self, u32 first, u32 second, u32 third)) {
     constexpr u32 kVtable9620 = methods_08CD9620;
     self->f18 = third;
-    self->f0 = kVtable9620;
+    self->method_table = kVtable9620;
     self->f10 = first;
     self->f14 = second;
     self->f4 = 0u;
@@ -782,7 +782,7 @@ GT_FUNCTION(0x08B27E00u, write_zlib_header, Void, (Game &game, Ptr<Object_08B272
     const u32 remainder = (span - quotient * 31u) & 0xFFu;
     const u32 column = 0x1Fu - remainder;
     if (remainder != 0u) row = (column | row) & 0xFFu;
-    at->f1 = row;
+    at->row = row;
     at->f0 = 0x78u;
 }
 

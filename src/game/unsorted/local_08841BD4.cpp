@@ -55,14 +55,14 @@ GT_FUNCTION(0x0893A61Cu, copy_entry_by_two_keys, Word, (Game &game, Ptr<Object_0
 // Destroys every node between the list head and itself: its range at +0xC..+0x10, the block at +0xC, the member at +8, the node.
 GT_FUNCTION(0x08C2B458u, clear_entry_list, Void, (Game &game, Ptr<Object_08C2B458> head)) {
     GT_FRAME(0x30u);
-    Ptr<Object_08C2B458_next> node = head->f0;
+    Ptr<Object_08C2B458_next> node = head->next;
     while (node != head) {
         // The next node is read before this one is touched.
-        const Ptr<Object_08C2B458_next> next = node->f0;
+        const Ptr<Object_08C2B458_next> next = node->next;
         func_08C2AA40(game, node->fC, node->f10);
         const u32 begin = node->fC;
         if (begin != 0u) free_memory(game, begin);
-        Symbol_release(game, address_of(node->f8));
+        Symbol_release(game, address_of(node->symbol));
         free_memory(game, node);
         node = next;
     }

@@ -104,12 +104,12 @@ GT_FUNCTION(0x08B15C30u, Class_08CD9070_construct_3, Word, (Game &game, Ptr<Obje
 
 // Moves a reference from *source_slot into *out, releasing the previous reference through its vtable.
 GT_FUNCTION(0x08BC1240u, Class_08CC4EA8_assign_cloned_reference_2, Word, (Game &game, u32, Ptr<Object_08BC1240_1> out, Ptr<Object_08BC1240_2> source_slot)) {
-    const u32 source = source_slot->f0;
+    const u32 source = source_slot->source;
     GT_FRAME(0x10u);
     u32 value = 0u;
     if (source != 0u) value = call_virtual(game, source, 0xCu, {source, 0u}).v0;
-    const u32 previous = out->f0;
-    out->f0 = value;
+    const u32 previous = out->previous;
+    out->previous = value;
     if (previous != 0u) {
         frame.close();
         return call_slot(game, previous, 4u, {previous}).v0;

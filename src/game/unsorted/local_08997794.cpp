@@ -31,7 +31,7 @@ GT_FUNCTION(0x08997794u, register_listed_names, Void, (Game &game, Ptr<Object_08
     func_08A02C2C(game, self);
     Ptr<Object_08997794_node> node = push_registered_name_node(game, 0u);
     while (node != 0u) {
-        String_from_text(game, frame.at(4u), node->f0, frame.at(2u));
+        String_from_text(game, frame.at(4u), node->text_id, frame.at(2u));
         String_copy(game, frame.at(0x10u), frame.at(4u));
         put(game, frame.at(0x14u), node);
         const u64 found = find_or_insert_string_key_3(game, self, frame.at(0x10u));
@@ -43,7 +43,7 @@ GT_FUNCTION(0x08997794u, register_listed_names, Void, (Game &game, Ptr<Object_08
         put(game, frame.at(0x20u), low);
         release(word(game, frame.at(0x10u)));
         release(word(game, frame.at(4u)));
-        node = node->fC;
+        node = node->next;
     }
 }
 
@@ -61,7 +61,7 @@ GT_FUNCTION(0x089D5690u, mKeyPressEvent_is_equal, Word, (Game &game, Ptr<mKeyPre
     if (first_answer != second_answer) return 0u;
     const auto counted = [&](Ptr<Object_089D5690_pointer_counted> pointer) { return pointer != 0u && pointer->f4 != 0u ? pointer.address : 0u; };
     const u32 first_pointer = counted(first->f24);
-    const u32 second_pointer = counted(second->f24);
+    const u32 second_pointer = counted(second->counted_pointer);
     if (first_pointer != second_pointer) return 0u;
     if (first->f28 != second->f28) return 0u;
     if (first->f2C != second->f2C) return 0u;

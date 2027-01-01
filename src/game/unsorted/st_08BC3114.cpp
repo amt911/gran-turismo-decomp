@@ -124,7 +124,7 @@ GT_FUNCTION(0x08BC7744u, make_shared_pointer, Void, (Game &game, Ptr<Object_08BC
     block->child = object;
     block->method_table = methods_08CC52A0;
     block->f8 = 1u;
-    out->f4 = block;
+    out->block = block;
     ignore_variadic_arguments(game, out + 4u, object, object, 1u);
 }
 
@@ -138,9 +138,9 @@ GT_FUNCTION(0x08BD2CB8u, offset_nonzero_word, Void, (Game &game, Ptr<Object_08BD
 
 // Adds a1 to the word at a0 when it is not zero and passes the new value to 0x08908F54. Returns the old word if it was zero.
 GT_FUNCTION(0x08BD2D24u, relocate_table_pointer, Void, (Game &game, Ptr<Object_08BD2D24> slot, u32 delta)) {
-    const u32 value = slot->f0;
+    const u32 value = slot->table_pointer;
     if (value == 0u) return;
-    slot->f0 = value + delta;
+    slot->table_pointer = value + delta;
     relocate_table_entries(game, value + delta);
 }
 

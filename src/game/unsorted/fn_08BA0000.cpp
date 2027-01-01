@@ -1108,18 +1108,18 @@ GT_FUNCTION(0x08BA3C50u, Class_08CC0F70_call_child_virtual_method, Word, (Game &
 GT_FUNCTION(0x08BA3EECu, Class_08CC0F88_set_inactive_slot, Word, (Game &game, Ptr<Object_08BA3B84> object, Ptr<Object_08BA3EEC_1> source)) {
     GT_FRAME(0x10u);
     const u32 pick = u8_at(game, object + 0x25u);
-    const Ptr<Object_08BA3EEC_result> block = source->f4;
+    const Ptr<Object_08BA3EEC_result> block = source->block;
     const u32 value = source->f0;
     u32 second = value;
     const Ptr<Object_08BA3EEC_slot> slot = address_of(object->slots[1u - pick]);
     retain_block(game, block);
-    const Ptr<Object_08BA3EEC_result> previous = slot->f4;
+    const Ptr<Object_08BA3EEC_result> previous = slot->previous;
     slot->f0 = value;
     Ptr<Object_08BA3EEC_result> result = previous;
     if (block != previous) {
         retain_block(game, block);
         if (block != 0u) result = 1u;
-        const Ptr<Object_08BA3EEC_result> old = slot->f4;
+        const Ptr<Object_08BA3EEC_result> old = slot->previous;
         if (old != 0u) {
             if (count_down(game, old + 4u)) {
                 const GuestResult disposed = call_virtual(game, old, 8u, {old, second});
@@ -1136,7 +1136,7 @@ GT_FUNCTION(0x08BA3EECu, Class_08CC0F88_set_inactive_slot, Word, (Game &game, Pt
                 result = 1u;
             }
         }
-        slot->f4 = block;
+        slot->previous = block;
     }
     if (block == 0u) return result;
     if (!count_down(game, block + 4u)) return 1u;
@@ -1146,7 +1146,7 @@ GT_FUNCTION(0x08BA3EECu, Class_08CC0F88_set_inactive_slot, Word, (Game &game, Pt
     const Ptr<Object_08BA3EEC_table> table = block->f0;
     frame.close();
     low_word_before(game, table);
-    return call_address(game, table->fC, {block, second}).v0;
+    return call_address(game, table->method_address, {block, second}).v0;
 }
 
 } // namespace gt::game

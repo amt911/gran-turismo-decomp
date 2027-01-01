@@ -148,21 +148,21 @@ GT_FUNCTION(0x089B93ACu, mNodeGroup_enlist_class, Word, (Game &game, u32 initial
 GT_FUNCTION(0x089BBF8Cu, mNode_dispatch_to_children, Void, (Game &game, Ptr<Object_089BBF8C> self, u32 value)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 flags = self->f60;
+    const u32 flags = self->flags;
     const u32 was_set = bit_field(flags, 5u, 1u);
     if (was_set == 0u) {
-        const Ptr<Object_089BBF8C_table> table = self->f0;
-        self->f60 = flags | 0x20u;
+        const Ptr<Object_089BBF8C_table> table = self->table;
+        self->flags = flags | 0x20u;
         const u32 method = table->f138;
         call_address(game, method, {self, value, method});
     }
-    for (Ptr<Object_089BBF8C_node> node = self->f44; node != 0u; node = node->f18) {
-        for (Ptr<Object_089BBF8C_child> child = node->fC; child != 0u; child = child->f54) {
+    for (Ptr<Object_089BBF8C_node> node = self->node; node != 0u; node = node->next) {
+        for (Ptr<Object_089BBF8C_child> child = node->child; child != 0u; child = child->f54) {
             call_virtual(game, child, 0x150u, {child, value});
         }
     }
     if (was_set != 0u) return;
-    const u32 mode = self->f60 & 4u;
+    const u32 mode = self->flags & 4u;
     if (mode == 0u) return;
 
     GT_LOCAL(u32, holder, 0xCu);
@@ -185,7 +185,7 @@ GT_FUNCTION(0x089BBF8Cu, mNode_dispatch_to_children, Void, (Game &game, Ptr<Obje
         gt_core_holder_destroy(game, &source_holder);
         const Ptr<Object_089BBF8C_target> target = holder;
         if (target == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_089BBF8C_table_v2> table = target->f0;
+        const Ptr<Object_089BBF8C_table_v2> table = target->table;
         low_word_before(game, table);
         call_address(game, table->fCC, {target, address_of(result_holder), 1u, address_of(argument_holder)});
         gt_core_holder_destroy(game, &argument_holder.core);
@@ -261,7 +261,7 @@ GT_FUNCTION(0x089BF818u, set_key_locked, Void, (Game &game, Ptr<Object_089BF818>
     {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, lock);
-        set_value_and_cache_answers(game, address_of(self->f22C), 1u, value);
+        set_value_and_cache_answers(game, address_of(self->key_lock_cache), 1u, value);
     }
     gt_libc_page_heap_heap_unlock(game, lock);
 }

@@ -192,12 +192,12 @@ GT_FUNCTION(0x08952A5Cu, reset_state_from_settings, Void, (Game &game, Ptr<Car> 
     state->f50A = 0u;
     state->f500 = 0u;
     update_release_factor_and_flags(game, object, 0u, 0u, 0u);
-    state->steering_angle = settings->f8;
-    const float start = settings->f0;
+    state->steering_angle = settings->steering_angle;
+    const float start = settings->start_value;
     state->throttle = start;
     state->throttle_input = start;
-    state->brake = settings->f4;
-    func_089567B4(game, object, settings->f4);
+    state->brake = settings->brake;
+    func_089567B4(game, object, settings->brake);
     const float field_53C = settings->fC;
     state->drive_direction = 0u;
     state->brake_input = field_53C;
@@ -225,9 +225,9 @@ GT_FUNCTION(0x08955AD0u, get_interpolated_wheel_vector, Word, (Game &game, Ptr<C
     const Ptr<Object_08955AD0_vector> vector = func_0893C780(game, object, index);
     const Ptr<Object_088A3EF0_result> other = get_indexed_state_member(game, object, index);
     const float rest = 1.0f - weight;
-    out->x = weight * records->fC8[index].f0 + vector->f0 * rest;
-    out->y = weight * records->fC8[index].f4 + rest * other->y;
-    out->z = weight * records->fC8[index].f8 + rest * vector->f8;
+    out->x = weight * records->wheel_records[index].f0 + vector->x * rest;
+    out->y = weight * records->wheel_records[index].f4 + rest * other->y;
+    out->z = weight * records->wheel_records[index].f8 + rest * vector->z;
     return other;
 }
 
@@ -256,7 +256,7 @@ GT_FUNCTION(0x08956930u, update_lean_flag_byte, Void, (Game &game, Ptr<Car> obje
                     float sum = 0.0f;
                     for (u32 index = 0u; index != 4u; ++index) {
                         const Ptr<Object_08956930_entry> entry = get_indexed_state_member(game, object, index);
-                        sum = sum + entry->f54;
+                        sum = sum + entry->lean_value;
                     }
                     flags = *flags_address;
                     start = sum == 0.0f;
@@ -304,15 +304,15 @@ GT_FUNCTION(0x08958974u, update_feedback_offset, Void, (Game &game, Ptr<Car> obj
     }
     const Ptr<Object_08958974_table> table = pointer_cast<Object_08958974_table>(&g_feedback_settings);
     const float speed = state->speed;
-    float gain = table->f60;
+    float gain = table->high_speed_gain;
     float span = 0.0f;
     float low = 0.0f;
-    if (table->f54 < speed) {
-        span = state->steering_angle * table->f5C;
-        gain = table->f64;
-        low = table->f6C;
-    } else if (table->f50 < speed) {
-        span = state->steering_angle * table->f58;
+    if (table->high_speed_threshold < speed) {
+        span = state->steering_angle * table->mid_speed_span_scale;
+        gain = table->mid_speed_gain;
+        low = table->mid_speed_low;
+    } else if (table->low_speed_threshold < speed) {
+        span = state->steering_angle * table->high_speed_span_scale;
         low = table->f68;
     }
     const float step = gain * func_0895549C(game, object);

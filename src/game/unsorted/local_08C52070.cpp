@@ -30,7 +30,7 @@ GT_FUNCTION(0x08C52070u, assign_circular_range_list, Void, (Game &game, Ptr<Obje
     }
 
     Ptr<Object_08C5201C_1> destination = pointer_cast<Object_08C5201C_1>(self->next);
-    Ptr<Object_08C52070_source> source = other->f0;
+    Ptr<Object_08C52070_source> source = other->source;
 
     // Both lists have nodes: the values are assigned in place (0x08C520B4).
     while (destination != self && source != other) {
@@ -41,7 +41,7 @@ GT_FUNCTION(0x08C52070u, assign_circular_range_list, Void, (Game &game, Ptr<Obje
             if (destination + 0x14u != source + 0x14u) {
                 const u32 old_buffer = destination->buffer;
                 if (old_buffer != 0u) operator_delete_array(game, old_buffer);
-                const s32 length = static_cast<s32>(source->f18);
+                const s32 length = static_cast<s32>(source->length);
                 destination->buffer = 0u;
                 destination->length = static_cast<u32>(length);
                 if (length > 0) {
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08C52070u, assign_circular_range_list, Void, (Game &game, Ptr<Obje
             }
         }
         destination = destination->next;
-        source = source->f0;
+        source = source->next;
     }
 
     if (source == other) {
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08C52070u, assign_circular_range_list, Void, (Game &game, Ptr<Obje
             put8(game, node + 8u, source->f8);
             node->entry.f8 = 0u;
             node->entry.key = 0u;
-            const s32 length = static_cast<s32>(source->f18);
+            const s32 length = static_cast<s32>(source->length);
             if (length > 0) {
                 node->entry.f8 = static_cast<u32>(length);
                 node->entry.key = static_cast<u32>(operator_new_array(game, static_cast<u32>(length)));
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08C52070u, assign_circular_range_list, Void, (Game &game, Ptr<Obje
             }
         }
         ListNode_hook(game, pointer_cast<Object_089613A8>(node), self);
-        source = source->f0;
+        source = source->next;
     } while (source != other);
 }
 

@@ -26,7 +26,7 @@ GT_FUNCTION(0x08C73368u, imbue_locale_2, Word, (Game &game, u32 out, Ptr<Object_
 
 // First index from `start` on whose byte differs from the character `skipped` in the string `string` points to (length at -0xC), or -1.
 GT_FUNCTION(0x08C73830u, find_first_other_character, Word, (Game &game, Ptr<Object_08C73830> string, u32 skipped, u32 start)) {
-    const u32 text = string->f0;
+    const u32 text = string->text;
     const u32 length = word(game, text - 0xCu);
     const s32 character = static_cast<s8>(skipped);
     for (u32 index = start; index < length; ++index) {
@@ -40,7 +40,7 @@ GT_FUNCTION(0x08C73830u, find_first_other_character, Word, (Game &game, Ptr<Obje
 // Returns a0 + 0xC; unless a0 is the block at 0x08D77498, first runs 0x08B6085C(a0 + 8, 1).
 GT_FUNCTION(0x08C73F80u, add_data_reference, Word, (Game &game, Ptr<Object_08C73F80> block)) {
     GT_FRAME(0x10u);
-    if (block != &g_empty_string_rep) func_08B6085C(game, address_of(block->f8), 1u);
+    if (block != &g_empty_string_rep) func_08B6085C(game, address_of(block->reference_count), 1u);
     return block + 0xCu;
 }
 

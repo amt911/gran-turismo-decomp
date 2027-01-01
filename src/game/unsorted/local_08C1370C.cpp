@@ -24,14 +24,14 @@ void resolve_member(Runtime &rt, u32 base, u32 adjust, u32 pointer, u32 &object,
 GT_FUNCTION(0x08C1370Cu, Class_08CD0080_apply_color_to_member_target, Void, (Game &game, Ptr<Object_08C1370C> self, Ptr<Object_08C1370C_1> holder, u32 argument_value)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_089F9D80, local_0, 0u);
-    const u32 adjust = self->f18;
-    const u32 base = holder->f0;
+    const u32 adjust = self->adjust;
+    const u32 base = holder->base;
     const u32 pointer = self->f14;
     u32 object = 0u;
     u32 target = 0u;
     resolve_member(game, base, adjust, pointer, object, target);
     const u32 first = call_pointer(game, target, {object, base, pointer, adjust}).v0;
-    const u32 displacement = self->f28;
+    const u32 displacement = self->displacement;
     const u32 second_pointer = self->f24;
     resolve_member(game, first, displacement, second_pointer, object, target);
     construct_from_color(game, &local_0, argument_value);

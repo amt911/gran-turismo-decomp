@@ -197,3 +197,16 @@ One pull request for the three, because each header costs a full verdict. Part 3
 - The variables stay at the addresses of the original in both forms: a saved game, the tables of the disc and the code that is not decompiled yet reach them there. The table
   (`config/globals.tsv`) has a place for a better name and type, which the tool keeps.
 - A silent conversion between a word and a float does not compile any more in `src/`.
+
+## Results: part 5 (2026-12-31)
+
+| | |
+| --- | --- |
+| The played game | `-DGT_PLAIN_MEMORY=ON -DGT_RECOMPILED=OFF`: `nm -C` finds 0 names of `psprecomp::GuestMemory`, 46 before. Its memory is `gt::PlacedMemory` (`include/gt/memory_access.hpp`) and its runtime `host/own/` |
+| Before against after, playing | 22 routes, each filled with `0x5A`: pictures, sound, saves and the calls to the system are equal. In the memory only addresses of local variables differ, by a multiple of 16 bytes up to 192 |
+| Whether the comparison can fail | with `copy_in` one byte short the race differs in the memory and in one channel of the sound |
+| Speed | CPU of the race route, four runs of each, the two at the same time and changing sides: 707.6 s before, 712.2 s now, 0.7 % more in all four turns; 0.25 % more on the clock. The first version cost 1.4 %: each value went through all the comparisons |
+
+- **Not as the plan of this document said:** the host's files still take an address of the game, through `gt::Memory`, and not a pointer. The build that compares with the original shares those
+  sources and has its memory elsewhere, so a pointer would need two versions of each file. It is a matter of when that build goes away.
+- **A comparison without the filling decides nothing here.** The first runs differed in thousands of words, and so did two runs of the program from before.

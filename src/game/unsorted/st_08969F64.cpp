@@ -98,7 +98,7 @@ GT_FUNCTION(0x0896AD58u, rebuild_transform_matrix, Void, (Game &game, Ptr<Object
     GT_LOCAL(float, local_4, 4u);
     GT_LOCAL(float, local_8, 8u);
     const u32 flags = self->state_flags;
-    const Ptr<Object_0897D738> current = slot->f0;
+    const Ptr<Object_0897D738> current = slot->current;
     self->state_flags = with_bit_field(flags, 0u, 20u, 1u);
     if (current != 0u) set_identity(game, current);
 
@@ -118,12 +118,12 @@ GT_FUNCTION(0x0896AD58u, rebuild_transform_matrix, Void, (Game &game, Ptr<Object
     const bool around_pivot = rotated || scaled || has_shear_first || has_shear_second;
     if (!translated && !around_pivot) return;
 
-    if (slot->f0 == 0u) {
+    if (slot->current == 0u) {
         mTransform_new_object_2(game, &local_0);
         move_into_054(game.rt, game.ctx, slot, address_of(local_0));
     }
     if (translated) {
-        const u32 matrix = checked_054(game.rt, game.ctx, slot->f0, matrix_name);
+        const u32 matrix = checked_054(game.rt, game.ctx, slot->current, matrix_name);
         func_0897D7F4(game, matrix, x, y);
     }
     if (!around_pivot) return;
@@ -131,25 +131,25 @@ GT_FUNCTION(0x0896AD58u, rebuild_transform_matrix, Void, (Game &game, Ptr<Object
     get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, &local_4, &local_8);
     const float pivot_x = psp_mul(self->pivot_x, local_4);
     const float pivot_y = psp_mul(self->pivot_y, local_8);
-    u32 matrix = checked_054(game.rt, game.ctx, slot->f0, matrix_name);
+    u32 matrix = checked_054(game.rt, game.ctx, slot->current, matrix_name);
     func_0897D7F4(game, matrix, pivot_x, pivot_y);
     if (rotated) {
-        matrix = checked_054(game.rt, game.ctx, slot->f0, matrix_name);
+        matrix = checked_054(game.rt, game.ctx, slot->current, matrix_name);
         func_0897D7FC(game, matrix, angle);
     }
     if (scaled) {
-        matrix = checked_054(game.rt, game.ctx, slot->f0, matrix_name);
+        matrix = checked_054(game.rt, game.ctx, slot->current, matrix_name);
         scale_matrix_2d(game, matrix, scale_x, scale_y);
     }
     if (has_shear_second) {
-        matrix = checked_054(game.rt, game.ctx, slot->f0, matrix_name);
+        matrix = checked_054(game.rt, game.ctx, slot->current, matrix_name);
         func_0897D80C(game, matrix, shear_second);
     }
     if (has_shear_first) {
-        matrix = checked_054(game.rt, game.ctx, slot->f0, matrix_name);
+        matrix = checked_054(game.rt, game.ctx, slot->current, matrix_name);
         func_0897D804(game, matrix, shear_first);
     }
-    matrix = checked_054(game.rt, game.ctx, slot->f0, matrix_name);
+    matrix = checked_054(game.rt, game.ctx, slot->current, matrix_name);
     func_0897D7F4(game, matrix, -pivot_x, -pivot_y);
 }
 
@@ -240,8 +240,8 @@ GT_FUNCTION(0x0896E614u, mWidget_pack_pad, Word, (Game &game, u32 out, Ptr<Objec
     } else if (mode == 1u) {
         hArray_holder_from(game, &array, source);
         const Ptr<Object_0896E614_vector> vector = checked_054(game.rt, game.ctx, array, text_08CA2ADC);
-        const u32 begin = vector->f14;
-        const u32 end = vector->f18;
+        const u32 begin = vector->begin;
+        const u32 end = vector->end;
         if ((signed_of(end - begin) >> 2) == 4) {
             const Ptr<Object_08808D54> object = checked_054(game.rt, game.ctx, current, object_name);
             u32 numbers[4];

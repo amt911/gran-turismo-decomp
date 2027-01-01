@@ -46,20 +46,20 @@ GT_FUNCTION(0x0894E738u, update_wheel_slip_strengths, Void, (Game &game, Ptr<Car
     for (u32 index = 0u; index != 4u; ++index) {
         const Ptr<Object_0894E738_source> source = get_indexed_state_member(game, object, index);
         const Ptr<Object_0894E738_record> record = get_indexed_member(game, object, index);
-        const u32 fixed = record->f21;
+        const u32 fixed = record->is_fixed;
         if (fixed != 0u) {
-            record->f1C = source->f40;
+            record->slip_strength = source->f40;
             continue;
         }
-        float angle = source->f24;
+        float angle = source->angle;
         if (angle < 0.0f) angle = -angle;
         if (half_pi < angle) angle = pi - angle;
         const float turn = angle / half_pi;
         const u32 level = g_wheel_slip_strength_level;
-        const float slip = source->f3C;
+        const float slip = source->slip;
         const float gain = static_cast<float>(signed_of(level)) * per_step;
         const float length = sqrt_or_zero(game, turn * turn + slip * slip);
-        record->f1C = psp_mul(gain, length);
+        record->slip_strength = psp_mul(gain, length);
     }
 }
 
@@ -86,30 +86,30 @@ GT_FUNCTION(0x08950714u, set_flags_by_kind, Void, (Game &game, u32 kind, Ptr<Obj
 // a limit (+4), a ratio (+0x18) and both converted to speeds (+0x2C, +0x54); `final_drive` +0xCC serves the first and last.
 GT_FUNCTION(0x089511BCu, build_gear_table, Void, (Game &game, Ptr<Object_089511BC> car, Ptr<Object_089511BC_1> final_drive, Ptr<Object_089511BC_2> out)) {
     const s32 count = signed_of(car->f10);
-    out->f0 = static_cast<u32>(count);
+    out->gear_count = static_cast<u32>(count);
     const float scale = float_of(0x3DD67750u);
     for (s32 gear = 0; gear <= count; ++gear) {
         const u32 step = static_cast<u32>(gear);
         float limit = 1000.0f;
         u32 limit_bits = 0x3E8u;
         if (step >= 2u) {
-            limit_bits = car->f44[step];
+            limit_bits = car->limit_bits[step];
             limit = static_cast<float>(signed_of(limit_bits));
         }
-        out->f4[step] = limit_bits;
+        out->limit_bits[step] = limit_bits;
         float scaled = limit * scale;
         if (gear == 0) scaled = -scaled;
-        out->f2C[step] = scaled / car->f80[step];
+        out->scaled_ratios[step] = scaled / car->divisors[step];
         u32 ratio;
         if (gear != 0 && gear != count) {
-            ratio = car->f36[step];
+            ratio = car->gear_ratios[step];
         } else {
-            ratio = final_drive->fCC;
+            ratio = final_drive->final_drive_ratio;
         }
-        out->f18[step] = ratio;
+        out->gear_ratios[step] = ratio;
         float converted = static_cast<float>(signed_of(ratio)) * scale;
         if (gear == 0) converted = -converted;
-        out->f54[step] = converted / car->f80[step];
+        out->converted_ratios[step] = converted / car->divisors[step];
     }
 }
 

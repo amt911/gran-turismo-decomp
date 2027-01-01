@@ -1,3 +1,4 @@
+#include "gt/memory_access.hpp"
 #include "type_notes.hpp"
 
 #include <cstdio>
@@ -26,7 +27,7 @@ const char *path() {
 
 bool enabled() { return path() != nullptr && *path() != '\0'; }
 
-void note(const psprecomp::GuestMemory &memory, std::uint32_t function, const std::array<std::uint32_t, 8> &arguments) {
+void note(const gt::Memory &memory, std::uint32_t function, const std::array<std::uint32_t, 8> &arguments) {
     for (unsigned parameter = 0u; parameter < arguments.size(); ++parameter) {
         const std::uint32_t object = arguments[parameter];
         if (object == 0u || (object & 3u) != 0u || !memory.contains(object, 4u)) continue;

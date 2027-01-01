@@ -43,12 +43,12 @@ GT_FUNCTION(0x0882FBDCu, MOrganizer_getPersonalStatus, Void, (Game &game, u32 ou
 // (0x08B8C590), then jumps to the second member (+0x24, +0x28) with the first one's result as object and the converted value.
 GT_FUNCTION(0x08BFDA8Cu, Class_08CCEE38_set_bound_bool, Word, (Game &game, Ptr<Object_08BFDA8C> invoker, Ptr<Object_08BFDA8C_1> index_address, u32 second_value)) {
     GT_FRAME(0x10u);
-    const u32 tag = invoker->f18;
-    const u32 index = index_address->f0;
-    const u32 base = invoker->f14;
+    const u32 tag = invoker->tag;
+    const u32 index = index_address->index;
+    const u32 base = invoker->base;
     const Ptr<Object_08BFDA8C_at_> at = index + static_cast<u32>(static_cast<s32>(tag) >> 1);
     u32 function = base;
-    if ((tag & 1u) != 0u) function = word(game, at->f0 + base);
+    if ((tag & 1u) != 0u) function = word(game, at->method_table + base);
     high_word_before(game, tag & 1u);
     const u32 result = call_pointer(game, function, {at, index, base, tag}).v0;
 
@@ -59,11 +59,11 @@ GT_FUNCTION(0x08BFDA8Cu, Class_08CCEE38_set_bound_bool, Word, (Game &game, Ptr<O
     Ptr<Object_08BFDA8C_left_low> left_low = 0u;
     u32 left_high = half;
     if ((second_tag & 1u) == 0u) {
-        method = invoker->f24;
+        method = invoker->method;
     } else {
-        left_high = invoker->f24;
+        left_high = invoker->method;
         left_low = object->f0 + left_high;
-        method = left_low->f0;
+        method = left_low->method;
     }
     low_word_before(game, left_low);
     high_word_before(game, left_high);

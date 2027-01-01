@@ -85,7 +85,7 @@ GT_FUNCTION(0x08B106F0u, poll_list_keep_last_answer, Word, (Game &game)) {
     GT_FRAME(0x10u);
     for (Ptr<Object_08B106F0_next> node = g_second_global_list; node != 0u;) {
         const u32 object = node->f0;
-        const Ptr<Object_08B106F0_next> next = node->f8;
+        const Ptr<Object_08B106F0_next> next = node->next;
         const u32 answer = call_virtual(game, object, 0x34u, {object, node}).v0;
         const u32 kept = g_kept_answer;
         g_kept_answer = answer != 0u ? answer : kept;
@@ -106,22 +106,22 @@ GT_FUNCTION(0x08B1094Cu, open_request_stream, Word, (Game &game, u32, Ptr<Object
         record->fA8 = 2u;
         return 2u;
     }
-    const u32 pending = record->f7C;
+    const u32 pending = record->pending;
     if (pending != 0u) {
         return pending;
     }
-    u32 source = handle->f2C;
+    u32 source = handle->source;
     if (source == 0u) {
-        source = record->fB8;
-        handle->f2C = source;
+        source = record->source;
+        handle->source = source;
     }
-    const u32 existing = handle->f28;
+    const u32 existing = handle->existing;
     if (existing != 0u) {
         return existing;
     }
     const u32 stream = allocate_rounded_to_64(game, source, 1u);
     if (stream != 0u) {
-        handle->f28 = stream;
+        handle->existing = stream;
         handle->f30 = 1u;
         return 1u;
     } else {
@@ -251,7 +251,7 @@ GT_FUNCTION(0x08B14864u, Class_08CD7D60_queue_file_read_request, Word, (Game &ga
     cell->f0 = result;
     u32 offset = index * 64u;
     if (s32_at(game, address_of(slot)) < 0) offset += word(game, self + 0x254u);
-    cell->f4 = offset;
+    cell->offset = offset;
     cell->fC = field_C0;
     cell->f8 = 0u;
     cell->f10 = slot.index;
@@ -269,7 +269,7 @@ GT_FUNCTION(0x08B15408u, seek_stream_2, DoubleWord, (Game &game, u32, Ptr<Object
     if (stream->fC != 0u) {
         stream->f4 = 2u;
     } else {
-        low = static_cast<u32>(both = seek_file_with_retry(game, stream->f10, stream, offset_low, offset_high, origin));
+        low = static_cast<u32>(both = seek_file_with_retry(game, stream->file_handle, stream, offset_low, offset_high, origin));
         high = static_cast<u32>(both >> 32);
         if (signed_of(high) < 0) {
             const u32 error = classify_status_code(game, low);

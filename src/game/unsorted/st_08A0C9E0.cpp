@@ -78,7 +78,7 @@ GT_FUNCTION(0x08A0E050u, mBox_property_map, Word, (Game &game, u32 self)) {
         Frame frame(game, 0x10u);
         Saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
         const Ptr<Object_08A0E050_answer> answer = func_08C14764(game);
-        if (answer->f14 != 0u) return answer;
+        if (answer->property_map != 0u) return answer;
     }
     return mComposite_property_map(game, self);
 }

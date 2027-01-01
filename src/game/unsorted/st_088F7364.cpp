@@ -100,11 +100,11 @@ using namespace st_088F7364;
 // and bytes dst+0xFC/+0xFD, sets bit 8 / clears bit 9 of word dst+0x100, and returns that word.
 GT_FUNCTION(0x088F7364u, initialize_record_2, Void, (Game &game, Ptr<Object_088F5BB8_2> dst, u32 src, Ptr<Vector3> pair, Ptr<Object_088F7364_3> ext)) {
     for (u32 offset = 0u; offset < 0x10u; offset += 4u) put_float(game, dst + offset, float_at(game, src + offset));
-    const float ext0 = ext->f0;  // all five are read before any is stored (the ranges may overlap)
+    const float ext0 = ext->ext0;  // all five are read before any is stored (the ranges may overlap)
     const float ext1 = ext->f4;
-    const float ext2 = ext->f8;
-    const float ext3 = ext->fC;
-    const float ext4 = ext->f10;
+    const float ext2 = ext->ext2;
+    const float ext3 = ext->ext3;
+    const float ext4 = ext->ext4;
     dst->ext4 = ext4;
     dst->ext2 = ext2;
     dst->ext1 = ext1;
@@ -126,7 +126,7 @@ GT_FUNCTION(0x088F7364u, initialize_record_2, Void, (Game &game, Ptr<Object_088F
 GT_FUNCTION(0x0892A454u, resize_and_assign_elements, Word, (Game &game, Ptr<Object_0892A454> vector, Ptr<Object_0892A454_1> record)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_0892A424, prototype, 4u);
-    const u32 wanted = record->f0;  // read before the call (its delay slot)
+    const u32 wanted = record->wanted_count;  // read before the call (its delay slot)
     construct_record_prototype(game, &prototype);
     const u32 end = vector->end;
     const Ptr<Object_08BDE18C_2> begin = vector->begin;
@@ -142,7 +142,7 @@ GT_FUNCTION(0x0892A454u, resize_and_assign_elements, Word, (Game &game, Ptr<Obje
     func_08BDD7B8(game, prototype.f4.f0, prototype.f4.f4);
     const u32 first_buffer = prototype.f4.f0;
     if (first_buffer != 0u) gt_libc_free(game, first_buffer);
-    const u32 count = record->f0;
+    const u32 count = record->wanted_count;
     if (count == 0u) {
         return count;
     }
@@ -153,7 +153,7 @@ GT_FUNCTION(0x0892A454u, resize_and_assign_elements, Word, (Game &game, Ptr<Obje
         assign_record_fields(game, vector->begin + offset, value);
         ++index;
         offset += 28u;
-    } while (index < record->f0);
+    } while (index < record->wanted_count);
     return 0u;  // the failed `index < count` test
 }
 

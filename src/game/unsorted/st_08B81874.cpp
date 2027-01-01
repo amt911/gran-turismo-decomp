@@ -130,14 +130,14 @@ GT_FUNCTION(0x08B85E00u, create_chars_from_range, Word, (Game &game, Ptr<u8> beg
         const u32 length = end - begin;
         if (begin == 0u && end != 0u) func_08B5AADC(game, text_08C97BAC);
         const Ptr<Object_08B85E00_block> block = func_08B8543C(game, length, 0u);
-        chars = address_of(block->fC);
+        chars = address_of(block->chars);
         if (length == 1u) {
             chars->buffer[0u] = *begin;
         } else {
             gt_libc_memcpy(game, chars, begin, length);
         }
         const u32 terminator = g_narrow_string_terminator;
-        block->f0 = length;
+        block->length = length;
         block->f8 = 0u;
         chars->buffer[length] = terminator;
     }

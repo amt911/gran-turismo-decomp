@@ -26,15 +26,15 @@ using namespace structured;
 // Stores f12 at index a1 of the float vector when it is inside.
 GT_FUNCTION(0x08984178u, set_float_element, Void, (Game &game, Ptr<Object_08984178> self, u32 index, float value)) {
     const Ptr<float> begin = self->fCC;
-    const u32 end = self->fD0;
+    const u32 end = self->end;
     const bool inside = index < static_cast<u32>(static_cast<s32>(end - begin) >> 2);
     if (inside) begin[index] = value;
 }
 
 // set_float_element with other constants:
 GT_FUNCTION(0x089841A4u, set_second_float_element, Void, (Game &game, Ptr<Object_089841A4> self, u32 index, float value)) {
-    const Ptr<float> begin = self->fE4;
-    const u32 end = self->fE8;
+    const Ptr<float> begin = self->begin;
+    const u32 end = self->end;
     const bool inside = index < static_cast<u32>(static_cast<s32>(end - begin) >> 2);
     if (inside) begin[index] = value;
 }
@@ -49,8 +49,8 @@ GT_FUNCTION(0x089841D0u, parse_block_with_handler, Void, (Game &game, Ptr<Object
     read_and_store_token(game, source, text);
     u32 token = read_and_store_token(game, source, text);
     while (token != kEndOfInput && token != kCloseBrace) {
-        const Ptr<Object_089841D0_handler> handler = self->fC;
-        const u32 handled = call_pointer(game, handler->f0->f8, {handler, source, text}).v0;
+        const Ptr<Object_089841D0_handler> handler = self->handler;
+        const u32 handled = call_pointer(game, handler->method_table->f8, {handler, source, text}).v0;
         if (handled == 0u) (void)skip_brace_block(game, source, 0u);
         token = read_and_store_token(game, source, text);
     }
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08984314u, func_08984314, Word, (Game &game)) {
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
     list->string_tree.rightmost.f0 = address_of(list->string_tree);
     list->string_tree.entry.f0 = 0u;
-    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.leftmost.leftmost = address_of(list->string_tree);
     list->string_tree.parent.root = 0u;
     return list + 4u;
 }
@@ -98,19 +98,19 @@ GT_FUNCTION(0x0898449Cu, assign_style, Void, (Game &game, Ptr<Object_0897D5D0> s
         put(game, self + at + 16u, word(game, source + at + 16u));
     };
     block(16u);
-    (void)String_assign(game, address_of(self->style), address_of(source->f30));
+    (void)String_assign(game, address_of(self->style), address_of(source->style));
     for (u32 at = 52u; at <= 57u; ++at) put8(game, self + at, source->f0[at]);
     for (const u32 at : {60u, 188u, 192u, 64u, 68u, 72u}) put(game, self + at, word(game, source + at));
     block(80u);
     bits(self->outline_value) = source->f70[0u];
     block(128u);
-    bits(self->nextline_offset) = bits(source->fA0);
-    bits(self->type_spacing) = bits(source->fA4);
+    bits(self->nextline_offset) = bits(source->nextline_offset);
+    bits(self->type_spacing) = bits(source->type_spacing);
     self->fA8 = u8_at(game, source + 168u);
     self->fC8 = source->fC8;
     if (self + 204u != source + 204u) (void)assign_float_vector(game, address_of(self->left_vector), address_of(source->fCC));
     self->fE0 = source->fE0;
-    if (self + 228u != source + 228u) (void)assign_float_vector(game, address_of(self->right_vector), address_of(source->fE4));
+    if (self + 228u != source + 228u) (void)assign_float_vector(game, address_of(self->right_vector), address_of(source->right_vector));
     self->fA9 = u8_at(game, source + 169u);
 }
 

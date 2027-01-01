@@ -87,9 +87,9 @@ GT_FUNCTION(0x08922DF4u, set_camera_from_pose, Word, (Game &game, Ptr<Object_089
     GT_FRAME(0x50u);
     const u32 camera = object + 0x10u;
     const u32 matrix = frame.at(0u);
-    const float x = source->f0;
-    const float y = source->f4;
-    const float z = source->f8;
+    const float x = source->position_x;
+    const float y = source->position_y;
+    const float z = source->position_z;
     put_float(game, matrix + 0x30u, x);
     put_float(game, matrix + 0x34u, y);
     put_float(game, matrix + 0x38u, z);
@@ -132,8 +132,8 @@ GT_FUNCTION(0x08B821A4u, get_power_of_ten, DoubleWord, (Game &game, u32 index)) 
     GT_FRAME(0x20u);
     if (static_cast<s32>(index) < 0x18) {
         const Ptr<Object_08B821A4_entry> entry = data_power_of_ten_entries + (index << 3u);
-        const u32 low = entry->f0;
-        return pair(low, entry->f4);
+        const u32 low = entry->low;
+        return pair(low, entry->high);
     }
     u32 low = g_power_of_ten_low;
     u32 high = g_power_of_ten_high;

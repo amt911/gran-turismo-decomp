@@ -80,7 +80,7 @@ GT_FUNCTION(0x08C2BC8Cu, insert_unique_unsigned_key, DoubleWord, (Game &game, Pt
         const u32 key_value = key->key;
         for (;;) {
             goes_left = key_value < node->entry.f0;
-            const Ptr<Object_08B5F174> child = goes_left ? Ptr<Object_08B5F174>(node->leftmost.f0) : Ptr<Object_08B5F174>(node->rightmost.f0);
+            const Ptr<Object_08B5F174> child = goes_left ? Ptr<Object_08B5F174>(node->leftmost.leftmost) : Ptr<Object_08B5F174>(node->rightmost.f0);
             parent = node;
             if (child == 0u) break;
             node = child;
@@ -90,9 +90,9 @@ GT_FUNCTION(0x08C2BC8Cu, insert_unique_unsigned_key, DoubleWord, (Game &game, Pt
             return finish(node, 0u);
         }
     }
-    if (parent == tree->tree_header.leftmost.f0) return finish(insert_record_node(game, tree, 0u, parent, key), 1u);
+    if (parent == tree->tree_header.leftmost.leftmost) return finish(insert_record_node(game, tree, 0u, parent, key), 1u);
     const Ptr<Object_08C2BC8C_previous> previous = get_previous_tree_node(game, parent);
-    if (previous->f10 < key->key) return finish(insert_record_node(game, tree, 0u, parent, key), 1u);
+    if (previous->key < key->key) return finish(insert_record_node(game, tree, 0u, parent, key), 1u);
     return finish(previous, 0u);
 }
 

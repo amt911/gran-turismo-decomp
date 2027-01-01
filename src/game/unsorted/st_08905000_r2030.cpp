@@ -18,9 +18,9 @@ GT_FUNCTION(0x08905000u, locate_point_between_rows_2, Void, (Game &game, Ptr<Obj
     GT_FRAME(0xB0u);
     GT_LOCAL(Vector3, record, 0x48u);
 
-    const u32 first_hit = locate_point_in_quad(game, &record, first, address_of(second->f0), address_of(third->f0), second + 0xCu, third + 0xCu);
+    const u32 first_hit = locate_point_in_quad(game, &record, first, address_of(second->f0), address_of(third->first_point), second + 0xCu, third + 0xCu);
     if (first_hit == 0u) {
-        if (locate_point_in_quad(game, &record, first, address_of(second->fC), address_of(third->fC), address_of(second->f18), address_of(third->f18)) == 0u) {
+        if (locate_point_in_quad(game, &record, first, address_of(second->fC), address_of(third->middle_point), address_of(second->f18), address_of(third->third_point)) == 0u) {
             output->f0 = 0.0f;
             output->f4 = -1.0f;
             return;
@@ -43,10 +43,10 @@ GT_FUNCTION(0x08905000u, locate_point_between_rows_2, Void, (Game &game, Ptr<Obj
         GT_LOCAL(float[3], mid, 0x30u);
         GT_LOCAL(float[3], second_end, 0x3Cu);
         GT_LOCAL(Vector3, measure, 0x60u);
-        scratch[2] = third->fC.f8 - third->f0.f8;
-        tail[2] = second->fC.f8 - second->f0.f8;
-        tail[0] = second->fC.f0 - second->f0.f0;
-        scratch[0] = third->fC.f0 - third->f0.f0;
+        scratch[2] = third->middle_point.z - third->first_point.z;
+        tail[2] = second->fC.z - second->f0.z;
+        tail[0] = second->fC.x - second->f0.x;
+        scratch[0] = third->middle_point.x - third->first_point.x;
         bits(tail[1]) = 0u;
         bits(scratch[1]) = 0u;
         subtract_vector3(game, &scratch[0], &scratch[0], &tail[0]);
@@ -69,10 +69,10 @@ GT_FUNCTION(0x08905000u, locate_point_between_rows_2, Void, (Game &game, Ptr<Obj
         GT_LOCAL(float[3], mid, 0xCu);
         GT_LOCAL(float[3], second_end, 0x18u);
         GT_LOCAL(Vector3, measure, 0x60u);
-        tail[2] = second->f18.z - second->fC.f8;
-        scratch[2] = third->f18.z - third->fC.f8;
-        tail[0] = second->f18.x - second->fC.f0;
-        scratch[0] = third->f18.x - third->fC.f0;
+        tail[2] = second->f18.z - second->fC.z;
+        scratch[2] = third->third_point.z - third->middle_point.z;
+        tail[0] = second->f18.x - second->fC.x;
+        scratch[0] = third->third_point.x - third->middle_point.x;
         bits(tail[1]) = 0u;
         bits(scratch[1]) = 0u;
         subtract_vector3(game, &scratch[0], &scratch[0], &tail[0]);

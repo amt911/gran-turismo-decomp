@@ -50,7 +50,7 @@ GT_FUNCTION(0x089F4680u, clear_string_tree, Word, (Game &game)) {
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
     list->string_tree.rightmost.f0 = address_of(list->string_tree);
     list->string_tree.entry.f0 = 0u;
-    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.leftmost.leftmost = address_of(list->string_tree);
     list->string_tree.parent.root = 0u;
     return list + 4u;
 }
@@ -85,7 +85,7 @@ GT_FUNCTION(0x089F5230u, Class_08CCFB80_init_size_from_texture, Word, (Game &gam
 // Jumps to the virtual method at slot +0x17C of the object in a1.
 GT_FUNCTION(0x089F527Cu, func_089F527C, Word, (Game &game, Ptr<Object_089F51E4>, Ptr<Object_089F527C_1> object)) {
     const Ptr<Object_089F527C_vtable> vtable = object->f0;
-    const u32 method = vtable->f17C;
+    const u32 method = vtable->method;
     low_word_before(game, vtable);
     return call_address(game, method, {object}).v0;
 }
@@ -95,7 +95,7 @@ GT_FUNCTION(0x089F528Cu, Class_08CCFB80_call_held_object_method, Word, (Game &ga
     GT_FRAME(0x10u);
     {
         Ptr<Object_089F528C_object> object = self->held_object;
-        return call_pointer(game, object->f0->f178, {object}).v0;
+        return call_pointer(game, object->method_table->f178, {object}).v0;
     }
 }
 
@@ -173,8 +173,8 @@ GT_FUNCTION(0x089F5480u, mFocusLeaveEvent_dispatch_to_target, Word, (Game &game,
     if (object == 0u) {
         return 0u;
     }
-    const Ptr<Object_089F5480_table> table = object->f0;
-    const u32 target = table->f200;
+    const Ptr<Object_089F5480_table> table = object->target_table;
+    const u32 target = table->target;
     low_word_before(game, target);
     return call_pointer(game, target, {object, a1, self}).v0;
 }
@@ -321,7 +321,7 @@ GT_FUNCTION(0x089F5AD4u, mFocusEnterEvent_dispatch_to_target, Word, (Game &game,
     if (object == 0u) {
         return 0u;
     }
-    const Ptr<Object_089F5AD4_table> table = object->f0;
+    const Ptr<Object_089F5AD4_table> table = object->target_table;
     const u32 target = table->f1FC;
     low_word_before(game, target);
     return call_pointer(game, target, {object, a1, self}).v0;
@@ -387,7 +387,7 @@ GT_FUNCTION(0x089F5CB4u, set_context_and_widget, Void, (Game &game, u32, u32 sou
     GT_LOCAL(u32, local_4, 4u);
     (void)mFocusEnterEvent_holder_from(game, frame.at(0u), source);
     (void)mRenderContext_holder_from(game, &local_4, pointer_cast<Object_089AB2C4_1>(holder));
-    (void)mWidget_holder_from(game, frame.at(8u), address_of(holder->f4));
+    (void)mWidget_holder_from(game, frame.at(8u), address_of(holder->widget_holder));
     u32 object = word(game, frame.at(0u));
     if (object == 0u) (void)gt_core_null_object_check(game);
     Ptr<Object_089F5CB4_object>(object)->f1C = local_4;
@@ -540,12 +540,12 @@ GT_FUNCTION(0x089F6270u, mFadeActor_refresh_item_from_first_child, Word, (Game &
     const Ptr<Object_08808D54> value = query_first_unflagged_object(game, pointer_cast<Object_08A0F8C8>(self));
     set_item(game, self, value);
     Ptr<Object_089F6270_table> table = self->method_table;
-    call_pointer(game, table->f1A8, {self, 0});
+    call_pointer(game, table->refresh_item_arg, {self, 0});
     table = self->method_table;
-    call_pointer(game, table->f1A0, {self});
+    call_pointer(game, table->refresh_item, {self});
     table = self->method_table;
     frame.close();
-    return call_address(game, table->f1A8, {self, 1}).v0;
+    return call_address(game, table->refresh_item_arg, {self, 1}).v0;
 }
 
 GT_FUNCTION(0x089F62F4u, func_089F62F4, Void, (Game &game, Ptr<mFadeActor> self, u32 flag)) {
@@ -558,12 +558,12 @@ GT_FUNCTION(0x089F6300u, mFadeActor_call_member, Word, (Game &game, Ptr<mFadeAct
     const Ptr<Object_089F6300_object> object = self + adjustment;
     u32 method = 0u;
     if ((packed & 1u) != 0u) {
-        const u32 offset = pointer->f4;
-        const Ptr<Object_089F6300_slot> slot = object->f0 + offset;
-        method = slot->f0;
+        const u32 offset = pointer->offset;
+        const Ptr<Object_089F6300_slot> slot = object->slot_table + offset;
+        method = slot->method;
         low_word_before(game, slot);
     } else {
-        method = pointer->f4;
+        method = pointer->offset;
         low_word_before(game, adjustment);
     }
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
@@ -604,8 +604,8 @@ GT_FUNCTION(0x089F6624u, func_089F6624, Void, (Game &game, Ptr<Object_089F6624> 
 GT_FUNCTION(0x089F663Cu, compute_distance_ratio, Float, (Game &game, Ptr<Object_089F663C> self, float range)) {
     const float value = self->f84;
     if (range <= 0.0f) range = 1.0f;
-    const float ratio = std::fabs(value - float(self->f80)) / range;
-    self->f88 = ratio;
+    const float ratio = std::fabs(value - float(self->reference_value)) / range;
+    self->ratio = ratio;
     return ratio;
 }
 
@@ -787,7 +787,7 @@ GT_FUNCTION(0x089F6C34u, set_item_from_arguments, Void, (Game &game, u32, u32 so
     GT_LOCAL(u32, holder, 0u);
     mFadeActor_holder_from(game, address_of(holder), source);
     GT_LOCAL(u32, text, 4u);
-    mWidget_holder_from(game, address_of(text), address_of(arguments->f0));
+    mWidget_holder_from(game, address_of(text), address_of(arguments->widget_holder));
     float first = 1.0f;
     if (count >= 2) {
         const Ptr<Object_089F6C34_object> object = arguments->f4;
@@ -856,7 +856,7 @@ GT_FUNCTION(0x089F6F30u, func_089F6F30, Word, (Game &game)) {
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
     list->string_tree.rightmost.f0 = address_of(list->string_tree);
     list->string_tree.entry.f0 = 0u;
-    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.leftmost.leftmost = address_of(list->string_tree);
     list->string_tree.parent.root = 0u;
     return list + 4u;
 }
@@ -916,34 +916,34 @@ GT_FUNCTION(0x089F78A4u, mFaceColorInterpolator_release_references, Word, (Game 
 }
 
 GT_FUNCTION(0x089F78CCu, mFaceColorInterpolator_call_member, Word, (Game &game, Ptr<mFaceColorInterpolator> self, Ptr<Object_089F78CC_1> pointer, u32 argument_value)) {
-    const u32 packed = pointer->f8;
+    const u32 packed = pointer->packed;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_089F78CC_object> object = self + adjustment;
     u32 method = 0u;
     if ((packed & 1u) != 0u) {
-        const u32 offset = pointer->f4;
-        const Ptr<Object_089F78CC_slot> slot = object->f0 + offset;
-        method = slot->f0;
+        const u32 offset = pointer->offset;
+        const Ptr<Object_089F78CC_slot> slot = object->slot_table + offset;
+        method = slot->method;
         low_word_before(game, slot);
     } else {
-        method = pointer->f4;
+        method = pointer->offset;
         low_word_before(game, adjustment);
     }
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
 }
 
 GT_FUNCTION(0x089F7908u, Class_08CCFC90_call_member_pointer, Word, (Game &game, Ptr<Object_089F7908> self, Ptr<Object_089F7908_1> pointer, u32 argument_value)) {
-    const u32 packed = pointer->f8;
+    const u32 packed = pointer->packed;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_089F7908_object> object = self + adjustment;
     u32 method = 0u;
     if ((packed & 1u) != 0u) {
-        const u32 offset = pointer->f4;
-        const Ptr<Object_089F7908_slot> slot = object->f0 + offset;
-        method = slot->f0;
+        const u32 offset = pointer->offset;
+        const Ptr<Object_089F7908_slot> slot = object->slot_table + offset;
+        method = slot->method;
         low_word_before(game, slot);
     } else {
-        method = pointer->f4;
+        method = pointer->offset;
         low_word_before(game, adjustment);
     }
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
@@ -996,8 +996,8 @@ GT_FUNCTION(0x089F7B14u, mFaceColorInterpolator_set_style_and_load_value, Void, 
     mActor_set_style(game, pointer_cast<Object_08A0FEC8>(self), style);
     func_08A5D438(game, &local_4);
     const Ptr<Object_089F7B14_object> object = query_first_unflagged_object(game, pointer_cast<Object_08A0F8C8>(self));
-    const Ptr<Object_089F7B14_table> table = object->f0;
-    const Ptr<Object_08808D54> made = call_pointer(game, table->f24, {object}).v0;
+    const Ptr<Object_089F7B14_table> table = object->method_table;
+    const Ptr<Object_08808D54> made = call_pointer(game, table->make_method, {object}).v0;
     func_08A76724(game, &local_8, self + 0x78u);
     evaluate_path_in_scope_chain(game, &local_0, made, &local_4, address_of(local_8));
     gt_core_holder_destroy(game, &local_0);
@@ -1005,7 +1005,7 @@ GT_FUNCTION(0x089F7B14u, mFaceColorInterpolator_set_style_and_load_value, Void, 
     const Ptr<Object_089F7B14_result> result = local_4;
     if (result != 0u) {
         const Ptr<Object_089F7B14_resultTable> resultTable = result->f0;
-        self->answer = call_pointer(game, resultTable->f24, {result}).v0;
+        self->answer = call_pointer(game, resultTable->answer_method, {result}).v0;
     }
     gt_core_holder_destroy(game, &local_4);
 }
@@ -1064,7 +1064,7 @@ GT_FUNCTION(0x089F7F64u, mFaceColorInterpolator_apply_blended_colors, Void, (Gam
     Ptr<Object_089F7F64_answer> animation = self->answer;
     const Ptr<Object_089F9B34> output = at(4u);
     {
-        const u32 slot = animation->f0->f38;
+        const u32 slot = animation->slot_source->f38;
         const u32 arg = query_first_unflagged_object(game, pointer_cast<Object_08A0F8C8>(self));
         call_address(game, slot, {output, animation, arg});
     }
@@ -1157,7 +1157,7 @@ GT_FUNCTION(0x089F7F64u, mFaceColorInterpolator_apply_blended_colors, Void, (Gam
     }
     animation = self->answer;
     {
-        const u32 slot = animation->f0->f3C;
+        const u32 slot = animation->slot_source->f3C;
         const u32 arg = query_first_unflagged_object(game, pointer_cast<Object_08A0F8C8>(self));
         call_address(game, slot, {animation, arg, output});
     }

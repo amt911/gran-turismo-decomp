@@ -51,7 +51,7 @@ using namespace st_08AF54BC;
 GT_FUNCTION(0x08B09538u, invoke_global_handler, Word, (Game &game, Ptr<Object_08B09538> self)) {
     const u32 handler = g_08D47348;
     if (handler == 0u) return 0x08D40000u;
-    self->f1C = g_08D47344;
+    self->global_handler = g_08D47344;
     return call_address(game, g_08D47348, {self}).v0;
 }
 
@@ -86,8 +86,8 @@ GT_FUNCTION(0x08B0F3A4u, request_file_with_pair_option, Word, (Game &game, u32 o
     GT_FRAME(0x60u);
     GT_LOCAL(Object_08B0F264_4, local_0, 0u);
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
-    const u32 high = source->f4;
-    const u32 low = source->f0;
+    const u32 high = source->high;
+    const u32 low = source->low;
     local_0.second_end = high;
     local_0.second_start = low;
     local_0.first_start = 0u;

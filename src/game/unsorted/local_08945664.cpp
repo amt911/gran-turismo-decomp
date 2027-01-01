@@ -88,18 +88,18 @@ GT_FUNCTION(0x08945664u, apply_traction_control, Void, (Game &game, Ptr<Car> car
         }
         if (!driven) continue;
         const Ptr<Object_08945664_wheel> wheel = get_indexed_state_member(game, car, index);
-        const Ptr<Object_08945664_tyre_state> tyre_state = get_slot_by_row_and_column(game, state, index, wheel->fE9);
-        const float ratio = wheel->f3C;
+        const Ptr<Object_08945664_tyre_state> tyre_state = get_slot_by_row_and_column(game, state, index, wheel->column_index);
+        const float ratio = wheel->ratio;
         bool loaded;
         if (limit_slip_slot != 0u) {
             float speed;
             if (tyre_state->f251 == 0u) {
-                const float factor = compute_cosine(game, wheel->f24);
+                const float factor = compute_cosine(game, wheel->angle);
                 const float target = static_cast<float>(u8_at(game, kRace + 0x167u));
                 speed = times(times(target, float_of(0x3E8E38E4u)), factor);
             } else {
                 const u32 velocity = get_indexed_member(game, car, index);
-                const float along = times(Ptr<Object_08945664_velocity>(velocity)->f10, wheel->f2C);
+                const float along = times(Ptr<Object_08945664_velocity>(velocity)->f10, wheel->direction_x);
                 speed = plus(times(Ptr<Object_08945664_velocity>(velocity)->fC, wheel->f30), along);
             }
             if (speed < 0.0f) speed = -speed;
@@ -113,7 +113,7 @@ GT_FUNCTION(0x08945664u, apply_traction_control, Void, (Game &game, Ptr<Car> car
             tyre = tyre_state->f164;
             wheel_term = wheel->f38;
         }
-        torque = plus(times(wheel->f58, drivetrain->axle_torque_factors[index >> 1]), torque);
+        torque = plus(times(wheel->torque_factor, drivetrain->axle_torque_factors[index >> 1]), torque);
     }
     if (!manual) tyre = times(tyre, control->tyre_factor);
 

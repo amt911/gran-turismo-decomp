@@ -134,15 +134,15 @@ GT_FUNCTION(0x08973B94u, mWatcher_construct, Void, (Game &game, Ptr<mWatcher> se
 // is_period_elapsed(this) -> 1 (and the stamp +0x20 = now) once more than the period +0x18 (in 60 Hz frames of
 // 16666 us) has passed since the stamp; 1 when there is no period; else 0.
 GT_FUNCTION(0x08973C2Cu, is_period_elapsed, Word, (Game &game, Ptr<Object_08973C2C> self)) {
-    const u32 period = self->f18;
+    const u32 period = self->period;
     if (static_cast<s32>(period) <= 0) return 1u;
     GuestResult now;
     {
         GT_FRAME(0x10u);
         now = call_address(game, 0x08B2E05Cu, {});
     }
-    const auto limit = static_cast<s64>(static_cast<s32>(self->f18 * 16666u));
-    const u64 then = (static_cast<u64>(self->f24) << 32) | self->f20;
+    const auto limit = static_cast<s64>(static_cast<s32>(self->period * 16666u));
+    const u64 then = (static_cast<u64>(self->then_high) << 32) | self->f20;
     const auto elapsed = static_cast<s64>(((static_cast<u64>(now.v1) << 32) | now.v0) - then);
     const auto limit_high = static_cast<s32>(static_cast<u64>(limit) >> 32);
     const auto elapsed_high = static_cast<s32>(static_cast<u64>(elapsed) >> 32);
@@ -150,7 +150,7 @@ GT_FUNCTION(0x08973C2Cu, is_period_elapsed, Word, (Game &game, Ptr<Object_08973C
                         (limit_high == elapsed_high && static_cast<u32>(limit) < static_cast<u32>(elapsed));
     if (!passed) return 0u;
     self->f20 = now.v0;
-    self->f24 = now.v1;
+    self->then_high = now.v1;
     return 1u;
 }
 
@@ -219,7 +219,7 @@ GT_FUNCTION(0x08973DD0u, stamp_and_queue_pending, Void, (Game &game, Ptr<Object_
     (void)gt_core_holder_destroy(game, &local_0);
     const u64 now = func_08B2E05C(game);
     self->f20 = static_cast<u32>(now);
-    self->f24 = static_cast<u32>(now >> 32);
+    self->timestamp_high = static_cast<u32>(now >> 32);
     queue_value(game, queue, self);
 }
 
@@ -263,7 +263,7 @@ GT_FUNCTION(0x08973F38u, set_watcher_holder_virtual_value, Void, (Game &game, u3
     if (target == 0u) (void)gt_core_null_object_check(game);
     const Ptr<Object_08973F38_object> object = holder->f0;
     if (object == 0u) (void)gt_core_null_object_check(game);
-    const u32 value = call_pointer(game, object->f0->f3C, {object}).v0;
+    const u32 value = call_pointer(game, object->method_table->f3C, {object}).v0;
     (void)func_08973B8C(game, target, value);
     gt_core_holder_destroy(game, &local_0);
 }

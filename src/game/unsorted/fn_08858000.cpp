@@ -314,7 +314,7 @@ GT_FUNCTION(0x08858BE0u, mCarObject_construct_2, Void, (Game &game, Ptr<mCarObje
     const Ptr<Object_088A3654> member = static_cast<u32>(operator_new(game, 0x430u));
     construct_mcar_object_member(game, member);
     self->member.f0 = member;
-    if (g_car_object_is_ready->f0 == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_car_object_is_ready))) != 0) {
+    if (g_car_object_is_ready->is_initialized == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_car_object_is_ready))) != 0) {
         g_car_object_methods = methods_08CBF308;
         cxa_guard_release(game, &g_car_object_is_ready);
     }

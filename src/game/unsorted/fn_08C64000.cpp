@@ -32,10 +32,10 @@ GT_FUNCTION(0x08C64D48u, MoneyGet_do_get_text, DoubleWord, (Game &game, Ptr<Obje
     const u32 first_copy = stack.at(0x18u);
     const u32 second_copy = stack.at(0x10u);
 
-    const u32 first_high = first->f4;
-    const u32 first_low = first->f0;
-    const u32 second_low = second->f0;
-    const u32 second_high = second->f4;
+    const u32 first_high = first->high;
+    const u32 first_low = first->low;
+    const u32 second_low = second->low;
+    const u32 second_high = second->high;
     put(game, stack.at(0x144u), target);
     put(game, first_copy + 4u, first_high);
     put(game, first_copy, first_low);
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08C64D48u, MoneyGet_do_get_text, DoubleWord, (Game &game, Ptr<Obje
 
     const u32 length = word(game, text - 0xCu);
     if (length != 0u) {
-        const s32 state = cache->f1C;
+        const s32 state = cache->state;
         const Ptr<Object_0880D054_2> block = stack.alloca_bytes(length, 0x1Eu, 4u);
         const u32 text_end = text + length;
         put(game, stack.at(0x140u), text_end);
@@ -68,8 +68,8 @@ GT_FUNCTION(0x08C64D48u, MoneyGet_do_get_text, DoubleWord, (Game &game, Ptr<Obje
                 const Ptr<Object_08838DA8_1> table = cache + 0x1Du;
                 for (u32 index = 0u; index < 0x100u; ++index) put8(game, identity + index, index);
                 call_virtual(game, cache, 0x1Cu, {cache, identity, identity + 0x100u, table});
-                cache->f1C = 1u;
-                if (gt_libc_memcmp(game, identity, table, 0x100u) != 0u) cache->f1C = 2u;
+                cache->state = 1u;
+                if (gt_libc_memcmp(game, identity, table, 0x100u) != 0u) cache->state = 2u;
             }
             call_virtual(game, cache, 0x1Cu, {cache, text, word(game, stack.at(0x140u)), block});
         }
@@ -174,7 +174,7 @@ GT_FUNCTION(0x08C67404u, put_formatted_unsigned_integer, DoubleWord, (Game &game
                                                          {30u, 0x60u}, {31u, 0x64u}});
 
     const u32 stream = iterator->f0;
-    const u32 failed = iterator->f4;
+    const u32 failed = iterator->failed;
     put(game, base + 0x18u, self);
     put(game, base + 0x20u, value);
     put(game, base + 0x1Cu, fill);
@@ -209,7 +209,7 @@ GT_FUNCTION(0x08C67404u, put_formatted_unsigned_integer, DoubleWord, (Game &game
 
     const u32 flags = format->flags;
     const u32 number = word(game, base + 0x20u);
-    const Ptr<u8> atoms = address_of(cache->f26);
+    const Ptr<u8> atoms = address_of(cache->atoms);
 
     const auto with_stack = [&](u32 bytes, auto body) -> decltype(body(0u)) {
         Frame inner(game, bytes);
@@ -218,7 +218,7 @@ GT_FUNCTION(0x08C67404u, put_formatted_unsigned_integer, DoubleWord, (Game &game
 
     return with_stack(0x30u, [&](u32 stack) -> u64 {
         const u32 length = format_integer_backwards(game, stack + 0x14u, number, pointer_cast<Object_08C5B784_2>(atoms), flags);
-        const u32 grouped = cache->f10;
+        const u32 grouped = cache->grouped;
         Ptr<u8> text = stack - length + 0x14u;
         put(game, base, length);
 
@@ -277,9 +277,9 @@ GT_FUNCTION(0x08C67404u, put_formatted_unsigned_integer, DoubleWord, (Game &game
 
         if (grouped != 0u) {
             return with_stack((length * 2u + 0x20u) & ~15u, [&](u32 grouped_stack) -> u64 {
-                const u32 separator = static_cast<u32>(cache->f25);
-                const u32 groups = cache->f8;
-                const u32 groups_size = cache->fC;
+                const u32 separator = static_cast<u32>(cache->separator);
+                const u32 groups = cache->groups;
+                const u32 groups_size = cache->groups_size;
                 const Ptr<Object_08B659B4> word_self = word(game, base + 0x18u);
                 const Ptr<u8> output = grouped_stack + 2u;
                 group_digits_and_get_length(game, word_self, groups, groups_size, separator, format, output, text, base);

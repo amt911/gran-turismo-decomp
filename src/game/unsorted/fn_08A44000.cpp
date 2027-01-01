@@ -208,9 +208,9 @@ GT_FUNCTION(0x08A449B8u, mBlob_holder_from_2, Void, (Game &game, Ptr<u32> self, 
 
 GT_FUNCTION(0x08A44C28u, mBlob_to_string, Word, (Game &game, Ptr<mBlob> out, Ptr<Object_08A44C28_1> source)) {
     GT_FRAME(0x20u);
-    const u32 handle = source->f14;
+    const u32 handle = source->handle;
     if (handle == 0u) out->method_table = pointer_cast<Object_0880D054_2>(&g_empty_string_table);
-    else create_chars_from_bytes(game, out, handle, source->f18, frame.at(0x0u));
+    else create_chars_from_bytes(game, out, handle, source->length, frame.at(0x0u));
     return out;
 }
 
@@ -301,14 +301,14 @@ GT_FUNCTION(0x08A467F0u, define_four_constant_table, Word, (Game &game, Ptr<Obje
     do {
         const Ptr<Object_08808D54> list = local_C;
         if (list == 0u) (void)gt_core_null_object_check(game);
-        const u32 name = entry->f0;
+        const u32 name = entry->name;
         const u32 argument_value = entry->f4;
         adhoc_new_integer_object(game, address_of(local_8), argument_value);
         call_named_method_with_argument(game, list, name, &local_8);
         gt_core_holder_destroy(game, &local_8);
         ++entry;
     } while (entry != kTableEnd);
-    const Ptr<Object_08808D54> member = holder->f0;
+    const Ptr<Object_08808D54> member = holder->member;
     if (member == 0u) (void)gt_core_null_object_check(game);
     define_holder_by_name(game, member, pointer_cast<Object_08A7CE50_1>(&local_C));
     return gt_core_holder_destroy(game, &local_C);

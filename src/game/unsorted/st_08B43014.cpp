@@ -26,13 +26,13 @@ GT_FUNCTION(0x08B44948u, service_next_pending_entry, Void, (Game &game, Ptr<Obje
         send_throttled_timestamp(game, object, 0u);
         return;
     }
-    for (Ptr<Object_08B44948_link> link = func_08B3F3C8(game, address_of(object->slot_map)); link != 0u; link = link->f8) {
-        const Ptr<Object_08B40A40_1> entry = link->f0;
+    for (Ptr<Object_08B44948_link> link = func_08B3F3C8(game, address_of(object->slot_map)); link != 0u; link = link->next) {
+        const Ptr<Object_08B40A40_1> entry = link->entry;
         const u32 skipped = entry->f4;
         if (skipped != 0u) continue;
-        const u32 since_low = low - entry->f30;
+        const u32 since_low = low - entry->previous_low;
         const u32 since_borrow = low < since_low ? 1u : 0u;
-        const u32 since_high = high - entry->f34 - since_borrow;
+        const u32 since_high = high - entry->previous_high - since_borrow;
         const u32 shifted = since_low + 0x32C7u;
         const u32 shifted_high = (shifted < since_low ? 1u : 0u) + since_high;
         if (shifted_high == 0u && shifted < 0x658Fu) {
@@ -40,11 +40,11 @@ GT_FUNCTION(0x08B44948u, service_next_pending_entry, Void, (Game &game, Ptr<Obje
         }
 
         const u32 last_low = entry->f40;
-        const u32 last_high = entry->f44;
+        const u32 last_high = entry->last_high;
         if ((last_low | last_high) == 0u) {
             send_type_four_message(game, object, entry, 0u);
             entry->f40 = low;
-            entry->f44 = high;
+            entry->last_high = high;
             return;
         }
         const u32 delta = low - last_low;

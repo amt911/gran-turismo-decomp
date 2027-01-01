@@ -61,7 +61,7 @@ GT_FUNCTION(0x08B456D0u, dispatch_message, Word, (Game &game, Ptr<Object_08B0845
             default: break;
             }
             if (handler != 0u) {
-                const u32 context = object->fC;
+                const u32 context = object->context;
                 const u32 found = func_08B47B28(game, record, 0u);
                 // t1 is not set: it is passed on as it stands
                 call_pointer(game, handler, {self, object, context, found, record->answer});
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08B456D0u, dispatch_message, Word, (Game &game, Ptr<Object_08B0845
 // non-zero halfword: builds a buffer (0x08B47AB8, 0x08B47C00), calls the function with the block and the value, then 0x08B47ACC.
 GT_FUNCTION(0x08B47F3Cu, invoke_callback_with_buffer, Void, (Game &game, Ptr<Object_08B47F3C> owner, u32 argument1, u32 argument2, u32 argument3)) {
     GT_FRAME(0x560u);
-    const u32 function = owner->f4;
+    const u32 function = owner->function;
     if (function == 0u) return;
     GT_LOCAL(Object_0880D054_2, buffer, 0x18u);
     put(game, frame.at(0xCu), argument1);
@@ -97,7 +97,7 @@ GT_FUNCTION(0x08B47F3Cu, invoke_callback_with_buffer, Void, (Game &game, Ptr<Obj
     const u32 length = u16_at(game, frame.at(8u));
     if (load_from_bytes(game, &buffer, word(game, frame.at(4u)), length) != 0u) {
         const u32 value = owner->f8;
-        const u32 target = owner->f4;
+        const u32 target = owner->function;
         put(game, frame.at(0x10u), address_of(buffer));
         call_pointer(game, target, {frame.at(0u), value});
     }

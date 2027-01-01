@@ -62,7 +62,7 @@ GT_FUNCTION(0x089BD844u, MNode_unloadExternalNode, Word, (Game &game, u32, u32 s
     mNode_holder_from(game, address_of(local_4), source);
     const Ptr<Object_089BD694> object = local_4;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 record = record_ref->f0;
+    const u32 record = record_ref->record;
     if (record == 0u) gt_core_null_object_check(game);
     call_virtual(game, record, 0x5Cu, {address_of(local_0), record});
     unload_external_node(game, object, address_of(local_0));
@@ -122,7 +122,7 @@ GT_FUNCTION(0x089BDE34u, MNode_loadExternalNode, Word, (Game &game, u32, u32 sou
     mNode_holder_from(game, address_of(local_4), source);
     const Ptr<Object_08968668> object = local_4;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 record = record_ref->f0;
+    const u32 record = record_ref->record;
     if (record == 0u) gt_core_null_object_check(game);
     call_virtual(game, record, 0x5Cu, {address_of(local_0), record});
     load_external_node(game, object, &local_8, &local_0);
@@ -181,7 +181,7 @@ GT_FUNCTION(0x089BF634u, MMovieFace_setAudioFadeOut, Void, (Game &game, u32, u32
     if (owner == 0u) gt_core_null_object_check(game);
     const Ptr<Object_089BF634_object> object = object_ref->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 method = object->f0->f54;
+    const u32 method = object->method_table->f54;
     low_word_before(game, method);
     const float value = call_pointer(game, method, {object}).f0;
     set_audio_fade_out(game, owner, value);
@@ -191,12 +191,12 @@ GT_FUNCTION(0x089BF634u, MMovieFace_setAudioFadeOut, Void, (Game &game, u32, u32
 // Under the lock at a0 + 0x2B0, stores a1 and a2 at +8 and +0xC of the block at a0 + 0x22C.
 GT_FUNCTION(0x089BF6C0u, set_video_size, Void, (Game &game, Ptr<Object_089BF6C0> self, u32 first_value, u32 second_value)) {
     const u32 lock = self + 0x2B0u;
-    const Ptr<Object_089BF6C0_block> block = address_of(self->f22C);
+    const Ptr<Object_089BF6C0_block> block = address_of(self->video_size_block);
     {
         GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, lock);
         block->fC = second_value;
-        block->f8 = first_value;
+        block->first_size = first_value;
     }
     gt_libc_page_heap_heap_unlock(game, lock);
 }

@@ -265,7 +265,7 @@ GT_FUNCTION(0x0894E9C0u, update_wheel_angles, Void, (Game &game, Ptr<Car> object
                 } else if (item->f70 == 0.0f) {
                     const float own = item->f10;
                     const Ptr<Object_0894E9C0_other> other = func_089551B0(game, object);
-                    const float difference = own - other->f58[lane];
+                    const float difference = own - other->wheel_angles[lane];
                     const float limit = float_at(game, pair_offset + kTable + 8u);
                     position = item->f14;
                     target = position - hot::psp_mul(difference, half);
@@ -303,9 +303,9 @@ GT_FUNCTION(0x0894E9C0u, update_wheel_angles, Void, (Game &game, Ptr<Car> object
             const float error = target - position;
             const Ptr<Object_0894E9C0_entry> gains = pair_offset + kTable;
             const float velocity = item->f18;
-            const float pull = hot::psp_mul(gains->f10, error);
+            const float pull = hot::psp_mul(gains->pull_gain, error);
             const float damping = hot::psp_mul(gains->f18, velocity);
-            float limit = gains->f8;
+            float limit = gains->limit;
             float scale = 1.0f;
             const u32 style = word(game, kTable + 4u);
             const float correction = pull - damping;

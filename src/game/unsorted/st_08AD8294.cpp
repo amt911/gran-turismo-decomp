@@ -79,12 +79,12 @@ GT_FUNCTION(0x08AD9FF0u, shutdown_entry_system, Void, (Game &game)) {
         return;
     }
     while (true) {
-        Ptr<Object_08AD9FF0_node> node = list->f4;
+        Ptr<Object_08AD9FF0_node> node = list->head;
         if (signed_of(node->f8) < 0) node = 0u;
         if (node == 0u) break;
         release_entry_reference(game, node->f8);
     }
-    call_hook_if_non_null(game, state->f24);
+    call_hook_if_non_null(game, state->hook);
     state->f0 = 0u;
     state->f28 = 0u;
     for (u32 offset = 4u; offset <= 0x24u; offset += 4u) put(game, state + offset, 0u);
@@ -98,19 +98,19 @@ GT_FUNCTION(0x08ADA528u, release_entry_reference, Void, (Game &game, u32 id)) {
         const Ptr<Object_08ADA528_node> node = get_active_entry(game, id, text_08C90C44);
         if (node == 0u) break;
         call_enter_hook(game);
-        const u32 remaining = node->f10 - 1u;
-        node->f10 = remaining;
+        const u32 remaining = node->reference_count - 1u;
+        node->reference_count = remaining;
         u32 block = 0u;
         u32 callback = 0u;
         u32 callback_first = 0u;
         u32 callback_second = 0u;
         s32 parent = -1;
         if (static_cast<s16>(remaining) <= 0) {
-            block = node->f18;
-            callback = node->f44;
-            callback_first = node->f1C;
-            parent = node->f12;
-            callback_second = node->f24;
+            block = node->block;
+            callback = node->callback;
+            callback_first = node->first_callback;
+            parent = node->parent;
+            callback_second = node->second_callback;
             move_to_front_109(game, node, &g_block_entry_list);
         }
         call_leave_hook(game);
@@ -153,8 +153,8 @@ GT_FUNCTION(0x08ADB138u, flag_entry_without_overlap, Word, (Game &game, u32 id))
     if (record == 0u) {
         return 0u;
     }
-    const u32 size = record->f20;
-    const s32 begin = record->f1C;
+    const u32 size = record->size;
+    const s32 begin = record->begin;
     call_enter_hook(game);
     const s32 end = signed_of(static_cast<u32>(begin) + size);
     Ptr<Object_08ADB138_next> node = g_entry_node_head;
@@ -163,9 +163,9 @@ GT_FUNCTION(0x08ADB138u, flag_entry_without_overlap, Word, (Game &game, u32 id))
     while (node != 0u) {
         if (record != node) {
             const u32 node_id = node->f8;
-            if (static_cast<u32>(record->f12) != node_id) {
+            if (static_cast<u32>(record->node_id) != node_id) {
                 const s32 start = node->f1C;
-                const u32 node_size = node->f20;
+                const u32 node_size = node->size;
                 const bool starts_inside = start >= begin && start < end;
                 const bool covers_begin = begin >= start && begin < signed_of(static_cast<u32>(start) + node_size);
                 if ((starts_inside || covers_begin) && node->f17 != 0) {
@@ -174,7 +174,7 @@ GT_FUNCTION(0x08ADB138u, flag_entry_without_overlap, Word, (Game &game, u32 id))
                 }
             }
         }
-        Ptr<Object_08ADB138_next> next = node->f4;
+        Ptr<Object_08ADB138_next> next = node->next;
         if (signed_of(next->f8) < 0) next = 0u;
         node = next;
     }

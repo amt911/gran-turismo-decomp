@@ -39,7 +39,7 @@ GT_FUNCTION(0x088E8C88u, flag_and_enter_state_three, Void, (Game &game, Ptr<Obje
 // Calls the virtual +0x44 of the component at self+0x538; returns 1.
 GT_FUNCTION(0x088EB35Cu, call_member_method, Word, (Game &game, Ptr<Object_088EB35C> self)) {
     GT_FRAME(0x10u);
-    const u32 component = self->f538;
+    const u32 component = self->component;
     call_virtual(game, component, 0x44u, {component});
     return 1u;
 }
@@ -53,7 +53,7 @@ GT_FUNCTION(0x088EC28Cu, copy_slot_name, Word, (Game &game, u32 index, Ptr<u8> f
     const Ptr<Object_088EC28C_object> object = block->f5A8[index];
     if (object != 0u) {
         gt_libc_memset(game, first, 0u, count);
-        libc_strncpy(game, first, address_of(object->fB), count < 0x11u ? count - 1u : 0x10u);
+        libc_strncpy(game, first, address_of(object->name), count < 0x11u ? count - 1u : 0x10u);
     }
     frame.close();
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, region));
@@ -76,7 +76,7 @@ GT_FUNCTION(0x088ECC74u, send_word_pair_message, Word, (Game &game, Ptr<Object_0
     put(game, frame.at(0u), second);
     put(game, frame.at(4u), third);
     for (u32 i = 0u; i != 4u; ++i) put8(game, frame.at(8u) + i, self->f4AC[i]);
-    const u32 component = self->f538;
+    const u32 component = self->component;
     return call_virtual(game, component, 0xF4u, {component, 0u, 0xFFFFFFFFu, 0xCu, frame.at(0u), 0x10u}).v0;
 }
 

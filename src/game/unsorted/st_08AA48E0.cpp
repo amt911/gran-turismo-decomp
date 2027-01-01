@@ -32,7 +32,7 @@ GT_FUNCTION(0x08AA48E0u, adhoc_init_2A0468_IsAbsolute, Void, (Game &game, u32 se
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     if (mode != 1u) return;
-    const u32 source = holder->f0;
+    const u32 source = holder->source;
     if (source == 0u) gt_core_null_object_check(game);
     call_virtual(game, source, 0xCu, {address_of(local_4), source});
     const u32 value = is_absolute_path(game, &local_4);
@@ -120,7 +120,7 @@ GT_FUNCTION(0x08AAB940u, append_long, Void, (Game &game, u32 self, u32, u32, u32
 // with the table at 0x08CDFA60 and returns a0.
 GT_FUNCTION(0x08AAE2D4u, get_type_name, Void, (Game &game, u32 result, Ptr<Object_08AAE2D4_1> object)) {
     GT_FRAME(0x20u);
-    const u32 name = table_type_names[object->f14];
+    const u32 name = table_type_names[object->type];
     String_from_text(game, result, name, frame.at(0u));
 }
 
@@ -134,8 +134,8 @@ GT_FUNCTION(0x08AAE3E0u, Class_08CD5618_apply_to_collected_entries, Void, (Game 
     put(game, frame.at(0x4u), list);
     put(game, frame.at(0x8u), list);
     call_virtual(game, object, 0x20u, {address_of(out), object, list});
-    for (Ptr<Object_08AAE3E0_node> node = word(game, list); node != list; node = node->f0) {
-        const u32 entry = node->f8;
+    for (Ptr<Object_08AAE3E0_node> node = word(game, list); node != list; node = node->next) {
+        const u32 entry = node->entry;
         if (entry == 0u) gt_core_null_object_check(game);
         call_virtual(game, entry, 0x18u, {entry, value});
     }

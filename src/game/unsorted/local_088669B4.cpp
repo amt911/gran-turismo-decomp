@@ -159,7 +159,7 @@ GT_FUNCTION(0x08AD791Cu, func_08AD791C, Void, (Game &game, Ptr<Object_08AD77F0> 
 
 // Empty loop counting to the halfword at a0 + 0x2A; returns v0 = count + 1 (0 for count 0) and v1 = count.
 GT_FUNCTION(0x08AF86BCu, count_to_halfword, DoubleWord, (Game &game, Ptr<Object_08AF86BC> object)) {
-    const u32 count = object->f2A;
+    const u32 count = object->count;
     return pair(count == 0u ? 0u : count + 1u, count);
 }
 

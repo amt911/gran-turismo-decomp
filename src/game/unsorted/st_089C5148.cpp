@@ -45,7 +45,7 @@ GT_FUNCTION(0x089CDFC4u, count_current_vector_elements, Word, (Game &game, Ptr<O
 // (owner, value): pushes value into the vector at owner + 0x14. A full vector (end == limit) goes to 0x08C1ABE0(list, end, value);
 // otherwise 0x08A40C24 builds the element at a non-null end and the end advances by 4.
 GT_FUNCTION(0x08A413B0u, push_back_value, Void, (Game &game, Ptr<Object_08A413B0> owner, Ptr<u32> value)) {
-    const Ptr<Object_08C1ABE0> list = address_of(owner->f14);
+    const Ptr<Object_08C1ABE0> list = address_of(owner->list);
     u32 end;
     {
         GT_FRAME(0x10u);

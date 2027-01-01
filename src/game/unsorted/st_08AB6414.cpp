@@ -50,7 +50,7 @@ GT_FUNCTION(0x08AB6414u, hBinaryReader_endian, Word, (Game &game, u32 destinatio
     hBinaryReader_holder_from(game, address_of(holder), source);
     const Ptr<Object_08AB6414_held_v2> held = holder;
     if (held == 0u) gt_core_null_object_check(game);
-    const u32 inner = object->f0;
+    const u32 inner = object->inner;
     if (inner == 0u) gt_core_null_object_check(game);
     const u32 result = call_virtual(game, inner, 0x3Cu, {inner}).v0;
     held->f24 = result;
@@ -93,22 +93,22 @@ GT_FUNCTION(0x08B8CE80u, Class_08CBE938_call_chained_member_functions, Word, (Ga
     u32 target;
     {
         GT_FRAME(0x10u);
-        const s32 packed = self->f18;
-        const u32 function = self->f14;
+        const s32 packed = self->packed;
+        const u32 function = self->function;
         const Ptr<Object_08B8CE80_first_object> first_object = base + static_cast<u32>(packed >> 1);
         u32 first = function;
         if ((packed & 1) != 0) {
-            const Ptr<Object_08B8CE80_entry> entry = first_object->f0 + function;
+            const Ptr<Object_08B8CE80_entry> entry = first_object->method_table + function;
             first = entry->f0;
         }
         result = call_address(game, first, {first_object, base, function, first}).v0;
-        const s32 next_packed = self->f20;
+        const s32 next_packed = self->next_packed;
         object = result + static_cast<u32>(next_packed >> 1);
         if ((next_packed & 1) != 0) {
-            const u32 offset = self->f1C;
+            const u32 offset = self->offset;
             target = word(game, Ptr<Object_08B8CE80_object>(object)->f0 + offset);
         } else {
-            target = self->f1C;
+            target = self->offset;
         }
         low_word_before(game, target);
     }
@@ -124,9 +124,9 @@ GT_FUNCTION(0x08B93430u, find_offset_in_tree, Word, (Game &game, u32 self, Ptr<O
         const u32 result = call_virtual(game, self, 0xCu, {self, node, wanted, offset}).v0;
         return result + offset;
     }
-    Ptr<u32> child = node->f4;
+    Ptr<u32> child = node->child;
     if (child != 0u) {
-        for (Ptr<u32> child_offset = node->f8; *child != 0u; ++child, ++child_offset) {
+        for (Ptr<u32> child_offset = node->child_offset; *child != 0u; ++child, ++child_offset) {
             if ((returned = find_offset_in_tree(game, self, *child, wanted, *child_offset + offset)) != 0u) return returned;
         }
     }

@@ -27,7 +27,7 @@ GT_FUNCTION(0x08AF54BCu, fill_entries_with_overrides, Word, (Game &game, Ptr<Obj
     if (src != 0u) {
         const Ptr<Object_08AF54BC_2> end = src + count * 28u;
         for (Ptr<Object_08AF54BC_2> record = src; record != end; ++record) {
-            const u32 id = record->f0;
+            const u32 id = record->id;
             const u32 value_04 = unaligned_word(game.rt, record + 4u);
             const u32 value_08 = unaligned_word(game.rt, record + 8u);
             const u32 value_0c = unaligned_word(game.rt, record + 0xCu);

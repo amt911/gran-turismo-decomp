@@ -42,21 +42,21 @@ GT_FUNCTION(0x089614D8u, commit_pending_reference, Word, (Game &game, Ptr<Object
     const u32 mutex = self + 0x18u;
     gt_libc_page_heap_heap_lock(game, mutex);
     u32 carried_value = 1u;  // gt_libc_page_heap_heap_lock sets $carried_value = 1 / $a2 = 0 itself before the jump to the lock import
-    const u32 current = self->fC;
-    const Ptr<Object_089614D8_dropped> next = self->f10;
-    const Ptr<Object_089614D8_dropped> published = self->f8;
-    self->f4 = current;
+    const u32 current = self->current;
+    const Ptr<Object_089614D8_dropped> next = self->next;
+    const Ptr<Object_089614D8_dropped> published = self->published;
+    self->committed_value = current;
     if (next != published) {
         if (next != 0u) next->f4 += 1u;
         release_object(game, published, carried_value);
-        self->f8 = next;
+        self->published = next;
     }
     const u32 target = self->f0->f8;
     self->f14 = 0u;
     if (own_call_virtual(game, target, self, carried_value) == 0u) {
-        const Ptr<Object_089614D8_dropped> dropped = self->f10;
-        self->fC = 0u;
-        self->f10 = 0u;
+        const Ptr<Object_089614D8_dropped> dropped = self->next;
+        self->current = 0u;
+        self->next = 0u;
         release_object(game, dropped, carried_value);
     }
     frame.close();

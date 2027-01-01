@@ -15,6 +15,7 @@
 #include "pad_script.hpp"
 
 #include "draw/direct.hpp"
+#include "kernel_isolation.hpp"
 
 #include "pad_record.hpp"
 #include "pad_sequence.hpp"
@@ -146,6 +147,7 @@ void ram_dump(psprecomp::Runtime &runtime, std::uint64_t vblank) {
         return plan;
     }();
     if (plan.at.count(vblank) == 0u) return;
+    wait_for_ge_idle();  // the graphics thread writes there too: it copies palettes (command 0xEA)
     constexpr std::uint32_t kBase = 0x08800000u;
     const std::uint32_t kEnd = 0x08000000u + static_cast<std::uint32_t>(runtime.memory().bytes().size());
     const std::uint8_t *bytes = runtime.memory().raw_pointer(kBase, kEnd - kBase);

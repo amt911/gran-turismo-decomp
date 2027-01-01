@@ -44,7 +44,7 @@ GT_FUNCTION(0x08AF802Cu, get_descriptor_size, Word, (Game &game, Ptr<Object_0888
 // 0x08AF84B0(entry, 0, object +0x94), except that mode 1 with bit 9 of the entry set returns 1 and mode 2 without it returns 2.
 GT_FUNCTION(0x08AF8500u, func_08AF8500, Void, (Game &game, Ptr<Object_088853F0_1> object, s32 index, u32, u32, u32 mode, float amount)) {
     const Ptr<Object_08AF8500_bounds> bounds = pointer_cast<Object_08AF8500_bounds>(&g_index_bound_low);
-    if (index < bounds->f0) {
+    if (index < bounds->min_index) {
         return;
     }
     if (bounds->f4 < index) {
@@ -84,21 +84,21 @@ GT_FUNCTION(0x08AF8750u, is_object_visible, Word, (Game &game, Ptr<Object_08AF87
     if (flag != 0u && render::any_point_visible(game, flag, object->f28) == 0u) {
         return 0u;
     }
-    const Ptr<Object_08AF8750_sub> sub = object->f2C;
+    const Ptr<Object_08AF8750_sub> sub = object->sub_object;
     if (sub == 0u || sub->f18 == 0.0f) {
         return 1u;
     }
     const u32 offset = frame.at(0u);
     render::transform_point_back(game, offset, data_08C92A5C);
-    const float dx = float_at(game, offset) - sub->f0;
+    const float dx = float_at(game, offset) - sub->position_x;
     put_float(game, offset, dx);
-    const float dy = float_at(game, offset + 4u) - sub->f4;
+    const float dy = float_at(game, offset + 4u) - sub->position_y;
     put_float(game, offset + 4u, dy);
-    const float dz = float_at(game, offset + 8u) - sub->f8;
+    const float dz = float_at(game, offset + 8u) - sub->position_z;
     put_float(game, offset + 8u, dz);
     const float length_squared = psp_mul(dx, dx) + psp_mul(dy, dy) + psp_mul(dz, dz);
-    const float along = psp_mul(dx, sub->fC) + psp_mul(dy, sub->f10) +
-                        psp_mul(dz, sub->f14);
+    const float along = psp_mul(dx, sub->direction_x) + psp_mul(dy, sub->f10) +
+                        psp_mul(dz, sub->direction_z);
     const float reach = psp_mul(std::sqrt(length_squared), sub->f18);
     return reach < along ? 0u : 1u;
 }
@@ -169,10 +169,10 @@ GT_FUNCTION(0x08AFA60Cu, set_textured_picture_area_2, Void, (Game &game, Ptr<Obj
 
 // Clears the words +4 and +8 of the object and tail calls its virtual function +0x34 with four zeros.
 GT_FUNCTION(0x08AFAC58u, reset_size, Word, (Game &game, Ptr<Object_08AFAC58> object)) {
-    const Ptr<Object_08AFAC58_table> table = object->f0;
+    const Ptr<Object_08AFAC58_table> table = object->table;
     object->f4 = 0u;
     object->f8 = 0u;
-    return call_address(game, table->f34, {object, 0u, 0u, 0u, 0u}).v0;
+    return call_address(game, table->callback, {object, 0u, 0u, 0u, 0u}).v0;
 }
 
 // Opens an object: virtual +0x14 with all six arguments, +0xC = a3, then 0x08B52870 on the member at +0x2C. On success stores

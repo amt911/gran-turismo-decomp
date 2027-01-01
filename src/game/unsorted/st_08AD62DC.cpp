@@ -47,9 +47,9 @@ using namespace st_08AD62DC;
 
 // Forwards to the virtual function at slot +0x1C of the object (self), with the arguments untouched.
 GT_FUNCTION(0x08AD62DCu, func_08AD62DC, Word, (Game &game, Ptr<Object_08AD62DC> self)) {
-    const Ptr<Object_08AD62DC_table> table = self->f0;
+    const Ptr<Object_08AD62DC_table> table = self->table;
     low_word_before(game, table);
-    return call_address(game, table->f1C, {self}).v0;
+    return call_address(game, table->callback, {self}).v0;
 }
 
 // When item (a1) is set: 0x08C3E24C on (object, item), its result goes to 0x08B2A934 for object + 0x1C with flag 0, then 0x08B2B800(object, item).
@@ -107,14 +107,14 @@ GT_FUNCTION(0x08AD9404u, shut_down_module, Void, (Game &game)) {
     constexpr Ptr<Object_08AD9404_state> state = pointer_cast<Object_08AD9404_state>(&g_sound_system_state);
     constexpr Ptr<Object_08AD9404_log_flags> log_flags = pointer_cast<Object_08AD9404_log_flags>(&g_log_flags);
     GT_FRAME(0x10u);
-    const u32 running = state->f0;
+    const u32 running = state->running;
     if (running == 0u) {
-        const u32 flags = log_flags->f0;
+        const u32 flags = log_flags->flags;
           // the address half loaded in the branch's delay slot
-        if ((flags & 1u) != 0u) log_formatted_message(game, g_logger->f0, text_08C9085C, 0x335u, text_08C909B8);
+        if ((flags & 1u) != 0u) log_formatted_message(game, g_logger->log_handle, text_08C9085C, 0x335u, text_08C909B8);
         return;
     }
-    const u32 flags = log_flags->f0;
+    const u32 flags = log_flags->flags;
     state->f4 = 1u;
     if ((flags & 4u) != 0u) print_formatted_message(game, text_08C909D0);
     stop_unflagged_entries_immediately(game, 0u);
@@ -122,8 +122,8 @@ GT_FUNCTION(0x08AD9404u, shut_down_module, Void, (Game &game)) {
     release_listed_records(game);
     wait_until_entries_inactive(game);
     tear_down_modules_613(game.rt, game.ctx);
-    const u32 final_flags = log_flags->f0;
-    state->f0 = 0u;
+    const u32 final_flags = log_flags->flags;
+    state->running = 0u;
     state->f28 = 0u;
     for (u32 offset = 4u; offset <= 0x24u; offset += 4u) put(game, state + offset, 0u);
     if ((final_flags & 4u) != 0u) print_formatted_message(game, text_08C909F4);
@@ -133,29 +133,29 @@ GT_FUNCTION(0x08AD9404u, shut_down_module, Void, (Game &game)) {
 GT_FUNCTION(0x08AD95ECu, update_submodules, Void, (Game &game, float step)) {
     constexpr Ptr<Object_08AD95EC_state> state = pointer_cast<Object_08AD95EC_state>(&g_sound_system_state);
     GT_FRAME(0x20u);
-    wait_semaphore_if_present(game, state->f28);
+    wait_semaphore_if_present(game, state->semaphore);
     const float limit = g_submodule_limit;
     float clamped = limit;  // also for a NaN step
     if (step < limit) clamped = step < 0.0f ? 0.0f : step;
     for (const u32 update : {0x08ADE5A4u, 0x08AE63E0u, 0x08AE9250u, 0x08AEB4CCu, 0x08ADE8C4u}) call_address(game, update, {}, {clamped});
-    signal_semaphore_if_present(game, state->f28);
+    signal_semaphore_if_present(game, state->semaphore);
 }
 
 // Selects the current index (a0, below 3) of the module state and returns the previous one; logs and returns -1 for any other index.
 GT_FUNCTION(0x08AD97D8u, set_current_index, Word, (Game &game, u32 index)) {
     constexpr Ptr<Object_08AD97D8_state> state = pointer_cast<Object_08AD97D8_state>(&g_sound_system_state);
     GT_FRAME(0x10u);
-    const u32 previous = state->f14;
+    const u32 previous = state->current_index;
     if (index < 3u) {
         if (previous != index) {
-            state->f14 = index;
+            state->current_index = index;
             mark_all_entries_changed(game);
             return previous;
         }
         return previous;
     }
-    if ((g_log_flags->f0 & 1u) != 0u) {
-        log_formatted_message(game, g_logger->f0, text_08C9085C, 0x43Cu, text_08C90A18, index);
+    if ((g_log_flags->flags & 1u) != 0u) {
+        log_formatted_message(game, g_logger->log_handle, text_08C9085C, 0x43Cu, text_08C90A18, index);
     }
     return 0xFFFFFFFFu;
 }

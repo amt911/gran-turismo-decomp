@@ -85,7 +85,7 @@ GT_FUNCTION(0x089185DCu, Class_08CC58E0_destroy_and_free, Void, (Game &game, Ptr
         if (sub != 0u) {
             sub->secondary_records.f0 = methods_08CC5950;
             sub->f216C = methods_08CC2760;
-            sub->records.f4 = methods_08CC5978;
+            sub->records.method_table = methods_08CC5978;
             sub->records.f0 = methods_08CBF428;
             sub->alternate_record.method_table = methods_08CC5990;
             func_08925AE4(game, address_of(sub->alternate_record));
@@ -128,7 +128,7 @@ GT_FUNCTION(0x08918998u, Class_08CC58E0_destroy, Word, (Game &game, Ptr<Object_0
     if (sub != 0u) {
         sub->secondary_records.f0 = methods_08CC5950;
         sub->f216C = methods_08CC2760;
-        sub->records.f4 = methods_08CC5978;
+        sub->records.method_table = methods_08CC5978;
         sub->records.f0 = methods_08CBF428;
         sub->alternate_record.method_table = methods_08CC5990;
         func_08925AE4(game, address_of(sub->alternate_record));

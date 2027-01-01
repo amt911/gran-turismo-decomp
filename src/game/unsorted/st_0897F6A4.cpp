@@ -60,7 +60,7 @@ GT_FUNCTION(0x0897F6A4u, append_queued_text, Word, (Game &game, Ptr<mToolTipFace
         if (node + 8u != 0u) String_copy(game, node + 8u, frame.at(slot));
         ListNode_hook(game, node, address_of(position->list_node));
     };
-    const u32 text = holder->f0;
+    const u32 text = holder->text;
     if (word(game, text - 0xCu) == 0u) {
         put(game, frame.at(8u), kEmptyRep + 0xCu);
         append(8u);
@@ -81,7 +81,7 @@ GT_FUNCTION(0x0897F6A4u, append_queued_text, Word, (Game &game, Ptr<mToolTipFace
     put(game, frame.at(0x14u), other_length);
     const Ptr<Object_0897F6A4_shorter> shorter = other_length < length ? frame.at(0x14u) : frame.at(0x10u);
     u32 result = length - other_length;
-    const u32 order = gt_libc_memcmp(game, entry, other, shorter->f0);
+    const u32 order = gt_libc_memcmp(game, entry, other, shorter->length);
     if (order != 0u) result = order;
     if (other_rep != kEmptyRep) {
         if (signed_of(exchange_and_add(game, other - 4u, 0xFFFFFFFFu)) <= 0)
@@ -101,7 +101,7 @@ GT_FUNCTION(0x089C80DCu, MManager_registerPrototypes, Word, (Game &game, u32, u3
     GT_LOCAL(Object_08A5BAD8, result_holder, 8u);
     mManager_holder_from(game, &target_holder, manager_holder);
     mComposite_new_object(game, address_of(result_holder));
-    const u32 source = value_ref->f0;
+    const u32 source = value_ref->source;
     if (source == 0u) gt_core_null_object_check(game);
     const u32 wanted_class = mNodeGroup_the_class(game);
     if (gt_game_isInstanceOf(game, source, wanted_class) != 0u) {
@@ -110,8 +110,8 @@ GT_FUNCTION(0x089C80DCu, MManager_registerPrototypes, Word, (Game &game, u32, u3
         const Ptr<Object_089C80DC_tree> tree = tree_holder;
         if (tree == 0u) gt_core_null_object_check(game);
         Ptr<Object_089C80DC_next> next = 0u;
-        for (Ptr<Object_089C80DC_next> node = tree->f70; node != 0u; node = next) {
-            next = node->f54;
+        for (Ptr<Object_089C80DC_next> node = tree->root; node != 0u; node = next) {
+            next = node->next;
             const Ptr<Object_08808D54> first_kind = call_virtual(game, node, 0x178u, {node}).v0;
             const Ptr<Object_08808D54> second_kind = call_virtual(game, node, 0x16Cu, {node}).v0;
             if (first_kind != 0u) {

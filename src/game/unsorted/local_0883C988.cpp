@@ -202,7 +202,7 @@ GT_FUNCTION(0x089C9024u, remove_entry_by_key_parts, Void, (Game &game, Ptr<Objec
     GT_LOCAL(Object_08838DA8_1, text, 8u);
     GT_LOCAL(Object_08C008DC, name, 4u);
     gt_libc_page_heap_heap_lock(game, &g_entries_mutex);
-    const u32 stamp = get_language_code(game, g_language_setting->f0);
+    const u32 stamp = get_language_code(game, g_language_setting->language_index);
     gt_libc_snprintf(game, address_of(text), 0x80u, text_08CA6664, u32(*key), stamp, u32(*value));
     for (Ptr<Object_08B5F174> node = tree->fC; node != header;) {
         String_copy(game, pointer_cast<Object_08B88F44>(&name), node + 0x10u);
@@ -218,7 +218,7 @@ GT_FUNCTION(0x089C9024u, remove_entry_by_key_parts, Void, (Game &game, Ptr<Objec
         if (object == 0u) gt_core_null_object_check(game);
         func_089F0AFC(game, object);
         const Ptr<Object_089C9024_removed> removed = unlink_tree_node_and_rebalance(game, node, header);
-        gt_core_holder_destroy(game, address_of(removed->f14));
+        gt_core_holder_destroy(game, address_of(removed->holder));
         release_string(game, removed + 0x10u, &g_empty_string_sentinel, 0x08B8542Cu, frame.at(0u));
         free_memory(game, removed);
         tree->f14 -= 1u;
@@ -236,7 +236,7 @@ GT_FUNCTION(0x089EF570u, mGraphFace_action_type, Void, (Game &game, u32 target, 
         if (object == 0u) gt_core_null_object_check(game);
         const u32 text = frame.at(0x14u);
         GT_LOCAL(u32, source, 0x10u);
-        const u32 value = object->f0;
+        const u32 value = object->action_type;
         const u32 answer = word(game, value + 0xCu);
         call_pointer(game, answer, {text, object});
         mGraphFace_holder_from(game, address_of(source), second);
@@ -276,7 +276,7 @@ GT_FUNCTION(0x089EF70Cu, mGraphFace_type, Void, (Game &game, u32 target, u32 sec
         if (object == 0u) gt_core_null_object_check(game);
         const u32 text = frame.at(0x14u);
         GT_LOCAL(u32, source, 0x10u);
-        const u32 value = object->f0;
+        const u32 value = object->type;
         const u32 answer = word(game, value + 0xCu);
         call_pointer(game, answer, {text, object});
         mGraphFace_holder_from(game, address_of(source), second);

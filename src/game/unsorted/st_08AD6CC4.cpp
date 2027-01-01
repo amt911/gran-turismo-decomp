@@ -80,8 +80,8 @@ GT_FUNCTION(0x08ADA968u, get_write_pointer, Word, (Game &game, u32 index)) {
     const Ptr<Object_08ADA968_entry> entry = get_active_entry(game, index, text_08C90C84);
     Ptr<Object_0880D054_2> result = 0u;
     if (entry != 0u) {
-        const u32 offset = entry->f38;
-        result = entry->f28 + offset;
+        const u32 offset = entry->offset;
+        result = entry->base + offset;
     }
     return result;
 }
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08ADA9A0u, get_read_pointer, Word, (Game &game, u32 index)) {
     const Ptr<Object_08ADA9A0_entry> entry = get_active_entry(game, index, text_08C90C8C);
     u32 result = 0u;
     if (entry != 0u) {
-        const u32 offset = entry->f3C;
+        const u32 offset = entry->offset;
         result = entry->f28 + offset;
     }
     return result;
@@ -131,7 +131,7 @@ GT_FUNCTION(0x08ADAEECu, is_flagged_entry_empty, Word, (Game &game, u32 object))
     const Ptr<Object_08ADAEEC_entry> entry = get_active_entry(game, object, text_08C90CF8);
     u32 result = 0u;
     if (entry != 0u) {
-        const s32 enabled = entry->f14;
+        const s32 enabled = entry->enabled;
         if (enabled != 0) {
             result = signed_of(get_filled_size(game, object)) > 0 ? 0u : 1u;
         }

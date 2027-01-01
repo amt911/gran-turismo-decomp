@@ -269,20 +269,20 @@ GT_FUNCTION(0x08A013D8u, mComposite_copy_from, Void, (Game &game, Ptr<Object_08A
         flags = (flags & ~(1u << bit)) | (((source->style.f20 >> bit) & 1u) << bit);
         put(game, self + 272u, flags);
     }
-    func_089B8BA0(game, address_of(self->fE8));
-    const Ptr<Object_08808D54> count = self->fE8.head;
+    func_089B8BA0(game, address_of(self->child));
+    const Ptr<Object_08808D54> count = self->child.head;
     for (Ptr<Object_08808D54> child = source->style.f4; child != 0u; child = func_08968E68(game, child)) {
         clone_object(game, pointer_cast<Object_08A77444>(&local_0), pointer_cast<Object_08A77444_1>(child));
         mWidget_holder_from(game, address_of(local_4), &local_0);
         gt_core_holder_destroy(game, &local_0.f0);
-        insert_child_before(game, address_of(self->fE8), local_4, count);
+        insert_child_before(game, address_of(self->child), local_4, count);
         gt_core_holder_destroy(game, &local_4);
     }
 }
 
 // set_second_float_pair(target, x, y), with x and y swapped when **holder is set.
 GT_FUNCTION(0x08A17B68u, set_second_float_pair_oriented, Void, (Game &game, Ptr<Object_08A17B68> holder, Ptr<Object_08966DA4> target, float x, float y)) {
-    const bool swapped = *holder->f0 != 0u;
+    const bool swapped = *holder->swapped_flag != 0u;
     set_second_float_pair(game, pointer_cast<Object_08965BE0>(target), swapped ? y : x, swapped ? x : y);
 }
 
@@ -398,18 +398,18 @@ GT_FUNCTION(0x08AF2570u, Class_08CD70F8_forward_argument_to_items, Void, (Game &
 
 // The first object's virtual +0x18 (or func_08B55098 without one, when +4 is set), then the second's virtual +0x1C.
 GT_FUNCTION(0x08AF2864u, call_both_sources, Word, (Game &game, Ptr<Object_08AF2864> self)) {
-    const Ptr<Object_08AF2864_sources> sources = self->f0;
+    const Ptr<Object_08AF2864_sources> sources = self->sources;
     {
         GT_FRAME(0x10u);
-        const u32 first = sources->f0;
+        const u32 first = sources->first_source;
         if (first != 0u) {
             call_virtual(game, first, 0x18u, {first});
         } else {
-            if (sources->f4 == 0u) return 0u;
+            if (sources->second_source == 0u) return 0u;
             func_08B55098(game);
         }
     }
-    const u32 second = self->f0->f4;
+    const u32 second = self->sources->second_source;
     if (second == 0u) return 0u;
     return call_virtual(game, second, 0x1Cu, {second}).v0;
 }
@@ -420,7 +420,7 @@ GT_FUNCTION(0x08AF7B0Cu, place_all_textures, Word, (Game &game, Ptr<Object_08901
     GT_LOCAL(u32[4], local_0, 0u);
     const u32 taken = func_08AF6D14(game, pointer_cast<Object_08AF6D14>(self));
     if (taken != 0u) return taken;
-    const Ptr<Object_08AF6D2C_rows> entries = pointer_cast<Object_08AF6D2C_rows>(self->texture_rows.f0);
+    const Ptr<Object_08AF6D2C_rows> entries = pointer_cast<Object_08AF6D2C_rows>(self->texture_rows.array);
     put(game, frame.at(16u), 0x08AF72A4u);
     put(game, frame.at(20u), 0u);
     u64 swept = call_method_on_entry_rows(game, entries, entries + (u32(self->row_count) << 5), frame.at(16u));

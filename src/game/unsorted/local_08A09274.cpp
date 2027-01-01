@@ -62,7 +62,7 @@ GT_FUNCTION(0x08A09274u, mColorFace_blend_func_name, Word, (Game &game, u32 out,
         mColorFace_holder_from(game, address_of(local_8), source);
         const u32 owner = local_8;
         if (owner == 0u) gt_core_null_object_check(game);
-        const u32 object = args->f0;
+        const u32 object = args->blend_func_name;
         if (object == 0u) gt_core_null_object_check(game);
         call_virtual(game, object, 0xCu, {address_of(local_4), object});
         set_blend_func_from_name(game, owner, address_of(local_4));
@@ -103,7 +103,7 @@ GT_FUNCTION(0x08A2F1C8u, MPDINetwork_isInitializedCommunicator, Word, (Game &gam
 GT_FUNCTION(0x08A30918u, MPDINetwork_isAdHocMatchingEntryOpen, Word, (Game &game, u32 target)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08A30918_record> record = func_08B09A04(game, g_pdi_network);
-    return assign_bool_582(game, target, frame.at(0u), record->f6);
+    return assign_bool_582(game, target, frame.at(0u), record->is_open);
 }
 
 // Stores the value of 0x08B31AB4(0x08D69170) as a boolean object in the holder a0.

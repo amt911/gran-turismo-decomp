@@ -75,11 +75,11 @@ GT_FUNCTION(0x088F1AE8u, advance_nodes_by_peak_rise, Void, (Game &game, Ptr<Obje
 
 // When the byte at +0x9C4 of the object's part (word +8) is set, clears it and releases the array at +0x844 (0x088F60DC).
 GT_FUNCTION(0x088F1C98u, release_array_if_active, Void, (Game &game, Ptr<Object_088F1C98> self)) {
-    const Ptr<Object_088F1C98_part> part = self->f8;
-    const u32 active = part->f9C4;
+    const Ptr<Object_088F1C98_part> part = self->part;
+    const u32 active = part->active;
     if (active == 0u) return;
-    part->f9C4 = 0u;
-    release_element_array(game, address_of(self->f8->f844));
+    part->active = 0u;
+    release_element_array(game, address_of(self->part->f844));
 }
 
 // Destructor: runs 0x088F1C98, hands the word at +8 to the handler at +0xC (first virtual) and clears both, then leaves
@@ -90,8 +90,8 @@ GT_FUNCTION(0x088F2078u, Class_08CC3B48_destroy, Word, (Game &game, Ptr<Object_0
     release_array_if_active(game, pointer_cast<Object_088F1C98>(self));
     const u32 handler = self->handler;
     if (handler != 0u) {
-        call_virtual(game, handler, 0u, {handler, self->renderer.f0});
-        self->renderer.f0 = 0u;
+        call_virtual(game, handler, 0u, {handler, self->renderer.lock_base});
+        self->renderer.lock_base = 0u;
         self->handler = 0u;
     }
     self->method_table = methods_08CBF518;
@@ -113,7 +113,7 @@ GT_FUNCTION(0x088F2D38u, find_smallest_particle, Word, (Game &game, Ptr<Object_0
         float smallest = 10000000.0f;
         do {
             const Ptr<Object_088F2D38_row> row = address_of(rows->rows[index]);
-            const float second = row->f10;
+            const float second = row->height;
             const float product = row->width * second;
             const s32 next = signed_of(row->next << 19) >> 19;
             if (product < smallest) {
@@ -164,18 +164,18 @@ GT_FUNCTION(0x088F5C54u, unlink_node, Void, (Game &game, Ptr<Object_088F5AFC>, P
 // byte at +0x14 is set, then clears that byte and the words at +4 to +0x10.
 GT_FUNCTION(0x088F60DCu, release_element_array, Void, (Game &game, Ptr<Object_088F60DC> self)) {
     GT_FRAME(0x10u);
-    const u32 array = self->fC;
+    const u32 array = self->element_array;
     if (array != 0u) {
-        const u32 owned = self->f14;
+        const u32 owned = self->is_owned;
         if (owned != 0u) {
             // The original walks back over the elements (no destructor to run) and ends at the array's start.
             operator_delete_array(game, array - 4u);
         }
     }
-    self->f14 = 0u;
+    self->is_owned = 0u;
     self->f4 = 0u;
     self->f8 = 0u;
-    self->fC = 0u;
+    self->element_array = 0u;
     self->f10 = 0u;
 }
 

@@ -243,10 +243,10 @@ GT_FUNCTION(0x08C746F0u, create_filled_string_2, Word, (Game &game, u32 count, u
         return empty_text;
     }
     const Ptr<Object_08C746F0_block> block = func_08C74398(game, count, 0u);
-    const Ptr<u8> chars = address_of(block->fC);
+    const Ptr<u8> chars = address_of(block->chars);
     if (count == 1u) *chars = character;
     else (void)gt_libc_memset(game, chars, character, count);
-    block->f0 = count;
+    block->count = count;
     block->f8 = 0u;
     chars[count] = g_text_terminator;
     return chars;

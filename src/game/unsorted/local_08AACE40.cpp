@@ -112,7 +112,7 @@ GT_FUNCTION(0x08AACE40u, register_or_release_records, Void, (Game &game, Ptr<Obj
             const u32 record_index = word(game, record);
             created->f0 = 0u;
             String_copy(game, created + 4u, &local_28);
-            created->f8 = record_index;
+            created->record_index = record_index;
             release_string_r2277(game, local_28);
             const u32 slot = self + word(game, record) * 4u;
             set_and_retain_node(game, &holder, created);
@@ -159,7 +159,7 @@ GT_FUNCTION(0x08AACE40u, register_or_release_records, Void, (Game &game, Ptr<Obj
     local_38 = gt_game_crc32(game, 0u, extra_data, word(game, extra_data - 0xCu));
     release_string_r2277(game, local_14);
     const Ptr<Object_08AACE40_extra_node> extra_node = map_node_r2277(game, map, address_of(end_slot), extra_key, address_of(local_38), frame.at(0x44u), address_of(local_2C), address_of(local_30));
-    extra_node->f18 = self->f68.header.entry.key;
+    extra_node->extra_record = self->f68.header.entry.key;
     release_string_r2277(game, word(game, extra_key));
 }
 

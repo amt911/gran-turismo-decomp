@@ -16,9 +16,9 @@ namespace gt::game {
 using namespace structured;
 
 GT_FUNCTION(0x08BE0548u, install_callbacks, Word, (Game &game, Ptr<Object_08BE0548> self)) {
-    const Ptr<Object_08BE0548_target> target = self->f8;
+    const Ptr<Object_08BE0548_target> target = self->target;
     self->f10 = 0x08BE09C0u;
-    self->f14 = self;
+    self->callback_context = self;
     target->f78 = self;
     target->f74 = 0x08BE08B4u;
     target->f6C = 0u;
@@ -36,27 +36,27 @@ GT_FUNCTION(0x08BE0584u, func_08BE0584, Word, (Game &)) {
 
 GT_FUNCTION(0x08BE0590u, set_callbacks_enabled, Word, (Game &game, Ptr<Object_08BE0590> self, u32 enable_word)) {
     const u32 enable = enable_word & 0xFFu;
-    const Ptr<Object_08BE0590_result> target = self->f8;
+    const Ptr<Object_08BE0590_result> target = self->target;
     if (enable != 0u) {
         target->f6C = 0x08BE10C4u;
         target->f74 = 0x08BE0EB8u;
-        target->f70 = self;
-        target->f78 = self;
+        target->callback_context = self;
+        target->second_callback_context = self;
         return target;
     }
-    target->f78 = self;
+    target->second_callback_context = self;
     target->f74 = 0x08BE0EB8u;
     target->f6C = 0u;
-    target->f70 = 0u;
+    target->callback_context = 0u;
     return 0x08BE0EB8u;
 }
 
 GT_FUNCTION(0x08BE05E4u, install_callbacks_2, Word, (Game &game, Ptr<Object_08BE05E4> self)) {
-    const Ptr<Object_08BE05E4_target> target = self->f8;
+    const Ptr<Object_08BE05E4_target> target = self->target;
     self->f10 = 0x08BE0FC4u;
     self->f14 = self;
-    target->f78 = self;
-    target->f74 = 0x08BE0EB8u;
+    target->callback_context = self;
+    target->callback = 0x08BE0EB8u;
     target->f6C = 0u;
     target->f70 = 0u;
     return 0x08BE0EB8u;
@@ -64,18 +64,18 @@ GT_FUNCTION(0x08BE05E4u, install_callbacks_2, Word, (Game &game, Ptr<Object_08BE
 
 GT_FUNCTION(0x08BE0614u, set_callbacks_enabled_2, Word, (Game &game, Ptr<Object_08BE0614> self, u32 enable_word)) {
     const u32 enable = enable_word & 0xFFu;
-    const Ptr<Object_08BE0614_result> target = self->f8;
+    const Ptr<Object_08BE0614_result> target = self->target;
     if (enable != 0u) {
-        target->f6C = 0x08BE0AC0u;
-        target->f74 = 0x08BE08B4u;
-        target->f70 = self;
-        target->f78 = self;
+        target->callback = 0x08BE0AC0u;
+        target->second_callback = 0x08BE08B4u;
+        target->callback_context = self;
+        target->second_callback_context = self;
         return target;
     }
-    target->f78 = self;
-    target->f74 = 0x08BE08B4u;
-    target->f6C = 0u;
-    target->f70 = 0u;
+    target->second_callback_context = self;
+    target->second_callback = 0x08BE08B4u;
+    target->callback = 0u;
+    target->callback_context = 0u;
     return 0x08BE08B4u;
 }
 
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08BE0668u, Class_08CC6910_call_child_method, Word, (Game &game, Pt
     if (child == 0u) return child;
     {
         const Ptr<Object_08BE0668_table> table = child->method_table;
-        const u32 method = table->f4;
+        const u32 method = table->method;
         low_word_before(game, table);
         return call_address(game, method, {child}).v0;
     }
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08BE068Cu, Class_08CC68A8_call_child_method, Word, (Game &game, Pt
     if (child == 0u) return child;
     {
         const Ptr<Object_08BE068C_table> table = child->method_table;
-        const u32 method = table->f4;
+        const u32 method = table->method;
         low_word_before(game, table);
         return call_address(game, method, {child}).v0;
     }
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08BE068Cu, Class_08CC68A8_call_child_method, Word, (Game &game, Pt
 // Takes a use on the control block (its count at +4) only while that count is nonzero: an ll/sc loop, read again when it changed.
 GT_FUNCTION(0x08BE13DCu, lock_weak_pointer, Void, (Game &game, Ptr<Object_08BE13DC> out, Ptr<Object_08AC032C> source)) {
     const Ptr<Object_08BC0DA8_block> control = source->control;
-    out->f4 = control;
+    out->control_block = control;
     if (control != 0u) {
         for (;;) {
             const u32 uses = control->reference_count;
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08BE13DCu, lock_weak_pointer, Void, (Game &game, Ptr<Object_08BE13
 // Takes a use on the control block (its count at +4) only while that count is nonzero: an ll/sc loop, read again when it changed.
 GT_FUNCTION(0x08BE1528u, lock_weak_pointer_2, Void, (Game &game, Ptr<Object_08BE1528> out, Ptr<Object_08AC032C> source)) {
     const Ptr<Object_08BC0DA8_block> control = source->control;
-    out->f4 = control;
+    out->control_block = control;
     if (control != 0u) {
         for (;;) {
             const u32 uses = control->reference_count;

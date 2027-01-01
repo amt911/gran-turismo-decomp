@@ -122,7 +122,7 @@ GT_FUNCTION(0x08A984F8u, hArray_pack, Word, (Game &game, u32 self, u32 value, Pt
     local_0 = value;
     Holder_copy_2(game, address_of(slot), address_of(local_0));
     pack_values_by_format(game, self, last, &slot);
-    gt_core_holder_destroy(game, &slot.f0);
+    gt_core_holder_destroy(game, &slot.holder);
     return self;
 }
 

@@ -43,11 +43,11 @@ GT_FUNCTION(0x08B435E0u, Class_08CDA9A0_release_record_ownership, Word, (Game &g
     }
     if (object != 0u) {
         const Ptr<Object_088EAB7C_vtable> vtable = self->method_table;
-        const u32 wanted = sext(object->f16, 16);
+        const u32 wanted = sext(object->wanted, 16);
         const u32 method = vtable->ownership_check;
         if (wanted == call_pointer(game, method, {self}).v0) {
             const u32 value = sext(object->f0, 16);
-            object->f16 = 0u;
+            object->wanted = 0u;
             send_id_pair_command(game, self, value, 0u);
         }
     }

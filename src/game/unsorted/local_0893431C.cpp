@@ -48,9 +48,9 @@ u32 indexed_store(Game &game, u32 owner, u32 index, u32 value, u32 lookup_extra,
         }
         return slot;
     }
-    if ((g_log_flags->f0 & 1u) != 0u) {
+    if ((g_log_flags->flags & 1u) != 0u) {
         // owner = the global's pointer; t0 = index (the fifth argument).
-        return log_formatted_message(game, g_logger->f0, flagged_table, flagged_b, flagged_c, index);
+        return log_formatted_message(game, g_logger->log_handle, flagged_table, flagged_b, flagged_c, index);
     }
     return flagged_zero_result;
 }

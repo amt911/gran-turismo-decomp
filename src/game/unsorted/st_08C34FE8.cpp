@@ -52,14 +52,14 @@ GT_FUNCTION(0x08C34FE8u, find_by_number_and_text, Word, (Game &game, Ptr<Object_
     Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(self->header.parent.root);
     Ptr<Object_08B5F174> candidate = end;
     if (node != 0u) {
-        const u32 wanted = key->f4;
+        const u32 wanted = key->wanted_number;
         for (;;) {
             const Ptr<Object_08A5D460> current = node->entry.key;
             u32 next;
             if (current < wanted) {
                 next = node->rightmost.f0;
             } else if (wanted < current) {
-                next = node->leftmost.f0;
+                next = node->leftmost.leftmost;
                 candidate = node;
             } else {
                 const Ptr<Object_08838DA8_1> node_text = node->entry.f0;
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08C34FE8u, find_by_number_and_text, Word, (Game &game, Ptr<Object_
                 if (signed_of(order != 0u ? order : node_length - key_length) < 0) {
                     next = node->rightmost.f0;
                 } else {
-                    next = node->leftmost.f0;
+                    next = node->leftmost.leftmost;
                     candidate = node;
                 }
             }
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08C34FE8u, find_by_number_and_text, Word, (Game &game, Ptr<Object_
     if (candidate == end) {
         return end;
     }
-    const u32 wanted = key->f4;
+    const u32 wanted = key->wanted_number;
     const Ptr<Object_08A5D460> found = candidate->entry.key;
     if (wanted < found) {
         return end;
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08C35920u, insert_record_into_sorted, Void, (Game &game, Ptr<Objec
             previous_word = word(game, previous);
         } else {
             read_keys_r192(game.rt, game.ctx, value, previous, value_key, previous_key);
-            const Ptr<u8> compared = value->f0;
+            const Ptr<u8> compared = value->compared;
             if (previous_key < value_key) {
                 value_word = compared;
                 value_word_read = true;
@@ -137,10 +137,10 @@ GT_FUNCTION(0x08C35920u, insert_record_into_sorted, Void, (Game &game, Ptr<Objec
         slot = previous;
         previous -= 0xCu;
     }
-    if (!value_word_read) value_word = value->f0;
+    if (!value_word_read) value_word = value->compared;
     slot->records[0u].f0 = value_word;
     if (slot + 4u != value + 4u) gt_core_holder_reset(game, slot + 4u, value->f4);
-    const u32 last_byte = value->f8;
+    const u32 last_byte = value->last_byte;
     slot->records[0u].f8 = last_byte;
 }
 
@@ -207,7 +207,7 @@ GT_FUNCTION(0x08C35F34u, sift_up_heap_record, Void, (Game &game, Ptr<Object_08C3
     if (!value_word_read) value_word = value->f0;
     hole_record->f0 = value_word;
     if (hole_record + 4u != value + 4u) gt_core_holder_reset(game, hole_record + 4u, value->f4);
-    const u32 last_byte = value->f8;
+    const u32 last_byte = value->last_byte;
     put8(game, hole_record + 8u, last_byte);
 }
 

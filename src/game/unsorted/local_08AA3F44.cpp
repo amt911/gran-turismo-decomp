@@ -59,11 +59,11 @@ GT_FUNCTION(0x08AA3F44u, set_normalized_directory_path, Void, (Game &game, Ptr<O
     GT_LOCAL(u8, local_2, 2u);
     const auto is_space = [](u32 c) { return c == 0xCu || c == 0x20u || c == 0xAu || c == 0xDu || c == 9u || c == 0xBu; };
     GT_LOCAL(u32, temp, 4u);
-    const Ptr<Object_08AA3F44_begin> begin = holder->f0;
+    const Ptr<Object_08AA3F44_begin> begin = holder->begin;
     const u32 length = word(game, begin - 0xCu);
     const u32 end = begin + length;
     Ptr<Object_08AA3F44_begin> start = begin;
-    if (is_space(static_cast<u32>(static_cast<s32>(static_cast<s8>(begin->f0))))) {
+    if (is_space(static_cast<u32>(static_cast<s32>(static_cast<s8>(begin->character))))) {
         if (begin != end) {
             u32 scan = begin + 1u;
             for (;;) {
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08AA3F44u, set_normalized_directory_path, Void, (Game &game, Ptr<O
             stop = before;
         }
     }
-    construct_string_from_begin_end(game, pointer_cast<Object_08C309B4>(&temp), address_of(start->f0), stop, frame.at(1u));
+    construct_string_from_begin_end(game, pointer_cast<Object_08C309B4>(&temp), address_of(start->character), stop, frame.at(1u));
     u32 text = temp;
     Ptr<s8> kept = text;
     if (signed_of(word(game, text - 4u)) >= 0) {
@@ -140,11 +140,11 @@ GT_FUNCTION(0x08AA3F44u, set_normalized_directory_path, Void, (Game &game, Ptr<O
             text = temp;
         }
     }
-    Ptr<u8> destination_text = destination->f0;
+    Ptr<u8> destination_text = destination->text;
     const u32 source_end = text + word(game, text - 0xCu);
     if (signed_of(word(game, destination_text - 4u)) >= 0) {
         String_leak_hard(game, pointer_cast<u32>(destination));
-        destination_text = destination->f0;
+        destination_text = destination->text;
     }
     gt_libc_memmove(game, destination_text, source_begin, source_end - source_begin);
     release_string(game, address_of(temp), &g_empty_string_sentinel, 0x08B8542Cu, frame.at(0u));
@@ -176,37 +176,37 @@ GT_FUNCTION(0x08AB398Cu, build_keyed_string_from_holder, Void, (Game &game, u32 
     GT_LOCAL(u32, entry_copy, 0x20u);
     const u32 second_object = frame.at(0x24u);
     Ptr<Object_08AB398C_object> object = local_18;
-    Ptr<Object_08AB398C_first> first = checked(game, word(game, object->f14), kNullFirst);
+    Ptr<Object_08AB398C_first> first = checked(game, word(game, object->first_entry), kNullFirst);
     call_virtual_v1(game, first, 0xCu, {address_of(result), first});
     for (s32 index = 1;; ++index) {
         Ptr<Object_08AB398C_table> table = checked(game, local_18, kNullHolder);
-        const s32 count = signed_of(table->f18 - table->f14) >> 2;
+        const s32 count = signed_of(table->f18 - table->begin) >> 2;
         if (!(index < count)) break;
         object = local_18;
-        convert_to_string(game, &entry_copy, object->f14 + static_cast<u32>(index) * 4u);
+        convert_to_string(game, &entry_copy, object->first_entry + static_cast<u32>(index) * 4u);
         Ptr<Object_08A6BFFC> entry = checked(game, entry_copy, text_08CB3CF8);
         GT_LOCAL(Object_08A6F4D8_2, literal, 0x10u);
         String_from_text(game, pointer_cast<Object_08B85EB8>(&literal), table_keyed_string_literal, frame.at(5u));
         split_string(game, second_object, entry, &literal);
         release_string(game, address_of(literal), kEmptyRep, kRelease, frame.at(3u));
         object = word(game, second_object);
-        entry = checked(game, word(game, object->f14), kNullFirst);
+        entry = checked(game, word(game, object->first_entry), kNullFirst);
         const s32 position = signed_of(call_virtual(game, entry, 0x3Cu, {entry}).v0);
-        table = checked(game, holder->f0, kNullHolder);
-        const s32 holder_count = signed_of(table->f18 - table->f14) >> 2;
+        table = checked(game, holder->table, kNullHolder);
+        const s32 holder_count = signed_of(table->f18 - table->begin) >> 2;
         if (position < holder_count) {
-            const Ptr<Object_08AB398C_other> other = holder->f0;
-            entry = checked(game, other->f14[position], kNullFirst);
+            const Ptr<Object_08AB398C_other> other = holder->table;
+            entry = checked(game, other->entries[position], kNullFirst);
             GT_LOCAL(Object_08B89054_1, piece, 0xCu);
             call_virtual(game, entry, 0xCu, {address_of(piece), entry});
             append_byte_string_in_place(game, &result, &piece);
             release_string(game, address_of(piece), kEmptyRep, kRelease, frame.at(2u));
         }
         table = checked(game, word(game, second_object), kNullHolder);
-        const u32 second_count = (table->f18 - table->f14) >> 2;
+        const u32 second_count = (table->f18 - table->begin) >> 2;
         if (!(second_count < 2u)) {
             object = word(game, second_object);
-            entry = checked(game, object->f14->f4, kNullFirst);
+            entry = checked(game, object->first_entry->f4, kNullFirst);
             GT_LOCAL(Object_08B89054_1, piece, 8u);
             call_virtual(game, entry, 0xCu, {address_of(piece), entry});
             append_byte_string_in_place(game, &result, &piece);

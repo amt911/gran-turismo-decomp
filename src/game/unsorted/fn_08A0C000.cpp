@@ -347,7 +347,7 @@ GT_FUNCTION(0x08A0CBA4u, initialize_from_arguments_2, Word, (Game &game, u32, u3
     GT_LOCAL(u32, second, 8u);
     mButtonEvent_holder_from(game, address_of(object), destination);
     mRenderContext_holder_from(game, &first, pointer_cast<Object_089AB2C4_1>(source));
-    mWidget_holder_from(game, address_of(second), address_of(source->f4));
+    mWidget_holder_from(game, address_of(second), address_of(source->widget_holder));
     u32 target = object;
     u32 value = first;
     if (target == 0u) {
@@ -372,25 +372,25 @@ GT_FUNCTION(0x08A0CBA4u, initialize_from_arguments_2, Word, (Game &game, u32, u3
 
     u32 out = object;
     if (out == 0u) gt_core_null_object_check(game);
-    u32 item = source->f8;
+    u32 item = source->first_item;
     if (item == 0u) gt_core_null_object_check(game);
     Ptr<Object_08A0CBA4_out>(out)->f24 = call_pointer(game, Ptr<Object_08A0CBA4_item>(item)->f0->f3C, {item}).v0;
 
     out = object;
     if (out == 0u) gt_core_null_object_check(game);
-    item = source->fC;
+    item = source->second_item;
     if (item == 0u) gt_core_null_object_check(game);
     Ptr<Object_08A0CBA4_out_v2>(out)->f28 = call_pointer(game, Ptr<Object_08A0CBA4_item_v2>(item)->f0->f3C, {item}).v0;
 
     out = object;
     if (out == 0u) gt_core_null_object_check(game);
-    item = source->f10;
+    item = source->third_item;
     if (item == 0u) gt_core_null_object_check(game);
     Ptr<Object_08A0CBA4_out_v3>(out)->f2C = call_pointer(game, Ptr<Object_08A0CBA4_item_v3>(item)->f0->f54, {item}).f0;
 
     out = object;
     if (out == 0u) gt_core_null_object_check(game);
-    item = source->f14;
+    item = source->fourth_item;
     if (item == 0u) gt_core_null_object_check(game);
     Ptr<Object_08A0CBA4_out_v4>(out)->f30 = call_pointer(game, Ptr<Object_08A0CBA4_item_v4>(item)->f0->f54, {item}).f0;
 
@@ -431,17 +431,17 @@ GT_FUNCTION(0x08A0D024u, set_height_2, Word, (Game &game, Ptr<mVBox> self, u32 v
 }
 
 GT_FUNCTION(0x08A0D090u, mBox_call_member, Word, (Game &game, u32 self, Ptr<Object_08A0D090_1> pointer, u32 argument_value)) {
-    const u32 packed = pointer->f8;
+    const u32 packed = pointer->packed_value;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_08A0D090_object> object = self + adjustment;
     u32 method = 0u;
     if ((packed & 1u) != 0u) {
-        const u32 offset = pointer->f4;
-        const Ptr<Object_08A0D090_slot> slot = object->f0 + offset;
-        method = slot->f0;
+        const u32 offset = pointer->offset;
+        const Ptr<Object_08A0D090_slot> slot = object->slot_table + offset;
+        method = slot->method;
         low_word_before(game, slot);
     } else {
-        method = pointer->f4;
+        method = pointer->offset;
         low_word_before(game, adjustment);
     }
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
@@ -610,7 +610,7 @@ GT_FUNCTION(0x08A0E090u, clear_singleton_string_tree, Word, (Game &game)) {
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
     list->string_tree.rightmost.f0 = address_of(list->string_tree);
     list->string_tree.entry.f0 = 0u;
-    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.leftmost.leftmost = address_of(list->string_tree);
     list->string_tree.parent.root = 0u;
     return list + 4u;
 }
@@ -652,7 +652,7 @@ GT_FUNCTION(0x08A0E918u, set_fade_window, Void, (Game &game, Ptr<Object_08A0E918
     if (length <= 0.0f || end <= 0.0f || length <= end) {
         self->f18 = 1.0f;
         self->f1D = 0u;
-        self->f14 = 0.0f;
+        self->fade_start = 0.0f;
         self->f1C = 0u;
         return;
     }
@@ -660,16 +660,16 @@ GT_FUNCTION(0x08A0E918u, set_fade_window, Void, (Game &game, Ptr<Object_08A0E918
     const float from = start / length, to = end / length;
     self->f1C = 1u;
     half = half + std::bit_cast<float>(0x34000000u);
-    self->f14 = from;
+    self->fade_start = from;
     self->f18 = to;
     if (from <= half) {
-        self->f14 = 0.0f;
+        self->fade_start = 0.0f;
         self->f1C = 0u;
     }
     const float rest = 1.0f - self->f18;
     self->f1D = 1u;
-    if (rest - half <= self->f14) {
-        self->f14 = rest;
+    if (rest - half <= self->fade_start) {
+        self->fade_start = rest;
         self->f1D = 0u;
     }
 }
@@ -801,17 +801,17 @@ GT_FUNCTION(0x08A0F074u, mActor_forget_class, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A0F080u, mActor_call_member, Word, (Game &game, u32 self, Ptr<Object_08A0F080_1> pointer, u32 argument_value)) {
-    const u32 packed = pointer->f8;
+    const u32 packed = pointer->packed_value;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_08A0F080_object> object = self + adjustment;
     u32 method = 0u;
     if ((packed & 1u) != 0u) {
-        const u32 offset = pointer->f4;
-        const Ptr<Object_08A0F080_slot> slot = object->f0 + offset;
+        const u32 offset = pointer->offset;
+        const Ptr<Object_08A0F080_slot> slot = object->slot_table + offset;
         method = slot->f0;
         low_word_before(game, slot);
     } else {
-        method = pointer->f4;
+        method = pointer->offset;
         low_word_before(game, adjustment);
     }
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
@@ -843,9 +843,9 @@ GT_FUNCTION(0x08A0F4D4u, apply_inverted_enabled_virtuals, Void, (Game &game, Ptr
     const u32 off = (enabled & 0xFFu) ^ 1u;
     {
         GT_FRAME(0x10u);
-        call_pointer(game, self->f0->f1A8, {self, off});
+        call_pointer(game, self->method_table->f1A8, {self, off});
     }
-    call_address(game, self->f0->f1B0, {self, off});
+    call_address(game, self->method_table->f1B0, {self, off});
 }
 
 // call_virtual_if_allowed(this): the virtual +0x1B8 when the virtual +0x1AC holds.
@@ -916,13 +916,13 @@ GT_FUNCTION(0x08A0F8C8u, query_first_unflagged_object, Word, (Game &game, Ptr<Ob
     Ptr<Object_08A0F8C8_object> object = self->f4C;
     {
         GT_FRAME(0x10u);
-        for (; object != 0u; object = object->f4C)
-            if (call_pointer(game, object->f0->f178, {object}).v0 == 0u) break;
+        for (; object != 0u; object = object->next)
+            if (call_pointer(game, object->method_table->f178, {object}).v0 == 0u) break;
     }
     if (object == 0u) {
         return 0u;
     }
-    const Ptr<Object_08A0F8C8_kept_v1> inner = object->f0;
+    const Ptr<Object_08A0F8C8_kept_v1> inner = object->method_table;
     low_word_before(game, word(game, inner + 0x16Cu));
     const u32 answer = word(game, inner + 0x16Cu);
     return call_pointer(game, answer, {object}).v0;
@@ -934,7 +934,7 @@ GT_FUNCTION(0x08A0F938u, mActor_set_focus_enter_action_name, Word, (Game &game, 
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, local_0, 0u);
     set_entries_and_count_2(game, &local_0, data_focus_action_names);
-    const u32 value = get_value_or_default(game, pointer_cast<Object_08B209C4>(&local_0), p->f0, 0u);
+    const u32 value = get_value_or_default(game, pointer_cast<Object_08B209C4>(&local_0), p->action_name, 0u);
     const u32 loaded = (self->flags & ~(0xFu << 20)) | (value & 0xFu) << 20;
     self->flags = loaded;
     return value;
@@ -943,7 +943,7 @@ GT_FUNCTION(0x08A0F938u, mActor_set_focus_enter_action_name, Word, (Game &game, 
 GT_FUNCTION(0x08A0FAA8u, mActor_get_on_effect_start, Word, (Game &game, u32 self, Ptr<Object_08A0FAA8_1> object)) {
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, &g_m_actor_effect_mutex);
-    Holder_copy_3(game, self, address_of(object->f64));
+    Holder_copy_3(game, self, address_of(object->on_effect_start));
     gt_libc_page_heap_heap_unlock(game, &g_m_actor_effect_mutex);
     return self;
 }
@@ -951,7 +951,7 @@ GT_FUNCTION(0x08A0FAA8u, mActor_get_on_effect_start, Word, (Game &game, u32 self
 GT_FUNCTION(0x08A0FB00u, mActor_get_on_effect_end, Word, (Game &game, u32 self, Ptr<Object_08A0FB00_1> object)) {
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, &g_m_actor_effect_mutex);
-    Holder_copy_3(game, self, address_of(object->f68));
+    Holder_copy_3(game, self, address_of(object->on_effect_end));
     gt_libc_page_heap_heap_unlock(game, &g_m_actor_effect_mutex);
     return self;
 }
@@ -959,7 +959,7 @@ GT_FUNCTION(0x08A0FB00u, mActor_get_on_effect_end, Word, (Game &game, u32 self, 
 GT_FUNCTION(0x08A0FB58u, mActor_get_rt_effect_start, Word, (Game &game, u32 self, Ptr<Object_08A0FB58_1> object)) {
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, &g_m_actor_effect_mutex);
-    Holder_copy_3(game, self, address_of(object->f6C));
+    Holder_copy_3(game, self, address_of(object->rt_effect_start));
     gt_libc_page_heap_heap_unlock(game, &g_m_actor_effect_mutex);
     return self;
 }
@@ -1064,7 +1064,7 @@ GT_FUNCTION(0x08A0FE50u, mActor_construct_2, Word, (Game &game, Ptr<mActor> self
 // bits 16 / 17 of +0x60 copied to 18 / 19, and the virtual +0x198 refreshes this.
 GT_FUNCTION(0x08A0FEC8u, mActor_set_style, Word, (Game &game, Ptr<Object_08A0FEC8> self, u32 style)) {
     GT_FRAME(0x30u);
-    if ((self->f60 & 4u) != 0u) {
+    if ((self->flags & 4u) != 0u) {
         for (const auto [member, slot, name] : {std::array<u32, 3>{100u, 12u, text_08CA976C}, std::array<u32, 3>{104u, 8u, text_08CA977C},
                                                 std::array<u32, 3>{108u, 4u, text_08CA9788}, std::array<u32, 3>{112u, 0u, text_08CA9798}}) {
             (void)Symbol_from_text(game, frame.at(slot), name);
@@ -1074,12 +1074,12 @@ GT_FUNCTION(0x08A0FEC8u, mActor_set_style, Word, (Game &game, Ptr<Object_08A0FEC
     }
     if (style != 0u) (void)gt_core_object_retain_weak(game, style);
     if (const u32 old = self->f74; old != 0u) (void)gt_core_object_release_weak(game, old);
-    u32 flags = self->f60;
-    const u32 refresh = self->f0->f198;
+    u32 flags = self->flags;
+    const u32 refresh = self->method_table->f198;
     self->f74 = style;
     flags = (flags & ~0x80000u) | (((flags >> 17) & 1u) << 19);
     flags = (flags & ~0x40000u) | (((flags >> 16) & 1u) << 18);
-    self->f60 = flags;
+    self->flags = flags;
     return call_pointer(game, refresh, {self}).v0;
 }
 

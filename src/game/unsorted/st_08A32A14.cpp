@@ -60,7 +60,7 @@ using namespace st_08A32A14;
 
 // Clears the head of the object and the three words at +0x408, then continues in 0x08C1ABE0(object + 0x408, 0, argument 1).
 GT_FUNCTION(0x08A32A14u, construct_mxml_member, Word, (Game &game, Ptr<Object_08A32A14> object, Ptr<u32> value)) {
-    const Ptr<Object_08C1ABE0> member = address_of(object->f408);
+    const Ptr<Object_08C1ABE0> member = address_of(object->member);
     member->begin = 0u;
     object->f0 = 0u;
     object->f4 = 0u;
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08A32A14u, construct_mxml_member, Word, (Game &game, Ptr<Object_08
 
 // Clears the head of the object and the three words at +0x408, then continues in 0x08C1ABE0(object + 0x408, 0, argument 1).
 GT_FUNCTION(0x08A32BC8u, func_08A32BC8, Word, (Game &game, Ptr<Object_08A32BC8> object, Ptr<u32> value)) {
-    const Ptr<Object_08C1ABE0> member = address_of(object->f408);
+    const Ptr<Object_08C1ABE0> member = address_of(object->member);
     member->begin = 0u;
     object->f0 = 0u;
     object->f4 = 0u;
@@ -82,25 +82,25 @@ GT_FUNCTION(0x08A32BC8u, func_08A32BC8, Word, (Game &game, Ptr<Object_08A32BC8> 
 
 // Stores the seven fields of the record.
 GT_FUNCTION(0x08A33410u, set_date_time_fields, Void, (Game &game, Ptr<Object_08A33410> record, u32 field_14, u32 field_16, u32 field_17, u32 field_18, u32 field_19, u32 field_1a, u32 field_1c)) {
-    record->f1C = field_1c;
+    record->millisecond = field_1c;
     record->f14 = field_14;
     record->f16 = field_16;
-    record->f17 = field_17;
-    record->f18 = field_18;
-    record->f19 = field_19;
+    record->day = field_17;
+    record->hour = field_18;
+    record->minute = field_19;
     record->f1A = field_1a;
 }
 
 // Copies the seven fields of the record into the out pointers.
 GT_FUNCTION(0x08A33430u, get_date_time_fields, Word, (Game &game, Ptr<Object_08A33430> record, Ptr<u32> out_14, Ptr<u32> out_16, Ptr<u32> out_17, Ptr<u32> out_18, Ptr<u32> out_19, Ptr<u32> out_1a, Ptr<Object_08A33430_7> out_1c)) {
-    *out_14 = static_cast<u32>(record->f14);
-    *out_16 = record->f16;
-    *out_17 = record->f17;
-    *out_18 = record->f18;
-    *out_19 = record->f19;
+    *out_14 = static_cast<u32>(record->year);
+    *out_16 = record->month;
+    *out_17 = record->day;
+    *out_18 = record->hour;
+    *out_19 = record->minute;
     *out_1a = record->f1A;
-    const u32 field_1c = record->f1C;
-    out_1c->f0 = field_1c;
+    const u32 field_1c = record->millisecond;
+    out_1c->millisecond = field_1c;
     return field_1c;
 }
 
@@ -153,7 +153,7 @@ GT_FUNCTION(0x08A3533Cu, unload_stream, Void, (Game &game, Ptr<Object_08A3533C> 
     Ptr<mMusic> object = 0u;
     {
         GT_FRAME(0x10u);
-        object = self->f18;
+        object = self->music;
         if (object == 0u) gt_core_null_object_check(game);
     }
     unload_source(game, object);
@@ -177,7 +177,7 @@ GT_FUNCTION(0x08A356E0u, MSound_pauseStream, Word, (Game &game, u32, u32 source,
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (argument_count != 1u) return 1u;
-    const u32 provider = object->f0;
+    const u32 provider = object->provider;
     if (provider == 0u) gt_core_null_object_check(game);
     const u32 value = call_virtual(game, provider, 0x30u, {provider}).v0 & 0xFFu;
     mSound_holder_from_2(game, &local_0, source);
@@ -189,7 +189,7 @@ GT_FUNCTION(0x08A356E0u, MSound_pauseStream, Word, (Game &game, u32, u32 source,
 
 // Continues in 0x08B48A74(object + 0x14, *argument 1, 0, -1).
 GT_FUNCTION(0x08A36E44u, func_08A36E44, Void, (Game &game, Ptr<Object_08A36E44> scoped, Ptr<Object_08A36E44_1> object)) {
-    load_file_into_buffer_2(game, address_of(scoped->f14), object->string, 0u, 0xFFFFFFFFu);
+    load_file_into_buffer_2(game, address_of(scoped->file_buffer), object->string, 0u, 0xFFFFFFFFu);
 }
 
 // Sets up the object in argument 0: passes a text to its virtual +0x108, installs a new handle at +0x38 and registers its handlers.

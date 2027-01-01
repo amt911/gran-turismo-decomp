@@ -248,29 +248,29 @@ GT_FUNCTION(0x08A211BCu, MStreamPlayer_start, Word, (Game &game, u32 destination
     GT_LOCAL(u32, local_C, 0xCu);
     u32 extra = 0u;
     if (count > 0) {
-        Ptr<Object_08A211BC_item> item = arguments->f0;
+        Ptr<Object_08A211BC_item> item = arguments->first_item;
         if (item == 0u) gt_core_null_object_check(game);
-        Ptr<Object_08A211BC_table> table = item->f0;
-        u32 method = table->fC;
+        Ptr<Object_08A211BC_table> table = item->method_table;
+        u32 method = table->first_method;
         low_word_before(game, table); call_address(game, method, {frame.at(0xC), item});
         float first = 0.0f, second = 1.0f;
         u32 third = 0u;
         if (count >= 2) {
-            item = arguments->f4;
+            item = arguments->second_item;
             if (item == 0u) gt_core_null_object_check(game);
-            first = call_pointer(game, item->f0->f54, {item}).f0;
+            first = call_pointer(game, item->method_table->second_method, {item}).f0;
             if (count >= 3) {
-                item = arguments->f8;
+                item = arguments->third_item;
                 if (item == 0u) gt_core_null_object_check(game);
-                table = item->f0;
-                method = table->f54;
+                table = item->method_table;
+                method = table->second_method;
                 low_word_before(game, table);
                 const GuestResult result = call_address(game, method, {item});
                 second = result.f0;
                 if (count >= 4) {
                     item = arguments->fC;
                     if (item == 0u) gt_core_null_object_check(game);
-                    third = call_pointer(game, item->f0->f30, {item}).v0;
+                    third = call_pointer(game, item->method_table->f30, {item}).v0;
                 }
             }
         }
@@ -448,8 +448,8 @@ GT_FUNCTION(0x08A21C48u, MSoundEffect_play, Void, (Game &game, u32, u32 self, s3
     if (count >= 2) {
         const Ptr<Object_08A21C48_other> other = values->f4;
         if (other == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_08A21C48_otherTable> otherTable = other->f0;
-        call_pointer(game, otherTable->f54, {other});
+        const Ptr<Object_08A21C48_otherTable> otherTable = other->method_table;
+        call_pointer(game, otherTable->method, {other});
         if (local_4 == 0u) gt_core_null_object_check(game);
     } else if (local_4 == 0u) {
         gt_core_null_object_check(game);
@@ -587,7 +587,7 @@ GT_FUNCTION(0x08A22090u, mSoundContext_setStereoPanWidth, Word, (Game &game, u32
     const float scale = call_slot(game, first, 0x54u, {first}).f0;
     const Ptr<Object_08A22090_second> second = objects->f4;
     if (second == 0u) gt_core_null_object_check(game);
-    const u32 value = call_pointer(game, second->f0->f30, {second}).v0;
+    const u32 value = call_pointer(game, second->method_table->f30, {second}).v0;
     return func_08AB87C0(game, address_of(temporary->f14), value, scale);
 }
 
@@ -605,13 +605,13 @@ GT_FUNCTION(0x08A22210u, mSoundContext_master_output_gain, Word, (Game &game, u3
     mSoundContext_holder_from(game, &local_0, source);  // the cast of self: the Ref at sp
     const Ptr<Object_08A22210_self> self = local_0;
     if (self == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_0890F664_1> destination = address_of(self->f14);  // the release call's delay slot reads it
+    const Ptr<Object_0890F664_1> destination = address_of(self->destination);  // the release call's delay slot reads it
     const u32 result = gt_core_holder_destroy(game, &local_0);
     if (static_cast<s32>(argc) <= 0) return result;
     const Ptr<Object_08A22210_object> object = argv->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_08A22210_table> table = object->f0;          // lw v1, 0x0(s0)
-    const u32 method = table->f54;  // lw v0, 0x54(v1): the jalr's target
+    const Ptr<Object_08A22210_table> table = object->method_table;          // lw v1, 0x0(s0)
+    const u32 method = table->method;  // lw v0, 0x54(v1): the jalr's target
     const float value = call_pointer(game, method, {object}).f0;
     return func_08AB87B4(game, destination, value);
 }
@@ -663,7 +663,7 @@ GT_FUNCTION(0x08A2240Cu, create_sized_context, Void, (Game &game, u32 out, u32 n
     if (static_cast<s32>(n) > 0) {
         object = x->f0;
         if (object == 0u) (void)gt_core_null_object_check(game);
-        call_pointer(game, object->f0->f3C, {object});
+        call_pointer(game, object->method_table->f3C, {object});
         object = word(game, frame.at(0u));  // the size came from *x; the holder's object is the one resized
     }
     if (object == 0u) (void)gt_core_null_object_check(game);
@@ -700,10 +700,10 @@ GT_FUNCTION(0x08A23118u, mSoundContext_getOutputModeParameter, Void, (Game &game
     if (forward_query_to_object_2(game, manager, sp + 0x20) == 0) return;
     const Ptr<Object_08A23118_object> object = holder->f0;
     if (object == 0) gt_core_null_object_check(game);
-    const u32 index = call_pointer(game, object->f0->f3C, {object}).v0;
+    const u32 index = call_pointer(game, object->method_table->f3C, {object}).v0;
     ArrayObject_make(game, sp + 0x1C, 5);
     const Ptr<Object_08A23118_record> record = index * 0x44 + sp;
-    const u32 packed = record->f20;
+    const u32 packed = record->packed;
     u32 field = word(game, word(game, sp + 0x1C) + 0x14);
     adhoc_new_integer_object(game, sp + 0x18, packed & 0x3FF);
     u32 text = word(game, sp + 0x18);
@@ -726,7 +726,7 @@ GT_FUNCTION(0x08A23118u, mSoundContext_getOutputModeParameter, Void, (Game &game
     if (temporary - 0xC != &g_empty_string_sentinel && static_cast<s32>(exchange_and_add(game, temporary - 4, 0xFFFFFFFFu)) <= 0)
         String_free_block(game, temporary - 0xC);
     field = word(game, word(game, sp + 0x1C) + 0x14) + 0xC;
-    adhoc_new_integer_object(game, sp + 8, record->f28);
+    adhoc_new_integer_object(game, sp + 8, record->integer_value);
     text = word(game, sp + 8);
     if (field != sp + 8) gt_core_holder_reset(game, field, text);
     gt_core_holder_destroy(game, sp + 8);
@@ -780,11 +780,11 @@ GT_FUNCTION(0x08A239C0u, mEngineSound_enlist_class, Word, (Game &game, u32 phase
 }
 
 GT_FUNCTION(0x08A23A1Cu, func_08A23A1C, Void, (Game &game, Ptr<Object_08A23A1C> self, u32 size)) {
-    reallocate_aligned_buffer(game, self->f14, size);
+    reallocate_aligned_buffer(game, self->buffer, size);
 }
 
 GT_FUNCTION(0x08A23A24u, func_08A23A24, Void, (Game &game, Ptr<Object_08A23A24> self)) {
-    free_buffer_3(game, self->f14);
+    free_buffer_3(game, self->buffer);
 }
 
 GT_FUNCTION(0x08A23A2Cu, func_08A23A2C, Void, (Game &game, Ptr<Object_08A23A2C> self)) {
@@ -848,7 +848,7 @@ GT_FUNCTION(0x08A23AB0u, func_08A23AB0, Float, (Game &game, Ptr<Object_08A23AB0>
 }
 
 GT_FUNCTION(0x08A23BA0u, func_08A23BA0, Void, (Game &game, Ptr<Object_08A23BA0> self)) {
-    restart_voices(game, self->f14);
+    restart_voices(game, self->voice_object);
 }
 
 GT_FUNCTION(0x08A23BA8u, func_08A23BA8, Word, (Game &game, Ptr<Object_08A23BA8> self, Ptr<u32> a1)) {
@@ -947,7 +947,7 @@ GT_FUNCTION(0x08A23FD8u, get_second_string, Word, (Game &game, u32 value, Ptr<Ob
     GT_FRAME(0x10u);
     {
         const u32 self = value;
-        String_copy(game, self, address_of(object->f14->f68));
+        String_copy(game, self, address_of(object->second_string_holder->f68));
         return self;
     }
 }

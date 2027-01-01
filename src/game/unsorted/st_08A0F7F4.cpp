@@ -35,12 +35,12 @@ GT_FUNCTION(0x08A10154u, mActor_property_map, Word, (Game &game, Ptr<mNode> obje
 // Sets bit 19 of the flags at object+0x60; if bit 18 was set, clears it and tail-calls 0x08A10A88 with object and the
 // child at +0x74 (0 unless the child has a non-zero word at +4).
 GT_FUNCTION(0x08A10C54u, mActor_set_flag_clear_lower_flag, Word, (Game &game, Ptr<Object_08A10A88> object)) {
-    const u32 flags = object->f60 | 0x80000u;
+    const u32 flags = object->flags | 0x80000u;
     const u32 cleared = flags & ~0x40000u;
-    object->f60 = flags;
+    object->flags = flags;
     if ((flags & 0x40000u) == 0u) return flags;
-    Ptr<Object_08809BB0_1> child = object->f74;
-    object->f60 = cleared;
+    Ptr<Object_08809BB0_1> child = object->child;
+    object->flags = cleared;
     if (child != 0u) {
         const u32 state = child->f4;
         if (state == 0u) child = 0u;

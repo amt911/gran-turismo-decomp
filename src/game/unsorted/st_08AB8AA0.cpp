@@ -52,7 +52,7 @@ GT_FUNCTION(0x08AB9448u, allocate_buffer_once, Word, (Game &game, Ptr<Object_08A
     u32 result = 0u;
     if (self->f4 == 0u) {
         result = allocate_aligned_with_retry(game, 0x10u, size);
-        self->f8 = size;
+        self->size = size;
         self->f4 = result;
     }
     return result;
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08AB9448u, allocate_buffer_once, Word, (Game &game, Ptr<Object_08A
 
 // Tail call 0x08B1F9B4(0x08CFF988, self + 8).
 GT_FUNCTION(0x08AB95DCu, func_08AB95DC, Word, (Game &game, Ptr<Object_08AB95DC> self)) {
-    return append_node_locked_2(game, &g_08CFF988, address_of(self->f8));
+    return append_node_locked_2(game, &g_08CFF988, address_of(self->node));
 }
 
 // Tail call 0x08B1F7B4(0x08CFF988, object + 8).
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08AB98E8u, does_any_listener_handle_value, Word, (Game &game, u32 
         if (call_virtual(game, object, 0x30u, {object, argument_value}).v0 != 0u) {
             return 1u;
         }
-        node = node->f0;
+        node = node->next;
         if (node == 0u) {
             return 0u;
         }
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08AB9B04u, initialize_modules_in_order, Void, (Game &game)) {
         GT_FRAME(0x20u);
         Saved saved(game.rt, game.ctx, frame, {{20u, 0x10u}, {31u, 0x18u}, {21u, 0x14u}, {19u, 0x0Cu},
                                      {18u, 0x08u}, {17u, 0x04u}, {16u, 0x00u}});
-        for (Ptr<Object_08AB9B04_node> node = word(game, kList); node != 0u; node = node->f0) {
+        for (Ptr<Object_08AB9B04_node> node = word(game, kList); node != 0u; node = node->next) {
             const Ptr<Object_08AB9B04_record> record = node->f4;
             const u32 value = call_virtual(game, record, 8u, {record}).v0;
             Ptr<Object_08AB9B04_entry> entry = word(game, kTable + 4u);

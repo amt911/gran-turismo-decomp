@@ -228,7 +228,7 @@ GT_FUNCTION(0x08BC4CA8u, Class_08CC4F20_construct_with_new_object, Word, (Game &
     {
         const Ptr<Object_08B9BD70> self = value;
         const Ptr<Object_08BC4CA8_holder> holder = static_cast<u32>(operator_new(game, 8u));
-        holder->f0 = table_shared_empty_string;
+        holder->table = table_shared_empty_string;
         holder->f4 = 0u;
         self->f0 = 0u;
         self->f4 = 0u;
@@ -254,7 +254,7 @@ GT_FUNCTION(0x08BC4E30u, Class_08CC4ED8_construct_with_new_holder, Word, (Game &
     {
         const Ptr<Object_08BC4DDC> self = value;
         const Ptr<Object_08BC4E30_holder> holder = static_cast<u32>(operator_new(game, 8u));
-        holder->f0 = table_shared_text;
+        holder->table = table_shared_text;
         holder->f4 = 0u;
         self->answer = 0u;
         self->f4 = 0u;
@@ -288,7 +288,7 @@ GT_FUNCTION(0x08BC5020u, func_08BC5020, Void, (Game &game, Ptr<u32> self)) {
 // Class_08CC0C90_construct with other constants:
 GT_FUNCTION(0x08BC5030u, Class_08CC4E08_construct_at_object_offset, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BC5030_1> object, u32 base_address, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    const u32 offset = object->fC;
+    const u32 offset = object->offset;
     self->f0 = 0u;
     const u32 where = base_address + offset;
     self->f4 = 0u;
@@ -335,7 +335,7 @@ GT_FUNCTION(0x08BC567Cu, get_static_pair_object_3, DoubleWord, (Game &game)) {
 
 GT_FUNCTION(0x08BC5698u, Class_08CC4C58_construct_at_object_offset, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BC5698_1> object, u32 base_address, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    const u32 offset = object->fC;
+    const u32 offset = object->offset;
     self->f0 = 0u;
     const u32 where = base_address + offset;
     self->f4 = 0u;
@@ -351,7 +351,7 @@ GT_FUNCTION(0x08BC56D8u, func_08BC56D8, DoubleWord, (Game &game)) {
 
 GT_FUNCTION(0x08BC56F4u, Class_08CC4C08_construct_at_object_offset, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BC56F4_1> object, u32 base_address, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    const u32 offset = object->fC;
+    const u32 offset = object->offset;
     self->f0 = 0u;
     const u32 where = base_address + offset;
     self->f4 = 0u;
@@ -373,7 +373,7 @@ GT_FUNCTION(0x08BC5734u, Class_08CC4BB8_construct_at_object_offset, Word, (Game 
 
 GT_FUNCTION(0x08BC5774u, Class_08CC4B68_construct_at_object_offset, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BC5774_1> object, u32 base_address, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    const u32 offset = object->fC;
+    const u32 offset = object->offset;
     self->f0 = 0u;
     const u32 where = base_address + offset;
     self->f4 = 0u;
@@ -395,7 +395,7 @@ GT_FUNCTION(0x08BC57B4u, Class_08CC4B18_construct_at_object_offset, Word, (Game 
 
 GT_FUNCTION(0x08BC57F4u, Class_08CC4AC8_construct_at_object_offset, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BC57F4_1> object, u32 base_address, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    const u32 offset = object->fC;
+    const u32 offset = object->offset;
     self->f0 = 0u;
     const u32 where = base_address + offset;
     self->f4 = 0u;
@@ -462,7 +462,7 @@ GT_FUNCTION(0x08BC59ECu, func_08BC59EC, DoubleWord, (Game &game)) {
 
 GT_FUNCTION(0x08BC5A5Cu, Class_08CC4A28_construct_at_object_offset, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BC5A5C_1> object, u32 base_address, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    const u32 offset = object->fC;
+    const u32 offset = object->offset;
     self->f0 = 0u;
     const u32 where = base_address + offset;
     self->f4 = 0u;
@@ -493,7 +493,7 @@ GT_FUNCTION(0x08BC5E58u, func_08BC5E58, DoubleWord, (Game &game)) {
 
 GT_FUNCTION(0x08BC5EC8u, Class_08CC48C8_construct_at_object_offset, Word, (Game &game, Ptr<Object_08B9BD70> self, Ptr<Object_08BC5EC8_1> object, u32 base_address, u32, u32, u32, u32, u32)) {
     GT_FRAME(0x10u);
-    const u32 offset = object->fC;
+    const u32 offset = object->offset;
     self->f0 = 0u;
     const u32 where = base_address + offset;
     self->f4 = 0u;
@@ -653,8 +653,8 @@ GT_FUNCTION(0x08BC789Cu, Class_08CC5258_destroy_and_free, Void, (Game &game, Ptr
         const Ptr<Object_08BC789C_shared> shared = self->shared_block;
         self->method_table = methods_08CC5258;
         if (shared != 0u) {
-                              const u32 uses = shared->f4;
-                              shared->f4 = uses - 1u;
+                              const u32 uses = shared->use_count;
+                              shared->use_count = uses - 1u;
                               if (uses == 1u) {
                                   call_pointer(game, shared->f0->f8, {shared});
                                   const u32 weak = shared->f8;

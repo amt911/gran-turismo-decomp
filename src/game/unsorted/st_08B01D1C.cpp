@@ -12,7 +12,7 @@ using namespace structured;
 
 // (self): tail-calls the virtual method at slot +0x20 of `self` with self; v0 keeps self's table for the jump.
 GT_FUNCTION(0x08B40148u, func_08B40148, Void, (Game &game, Ptr<Object_08B40148> self)) {
-    const Ptr<Object_08B40148_table> table = self->f0;
+    const Ptr<Object_08B40148_table> table = self->method_table;
     call_address(game, table->f20, {self});
 }
 

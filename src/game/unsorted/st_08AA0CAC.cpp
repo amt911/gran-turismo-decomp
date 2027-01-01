@@ -91,7 +91,7 @@ GT_FUNCTION(0x08AAACF4u, dispatch_to_type_handler, Void, (Game &game, Ptr<Object
         const u32 again = call_virtual(game, second, 0xECu, {second}).v0;
         write_name_index(game, self, again);
         const Ptr<Object_08AAACF4_table> table = Ptr<Object_08AAACF4_handler>(handler)->f0;
-        target = table->f8;
+        target = table->type_handler;
     }
     call_address(game, target, {handler, self, ref});
 }
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08ADDD88u, get_active_slot, Word, (Game &game, u32 index, u32 repo
             return slot;
         }
     }
-    if (report != 0u && (g_log_flags->f0 & 2u) != 0u) {
+    if (report != 0u && (g_log_flags->flags & 2u) != 0u) {
         log_formatted_message(game, g_log_target, text_08C90FE4, 0x6Au, text_08C90FF0, report, index);
     }
     return 0u;
@@ -154,7 +154,7 @@ GT_FUNCTION(0x08AE9CD8u, claim_table_entry, Word,
     const Ptr<Object_08AE9CD8_table> table = g_level_record_table;
     u32 entry = table + (found * 8u - found) * 8u;
     const u32 id = word(game, entry);
-    header->fC = signed_of(header->f4) < signed_of(id + 1u) ? u32(header->f0) : id + 1u;
+    header->fC = signed_of(header->last) < signed_of(id + 1u) ? u32(header->f0) : id + 1u;
     u32 flags = u8_at(game, entry + 4u);
     u32 merged = flags | 1u;
     if ((flags & 1u) != 0u) {

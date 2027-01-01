@@ -35,7 +35,7 @@ GT_FUNCTION(0x08ADBFE0u, get_nested_table_entry, Word, (Game &game, u32 value, s
     if (column < 0) {
         return 0u;
     }
-    if (signed_of(second->f4 - 1u) < column) {
+    if (signed_of(second->count - 1u) < column) {
         return 0u;
     }
     const u32 inner = second->f8[column];
@@ -54,7 +54,7 @@ GT_FUNCTION(0x08ADC094u, get_table_word_2, Word, (Game &game, u32 value, s32 ind
         return 0u;
     }
     const Ptr<Object_08ADC094_table> table = object->f50;
-    if (table == 0u || index < 0 || signed_of(object->f54 - 1u) < index) {
+    if (table == 0u || index < 0 || signed_of(object->count - 1u) < index) {
         return 0u;
     }
     return table->f8[index];

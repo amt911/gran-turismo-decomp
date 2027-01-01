@@ -153,7 +153,7 @@ GT_FUNCTION(0x08B02F64u, merge_chains_in_key_order, Word, (Game &game, Ptr<Objec
         return first;
     }
     const s32 first_key = static_cast<s32>(u16_at(game, first + 2u) << 18);
-    const s32 second_key = static_cast<s32>(u32(second->f2) << 18);
+    const s32 second_key = static_cast<s32>(u32(second->key) << 18);
     if (first_key < second_key) {
         return merge_element_chains(game, record, pointer_cast<Object_08B02D8C_1>(second), pointer_cast<Object_08B02D8C_2>(first), fourth, first, sixth, seventh,
                              pointer_cast<Object_08AFD524>(eighth));

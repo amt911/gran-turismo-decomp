@@ -42,7 +42,7 @@ GT_FUNCTION(0x08910838u, get_table_byte_as_float, Float, (Game &game, u32 row, u
 // Class_08CD2F48_construct_2 with other constants:
 GT_FUNCTION(0x08A677B8u, Class_08CD2F48_construct, Word, (Game &game, Ptr<Object_08A61820> self, u32, u32 value, u32 a3)) {
     const u32 tag = tag_byte(game, self, 0x2Bu);
-    self->f8.f0 = value;
+    self->f8.low_word = value;
     self->f8.f4 = a3;
     self->tag = tag;
     self->method_table = methods_08CD2F48;
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08A677B8u, Class_08CD2F48_construct, Word, (Game &game, Ptr<Object
 
 GT_FUNCTION(0x08A677E4u, Class_08CD2F48_construct_2, Void, (Game &game, Ptr<Object_08A61820> self, u32, u32 value, u32 a3)) {
     const u32 tag = tag_byte(game, self, 0x2Bu);
-    self->f8.f0 = value;
+    self->f8.low_word = value;
     self->f8.f4 = a3;
     self->tag = tag;
     self->method_table = methods_08CD2F48;
@@ -112,8 +112,8 @@ GT_FUNCTION(0x08A68620u, Class_08CD32D8_construct_2, Void, (Game &game, Ptr<Obje
 
 GT_FUNCTION(0x08A686D4u, Class_08CD3410_construct, Word, (Game &game, Ptr<Object_08A61978> self, u32, u32 value, u32 a3)) {
     const u32 tag = tag_byte(game, self, 0x3Cu);
-    self->double_value.f0 = value;
-    self->double_value.f4 = a3;
+    self->double_value.low_word = value;
+    self->double_value.high_word = a3;
     self->tag = tag;
     self->method_table = methods_08CD3410;
     return methods_08CD3410;
@@ -121,8 +121,8 @@ GT_FUNCTION(0x08A686D4u, Class_08CD3410_construct, Word, (Game &game, Ptr<Object
 
 GT_FUNCTION(0x08A68700u, Class_08CD3410_construct_2, Void, (Game &game, Ptr<Object_08A61978> self, u32, u32 value, u32 a3)) {
     const u32 tag = tag_byte(game, self, 0x3Cu);
-    self->double_value.f0 = value;
-    self->double_value.f4 = a3;
+    self->double_value.low_word = value;
+    self->double_value.high_word = a3;
     self->tag = tag;
     self->method_table = methods_08CD3410;
 }

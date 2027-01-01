@@ -128,9 +128,9 @@ GT_FUNCTION(0x0891B64Cu, compute_offset_track_point, Void, (Game &game, Ptr<Obje
     const u32 x = word(game, result);
     const u32 y = word(game, result + 4u);
     const u32 z = word(game, result + 8u);
-    output->f8 = z;
+    output->z = z;
     output->f4 = y;
-    output->f0 = x;
+    output->x = x;
 }
 
 // Copies 0x1D0 bytes of the list at +0x1FC into the object, transforms the point at +0x1E4 with them, then calls
@@ -182,9 +182,9 @@ GT_FUNCTION(0x0891FD68u, destroy_thirteen_objects_and_base, Word, (Game &game, P
             const Ptr<Object_0891FD68_slot> slot = address_of(self->slots[index]);
             const Ptr<Object_0891FD68_object> object = slot->f0;
             if (object != 0u) {
-                const Ptr<Object_0891FD68_table> table = object->f0;
+                const Ptr<Object_0891FD68_table> table = object->table_pointer;
                 low_word_before(game, table);
-                call_address(game, table->f4, {object});
+                call_address(game, table->call_target, {object});
                 slot->f0 = 0u;
             }
         }
@@ -209,15 +209,15 @@ GT_FUNCTION(0x0891FF58u, update_word_for_state, Word, (Game &game, Ptr<Object_08
 GT_FUNCTION(0x089202E4u, get_steering_value, Float, (Game &game, Ptr<Object_089202E4> self)) {
     GT_FRAME(0x20u);
     float steering = 0.0f;
-    const Ptr<Object_089202E4_pad> pad = func_089260EC(game, self->f8);
-    const Ptr<Object_089202E4_table> table = pad->f0;
-    const u32 method = table->f30;
+    const Ptr<Object_089202E4_pad> pad = func_089260EC(game, self->pad_id);
+    const Ptr<Object_089202E4_table> table = pad->table_pointer;
+    const u32 method = table->method_index;
     low_word_before(game, method);
     const float axis = call_pointer(game, method, {pad, 8u}).f0;
     if (call_virtual(game, pad, 0x1Cu, {pad, 0x19u}).v0 != 0u) steering = axis * float_of(0xC0490FDBu) * 0.5f;
-    if (call_virtual(game, pad, 0x28u, {pad, 0x1Cu}).v0 != 0u) self->f10 = 1u;
-    if (call_virtual(game, pad, 0x28u, {pad, 0x19u}).v0 != 0u) self->f10 = 0u;
-    if (self->f10 != 0u) steering = self->fC;
+    if (call_virtual(game, pad, 0x28u, {pad, 0x1Cu}).v0 != 0u) self->use_steering_value = 1u;
+    if (call_virtual(game, pad, 0x28u, {pad, 0x19u}).v0 != 0u) self->use_steering_value = 0u;
+    if (self->use_steering_value != 0u) steering = self->steering_value;
     if (g_zero_steering_flag != 0u) steering = 0.0f;
     return steering;
 }
@@ -237,13 +237,13 @@ GT_FUNCTION(0x0892052Cu, Class_08CC5F60_get_pad_dead_zone_value, Float, (Game &g
         const Ptr<Object_0892052C_pad> pad = func_089260EC(game, pointer_cast<Object_089260EC>(self->f8));
         if (call_virtual(game, pad, 8u, {pad, 8u}).v0 != 0u) turn = *limit;
         if (call_virtual(game, pad, 8u, {pad, 0x10u}).v0 != 0u) turn = -*limit;
-        const Ptr<Object_0892052C_table> table = pad->f0;
+        const Ptr<Object_0892052C_table> table = pad->table_pointer;
         const u32 method = table->f10;
         const float loaded = *limit;
         low_word_before(game, table);
         first_axis = call_address(game, method, {pad}).f0;
         negative_limit = -loaded;
-        const u32 getter = pad->f0->f14;
+        const u32 getter = pad->table_pointer->f14;
         low_word_before(game, getter);
         second_axis = call_pointer(game, getter, {pad}).f0;
     }

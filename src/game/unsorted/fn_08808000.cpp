@@ -794,7 +794,7 @@ GT_FUNCTION(0x0880B34Cu, mSpectatorDisplayFace_construct_2, Word, (Game &game, P
     const Ptr<Object_0880B34C_inner> inner = address_of(self->inner_object);
     inner->f0 = allocated;
     u32 result = 0x08D70000u;
-    if (g_spectator_display_face_is_ready->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_spectator_display_face_is_ready))) != 0u) {
+    if (g_spectator_display_face_is_ready->is_initialized == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_spectator_display_face_is_ready))) != 0u) {
         g_spectator_display_face_methods = methods_08CBCBD0;
         result = static_cast<u32>(cxa_guard_release(game, &g_spectator_display_face_is_ready));
     }

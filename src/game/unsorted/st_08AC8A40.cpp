@@ -65,7 +65,7 @@ GT_FUNCTION(0x08AC8FDCu, Class_08CD67F0_load_sound_bank, Word, (Game &game, Ptr<
     const Ptr<Object_08AD35C8> member = word(game, frame.at(0x20));
     relocate_sound_bank(game, member);
     object->fD = 1u;
-    object->f4 = member;
+    object->sound_bank = member;
     object->f8 = word(game, frame.at(0x10));
     object->fC = 1u;
     return 1u;

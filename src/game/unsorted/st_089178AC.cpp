@@ -61,7 +61,7 @@ GT_FUNCTION(0x08918040u, get_indexed_entry_data, Word, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x08918148u, is_entry_flag_set_2, Word, (Game &game, Ptr<Object_0888E77C_2> owner)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08918148_entry> entry = func_089277A4(game, owner->element_refs[1u], 3u);
-    return entry->fC0 != 0u ? 1u : 0u;
+    return entry->entry_flag != 0u ? 1u : 0u;
 }
 
 // With the byte +0x2180 of the object at self + 8 set and index <= 0: whether virtual +0x24 (self, 0, index)

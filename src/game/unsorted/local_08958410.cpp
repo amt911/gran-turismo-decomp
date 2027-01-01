@@ -31,15 +31,15 @@ GT_FUNCTION(0x08958410u, get_value_by_record_kind, Float, (Game &game, Ptr<Car> 
     GT_FRAME(0x10u);
     const u32 index = self->record->suspension_type;
     const Ptr<Object_08958410_record> record = index * 24u + &g_suspension_record_table;
-    const u32 kind = record->f0;
+    const u32 kind = record->kind;
     if (kind == 2u) {
         const Ptr<CarState> object = self->state;
-        const float high = record->f14;
+        const float high = record->high_threshold;
         const float current = object->speed;
-        if (high <= current) return record->fC;
-        const float low = record->f10;
+        if (high <= current) return record->max_value;
+        const float low = record->low_threshold;
         if (!(low < current)) return 0.0f;
-        return psp_mul(record->fC, current - low) / (high - low);
+        return psp_mul(record->max_value, current - low) / (high - low);
     }
     if (kind == 4u) {
         frame.close();
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08958410u, get_value_by_record_kind, Float, (Game &game, Ptr<Car> 
     if (kind != 3u) return 0.0f;
     const Ptr<Object_08958410_result> result = get_indexed_state_member(game, self, amount);
     const u32 flag = u8_at(game, result->fE9 + table_record_kind_map);
-    return flag != 0u ? 0.0f : float(record->fC);
+    return flag != 0u ? 0.0f : float(record->max_value);
 }
 
 // Has 0x08B2A0EC turn (hue, saturation, value) into three floats and packs them, x 255 and truncated, as bytes with 0xFF on top.
@@ -72,17 +72,17 @@ GT_FUNCTION(0x08B4E780u, copy_and_translate_matrix, Void, (Game &game, Ptr<Objec
     const float m3 = matrix->m3, m4 = matrix->m4, m5 = matrix->m5;
     const float m6 = matrix->m6, m7 = matrix->m7, m8 = matrix->m8;
     const float m9 = matrix->m9, m10 = matrix->m10, m11 = matrix->m11;
-    const float c0 = vector->f30, c1 = vector->f34, c2 = vector->f38;
-    const float o0 = out->f30, o1 = out->f34;
-    const float o2 = out->f38, o3 = out->f3C;
+    const float c0 = vector->translation_x, c1 = vector->f34, c2 = vector->translation_z;
+    const float o0 = out->translation_x, o1 = out->f34;
+    const float o2 = out->translation_z, o3 = out->w;
     const float x = add_first(add_first(add_first(mul_first(m0, c0), mul_first(m4, c1)), mul_first(m8, c2)), o0);
     const float y = add_first(add_first(add_first(mul_first(m1, c0), mul_first(c1, m5)), mul_first(c2, m9)), o1);
     const float z = add_first(add_first(add_first(mul_first(m2, c0), mul_first(c1, m6)), mul_first(c2, m10)), o2);
     const float w = add_first(o3, add_first(add_first(mul_first(c0, m3), mul_first(c1, m7)), mul_first(c2, m11)));
-    out->f30 = x;
-    out->f3C = w;
+    out->translation_x = x;
+    out->w = w;
     out->f34 = y;
-    out->f38 = z;
+    out->translation_z = z;
 }
 
 } // namespace gt::game

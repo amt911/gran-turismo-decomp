@@ -38,8 +38,8 @@ GT_FUNCTION(0x08AF5164u, set_flag_and_run_subobjects, Word, (Game &game, Ptr<Obj
     const u32 flag = flag_word & 0xFFu;
     {
         GT_FRAME(0x20u);
-        const Ptr<Object_08AFA5C0> first_sub = address_of(self->f1A8);
-        const Ptr<Object_08AFA5C0> second_sub = address_of(self->f27C);
+        const Ptr<Object_08AFA5C0> first_sub = address_of(self->first_sub);
+        const Ptr<Object_08AFA5C0> second_sub = address_of(self->second_sub);
         const u32 third_sub = self + 0xD4u;
         if (self->f426 != 0u) {
             if (flag == 0u) {
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08AF89B4u, create_vertex_index_buffers, Void, (Game &game, Ptr<Obj
     {
         GT_FRAME(0x10u);
         if (self->f10 == 0u) {
-            const u32 part = self->fC;
+            const u32 part = self->first_part;
             if (part != 0u) {
                 const u32 count = self->f8;
                 const u32 flag = arg->f19;
@@ -87,10 +87,10 @@ GT_FUNCTION(0x08AF89B4u, create_vertex_index_buffers, Void, (Game &game, Ptr<Obj
             }
         }
         if (self->f1C == 0u) {
-            const u32 part = self->f18;
+            const u32 part = self->second_part;
             if (part != 0u) {
-                const u32 scale = (self->f0 & 0x40u) != 0u ? 4u : 2u;
-                const u32 result = func_08B52814(game, 0x8893u, self->f14 * scale, part);
+                const u32 scale = (self->flags & 0x40u) != 0u ? 4u : 2u;
+                const u32 result = func_08B52814(game, 0x8893u, self->index_count * scale, part);
                 self->f1C = result;
             }
         }

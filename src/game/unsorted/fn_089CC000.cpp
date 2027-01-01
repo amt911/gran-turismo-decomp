@@ -107,22 +107,22 @@ GT_FUNCTION(0x089CC8D4u, mListBox_holder_class, Word, (Game &game)) {
 
 GT_FUNCTION(0x089CC8DCu, get_update_notify, Void, (Game &game, u32 self, Ptr<Object_089CC8DC_1> object)) {
     GT_FRAME(0x10u);
-    Holder_copy_3(game, self, address_of(object->f17C));
+    Holder_copy_3(game, self, address_of(object->update_notify));
 }
 
 GT_FUNCTION(0x089CC908u, get_visible_notify, Void, (Game &game, u32 self, Ptr<Object_089CC908_1> object)) {
     GT_FRAME(0x10u);
-    Holder_copy_3(game, self, address_of(object->f180));
+    Holder_copy_3(game, self, address_of(object->visible_notify));
 }
 
 GT_FUNCTION(0x089CC934u, get_focus_notify, Void, (Game &game, u32 self, Ptr<Object_089CC934_1> object)) {
     GT_FRAME(0x10u);
-    Holder_copy_3(game, self, address_of(object->f184));
+    Holder_copy_3(game, self, address_of(object->focus_notify));
 }
 
 GT_FUNCTION(0x089CC960u, is_next_item_key, Word, (Game &game, Ptr<Object_0896E9F4_1> self, u32 code)) {
     bool inside = false;
-    if (self->style.f30 != 0u) {
+    if (self->style.style != 0u) {
         if (code == 0xFF54u) inside = true;
         else if (static_cast<s32>(0xFF54u) < static_cast<s32>(code)) inside = code == 0xFF99u;
         else inside = code - 0xFEE6u < 2u;
@@ -139,7 +139,7 @@ GT_FUNCTION(0x089CC960u, is_next_item_key, Word, (Game &game, Ptr<Object_0896E9F
 GT_FUNCTION(0x089CCA00u, mListBox_flag_event_from_own_object, Word, (Game &game, Ptr<Object_0896E9F4_1> self, Ptr<Object_08809BB0_1> child, Ptr<Object_089CCA00_2> other)) {
     GT_FRAME(0x10u);
     (void)mWidget_notify_object_of_child(game, pointer_cast<Object_08808D54>(self), child, other);
-    if (call_pointer(game, other->f0->f118, {other}).v0 == self) self->style.fCC.f4 = 1u;
+    if (call_pointer(game, other->method_table->f118, {other}).v0 == self) self->style.fCC.end = 1u;
     return 1u;
 }
 
@@ -148,17 +148,17 @@ GT_FUNCTION(0x089CCA54u, mListBox_get_focus_index, Word, (Game &game, Ptr<Object
 }
 
 GT_FUNCTION(0x089CCA5Cu, mListBox_call_member, Word, (Game &game, Ptr<Object_0896E9F4_1> self, Ptr<Object_089CCA5C_1> pointer, u32 argument_value)) {
-    const u32 packed = pointer->f8;
+    const u32 packed = pointer->packed;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_089CCA5C_object> object = self + adjustment;
     u32 method = 0u;
     if ((packed & 1u) != 0u) {
-        const u32 offset = pointer->f4;
-        const Ptr<Object_089CCA5C_slot> slot = object->f0 + offset;
-        method = slot->f0;
+        const u32 offset = pointer->offset;
+        const Ptr<Object_089CCA5C_slot> slot = object->slot_table + offset;
+        method = slot->method;
         low_word_before(game, slot);
     } else {
-        method = pointer->f4;
+        method = pointer->offset;
         low_word_before(game, adjustment);
     }
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
@@ -175,7 +175,7 @@ GT_FUNCTION(0x089CD060u, mListBox_reload_and_reset_list, Void, (Game &game, Ptr<
     const Ptr<u32> extra = self + 0x184u;
     mComposite_set_owner_and_reload_object(game, pointer_cast<Object_08A02110>(self), a1);
     GT_LOCAL(Object_08A69B3C, first, 0xCu);
-    self->style.fCC.f0 = 0xFFFFFFFFu;
+    self->style.fCC.begin = 0xFFFFFFFFu;
     self->style.fAC = 0xFFFFFFFFu;
     self->style.fB8 = 0xFFFFFFFFu;
     self->style.fC4 = 0xFFFFFFFFu;
@@ -204,12 +204,12 @@ GT_FUNCTION(0x089CD060u, mListBox_reload_and_reset_list, Void, (Game &game, Ptr<
 }
 
 GT_FUNCTION(0x089CD180u, get_list_item_height, Float, (Game &game, Ptr<Object_0896E9F4_1> self)) {
-    const u32 answer = self->style.f30;
+    const u32 answer = self->style.style;
     return float_at(game, self + (answer != 0u ? 0x15Cu : 0x158u));
 }
 
 GT_FUNCTION(0x089CD19Cu, func_089CD19C, Float, (Game &game, Ptr<Object_0896E9F4_1> self)) {
-    const u32 answer = self->style.f30;
+    const u32 answer = self->style.style;
     return float_at(game, self + (answer != 0u ? 0x158u : 0x15Cu));
 }
 
@@ -225,18 +225,18 @@ GT_FUNCTION(0x089CD1D4u, func_089CD1D4, Float, (Game &game, Ptr<Object_089CD1D4>
 }
 
 GT_FUNCTION(0x089CD1F0u, func_089CD1F0, Float, (Game &game, Ptr<Object_0896E9F4_1> self)) {
-    const u32 answer = self->style.f30;
+    const u32 answer = self->style.style;
     return float_at(game, self + (answer != 0u ? 0x148u : 0x144u));
 }
 
 GT_FUNCTION(0x089CD20Cu, func_089CD20C, Float, (Game &game, Ptr<Object_0896E9F4_1> self)) {
-    const u32 answer = self->style.f30;
+    const u32 answer = self->style.style;
     return float_at(game, self + (answer != 0u ? 0x144u : 0x148u));
 }
 
 GT_FUNCTION(0x089CD228u, is_previous_item_key, Word, (Game &game, Ptr<Object_0896E9F4_1> self, u32 code)) {
     bool inside = false;
-    if (self->style.f30 != 0u) {
+    if (self->style.style != 0u) {
         if (code == 0xFF52u) inside = true;
         else if (static_cast<s32>(0xFF52u) < static_cast<s32>(code)) inside = code == 0xFF97u;
         else inside = code - 0xFEE4u < 2u;
@@ -305,7 +305,7 @@ GT_FUNCTION(0x089CD62Cu, mListBox_holder_from, Void, (Game &game, u32 out, Ptr<O
 // the order word(+0x120) picks, and two zero words.
 GT_FUNCTION(0x089CD738u, set_position_with_axis_swap, Void, (Game &game, Ptr<Object_0896E9F4_1> self, float first, float second)) {
     GT_FRAME(0x30u);
-    const bool swap = self->style.f30 != 0u;
+    const bool swap = self->style.style != 0u;
     const Ptr<Object_08808D54> object = self->style.f98;
     if (object == 0u) gt_core_null_object_check(game);
     put_float(game, frame.at(0u), first);
@@ -382,8 +382,8 @@ GT_FUNCTION(0x089CE508u, set_item_flag_bit20_2, Void, (Game &game, Ptr<Object_08
     GT_FRAME(0x10u);
     if (is_item_index_valid(game, object, value) != 0u) {
         const Ptr<Object_089CE508_node> node = get_active_array_element(game, object, value);
-        const u32 flags = ((node->f20 & ~(1u << 20u)) | ((bit & 1u) << 20u));
-        node->f20 = flags;
+        const u32 flags = ((node->flags & ~(1u << 20u)) | ((bit & 1u) << 20u));
+        node->flags = flags;
     }
 }
 
@@ -393,8 +393,8 @@ GT_FUNCTION(0x089CE694u, set_item_flag_bit19_2, Void, (Game &game, Ptr<Object_08
     GT_FRAME(0x10u);
     if (is_item_index_valid(game, object, value) != 0u) {
         const Ptr<Object_089CE694_node> node = get_active_array_element(game, object, value);
-        const u32 flags = ((node->f20 & ~(1u << 19u)) | ((bit & 1u) << 19u));
-        node->f20 = flags;
+        const u32 flags = ((node->flags & ~(1u << 19u)) | ((bit & 1u) << 19u));
+        node->flags = flags;
     }
 }
 
@@ -419,8 +419,8 @@ GT_FUNCTION(0x089CEAE8u, set_item_flag_bit18_2, Void, (Game &game, Ptr<Object_08
     GT_FRAME(0x10u);
     if (is_item_index_valid(game, object, value) != 0u) {
         const Ptr<Object_089CEAE8_node> node = get_active_array_element(game, object, value);
-        const u32 flags = ((node->f20 & ~(1u << 18u)) | ((bit & 1u) << 18u));
-        node->f20 = flags;
+        const u32 flags = ((node->flags & ~(1u << 18u)) | ((bit & 1u) << 18u));
+        node->flags = flags;
     }
 }
 
@@ -430,8 +430,8 @@ GT_FUNCTION(0x089CEC74u, set_item_flag_bit17_2, Void, (Game &game, Ptr<Object_08
     GT_FRAME(0x10u);
     if (is_item_index_valid(game, object, value) != 0u) {
         const Ptr<Object_089CEC74_node> node = get_active_array_element(game, object, value);
-        const u32 flags = ((node->f20 & ~(1u << 17u)) | ((bit & 1u) << 17u));
-        node->f20 = flags;
+        const u32 flags = ((node->flags & ~(1u << 17u)) | ((bit & 1u) << 17u));
+        node->flags = flags;
     }
 }
 
@@ -451,7 +451,7 @@ GT_FUNCTION(0x089CEE00u, set_item_flag_bit16, Void, (Game &game, Ptr<Object_0896
 GT_FUNCTION(0x089CEF8Cu, set_item_floats_by_orientation, Void, (Game &game, Ptr<Object_0896E9F4_1> object, u32 value, float first, float second)) {
     GT_FRAME(0x20u);
     const Ptr<Object_089CEF8C_node> node = get_active_array_element(game, object, value);
-    const u32 flag = object->style.f30;
+    const u32 flag = object->style.style;
     if (flag != 0u) {
         node->f14 = first;
         node->f10 = second;
@@ -497,7 +497,7 @@ GT_FUNCTION(0x089CF190u, replace_object_and_apply_pending, Void, (Game &game, Pt
         }
         const u32 value = mListBox_get_focus_index(game, self);
         set_item_flag_bit19_locked(game, self, value, self->style.f5C & 1u);
-        self->style.fCC.f4 = 1u;
+        self->style.fCC.end = 1u;
     }
     self->style.fB0 = 0xFFFFFFFFu;
 }
@@ -521,7 +521,7 @@ GT_FUNCTION(0x089CF7C8u, get_item_flags, Word, (Game &game, Ptr<Object_0896E9F4_
     u32 result = 0u;
     if (is_item_index_valid(game, self, argument_value) != 0u) {
         const Ptr<Object_089CF7C8_found> found = get_active_array_element_copy(game, self, argument_value);
-        result = static_cast<u32>(found->f20);
+        result = static_cast<u32>(found->flags);
     }
     return result;
 }
@@ -566,7 +566,7 @@ GT_FUNCTION(0x089CFC00u, get_record_flag_bit0_locked, Word, (Game &game, Ptr<Obj
 GT_FUNCTION(0x089CFC5Cu, get_item_first_oriented_value, Float, (Game &game, Ptr<Object_0896E9F4_1> self, u32 index)) {
     GT_FRAME(0x10u);
     const u32 obj = get_active_array_element_copy(game, self, index);
-    const u32 flag = self->style.f30;
+    const u32 flag = self->style.style;
     const float returned = float_at(game, obj + (flag != 0u ? 0x18u : 0x1Cu));
     return returned;
 }
@@ -575,7 +575,7 @@ GT_FUNCTION(0x089CFC5Cu, get_item_first_oriented_value, Float, (Game &game, Ptr<
 GT_FUNCTION(0x089CFC94u, get_item_second_oriented_value, Float, (Game &game, Ptr<Object_0896E9F4_1> self, u32 index)) {
     GT_FRAME(0x10u);
     const u32 obj = get_active_array_element_copy(game, self, index);
-    const u32 flag = self->style.f30;
+    const u32 flag = self->style.style;
     const float returned = float_at(game, obj + (flag != 0u ? 0x1Cu : 0x18u));
     return returned;
 }
@@ -696,11 +696,11 @@ GT_FUNCTION(0x089CFE68u, set_item_count_2, Void, (Game &game, Ptr<Object_0896E9F
     const Ptr<Object_089CFE68_surplus> surplus = self + (old_selector << 4) - (old_selector << 2) + 0x160u;
     u32 offset = word(game, frame.at(0x48u));
     u32 index = count;
-    while (index < static_cast<u32>(static_cast<s32>(surplus->f4 - surplus->f0) >> 2)) {
-        u32 element = word(game, offset + surplus->f0);
+    while (index < static_cast<u32>(static_cast<s32>(surplus->end - surplus->begin) >> 2)) {
+        u32 element = word(game, offset + surplus->begin);
         if (element == 0u) gt_core_null_object_check(game);
         func_08969178(game, address_of(local_20), element + 0xCu);
-        element = word(game, offset + surplus->f0);
+        element = word(game, offset + surplus->begin);
         if (element == 0u) gt_core_null_object_check(game);
         element += 0xCu;
         func_08969188(game, &local_10, &g_empty_holder);

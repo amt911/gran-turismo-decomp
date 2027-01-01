@@ -51,7 +51,7 @@ GT_FUNCTION(0x08AB7C1Cu, copy_table_to_destination, Word, (Game &game, Ptr<Objec
         source += 0x10u;
         ++destination;
     } while (source != from + 0x1480u);
-    const u32 last = from->f1480;
+    const u32 last = from->entry_count;
     store_unaligned(game, to + 0x1480u, last);
     return to + 0x1484u;
 }
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08AB7CD4u, copy_table_from_source, Word, (Game &game, Ptr<Object_0
     do {
         u32 block[4];
         for (u32 i = 0; i < 4; ++i)
-            block[i] = unaligned ? load_unaligned(game, source + i * 4u) : u32(source->f0[i]);
+            block[i] = unaligned ? load_unaligned(game, source + i * 4u) : u32(source->block[i]);
         for (u32 i = 0; i < 4; ++i) {
             if (unaligned) store_unaligned(game, destination + i * 4u, block[i]);
             else put(game, destination + i * 4u, block[i]);
@@ -73,7 +73,7 @@ GT_FUNCTION(0x08AB7CD4u, copy_table_from_source, Word, (Game &game, Ptr<Object_0
         destination += 0x10u;
     } while (source != from + 0x1480u);
     const u32 last = load_unaligned(game, from + 0x1480u);
-    to->f1480 = last;
+    to->entry_count = last;
     return from + 0x1484u;
 }
 

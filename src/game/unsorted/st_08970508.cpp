@@ -133,10 +133,10 @@ GT_FUNCTION(0x08970630u, mWidget_show_value_with_second_format, Word, (Game &gam
 GT_FUNCTION(0x08971294u, mWidget_load_pack_type_y, Word, (Game &game, Ptr<Object_08808D54> self, Ptr<Object_08971294_1> stream)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
-    const Ptr<Object_08971294_table> table = stream->f0;
+    const Ptr<Object_08971294_table> table = stream->table;
     const u32 reader = frame.at(0x8u);
     make_reader_055(game, reader, methods_08CCD978, address_of(local_4));
-    call_pointer(game, table->f8, {stream, reader, table});
+    call_pointer(game, table->callback, {stream, reader, table});
     destroy_reader_055(game.rt, game.ctx, reader, frame.at(0u));
     return apply_vertical_scale_preset(game, self, local_4);
 }
@@ -144,10 +144,10 @@ GT_FUNCTION(0x08971294u, mWidget_load_pack_type_y, Word, (Game &game, Ptr<Object
 // Loads a byte from the stream (a1) and calls 0x089666F8(self, 3), or (self, 0) when the byte is zero.
 GT_FUNCTION(0x08971F10u, mWidget_load_pack_end, Word, (Game &game, Ptr<Object_08965BE0> self, Ptr<Object_08971F10_1> stream)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_08971F10_table> table = stream->f0;
+    const Ptr<Object_08971F10_table> table = stream->table;
     const u32 reader = frame.at(0x4u);
     make_reader_055(game, reader, methods_08CCD9C0, frame.at(0x1u));
-    call_pointer(game, table->f8, {stream, reader, table});
+    call_pointer(game, table->callback, {stream, reader, table});
     destroy_reader_055(game.rt, game.ctx, reader, frame.at(0u));
     const u32 enabled = u8_at(game, frame.at(0x1u));
     return mWidget_set_pack_side(game, self, enabled != 0u ? 3u : 0u);
@@ -236,7 +236,7 @@ GT_FUNCTION(0x089780E0u, MUpdateContext_setNarrowingMode, Void, (Game &game, u32
         } else {
             const Ptr<Object_089780E0_third> third = objects->f8;
             if (third == 0u) gt_core_null_object_check(game);
-            const u32 method = third->f0->f54;
+            const u32 method = third->method_table->f54;
             low_word_before(game, method);
             second_value = call_pointer(game, method, {third}).f0;
         }

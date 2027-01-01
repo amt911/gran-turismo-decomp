@@ -91,7 +91,7 @@ GT_FUNCTION(0x08983F74u, apply_object_draw_settings, Void, (Game &game, Ptr<Obje
         record->flags = flags;
         call_slot(game, object, 0x138u, {object, 1u});
         const Ptr<Object_08983F74_floats> floats = address_of(object->draw_settings);  // addiu v0, s2, 0x140
-        const float x0 = object->draw_settings.f0, x1 = floats->f4;
+        const float x0 = object->draw_settings.f0, x1 = floats->x1;
         flags = record->flags;
         record->x0 = x0;
         record->x1 = x1;

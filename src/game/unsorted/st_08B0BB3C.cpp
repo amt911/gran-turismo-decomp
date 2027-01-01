@@ -125,8 +125,8 @@ GT_FUNCTION(0x08B0DE84u, set_optional_three_words, Void, (Game &game, Ptr<Object
 // (self): when the delegate at self+0x74 (function at +0x74, object at +0x78) is set, tail-calls it with the object and
 // self as a1.
 GT_FUNCTION(0x08B0DF18u, invoke_second_callback, Void, (Game &game, Ptr<Object_08B0DF18> self)) {
-    const u32 callback = self->f74;
-    if (callback != 0u) call_address(game, callback, {self->f78, self});
+    const u32 callback = self->second_callback;
+    if (callback != 0u) call_address(game, callback, {self->second_callback_arg, self});
 }
 
 // (self): constructor of the 0xF4-byte object: vtable 0x08CD7C38 at +0, base initialiser 0x08B28D34 on +4, two
@@ -170,8 +170,8 @@ GT_FUNCTION(0x08B0E0CCu, Class_08CD7C38_construct_2, Word, (Game &game, Ptr<Obje
 
 // (self): like 08B0DF18 for the delegate at self+0x6C (function at +0x6C, object at +0x70).
 GT_FUNCTION(0x08B0E498u, invoke_first_callback, Void, (Game &game, Ptr<Object_08B0E498> self)) {
-    const u32 callback = self->f6C;
-    if (callback != 0u) call_address(game, callback, {self->f70, self});
+    const u32 callback = self->first_callback;
+    if (callback != 0u) call_address(game, callback, {self->first_callback_arg, self});
 }
 
 // (self, other): 0x08B34888(self+4); when other's +0x58 is self, bumps self+0x108, runs 0x08B1FBAC on the list at

@@ -47,15 +47,15 @@ GT_FUNCTION(0x089BE0ACu, mNode_load_name, Void, (Game &game, Ptr<Object_089BE0AC
     GT_FRAME(0x40u);
     GT_LOCAL(u32, text, 4u);
     const u32 descriptor = frame.at(8u);
-    const u32 apply = self->f0->f108;
-    const Ptr<Object_089BE0AC_table> table = visitor->f0;
+    const u32 apply = self->method_table->f108;
+    const Ptr<Object_089BE0AC_table> table = visitor->table;
     put(game, descriptor + 0x8u, 0xFFFFFFFFu);
     put(game, descriptor + 0x4u, &g_empty_string_table);
     put(game, descriptor, methods_08CCD9D8);
     text = &g_empty_string_table;
     put(game, descriptor + 0xCu, address_of(text));
     high_word_before(game, 0xFFFFFFFFu);
-    call_pointer(game, table->f8, {visitor, descriptor, &g_empty_string_table, table});
+    call_pointer(game, table->method, {visitor, descriptor, &g_empty_string_table, table});
     const u32 data = word(game, descriptor + 0x4u);
     put(game, descriptor, methods_08CCD990);
     release_string(game, data);

@@ -224,7 +224,7 @@ GT_FUNCTION(0x08A6F704u, adhoc_init_26B010_split, Word, (Game &game, u32 out, Pt
         const u32 text = frame.at(4u);
         GT_LOCAL(u32, result, 8u);
         low_word_before(game, table);
-        call_address(game, table->fC, {text, object});
+        call_address(game, table->split_function, {text, object});
         split_string(game, &result, unit, text);
         if (out != address_of(result)) gt_core_holder_reset(game, out, result);
         gt_core_holder_destroy(game, &result);

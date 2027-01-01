@@ -93,12 +93,12 @@ GT_FUNCTION(0x088F4C70u, write_list_entry_commands, Void, (Game &game, Ptr<Objec
     func_08B4BAA8(game, at(kAngleMatrix), at(kUpAxis));
 
     const Ptr<Object_088F4C70_entries> entries = get_nested_member_word(game, list);
-    const u32 count = entries->f30;
+    const u32 count = entries->count;
     if (static_cast<s32>(count) > 0) {
         const float reach = std::fabs(hot::psp_mul(duration, kDurationScale));
         const Ptr<Object_08B1ED60> random_state = address_of(self->random_state);
         for (u32 index = 0; index != count;) {
-            const Ptr<Vector4> item = entries->f34 + (index << 4);
+            const Ptr<Vector4> item = entries->items + (index << 4);
             if (static_cast<s32>(bits(item->w)) >= 3) {
                 ++index;
                 continue;
@@ -119,14 +119,14 @@ GT_FUNCTION(0x088F4C70u, write_list_entry_commands, Void, (Game &game, Ptr<Objec
             }
             // Only the entries with a negative side get a command; the write offset must leave 0x13 words of room.
             const Ptr<Object_088F4C70_buffer> buffer = self->buffer;
-            const u32 offset = buffer->f404;
+            const u32 offset = buffer->offset;
             if (static_cast<u32>(offset + 0x13u) >= 0x101u) {
                 ++index;
                 continue;
             }
             const u32 command = buffer + (offset << 2);
             const u32 params = command + 8u;
-            buffer->f4[offset] = 0x13u;
+            buffer->command_code[offset] = 0x13u;
             if (params == 0u) {
                 ++index;
                 continue;
@@ -146,17 +146,17 @@ GT_FUNCTION(0x088F4C70u, write_list_entry_commands, Void, (Game &game, Ptr<Objec
             invert_quaternion(game, at(kAimMatrix));
             func_08B4BAA8(game, at(kAimMatrix), at(kPoint));
 
-            buffer->f8[offset] = loadf(kPoint);
+            buffer->point[offset] = loadf(kPoint);
             put_float(game, params + 4u, loadf(kPoint + 4u));
             put_float(game, params + 8u, loadf(kPoint + 8u));
-            buffer->f10[offset + 1u] = loadf(kUpAxis);
+            buffer->up_axis_first[offset + 1u] = loadf(kUpAxis);
             buffer->f18[offset] = loadf(kUpAxis + 4u);
             buffer->f18[offset + 1u] = loadf(kUpAxis + 8u);
             const float up_dot_second = dot_vector3(game, at(kUpAxis), at(kSecondTriple));
-            buffer->f20[offset] = -up_dot_second;
-            buffer->f20[offset + 1u] = loadf(kCarCopy);
-            buffer->f28[offset] = loadf(kCarCopy + 4u);
-            buffer->f28[offset + 1u] = loadf(kCarCopy + 8u);
+            buffer->up_dot[offset] = -up_dot_second;
+            buffer->up_dot[offset + 1u] = loadf(kCarCopy);
+            buffer->car_copy_second[offset] = loadf(kCarCopy + 4u);
+            buffer->car_copy_second[offset + 1u] = loadf(kCarCopy + 8u);
             buffer->f30[offset] = 0.0f;
             buffer->f30[offset + 1u] = 0.0f;
             buffer->f38[offset] = 0.0f;
@@ -171,9 +171,9 @@ GT_FUNCTION(0x088F4C70u, write_list_entry_commands, Void, (Game &game, Ptr<Objec
             put_half(game, params + 0x44u, trunc_unsigned(hot::psp_mul(sample, kSampleScale)) + 0x708u);
             put_half(game, params + 0x46u, trunc_unsigned(reach));
             const Ptr<Object_088F4C70_buffer> buffer_after = self->buffer;
-            const u32 used = buffer_after->f404;
+            const u32 used = buffer_after->offset;
             const u32 next = buffer_after + (used << 2);
-            buffer_after->f404 = used + u16_at(game, next + 4u);
+            buffer_after->offset = used + u16_at(game, next + 4u);
             ++index;
         }
     }
@@ -184,22 +184,22 @@ GT_FUNCTION(0x088F4C70u, write_list_entry_commands, Void, (Game &game, Ptr<Objec
         return;
     }
     const Ptr<Object_088F4C70_buffer> buffer = self->buffer;
-    const u32 offset = buffer->f404;
+    const u32 offset = buffer->offset;
     if (static_cast<u32>(offset + 0x13u) >= 0x101u) {
         return;
     }
     const u32 command = buffer + (offset << 2);
-    buffer->f4[offset] = 0x13u;
+    buffer->command_code[offset] = 0x13u;
     if (command == (0u - 8u)) {
         return;
     }
     const u32 params = command + 8u;
 
-    buffer->f10[offset + 1u] = loadf(kUpAxis);
+    buffer->up_axis_first[offset + 1u] = loadf(kUpAxis);
     buffer->f18[offset] = loadf(kUpAxis + 4u);
     buffer->f18[offset + 1u] = loadf(kUpAxis + 8u);
     const float up_dot_second = dot_vector3(game, at(kUpAxis), at(kSecondTriple));
-    buffer->f20[offset] = -up_dot_second;
+    buffer->up_dot[offset] = -up_dot_second;
     const Ptr<Vector3> direction = func_088A429C(game, selector);
     storef(kMoved, direction->x);
     storef(kMoved + 4u, direction->y);
@@ -250,9 +250,9 @@ GT_FUNCTION(0x088F4C70u, write_list_entry_commands, Void, (Game &game, Ptr<Objec
     const float sample = convert_bits_to_unit_float(game, word);
     const float advance = base_y + hot::psp_mul(sample, kAdvancePerSample);
     put_float(game, at(kVector + 4u), advance);
-    buffer->f20[offset + 1u] = loadf(kVector);
-    buffer->f28[offset] = advance;
-    buffer->f28[offset + 1u] = loadf(kVector + 8u);
+    buffer->up_dot[offset + 1u] = loadf(kVector);
+    buffer->car_copy_second[offset] = advance;
+    buffer->car_copy_second[offset + 1u] = loadf(kVector + 8u);
 
     // two short vectors, along z and then along x, turned by the element's matrix
     put_float(game, at(kAimMatrix + 8u), kJitterEnd);
@@ -270,10 +270,10 @@ GT_FUNCTION(0x088F4C70u, write_list_entry_commands, Void, (Game &game, Ptr<Objec
     buffer->f40[offset] = loadf(kAimMatrix + 4u);
     buffer->f40[offset + 1u] = loadf(kAimMatrix + 8u);
 
-    buffer->f8[offset] = position->x;
-    buffer->f8[offset + 1u] = position->y;
+    buffer->point[offset] = position->x;
+    buffer->point[offset + 1u] = position->y;
     const float position_z = position->z;
-    buffer->f10[offset] = position_z;
+    buffer->up_axis_first[offset] = position_z;
     const float clock_now = func_088A42A8(game, selector);
 
     // The clock in units of ten million gives the two bytes and the term added to the second half word.
@@ -304,9 +304,9 @@ GT_FUNCTION(0x088F4C70u, write_list_entry_commands, Void, (Game &game, Ptr<Objec
     put_half(game, params + 0x46u, trunc_unsigned(std::fabs(hot::psp_mul(duration, kDurationScale))) + squared_term);
 
     const Ptr<Object_088F4C70_buffer> buffer_after = self->buffer;
-    const u32 used = buffer_after->f404;
+    const u32 used = buffer_after->offset;
     const u32 next = buffer_after + (used << 2);
-    buffer_after->f404 = used + u16_at(game, next + 4u);
+    buffer_after->offset = used + u16_at(game, next + 4u);
 }
 
 } // namespace gt::game

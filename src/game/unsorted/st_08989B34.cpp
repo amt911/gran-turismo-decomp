@@ -76,8 +76,8 @@ GT_FUNCTION(0x0898B0E0u, MTextFace_getTextSize, Word, (Game &game, Ptr<Object_08
     mTextFace_holder_from(game, address_of(work), source);
     const Ptr<Object_0898B0E0_record> record = work;
     if (record == 0u) gt_core_null_object_check(game);
-    const float second = record->f1F0;
-    const float first = record->f1EC;
+    const float second = record->second_size;
+    const float first = record->first_size;
     ArrayObject_make(game, &made, 2u);
     if (output != address_of(made)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(output), made);
     gt_core_holder_destroy(game, &made);
@@ -85,7 +85,7 @@ GT_FUNCTION(0x0898B0E0u, MTextFace_getTextSize, Word, (Game &game, Ptr<Object_08
     const auto set_element = [&](u32 index, float value, Ptr<u32> slot) {
         const Ptr<Object_0898B0E0_object> object = output->f0;
         if (object == 0u) gt_core_null_object_check(game);
-        const u32 method = object->f0->f88;
+        const u32 method = object->method_table->f88;
         adhoc_new_float_object(game, slot, value);
         call_address(game, method, {object, index, slot});
         gt_core_holder_destroy(game, slot);

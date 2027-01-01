@@ -65,25 +65,25 @@ GT_FUNCTION(0x08C01DFCu, erase_byte_range, Void, (Game &game, Ptr<Object_088219F
 GT_FUNCTION(0x08C054C4u, Class_08CCF5C8_get_indexed_float, Word, (Game &game, Ptr<Object_08C054C4> entry, u32 destination, Ptr<Object_08C054C4_2> source, u32, u32 key)) {
     GT_FRAME(0x30u);
     const u32 converted = get_held_integer(game, key);
-    const u32 adjust = entry->f18;
-    const u32 base = source->f0;
-    const u32 member = entry->f14;
+    const u32 adjust = entry->adjust;
+    const u32 base = source->base;
+    const u32 member = entry->member;
     const Ptr<Object_08C054C4_object> object = base + static_cast<u32>(signed_of(adjust) >> 1);
     u32 function = member;
     if ((adjust & 1u) != 0u) {
-        const Ptr<Object_08C054C4_slot> slot = object->f0 + member;
+        const Ptr<Object_08C054C4_slot> slot = object->method_table + member;
         function = slot->f0;
     }
     const u32 owner = call_address(game, function, {object, adjust, member, function}).v0;
 
-    const u32 next_adjust = entry->f20;
+    const u32 next_adjust = entry->next_adjust;
     const Ptr<Object_08C054C4_next_object> next_object = owner + static_cast<u32>(signed_of(next_adjust) >> 1);
     u32 next_function;
     if ((next_adjust & 1u) != 0u) {
-        const u32 offset = entry->f1C;
-        next_function = word(game, next_object->f0 + offset);
+        const u32 offset = entry->offset;
+        next_function = word(game, next_object->method_table + offset);
     } else {
-        next_function = entry->f1C;
+        next_function = entry->offset;
     }
     low_word_before(game, next_function);
     const float value = call_pointer(game, next_function, {next_object, converted}).f0;
@@ -100,9 +100,9 @@ GT_FUNCTION(0x08C0632Cu, Class_08CCF460_get_chained_member_string, Word, (Game &
     GT_FRAME(0x10u);
     const u32 adjust = entry->f18;
     const Ptr<Object_08C0632C_object> object = base + static_cast<u32>(signed_of(adjust) >> 1);
-    const u32 member = entry->f14;
+    const u32 member = entry->member;
     u32 function = member;
-    if ((adjust & 1u) != 0u) function = word(game, object->f0 + member);
+    if ((adjust & 1u) != 0u) function = word(game, object->method_table + member);
     const u32 owner = call_pointer(game, function, {object, member}).v0;
 
     const u32 next_adjust = entry->f20;
@@ -143,15 +143,15 @@ GT_FUNCTION(0x08C0C518u, Class_08CCFD40_invoke_setter_with_color, Void, (Game &g
     GT_FRAME(0x30u);
     const u32 converted = get_held_integer(game, block);
     GT_LOCAL(Object_089F9D80, text, 0u);
-    construct_from_color_values(game, &text, address_of(block->f4));
+    construct_from_color_values(game, &text, address_of(block->color));
     const u32 first_adjust = entry->first_adjust;
-    const u32 base = source->f0;
+    const u32 base = source->base;
     const u32 first_member = entry->first_member;
     const Ptr<Object_08C0C518_object> first_object = base + static_cast<u32>(signed_of(first_adjust) >> 1);
     u32 first_function = first_member;
     if ((first_adjust & 1u) != 0u) {
         const Ptr<Object_08C0C518_slot> slot = first_object->f0 + first_member;
-        first_function = slot->f0;
+        first_function = slot->first_function;
     }
     const u32 owner = call_address(game, first_function, {first_object, first_adjust, first_member, first_function}).v0;
 
@@ -187,21 +187,21 @@ GT_FUNCTION(0x08C0FC84u, Class_08CCFE20_get_bound_string, Void, (Game &game, Ptr
     const Ptr<Object_08C0FC84_2> source = source_pointer;
     GT_FRAME(0x20u);
     const u32 adjust = entry->f18;
-    const u32 base = source->f0;
+    const u32 base = source->base;
     const u32 member = entry->f14;
     const Ptr<Object_08C0FC84_object> object = base + static_cast<u32>(signed_of(adjust) >> 1);
     u32 function = member;
-    if ((adjust & 1u) != 0u) function = word(game, object->f0 + member);
+    if ((adjust & 1u) != 0u) function = word(game, object->base + member);
     const u32 owner = call_pointer(game, function, {object, member, base}).v0;
 
-    const u32 next_adjust = entry->f20;
+    const u32 next_adjust = entry->next_adjust;
     u32 next_function;
     if ((next_adjust & 1u) != 0u) {
         const Ptr<Object_08C0FC84_adjusted> adjusted = owner + static_cast<u32>(signed_of(next_adjust) >> 1);
         const u32 table = adjusted->f0;
-        next_function = word(game, table + entry->f1C);
+        next_function = word(game, table + entry->next_function_offset);
     } else {
-        next_function = entry->f1C;
+        next_function = entry->next_function_offset;
     }
     const u32 next_object = owner + static_cast<u32>(signed_of(next_adjust) >> 1);
     const Ptr<u32> value = call_address(game, next_function, {next_object, next_adjust, owner}).v0;

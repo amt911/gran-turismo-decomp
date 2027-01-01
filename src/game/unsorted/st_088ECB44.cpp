@@ -30,14 +30,14 @@ GT_FUNCTION(0x088ECB44u, send_code_header_to_host, Void, (Game &game, Ptr<Object
 // the virtual +0xF4 of word(self + 0x538).
 GT_FUNCTION(0x088ECBB0u, send_delayed_time_message, Word, (Game &game, Ptr<Object_088ECBB0> self, u32 first, u32 second, u32 third, u32 delay)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_088ECBB0_table> table = self->f0;
+    const Ptr<Object_088ECBB0_table> table = self->table;
     const GuestResult both = call_pointer(game, table->f18, {self, 0u, second, third});
     const u32 low = both.v0;
     const u32 high = both.v1;
     const u32 ticks = delay * 1000u;
     const u32 sum = low + ticks;
     const u32 carry = sum < low ? 1u : 0u;
-    const u32 queue = self->f538;
+    const u32 queue = self->queue;
     put(game, frame.at(0u), sum);
     put(game, frame.at(4u), carry + high + static_cast<u32>(static_cast<s32>(ticks) >> 31));
     put16(game, frame.at(0xAu), first);
@@ -58,7 +58,7 @@ GT_FUNCTION(0x088ECE38u, send_data_with_header, Word, (Game &game, Ptr<Object_08
     put8(game, frame.at(3u), 0u);
     gt_libc_memcpy(game, &local_4, data, size);
     const u32 member = self->f538;
-    const u32 channel = header->f2;
+    const u32 channel = header->channel;
     return call_virtual(game, member, 0xF4u, {member, 2u, channel, 9u, frame.at(0u), 0xF4u}).v0;
 }
 

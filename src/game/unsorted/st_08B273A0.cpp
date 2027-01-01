@@ -90,11 +90,11 @@ GT_FUNCTION(0x08B2B118u, find_accepting_listed_object, Word, (Game &game, u32 se
     Ptr<Object_08B2B118_node> node = g_hook_list_head;
     if (node != 0u) {
         for (;;) {
-            const u32 item = node->f4;
+            const u32 item = node->item;
             if (call_virtual(game, item, 0x10u, {item, self}).v0 != 0u) {
                 return item;
             }
-            node = node->f0;
+            node = node->next;
             if (node == 0u) break;
         }
     }
@@ -109,9 +109,9 @@ GT_FUNCTION(0x08B2B37Cu, query_listed_objects, Word, (Game &game, u32 self, u32 
     Ptr<Object_08B2B37C_node> node = g_hook_list_head;
     if (node != 0u) {
         for (;;) {
-            const u32 item = node->f4;
+            const u32 item = node->item;
             if ((result = call_virtual(game, item, 0x14u, {item, self, extra}).v0) != 0u) return result;
-            node = node->f0;
+            node = node->next;
             if (node == 0u) break;
         }
     }
@@ -132,7 +132,7 @@ GT_FUNCTION(0x08B2B434u, init_or_destroy_static_lock_2, Void, (Game &game, u32 p
 // mid when key >= entry[+4] and key < entry[+8], otherwise ~lo (-1 when empty).
 GT_FUNCTION(0x08B2E13Cu, find_range_index, Word, (Game &game, u32 key)) {
     const Ptr<Object_08B2E13C_entry> table = &g_thread_stack_range_table;
-    u32 hi = g_thread_stack_range_count->f0;
+    u32 hi = g_thread_stack_range_count->count;
     u32 lo = 0u;
     if (static_cast<s32>(hi) <= 0) {
         return 0xFFFFFFFFu;

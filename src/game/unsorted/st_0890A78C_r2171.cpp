@@ -102,11 +102,11 @@ GT_FUNCTION(0x0890A78Cu, start_resource_load, Void, (Game &game, u32 at_40, Ptr<
     const Ptr<Object_0890A78C_fields> fields = address_of(object->f44);
     fields->f0 = source->f0;
     const Ptr<Object_08873ADC_node> first_counted = source->first_counted;
-    fields->f4 = first_counted;
+    fields->first_counted = first_counted;
     retain_block(game, first_counted);
     fields->f8 = source->f8;
     const Ptr<Object_08873ADC_node> second_counted = source->second_counted;
-    fields->fC = second_counted;
+    fields->second_counted = second_counted;
     retain_block(game, second_counted);
     String_construct_characters(game, address_of(object->built_string), built_from, frame.at(0u));
     object->f64 = 0u;

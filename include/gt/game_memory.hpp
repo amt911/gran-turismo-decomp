@@ -5,14 +5,14 @@
 // that does not give those addresses, one number is added.
 #pragma once
 
-#include "psprecomp/guest_memory.hpp"
+#include "gt/memory_access.hpp"
 
 #include <cstdint>
 #include <cstring>
 
 namespace gt::detail {
 
-inline psprecomp::GuestMemory *memory = nullptr;
+inline gt::Memory *memory = nullptr;
 
 #ifdef GT_PLAIN_MEMORY
 
@@ -48,7 +48,7 @@ PlainAccess by_address(Runtime &) { return {}; }
 #else
 
 template <typename Runtime>
-psprecomp::GuestMemory &by_address(Runtime &rt) { return rt.memory(); }
+gt::Memory &by_address(Runtime &rt) { return rt.memory(); }
 
 #endif
 

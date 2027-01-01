@@ -66,15 +66,15 @@ using namespace st_08A9C340;
 GT_FUNCTION(0x08A9C340u, initialize_once, Word, (Game &game, Ptr<Object_08A9C340> self)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 ready = self->f7C;
+    const u32 ready = self->is_ready;
     if (ready != 0u) {
         return ready;
     }
-    self->f7C = 1u;
+    self->is_ready = 1u;
 
     const Ptr<Object_08A9C340_list> list = push_class_record_global_list(game, 0u);
     if (list != 0u) {
-        for (Ptr<Object_08A9C340_list> node = list; node != 0u; node = node->f10) call_pointer(game, node->f4, {});
+        for (Ptr<Object_08A9C340_list> node = list; node != 0u; node = node->f10) call_pointer(game, node->callback, {});
         for (Ptr<Object_08A9C340_list> node = list; node != 0u; node = node->f10) call_pointer(game, node->f8, {});
     }
 
@@ -91,11 +91,11 @@ GT_FUNCTION(0x08A9C340u, initialize_once, Word, (Game &game, Ptr<Object_08A9C340
     if (self + 0x38u != address_of(made)) gt_core_holder_reset(game, self + 0x38u, made);
     gt_core_holder_destroy(game, &made);
 
-    const u32 child = required_102(game.rt, game.ctx, self->f38, text_08CB2570);
-    set_attached_object(game, child, self->f34);
-    const u32 first = required_102(game.rt, game.ctx, self->f34, text_08CB2570);
+    const u32 child = required_102(game.rt, game.ctx, self->requirement, text_08CB2570);
+    set_attached_object(game, child, self->attached_object);
+    const u32 first = required_102(game.rt, game.ctx, self->attached_object, text_08CB2570);
     lookup_named_value_by_key(game, first, self + 0x3Cu, table_builtin_module);
-    const u32 second = required_102(game.rt, game.ctx, self->f34, text_08CB2570);
+    const u32 second = required_102(game.rt, game.ctx, self->attached_object, text_08CB2570);
     return lookup_named_value_by_key(game, second, self + 0x40u, table_08CF6FEC);
 }
 

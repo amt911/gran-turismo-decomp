@@ -72,7 +72,7 @@ using namespace st_08AB6A50;
 // Has 0x08B0EC60 build a 0x3C-byte record from the word at `source`, copies it and returns its words +0x10 / +0x14.
 GT_FUNCTION(0x08AB6A50u, get_file_status_word_pair, DoubleWord, (Game &game, Ptr<Object_08AB6A50> source)) {
     GT_FRAME(0x90u);
-    get_file_status(game, frame.at(0x40u), source->f0);
+    get_file_status(game, frame.at(0x40u), source->file_status);
     for (u32 offset = 0u; offset < 0x3Cu; offset += 4u) {
         put(game, frame.at(offset), word(game, frame.at(0x40u + offset)));
     }
@@ -108,31 +108,31 @@ GT_FUNCTION(0x08AB70ECu, mark_and_append_element, Void, (Game &game, Ptr<Object_
 // adding the entry when it is new. Returns 1, or 0 when the table is full.
 GT_FUNCTION(0x08AB8104u, set_entry_by_key, Word, (Game &game, Ptr<Object_08AB8104> table, Ptr<u8> key, u32 record, u32 tag)) {
     GT_FRAME(0x30u);
-    const s32 count = signed_of(table->f1480);
+    const s32 count = signed_of(table->entry_count);
     if (count >= 32) {
         return 0u;
     }
     s32 found = -1;
     for (s32 index = 0; index < count; ++index) {
-        if (gt_libc_strcmp(game, address_of(table->f0[index].f0), key) == 0u) {
+        if (gt_libc_strcmp(game, address_of(table->entries[index].f0), key) == 0u) {
             found = index;
             break;
         }
     }
     u32 fields[8];
     if (found >= 0) {
-        const Ptr<Object_08AB8104_entry> entry = address_of(table->f0[found]);
+        const Ptr<Object_08AB8104_entry> entry = address_of(table->entries[found]);
         for (u32 i = 0u; i < 8u; ++i) fields[i] = unaligned_word(game, record + i * 4u);
         for (u32 i = 0u; i < 8u; ++i) put_unaligned(game, entry + 0x80u + i * 4u, fields[i]);
         put_unaligned(game, entry + 0xA0u, unaligned_word(game, tag));
     } else {
-        libc_strncpy(game, address_of(table->f0[count].f0), key, 0x80u);
-        const Ptr<Object_08AB8104_entry> entry = address_of(table->f0[table->f1480]);
+        libc_strncpy(game, address_of(table->entries[count].f0), key, 0x80u);
+        const Ptr<Object_08AB8104_entry> entry = address_of(table->entries[table->entry_count]);
         for (u32 i = 0u; i < 8u; ++i) fields[i] = unaligned_word(game, record + i * 4u);
         for (u32 i = 0u; i < 8u; ++i) put_unaligned(game, entry + 0x80u + i * 4u, fields[i]);
-        const Ptr<Object_08AB8104_entry> tagged = address_of(table->f0[table->f1480]);
+        const Ptr<Object_08AB8104_entry> tagged = address_of(table->entries[table->entry_count]);
         put_unaligned(game, tagged + 0xA0u, unaligned_word(game, tag));
-        table->f1480 += 1u;
+        table->entry_count += 1u;
     }
     return 1u;
 }
@@ -144,11 +144,11 @@ GT_FUNCTION(0x08AB930Cu, prepare_object_slot_from_record, Void, (Game &game, Ptr
     {
         GT_FRAME(0x10u);
         if (object != 0u) {
-            const u32 state = object->fA8;
+            const u32 state = object->state;
             if (state == 0u) {
-                const u32 member = object->f54;
+                const u32 member = object->member;
                 const Ptr<Object_08AB930C_slot> slot = call_virtual(game, member, 8u, {member, object}).v0;
-                const Ptr<Object_08AB9168> source = self->f10;
+                const Ptr<Object_08AB9168> source = self->source;
                 slot->f30 = 0u;
                 const u32 field_8 = source->plus_amount;
                 const u32 field_C = source->minus_amount;
@@ -159,7 +159,7 @@ GT_FUNCTION(0x08AB930Cu, prepare_object_slot_from_record, Void, (Game &game, Ptr
                 transfer_amount_between_fields(game, source, size);
             }
         }
-        callback = self->f14;
+        callback = self->callback;
     }
     if (callback != 0u) call_address(game, callback, {self->f18, object});
 }
@@ -201,13 +201,13 @@ GT_FUNCTION(0x08AB9D48u, init_or_destroy_globals_2, Word, (Game &game, u32 initi
 GT_FUNCTION(0x08ABA264u, register_pending_items, Void, (Game &game)) {
     GT_FRAME(0x10u);
     for (Ptr<Object_08ABA264_pending> pending = g_pending_items_list_head; pending != 0u; pending = pending->f0) {
-        const Ptr<Object_08ABA264_item> item = pending->f4;
+        const Ptr<Object_08ABA264_item> item = pending->item;
         Ptr<Object_08ABA264_position> position = g_first_list_head;
         const u32 key = item->fC.key[0u];
-        while (position != 0u && key >= position->f0->f18) position = position->f8;
+        while (position != 0u && key >= position->f0->f18) position = position->next;
         insert_node_before_2(game, pointer_cast<Object_08B1FC10>(&g_pending_item_list_head), pointer_cast<Object_0886B5A4>(position), address_of(item->fC));
     }
-    for (Ptr<Object_08ABA264_node> node = g_first_list_head; node != 0u; node = node->f8) {
+    for (Ptr<Object_08ABA264_node> node = g_first_list_head; node != 0u; node = node->next) {
         const u32 entry = node->f0;
         call_virtual(game, entry, 8u, {entry});
     }

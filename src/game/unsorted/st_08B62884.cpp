@@ -25,7 +25,7 @@ using namespace st_08B62884;
 
 // Compares the words at +4 of a0 and a1: when they differ returns 0; when equal writes 6 at a3+4, 8 at a3+0xC and a2 at a3, and returns 1.
 GT_FUNCTION(0x08B62884u, ClassTypeInfo_do_upcast_result, Word, (Game &game, Ptr<Object_08B6259C> first, Ptr<Object_08B62884_1> second, u32 base, Ptr<Object_08B62884_3> out)) {
-    if (first->key != second->f4) {
+    if (first->key != second->key) {
         return 0u;
     }
     out->f4 = 6u;
@@ -40,7 +40,7 @@ GT_FUNCTION(0x08B64C80u, get_entry_for_locale_id, Word, (Game &game, Ptr<Object_
     GT_FRAME(0x10u);
     const u32 index = LocaleId_index_of(game, &g_locale_facet_2);
     const Ptr<Object_08B64C80_descriptor> descriptor = object->descriptor;
-    const Ptr<u32> table = descriptor->f4;
+    const Ptr<u32> table = descriptor->table;
     return table[index];
 }
 

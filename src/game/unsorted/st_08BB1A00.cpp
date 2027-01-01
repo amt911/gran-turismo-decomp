@@ -103,7 +103,7 @@ GT_FUNCTION(0x08BB27BCu, for_each_counted_pointer, Void, (Game &game, Ptr<u32> v
     for (Ptr<u32> cursor = first; cursor != last; ++cursor) {
         const Ptr<Object_08BB27BC_element> element = *cursor;
         local_0 = element;
-        if (element != 0u) element->f10 += 1u;
+        if (element != 0u) element->reference_count += 1u;
         call_pointer(game, function, {address_of(local_0)});
         drop_reference_142(game.rt, game.ctx, local_0, frame.at(0x4u));
     }
@@ -118,9 +118,9 @@ GT_FUNCTION(0x08BB295Cu, for_each_node_pointer, Void, (Game &game, Ptr<Object_08
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     for (Ptr<Object_08BB295C> node = first; node != last; node = func_08B5F16C(game, node)) {
-        const Ptr<Object_08BB295C_element> element = node->f10;
+        const Ptr<Object_08BB295C_element> element = node->element;
         local_0 = element;
-        if (element != 0u) element->f10 += 1u;
+        if (element != 0u) element->reference_count += 1u;
         call_pointer(game, function, {address_of(local_0)});
         drop_reference_142(game.rt, game.ctx, local_0, frame.at(0x4u));
     }
@@ -160,10 +160,10 @@ GT_FUNCTION(0x08BBA77Cu, fill_vector_record_range, Void, (Game &game, Ptr<Object
 // the object of the entry and calls 0x08AFCC14 on `target` with the object's float at +0x20.
 GT_FUNCTION(0x08BBA8C0u, apply_entry_floats_to_target, Void, (Game &game, Ptr<Object_08BBA8C0> self, u32 count_argument, u32 target)) {
     GT_FRAME(0x30u);
-    const u32 counted_list = self->fC;
+    const u32 counted_list = self->counted_list;
     const s32 count = signed_of(call_virtual(game, counted_list, 8u, {counted_list, count_argument}).v0);
     for (s32 i = 0; i < count; ++i) {
-        const u32 list = self->fC;
+        const u32 list = self->counted_list;
         call_virtual(game, list, 0xCu, {list, static_cast<u32>(i), frame.at(0x0u)});
         func_08AFCC14(game);
     }
@@ -192,14 +192,14 @@ GT_FUNCTION(0x08BBD2DCu, create_filled_string, Word, (Game &game, u32 length, u3
     Ptr<u8> characters = pointer_cast<u8>(table_shared_text);
     if (length != 0u) {
         const Ptr<Object_08BBD2DC_node> node = func_08B93B20(game, length, 0u);
-        characters = address_of(node->fC);
+        characters = address_of(node->characters);
         if (length == 1u) {
             *characters = fill;
         } else {
             gt_libc_memset(game, characters, fill, length);
         }
         const u32 terminator = g_counted_string_terminator;
-        node->f0 = length;
+        node->length = length;
         node->f8 = 0u;
         characters[length] = terminator;
     }
@@ -216,7 +216,7 @@ GT_FUNCTION(0x08BBD5F8u, Class_08CC52D0_destroy, Word, (Game &game, Ptr<Object_0
     const Ptr<Object_08BBD5F8_object> object = self->f8 + static_cast<u32>(adjustment);
     u32 function = 0u;
     if ((flags & 1u) != 0u) {
-        const u32 table = object->f0;
+        const u32 table = object->table;
         function = word(game, table + self->function_offset);
     } else {
         function = self->function_offset;

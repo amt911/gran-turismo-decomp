@@ -119,7 +119,7 @@ GT_FUNCTION(0x089E75ACu, set_item_visible, Void, (Game &game, Ptr<Object_089699D
 GT_FUNCTION(0x08A5F2F0u, hULong_to_symbol, Word, (Game &game, Ptr<hULong> self, Ptr<Object_08A5F2F0_1> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, scratch, 4u);
-    call_pointer(game, source->f0->fC, {address_of(scratch)});
+    call_pointer(game, source->method_table->fC, {address_of(scratch)});
     set_interned_name(game, pointer_cast<Object_08A69654>(self), address_of(scratch));
     drop_buffer_reference(game, scratch, frame.at(0u));
     return self;
@@ -146,7 +146,7 @@ GT_FUNCTION(0x08A74394u, hShort_to_symbol, Word, (Game &game, Ptr<hShort> self, 
 GT_FUNCTION(0x08A84440u, hLong_to_symbol, Word, (Game &game, Ptr<hLong> self, Ptr<Object_08A84440_1> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, scratch, 4u);
-    call_pointer(game, source->f0->fC, {address_of(scratch)});
+    call_pointer(game, source->method_table->fC, {address_of(scratch)});
     set_interned_name(game, pointer_cast<Object_08A69654>(self), address_of(scratch));
     drop_buffer_reference(game, scratch, frame.at(0u));
     return self;
@@ -155,7 +155,7 @@ GT_FUNCTION(0x08A84440u, hLong_to_symbol, Word, (Game &game, Ptr<hLong> self, Pt
 GT_FUNCTION(0x08A86B58u, hInt_to_symbol, Word, (Game &game, Ptr<hInt> self, Ptr<Object_08A86B58_1> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, scratch, 4u);
-    call_pointer(game, source->f0->fC, {address_of(scratch)});
+    call_pointer(game, source->method_table->fC, {address_of(scratch)});
     set_interned_name(game, pointer_cast<Object_08A69654>(self), address_of(scratch));
     drop_buffer_reference(game, scratch, frame.at(0u));
     return self;
@@ -165,7 +165,7 @@ GT_FUNCTION(0x08A86B58u, hInt_to_symbol, Word, (Game &game, Ptr<hInt> self, Ptr<
 GT_FUNCTION(0x08A88B80u, hFloat_to_symbol, Word, (Game &game, Ptr<hFloat> self, Ptr<Object_08A88B80_1> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, scratch, 4u);
-    call_pointer(game, source->f0->fC, {address_of(scratch)});
+    call_pointer(game, source->method_table->fC, {address_of(scratch)});
     set_interned_name(game, pointer_cast<Object_08A69654>(self), address_of(scratch));
     drop_buffer_reference(game, scratch, frame.at(0u));
     return self;
@@ -175,7 +175,7 @@ GT_FUNCTION(0x08A88B80u, hFloat_to_symbol, Word, (Game &game, Ptr<hFloat> self, 
 GT_FUNCTION(0x08A8BF00u, hDouble_to_symbol, Word, (Game &game, Ptr<hDouble> self, Ptr<Object_08A8BF00_1> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, scratch, 4u);
-    call_pointer(game, source->f0->fC, {address_of(scratch)});
+    call_pointer(game, source->method_table->fC, {address_of(scratch)});
     set_interned_name(game, pointer_cast<Object_08A69654>(self), address_of(scratch));
     drop_buffer_reference(game, scratch, frame.at(0u));
     return self;
@@ -184,7 +184,7 @@ GT_FUNCTION(0x08A8BF00u, hDouble_to_symbol, Word, (Game &game, Ptr<hDouble> self
 GT_FUNCTION(0x08A97108u, hByte_to_symbol, Word, (Game &game, Ptr<hByte> self, Ptr<Object_08A97108_1> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, scratch, 4u);
-    call_pointer(game, source->f0->fC, {address_of(scratch)});
+    call_pointer(game, source->method_table->fC, {address_of(scratch)});
     set_interned_name(game, pointer_cast<Object_08A69654>(self), address_of(scratch));
     drop_buffer_reference(game, scratch, frame.at(0u));
     return self;
@@ -201,7 +201,7 @@ GT_FUNCTION(0x08A97E4Cu, store_false_flag_string, Word, (Game &game, Ptr<Object_
 GT_FUNCTION(0x08A98194u, hBool_to_symbol, Word, (Game &game, Ptr<hBool> self, Ptr<Object_08A98194_1> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, scratch, 4u);
-    call_pointer(game, source->f0->fC, {address_of(scratch)});
+    call_pointer(game, source->method_table->fC, {address_of(scratch)});
     set_interned_name(game, pointer_cast<Object_08A69654>(self), address_of(scratch));
     drop_buffer_reference(game, scratch, frame.at(0u));
     return self;
@@ -210,7 +210,7 @@ GT_FUNCTION(0x08A98194u, hBool_to_symbol, Word, (Game &game, Ptr<hBool> self, Pt
 GT_FUNCTION(0x08AB1274u, hUShort_to_symbol, Word, (Game &game, Ptr<hUShort> self, Ptr<Object_08AB1274_1> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, scratch, 4u);
-    call_pointer(game, source->f0->fC, {address_of(scratch)});
+    call_pointer(game, source->method_table->fC, {address_of(scratch)});
     set_interned_name(game, pointer_cast<Object_08A69654>(self), address_of(scratch));
     drop_buffer_reference(game, scratch, frame.at(0u));
     return self;

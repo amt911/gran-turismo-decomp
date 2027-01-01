@@ -123,7 +123,7 @@ GT_FUNCTION(0x0898D8A0u, rewind_cursor, Word, (Game &game, Ptr<mTextBoxFace> sel
 // 0x10); every one of them answers 2. Code 0xFF1B clears the object's word +0x4BC and byte +0x4C0 when that byte is set, also answering 2.
 GT_FUNCTION(0x0898D910u, mTextBoxFace_key_pressed, Word, (Game &game, Ptr<mTextBoxFace> object, u32, Ptr<Object_0898D910_2> holder)) {
     GT_FRAME(0x10u);
-    const u32 code = holder->f28;
+    const u32 code = holder->key_code;
     u32 answer = 0u;
     if (code == 0xFF52u || code == 0xFF97u) {
         advance_cursor_2(game, object, 0x1u);
@@ -166,12 +166,12 @@ GT_FUNCTION(0x0898DA18u, mTextBoxFace_call_member, Word, (Game &game, Ptr<mTextB
     const Ptr<Object_0898DA18_object> object = self + adjustment;
     u32 method = 0u;
     if ((packed & 1u) != 0u) {
-        const u32 offset = pointer->f4;
-        const Ptr<Object_0898DA18_slot> slot = object->f0 + offset;
-        method = slot->f0;
+        const u32 offset = pointer->offset;
+        const Ptr<Object_0898DA18_slot> slot = object->method_table + offset;
+        method = slot->method;
         low_word_before(game, slot);
     } else {
-        method = pointer->f4;
+        method = pointer->offset;
         low_word_before(game, adjustment);
     }
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
@@ -285,7 +285,7 @@ GT_FUNCTION(0x0898E41Cu, mTextBoxFace_pipe, Word, (Game &game, u32 destination, 
     const Ptr<Object_0898E41C_object> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
     if (destination != object + 0x12Cu)
-        gt_core_holder_reset(game, destination, object->f12C);
+        gt_core_holder_reset(game, destination, object->holder);
     return gt_core_holder_destroy(game, &local_0);
 }
 
@@ -335,7 +335,7 @@ GT_FUNCTION(0x0898FFC8u, func_0898FFC8, Word, (Game &game)) {
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
     list->string_tree.rightmost.f0 = address_of(list->string_tree);
     list->string_tree.entry.f0 = 0u;
-    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.leftmost.leftmost = address_of(list->string_tree);
     list->string_tree.parent.root = 0u;
     return list + 4u;
 }

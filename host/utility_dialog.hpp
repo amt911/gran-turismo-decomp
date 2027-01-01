@@ -3,6 +3,7 @@
 // dialog is in platform/saved_games.cpp.
 #pragma once
 
+#include "gt/memory_access.hpp"
 #include "psprecomp/runtime.hpp"
 
 #include <cstdint>
@@ -21,8 +22,8 @@ inline constexpr std::uint32_t kWrongKind = 0x80110005u;
 // There is one screen, so there is one dialog: a question about the other kind is an error (Core/HLE/sceUtility.cpp:699-830).
 class Dialogs {
   public:
-    std::uint32_t start(Kind kind, psprecomp::GuestMemory &memory, std::uint32_t parameters);
-    std::uint32_t update(Kind kind, psprecomp::GuestMemory &memory);
+    std::uint32_t start(Kind kind, gt::Memory &memory, std::uint32_t parameters);
+    std::uint32_t update(Kind kind, gt::Memory &memory);
     // Starting and closing last until somebody asks for them once.
     std::uint32_t status(Kind kind);
     std::uint32_t shut_down(Kind kind);

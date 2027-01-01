@@ -110,7 +110,7 @@ GT_FUNCTION(0x08B38568u, build_tables_from_source, Word, (Game &game, Ptr<Object
     const u32 words = get_node_list_size(game, frame.at(0x8u)) + 2u;
     self->entries = static_cast<u32>(operator_new_array(game, words << 2));
     if (static_cast<s32>(words) > 0) {
-        for (u32 index = 0u; index < words; ++index) self->entries[index].f0 = 0u;
+        for (u32 index = 0u; index < words; ++index) self->entries[index].head = 0u;
     }
     self->bit_index = func_08B37B34(game, self);
     const u32 second = func_08B37B34(game, self);
@@ -263,9 +263,9 @@ GT_FUNCTION(0x08B5C4B0u, build_name_value_string, Word, (Game &game, Ptr<Object_
     GT_FRAME(0x30u);
 
     const Ptr<Object_08B5C4B0_descriptor> descriptor = record->f0;
-    const Ptr<Object_08B5C4B0_entry> names = descriptor->f10;
+    const Ptr<Object_08B5C4B0_entry> names = descriptor->names;
     out->f0 = pointer_cast<u8>(table_shared_empty_string);  // the shared empty string's data (its header starts at 0x08D77498)
-    const Ptr<u8> first = names->f0[0u];
+    const Ptr<u8> first = names->first_name[0u];
     if (first == 0u) {
         func_08C74FAC(game, out, 0u, g_empty_string_rep, 1u, 0x2Au);
         return out;
@@ -275,7 +275,7 @@ GT_FUNCTION(0x08B5C4B0u, build_name_value_string, Word, (Game &game, Ptr<Object_
     if (word(game, names + 4u) != 0u) {
         Ptr<Object_08B5C4B0_entry> entry = names;
         for (;;) {
-            const u32 compared = gt_libc_strcmp(game, entry->f0[0u], word(game, entry + 4u));
+            const u32 compared = gt_libc_strcmp(game, entry->first_name[0u], word(game, entry + 4u));
             ++matched;
             if (compared != 0u) {
                 differing = true;
@@ -293,13 +293,13 @@ GT_FUNCTION(0x08B5C4B0u, build_name_value_string, Word, (Game &game, Ptr<Object_
     reserve_string_capacity_2(game, pointer_cast<Object_08C75840>(out), 0x80u);
     const Ptr<Object_08B5C4B0_static_names> static_names = g_static_names;
     {
-        const u32 name = static_names->f0;
+        const u32 name = static_names->name;
         const u32 length = gt_libc_strlen(game, name);
         func_08C75AF8(game, out, name, length);
     }
     string_push_back(game, out, 0x3Du);  // '='
     {
-        const Ptr<u8> value = record->f0->f10->f0[0u];
+        const Ptr<u8> value = record->f0->names->first_name[0u];
         const u32 length = gt_libc_strlen(game, value);
         func_08C75AF8(game, out, value, length);
     }
@@ -309,7 +309,7 @@ GT_FUNCTION(0x08B5C4B0u, build_name_value_string, Word, (Game &game, Ptr<Object_
         const u32 length = gt_libc_strlen(game, name);
         func_08C75AF8(game, out, name, length);
         string_push_back(game, out, 0x3Du);  // '='
-        const u32 value = word(game, record->f0->f10 + offset);
+        const u32 value = word(game, record->f0->names + offset);
         const u32 value_length = gt_libc_strlen(game, value);
         func_08C75AF8(game, out, value, value_length);
     }

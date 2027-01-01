@@ -71,37 +71,37 @@ GT_FUNCTION(0x08A368A4u, MSound_startStreamEx, Void, (Game &game, u32, u32 owner
     } else if (mode == 5u) {
         object = source->f10;
         if (object == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_08A368A4_vtable> vtable = object->f0;
-        scale = call_pointer(game, vtable->f54, {object}).f0;
+        const Ptr<Object_08A368A4_vtable> vtable = object->method_table;
+        scale = call_pointer(game, vtable->scale_method, {object}).f0;
         object = source->fC;
         step = 3u;
     }
 
     if (step == 3u) {
         if (object == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_08A368A4_vtable> vtable = object->f0;
-        byte_of_fourth = call_pointer(game, vtable->f30, {object}).v0 & 0xFFu;
+        const Ptr<Object_08A368A4_vtable> vtable = object->method_table;
+        byte_of_fourth = call_pointer(game, vtable->byte_method, {object}).v0 & 0xFFu;
         step = 2u;
     }
     if (step == 2u) {
         object = source->f8;
         if (object == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_08A368A4_vtable> vtable = object->f0;
-        value_of_third = call_pointer(game, vtable->f3C, {object}).v0;
+        const Ptr<Object_08A368A4_vtable> vtable = object->method_table;
+        value_of_third = call_pointer(game, vtable->value_method, {object}).v0;
         step = 1u;
     }
     if (step == 1u) {
         const Ptr<Object_08A3523C_4> second_object = source->f4;
         if (second_object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08A368A4_second_vtable> second_vtable = second_object->f0;
-        call_keeping_v0(game, second_vtable, second_vtable->fC, {sp + 0xCu, second_object});
+        call_keeping_v0(game, second_vtable, second_vtable->method, {sp + 0xCu, second_object});
         String_assign(game, sp + 0x14u, sp + 0xCu);
         release_reference(game, word(game, sp + 0xCu), sp + 3u);
 
         const Ptr<Object_08A3523C_4> first_object = source->f0;
         if (first_object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08A368A4_second_vtable> first_vtable = first_object->f0;
-        call_keeping_v0(game, first_vtable, first_vtable->fC, {sp + 8u, first_object});
+        call_keeping_v0(game, first_vtable, first_vtable->method, {sp + 8u, first_object});
         String_assign(game, sp + 0x10u, sp + 8u);
         release_reference(game, word(game, sp + 8u), sp + 2u);
 
@@ -170,8 +170,8 @@ GT_FUNCTION(0x08B12D50u, verify_block_checksum, Word, (Game &game, Ptr<Object_08
                 }
                 if (matched) {
                     close_handle_with_retry(game, handle);
-                    matched = record->f0 == third && record->f4 == second &&
-                              record->f8 == first && record->fC == fourth;
+                    matched = record->third_checksum == third && record->f4 == second &&
+                              record->first_checksum == first && record->fC == fourth;
                     if (matched) {
                         const Ptr<u8> second_table = word(game, state + 0x26Cu) + byte_index;
                         *second_table = bit | *second_table;

@@ -50,7 +50,7 @@ GT_FUNCTION(0x089C79F0u, register_tree_by_path, Void, (Game &game, Ptr<mManager>
         gt_core_holder_destroy(game, &local_8);
         const Ptr<Object_089C79F0_object> object = word(game, holder);
         if (object != 0u) {
-            object->f60 &= ~0x10u;
+            object->flags &= ~0x10u;
             if ((flags & 0x24u) == 4u) {
                 GT_LOCAL(u32, local, 0x30u);
                 local_2C = flags;

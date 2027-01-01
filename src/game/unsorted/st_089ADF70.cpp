@@ -148,7 +148,7 @@ GT_FUNCTION(0x089AFC78u, close_page, Void, (Game &game, Ptr<Object_08809BB0_1> s
 
     gt_libc_page_heap_heap_lock(game, data_outer_page_lock);
     gt_core_object_retain(game, object);
-    object->f138 |= 0x200u;
+    object->flags |= 0x200u;
     process_crossing_events(game, self, self + 0x30u, address_of(self->navigation_state));
     put(game, record, methods_08CCFD88);
     put(game, frame.at(0x24u), 0u);
@@ -300,10 +300,10 @@ GT_FUNCTION(0x089B3A9Cu, find_last_child_by_name, Word, (Game &game, Ptr<Object_
     const u32 wanted_length = frame.at(8u);
     const u32 name_length = frame.at(0xCu);
     Ptr<Object_08808D54> found = 0u;
-    for (Ptr<Object_08808D54> node = object->fF4; node != 0u; node = func_08968A38(game, node)) {
+    for (Ptr<Object_08808D54> node = object->first_child; node != 0u; node = func_08968A38(game, node)) {
         const u32 value = func_08A7BDB0(game, pointer_cast<Object_08A7BDB0>(node));
         String_from_text(game, name, value, frame.at(1u));
-        const Ptr<Object_08838DA8_1> head = wanted->f0;
+        const Ptr<Object_08838DA8_1> head = wanted->head;
         const Ptr<Object_08838DA8_1> data = word(game, name);
         const u32 length = word(game, head - 0xCu);
         put(game, wanted_length, length);
@@ -311,7 +311,7 @@ GT_FUNCTION(0x089B3A9Cu, find_last_child_by_name, Word, (Game &game, Ptr<Object_
         const Ptr<Object_089B3A9C_shorter> shorter = other < length ? name_length : wanted_length;
         put(game, name_length, other);
         u32 difference = length - other;
-        const u32 compared = gt_libc_memcmp(game, head, data, shorter->f0);
+        const u32 compared = gt_libc_memcmp(game, head, data, shorter->length);
         if (compared != 0u) difference = compared;
         if (difference == 0u) found = node;
         release_string_067(game.rt, game.ctx, data, frame.at(0u));

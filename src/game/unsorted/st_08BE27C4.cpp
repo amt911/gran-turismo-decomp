@@ -41,8 +41,8 @@ GT_FUNCTION(0x08BE953Cu, mWidget_set_window_size, Void, (Game &game, u32 self, P
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
-    const float first = pair->f0;
-    const float second = pair->f4;
+    const float first = pair->width;
+    const float second = pair->height;
     local_4 = first;
     local_0 = second;
     set_bounds_2(game, self, 0u, 0u, &local_4, &local_0);
@@ -53,8 +53,8 @@ GT_FUNCTION(0x08BE9574u, mWidget_set_window_position, Void, (Game &game, u32 sel
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
-    const float first = pair->f0;
-    const float second = pair->f4;
+    const float first = pair->x;
+    const float second = pair->y;
     local_4 = first;
     local_0 = second;
     set_bounds_2(game, self, &local_4, &local_0, 0u, 0u);

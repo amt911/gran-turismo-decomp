@@ -2,7 +2,7 @@
 // its detail to ge_trace_vblank<N>.txt in the working directory; the following vblank closes the file and traces nothing.
 #include "ge_trace.hpp"
 
-#include "psprecomp/guest_memory.hpp"
+#include "gt/memory_access.hpp"
 
 #include <cstdio>
 #include <filesystem>
@@ -33,7 +33,7 @@ int main() {
     std::filesystem::create_directories(dir);
     std::filesystem::current_path(dir);
 
-    psprecomp::GuestMemory memory;
+    gt::Memory memory;
     constexpr std::uint32_t kList = 0x08900000u;
     memory.store32(kList, 0x21000001u);       // blend on
     memory.store32(kList + 4u, 0x0F000000u);  // FINISH

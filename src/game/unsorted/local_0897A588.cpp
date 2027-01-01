@@ -139,7 +139,7 @@ GT_FUNCTION(0x089C9CE4u, load_object_from_file, Word, (Game &game, Ptr<u32> cont
         local_14[0] = &g_empty_string_table;  // `addiu v1, s7, 0xC`
         local_14[2] = out;
         const Ptr<Object_089C9CE4_object> object = word(game, record);
-        call_pointer(game, object->f8, {record, address_of(local_10)});
+        call_pointer(game, object->callback, {record, address_of(local_10)});
         local_10 = methods_08CCD990;  // the delay slot of the release's first test
         release_string(game, address_of(local_14[0]), frame.at(1u));
         if (out->f0 != 0u) {
@@ -158,7 +158,7 @@ GT_FUNCTION(0x089C9CE4u, load_object_from_file, Word, (Game &game, Ptr<u32> cont
         }
         const Ptr<Object_089C9CE4_lock> lock = iterator;
         if (lock == 0u) (void)gt_core_null_object_check(game);
-        call_pointer(game, lock->f0->f11C, {lock});
+        call_pointer(game, lock->method_table->f11C, {lock});
         Class_08CCE1A8_destroy(game, record);
     }
     if (settled == 0u) {
@@ -189,7 +189,7 @@ GT_FUNCTION(0x089C9CE4u, load_object_from_file, Word, (Game &game, Ptr<u32> cont
 // v0 is the last callee's on every path (call_keep keeps it), which is why the registration below asks for Word.
 GT_FUNCTION(0x08A7ED20u, hModule_insert_entries_from_head_node, Void, (Game &game, Ptr<Object_08808D54> self, u32 value_argument, Ptr<Object_089BA6E8_2> second_argument, Ptr<Object_08A7ED20_3> node_pointer)) {
     GT_FRAME(0x50u);
-    const Ptr<Object_089613A8> node = node_pointer->f0;
+    const Ptr<Object_089613A8> node = node_pointer->node;
     if (node == node_pointer) {  // the empty map's node is the pointer itself
         insert_entries_under_lock(game, self, second_argument);
         return;
@@ -207,17 +207,17 @@ GT_FUNCTION(0x08A7ED20u, hModule_insert_entries_from_head_node, Void, (Game &gam
         Holder_make_empty(game, address_of(holder));
         const Ptr<Object_08A7ED20_object> object = temporary;
         if (object == 0u) (void)gt_core_null_object_check(game);
-        call_pointer(game, object->f0->f1C, {object, address_of(holder), value_argument});
+        call_pointer(game, object->method_table->f1C, {object, address_of(holder), value_argument});
         if (holder != 0u) {
             if (value_argument != address_of(holder)) (void)gt_core_holder_reset(game, value_argument, holder);
-            const Ptr<Object_089613A8> node = node_pointer->f0;
+            const Ptr<Object_089613A8> node = node_pointer->node;
             func_08B5C094(game, pointer_cast<Object_08B5C094>(node));
             release_string(game, node + 8u, frame.at(1u));
             free_memory(game, node);
             const Ptr<Object_08A7ED20_inserted> inserted = holder;
             if (inserted == 0u) (void)gt_core_null_object_check(game);
-            call_pointer(game, inserted->f0->f100, {inserted, value_argument, second_argument, node_pointer});
-            const Ptr<Object_089613A8> payload = node_pointer->f0;
+            call_pointer(game, inserted->method_table->f100, {inserted, value_argument, second_argument, node_pointer});
+            const Ptr<Object_089613A8> payload = node_pointer->node;
             const u32 block = allocate_memory(game, 0xCu, 4u);
             if (block + 8u != 0u) (void)String_copy(game, block + 8u, pointer_cast<u32>(&key));
             ListNode_hook(game, block, payload);

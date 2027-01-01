@@ -87,7 +87,7 @@ GT_FUNCTION(0x089E0F48u, mImageFace_get_image_size, Word, (Game &game, Ptr<Objec
     } else {
         if (out_x != 0u) *out_x = static_cast<float>(reference->f12);
         if (out_y != 0u) {
-            const s32 y = reference->f14;
+            const s32 y = reference->y;
             *out_y = static_cast<float>(y);
         }
     }
@@ -104,7 +104,7 @@ GT_FUNCTION(0x089E1C08u, load_image_from_data_block, Void, (Game &game, Ptr<Obje
     const u32 destination = self + 0x20Cu;
     if (destination != address_of(local_0)) gt_core_holder_reset(game, destination, local_0.f0);
     gt_core_holder_destroy(game, &local_0.f0);
-    self->f224 = 1u;
+    self->image_loaded = 1u;
     gt_libc_page_heap_heap_unlock(game, &g_m_image_face_texture_mutex);
 }
 
@@ -126,11 +126,11 @@ GT_FUNCTION(0x089E30BCu, mImageFace_emission_path, Word, (Game &game, u32 object
         if (object != address_of(pending)) gt_core_holder_reset(game, object, pending);
         gt_core_holder_destroy(game, &pending);
     } else {
-        const Ptr<Object_089E30BC_entry> entry = value->f0;
+        const Ptr<Object_089E30BC_entry> entry = value->entry;
         if (entry == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_089E30BC_table> table = entry->f0;
+        const Ptr<Object_089E30BC_table> table = entry->method_table;
         GT_LOCAL(u32, text_slot, 4u);
-        call_pointer(game, table->fC, {address_of(text_slot), entry});
+        call_pointer(game, table->path_method, {address_of(text_slot), entry});
         set_emission_path(game, instance, address_of(text_slot));
         release_string_075(game.rt, game.ctx, text_slot, frame.at(0u));
     }
@@ -157,9 +157,9 @@ GT_FUNCTION(0x089E35ACu, mImageFace_shadow_path, Word, (Game &game, u32 object, 
     } else {
         const Ptr<Object_089E35AC_entry> entry = value->f0;
         if (entry == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_089E35AC_table> table = entry->f0;
+        const Ptr<Object_089E35AC_table> table = entry->method_table;
         GT_LOCAL(u32, text_slot, 4u);
-        call_pointer(game, table->fC, {address_of(text_slot), entry});
+        call_pointer(game, table->path_method, {address_of(text_slot), entry});
         set_shadow_path(game, instance, address_of(text_slot));
         release_string_075(game.rt, game.ctx, text_slot, frame.at(0u));
     }

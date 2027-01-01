@@ -128,8 +128,8 @@ GT_FUNCTION(0x08A20858u, detach_and_stop_playback, Void, (Game &game, Ptr<mStrea
 GT_FUNCTION(0x08A208CCu, start_playback, Word, (Game &game, Ptr<Object_08A208CC> self, u32 which, u32 flags_word, float first, float second)) {
     const u32 flags = flags_word & 0xFFu;
     GT_FRAME(0x30u);
-    const u32 handle = self->f18;
-    const u32 player = self->f14;
+    const u32 handle = self->handle;
+    const u32 player = self->player;
     if (handle != 0u) {
         call_virtual(game, player, 0x34u, {player, handle}, {0.0f});
         call_virtual(game, player, 0x38u, {player, handle});
@@ -137,7 +137,7 @@ GT_FUNCTION(0x08A208CCu, start_playback, Word, (Game &game, Ptr<Object_08A208CC>
         return 0u;
     }
     const u32 started = call_virtual(game, player, 0x2Cu, {player, which, flags, 0u}, {first, second, self->f1C}).v0;
-    self->f18 = started;
+    self->handle = started;
     return started != 0u ? 1u : 0u;
 }
 

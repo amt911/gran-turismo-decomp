@@ -120,7 +120,7 @@ GT_FUNCTION(0x08AB3774u, Class_08CD5768_step_entry_table_iterator, DoubleWord, (
     u32 low = 0u;
     u32 high = 0u;
     if (entry != 0u && signed_of(index) < signed_of(object->item_count)) {
-        const Ptr<Object_08AB3774_table> table = entry->f0;
+        const Ptr<Object_08AB3774_table> table = entry->table;
         const u32 method = table->f58;
         high_word_before(game, entry);
         low_word_before(game, table);
@@ -148,8 +148,8 @@ GT_FUNCTION(0x08AB4090u, get_part_by_index, Void, (Game &game, Ptr<u32> result, 
     GT_FRAME(0x20u);
     const Ptr<Object_08AB4090_empty_header> empty_header = pointer_cast<Object_08AB4090_empty_header>(&g_empty_string_sentinel);
     *result = empty_header + 0xCu;
-    if (signed_of(index) < source->f18) {
-        const Ptr<Object_08AB4090_entry> entry = source->f1C + index * 8u;
+    if (signed_of(index) < source->part_count) {
+        const Ptr<Object_08AB4090_entry> entry = source->parts + index * 8u;
         const u32 length = word(game, source->f24 - 0xCu);
         const u32 first = entry->f0;
         const u32 size = entry->f4 - first;

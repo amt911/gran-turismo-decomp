@@ -25,16 +25,16 @@ GT_FUNCTION(0x08ADE3A8u, collect_nodes_matching_name, Word, (Game &game, Ptr<u32
     GT_FRAME(0x20u);
     const u32 selector = has_wildcard_2(game, arg) != 0u ? 0x08AD8AF0u : 0x08AD8A84u;
     const Ptr<Object_08ADE3A8_head> head = g_record_chain_head;
-    Ptr<Object_08ADE3A8_head> node = static_cast<s32>(head->f8) < 0 ? nullptr : head;
+    Ptr<Object_08ADE3A8_head> node = static_cast<s32>(head->is_valid) < 0 ? nullptr : head;
     u32 count = 0u;
     Ptr<u32> dest = out;
     if (node != 0u) {
         do {
-            if ((node->f8B & 2u) == 0u) {
+            if ((node->flags & 2u) == 0u) {
                 bool test = true;
                 if (flag == 0u) test = static_cast<s32>(sext(node->fE9, 8)) <= 0;
                 if (test) {
-                    const u32 hook = node->f94;
+                    const u32 hook = node->hook;
                     if (hook != 0u && call_address(game, selector, {arg, hook}).v0 != 0u) {
                         *dest = node;
                         ++dest;
@@ -43,7 +43,7 @@ GT_FUNCTION(0x08ADE3A8u, collect_nodes_matching_name, Word, (Game &game, Ptr<u32
                 }
             }
             const Ptr<Object_08ADE3A8_head> next = node->f4;
-            node = static_cast<s32>(next->f8) < 0 ? nullptr : next;
+            node = static_cast<s32>(next->is_valid) < 0 ? nullptr : next;
         } while (node != 0u);
     }
     return count;

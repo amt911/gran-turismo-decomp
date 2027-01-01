@@ -64,7 +64,7 @@ GT_FUNCTION(0x089E8408u, resize_item_grid, Void, (Game &game, Ptr<mIconBox> self
     GT_LOCAL(u32, local_20, 0x20u);
 
     const Ptr<Object_089E8408_record> record = (self + self->cursor.f0 * 12u + 0x160u);
-    const Ptr<Object_089E8408_current> current = address_of(record->f8);
+    const Ptr<Object_089E8408_current> current = address_of(record->current);
     put(game, frame.at(0x48u), width);
     put(game, frame.at(0x4Cu), height);
     put(game, frame.at(0x44u), current);
@@ -98,7 +98,7 @@ GT_FUNCTION(0x089E8408u, resize_item_grid, Void, (Game &game, Ptr<mIconBox> self
             if (static_cast<s32>(index) < static_cast<s32>(word(game, frame.at(0x40u)))) {
                 const u32 destination = offset + other->f0[0u];
                 const Ptr<Object_089E8408_source> source = offset + word(game, word(game, frame.at(0x44u)));
-                if (destination != source) gt_core_holder_reset(game, destination, source->f0);
+                if (destination != source) gt_core_holder_reset(game, destination, source->holder);
             } else {
                 const Ptr<Object_08BF0C9C_1> begin = other->f0[0u];
                 const u32 element = allocate_memory(game, 0x24u, 4u);
@@ -192,10 +192,10 @@ GT_FUNCTION(0x089E8964u, mIconBox_construct_2, Void, (Game &game, Ptr<mIconBox> 
         GT_FRAME(0x10u);
         mScrollArea_construct(game, pointer_cast<mScrollArea>(self));
         self->method_table = methods_of_mIconBox;
-        const u32 flags = (self->f150 | 1u) & ~0x1Eu;
+        const u32 flags = (self->flags | 1u) & ~0x1Eu;
         self->secondary_method_table = methods_08CC9608;
         self->interpolate_ratio = float_of(0x3E4CCCCDu);
-        self->f150 = flags;
+        self->flags = flags;
         self->step_min[1u] = 1u;
         self->v_magnify = float_of(0x3F800000u);
         self->y_scroll_point = float_of(0x3F000000u);
@@ -265,8 +265,8 @@ GT_FUNCTION(0x089E9620u, MIconBox_moveRight, Word, (Game &game, u32 result_slot,
     if (argc > 0) {
         const Ptr<Object_089E9620_object> object = argv->f0;
         if (object == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_089E9620_table> table = object->f0;
-        const u32 method = table->f3C;
+        const Ptr<Object_089E9620_table> table = object->method_table;
+        const u32 method = table->method;
         number = call_pointer(game, method, {object}).v0;
     }
     const Ptr<mIconBox> self = self_ref;
@@ -295,7 +295,7 @@ GT_FUNCTION(0x089EB580u, mIconBox_key_pressed, Word, (Game &game, Ptr<mIconBox> 
         low_word_before(game, handled); return handled;
     }
     const u32 key = event->f28;
-    const bool held = event->f3C != 0u;
+    const bool held = event->is_held != 0u;
     const bool diagonal = key - 0xFEE4u < 4u;
     const bool up = key == 0xFF52u || key == 0xFF97u || key == 0xFEE4u || key == 0xFEE5u;
     const bool down = key == 0xFF54u || key == 0xFF99u || key == 0xFEE6u || key == 0xFEE7u;
@@ -346,7 +346,7 @@ GT_FUNCTION(0x089EB580u, mIconBox_key_pressed, Word, (Game &game, Ptr<mIconBox> 
 GT_FUNCTION(0x089EBB00u, set_first_holder, Void, (Game &game, u32 owner, Ptr<Object_089EBB00_1> object)) {
     const u32 member = owner + 0x184u;
     if (member == object) return;
-    gt_core_holder_reset(game, member, object->f0);
+    gt_core_holder_reset(game, member, object->holder);
 }
 
 GT_FUNCTION(0x089EBC08u, set_second_holder, Void, (Game &game, u32 owner, Ptr<Object_089EBC08_1> object)) {
@@ -358,7 +358,7 @@ GT_FUNCTION(0x089EBC08u, set_second_holder, Void, (Game &game, u32 owner, Ptr<Ob
 GT_FUNCTION(0x089EBD10u, set_third_holder, Void, (Game &game, u32 owner, Ptr<Object_089EBD10_1> object)) {
     const u32 member = owner + 0x18Cu;
     if (member == object) return;
-    gt_core_holder_reset(game, member, object->f0);
+    gt_core_holder_reset(game, member, object->holder);
 }
 
 } // namespace gt::game

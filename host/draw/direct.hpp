@@ -2,6 +2,7 @@
 // when it sends them.
 #pragma once
 
+#include "gt/memory_access.hpp"
 #include "gt/render/picture.hpp"
 
 #include <cstdint>
@@ -26,8 +27,7 @@ std::vector<std::pair<std::uint32_t, std::uint32_t>> list_memory();
 
 }  // namespace gt::draw
 
-namespace psprecomp { class GuestMemory; }
 namespace lcs {
 // As execute_ge_list_rendered (lcs_ge_exec.hpp), with the commands of a picture.
-void execute_picture_rendered(psprecomp::GuestMemory &memory, const gt::render::Picture &picture);
+void execute_picture_rendered(gt::Memory &memory, const gt::render::Picture &picture);
 }  // namespace lcs

@@ -123,7 +123,7 @@ GT_FUNCTION(0x08A8EF38u, emit_symbol_access, Word, (Game &game, Ptr<Object_08A19
                 answered = answer + 0x14u != 0u;
                 break;
             }
-            if (again->f21 != 0u) found = differs;
+            if (again->is_different != 0u) found = differs;
             if (index == count) break;
         }
     }
@@ -154,7 +154,7 @@ GT_FUNCTION(0x08A8EF38u, emit_symbol_access, Word, (Game &game, Ptr<Object_08A19
             result = emit_event(game, stack, self, kind, value, true, 0x11Cu, 0x58u);
         }
     } else {
-        const Ptr<Object_08A8EF38_node_v2> node = address_of(answer->f14);
+        const Ptr<Object_08A8EF38_node_v2> node = address_of(answer->node);
         const u32 node_kind = node->f4;
         const s32 list_count = signed_of(list->end - list->begin) >> 2;
         if (static_cast<u32>(list_count) < 2u) {

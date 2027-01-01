@@ -47,9 +47,9 @@ using namespace st_088F9E38;
 GT_FUNCTION(0x088F9E38u, erase_list_entry_by_key, Void, (Game &game, Ptr<Object_088F9E38> list, u32 key)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08BBB790_2, local_0, 0u);
-    const Ptr<Object_088F9E38_holder> holder = list->f0;
-    u32 cursor = holder->f4.f0;
-    const u32 end = holder->f4.f4;
+    const Ptr<Object_088F9E38_holder> holder = list->holder;
+    u32 cursor = holder->cursor.f0;
+    const u32 end = holder->cursor.f4;
     if (cursor == end) return;
     for (;;) {
         const u32 found = static_cast<u32>(s16_at(game, cursor));
@@ -60,8 +60,8 @@ GT_FUNCTION(0x088F9E38u, erase_list_entry_by_key, Void, (Game &game, Ptr<Object_
         cursor += 4u;
     }
     func_08B03A04(game, holder->f1C, key);
-    const Ptr<Object_08BBB790> target = erase_element(game, address_of(list->f0->f4), cursor);
-    const u32 limit = list->f0->f4.f4;
+    const Ptr<Object_08BBB790> target = erase_element(game, address_of(list->holder->cursor), cursor);
+    const u32 limit = list->holder->cursor.f4;
     local_0.function = 0x08BBB694u;
     local_0.span = 0u;
     call_on_each_element(game, target, limit, &local_0);
@@ -98,7 +98,7 @@ GT_FUNCTION(0x088FA58Cu, Class_08CC4140_find_segment_hit, Word, (Game &game, Ptr
     put(game, frame.at(0x30u), 0u);
     put(game, frame.at(0x34u), 0xFFFFFFFFu);
     u32 result = 0xFFFFFFFFu;
-    if (intersect_segment_3(game, self->f4, frame.at(0u), from, to) != 0u) {
+    if (intersect_segment_3(game, self->segments, frame.at(0u), from, to) != 0u) {
         copy_four_floats_2(game, address_of(out->f0), frame.at(0x1Cu));
         const s32 status = s32_at(game, frame.at(0x34u));
         const u32 index = word(game, frame.at(0x30u));
@@ -150,13 +150,13 @@ GT_FUNCTION(0x088FC214u, add_object_to_entry_list, Word, (Game &game, u32 self, 
     u32 flag = 0u;
     if (!direct) {
         const Ptr<Object_088FC214_handle> handle = entry->f18;
-        const Ptr<Object_088FC214_table> table = object->f0;
-        const Ptr<Object_088FC214_holder> holder = handle->f48;
-        const u32 method = table->fC;
+        const Ptr<Object_088FC214_table> table = object->table;
+        const Ptr<Object_088FC214_holder> holder = handle->holder;
+        const u32 method = table->method;
         call_pointer(game, method, {object, holder->f18, 0u, table});
         flag = 1u;
     }
-    add_or_merge_keyed_flag(game, address_of(entry->f540), object, flag);
+    add_or_merge_keyed_flag(game, address_of(entry->keyed_flag), object, flag);
     return 1u;
 }
 
@@ -168,7 +168,7 @@ GT_FUNCTION(0x088FDA84u, get_table_word_by_index_2, Word, (Game &game, Ptr<Objec
     if (__builtin_bswap32(record->magic) == 0x47636966u) {
         if (signed_of(index) < signed_of(get_current_entry_first_word(game, record))) {
             const Ptr<Object_088FDA84_header> header = get_current_table_word(game, record);
-            const Ptr<u32> table = __builtin_bswap32(header->f4);
+            const Ptr<u32> table = __builtin_bswap32(header->table);
             result = __builtin_bswap32(table[index]);
         }
     }
@@ -178,10 +178,10 @@ GT_FUNCTION(0x088FDA84u, get_table_word_by_index_2, Word, (Game &game, Ptr<Objec
 // Frees the block held at +4 of a0, if any, and clears the field.
 GT_FUNCTION(0x088FDF98u, free_held_block, Void, (Game &game, Ptr<Object_088FDF98> self)) {
     GT_FRAME(0x10u);
-    const u32 block = self->f4;
+    const u32 block = self->block;
     if (block != 0u) {
         gt_libc_free(game, block);
-        self->f4 = 0u;
+        self->block = 0u;
     }
 }
 
@@ -200,19 +200,19 @@ GT_FUNCTION(0x088FEA94u, Class_08CC5370_construct, Void, (Game &game, Ptr<Object
         state->f3C = 0u;
         state->f40 = 0u;
         gt_libc_memset(game, address_of(state->f44), 0u, 0x20u);
-        out->f0 = state;
+        out->state = state;
         if (*guard == 0 && static_cast<u32>(cxa_guard_acquire(game, guard)) != 0u) {
             *shared = methods_08CC5370;
             cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
         }
-        out->f4 = shared;
+        out->shared = shared;
         out->f9 = 1u;
         out->f8 = 0u;
         out->fA = 0u;
         out->fB = 0u;
         out->fC = 0u;
     }
-    LightMutex_create(game, address_of(out->f10));
+    LightMutex_create(game, address_of(out->mutex));
 }
 
 // The first index below the count of 0x08900DE8(a0, 0) whose value from 0x08900E14 is above the threshold f12, or the

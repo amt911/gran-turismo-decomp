@@ -264,12 +264,12 @@ GT_FUNCTION(0x08A40D38u, mDomNodeList_holder_from_2, Word, (Game &game, Ptr<u32>
 
 GT_FUNCTION(0x08A40D78u, mDomNodeList_take_if_class, Word, (Game &game, u32 self, Ptr<Object_08A40D78_1> arg)) {
     GT_FRAME(0x10u);
-    const u32 record = arg->f0;
+    const u32 record = arg->record;
     u32 result = 0u;
     if (record != 0u) {
         const u32 found = mDomNodeList_holder_class(game);
         if (gt_game_isInstanceOf(game, record, found) != 0u) {
-            gt_core_holder_reset(game, self, arg->f0);
+            gt_core_holder_reset(game, self, arg->record);
             result = 1u;
         }
     }
@@ -315,12 +315,12 @@ GT_FUNCTION(0x08A40ED0u, mDomNode_holder_from_2, Word, (Game &game, Ptr<u32> obj
 
 GT_FUNCTION(0x08A40F10u, mDomNode_take_if_class, Word, (Game &game, u32 self, Ptr<Object_08A40F10_1> arg)) {
     GT_FRAME(0x10u);
-    const u32 record = arg->f0;
+    const u32 record = arg->record;
     u32 result = 0u;
     if (record != 0u) {
         const u32 found = mDomNode_holder_class(game);
         if (gt_game_isInstanceOf(game, record, found) != 0u) {
-            gt_core_holder_reset(game, self, arg->f0);
+            gt_core_holder_reset(game, self, arg->record);
             result = 1u;
         }
     }
@@ -376,9 +376,9 @@ GT_FUNCTION(0x08A411A8u, mDomNodeList_set_item, Word, (Game &game, Ptr<mDomNodeL
     u32 result = 0u;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_08A411A8_holder> holder = holder_ref->f0;
+    const Ptr<Object_08A411A8_holder> holder = holder_ref->holder;
     if (holder == 0u) gt_core_null_object_check(game);
-    const s32 index = static_cast<s32>((result = call_pointer(game, holder->f0->f3C, {holder}).v0));
+    const s32 index = static_cast<s32>((result = call_pointer(game, holder->method_table->f3C, {holder}).v0));
     if (index < 0) return result;
     const u32 begin = self->f14.f0;
     const u32 end = self->f14.f4;
@@ -411,7 +411,7 @@ GT_FUNCTION(0x08A412C4u, mDomNodeList_get_item, Word, (Game &game, Ptr<mDomNodeL
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (object == 0u) (void)gt_core_null_object_check(game);
-    const u32 other = call_pointer(game, object->f0->f3C, {object}).v0;
+    const u32 other = call_pointer(game, object->method_table->f3C, {object}).v0;
     (void)get_item_or_default(game, address_of(local_0), a, other);
     (void)Holder_copy_3(game, out, &local_0);
     (void)gt_core_holder_destroy(game, &local_0);
@@ -453,7 +453,7 @@ GT_FUNCTION(0x08A41554u, collect_names_into_array, Void, (Game &game, Ptr<u32> s
         const Ptr<Object_08A8220C> object = *self;
         if (object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08B8A03C> member = address_of(object->container);
-        StringObject_make(game, &sp, address_of(node->f10));
+        StringObject_make(game, &sp, address_of(node->name));
         bool empty_slot = false;  // begin == 0: a1 / a2 = sp stay set from the branch delay slots until 0x08A5B9EC
         const Ptr<Object_08B859C4_1> begin = member->end;
         const u32 end = member->capacity;
@@ -479,13 +479,13 @@ GT_FUNCTION(0x08A416BCu, collect_keys_into_array, Void, (Game &game, Ptr<u32> se
     GT_LOCAL(u32, temporary, 0u);
     const u32 sentinel = source + 0x18u;
     (void)hArray_new_object(game, self);
-    Ptr<Object_08A416BC_node> node = pointer_cast<Object_08A416BC_node>(source->map.string_tree.leftmost.f0);
+    Ptr<Object_08A416BC_node> node = pointer_cast<Object_08A416BC_node>(source->map.string_tree.leftmost.leftmost);
     if (node != sentinel) {
         do {
             const Ptr<Object_08A8220C> holder = *self;
             if (holder == 0u) (void)gt_core_null_object_check(game);
             const Ptr<Object_08B8A03C> vector = address_of(holder->container);
-            (void)StringObject_make(game, &temporary, address_of(node->f10));
+            (void)StringObject_make(game, &temporary, address_of(node->key));
             const Ptr<Object_08B859C4_1> end = vector->end;
             const u32 limit = vector->capacity;
             if (end == limit) {
@@ -597,7 +597,7 @@ GT_FUNCTION(0x08A436A0u, set_string_item_by_key, Void, (Game &game, Ptr<mDomNode
     mDomNode_new_object(game, &local_0);
     const Ptr<Object_08A436A0_object> object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
-    String_assign(game, address_of(object->f44), third);
+    String_assign(game, address_of(object->string_value), third);
     push_or_erase_by_key(game, self, second, &local_0);
     gt_core_holder_destroy(game, &local_0);
 }
@@ -624,7 +624,7 @@ GT_FUNCTION(0x08A43C18u, mDomNode_construct_2, Word, (Game &game, Ptr<mDomNode> 
     head1->string_tree.rightmost.f0 = node1;
     head1->string_tree.node_colour = 0u;
     head1->string_tree.parent.root = 0u;
-    head1->string_tree.leftmost.f0 = node1;
+    head1->string_tree.leftmost.leftmost = node1;
     head2->f10 = node2;
     head2->f4 = 0u;
     head2->f14 = 0u;

@@ -68,7 +68,7 @@ GT_FUNCTION(0x08A6C180u, hString_to_double, DoubleWord, (Game &game, Ptr<hString
 }
 
 GT_FUNCTION(0x08A6C228u, func_08A6C228, Word, (Game &game, Ptr<Object_08A6C228> self, u32 value)) {
-    return parse_unsigned_current_thread(game, self->f14, 0u, value);
+    return parse_unsigned_current_thread(game, self->text, 0u, value);
 }
 
 GT_FUNCTION(0x08A6C238u, func_08A6C238, Word, (Game &game, Ptr<Object_08A6C238> self, u32 value)) {
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08A6C238u, func_08A6C238, Word, (Game &game, Ptr<Object_08A6C238> 
 }
 
 GT_FUNCTION(0x08A6C248u, func_08A6C248, DoubleWord, (Game &game, Ptr<Object_08A6C248> self, u32 base)) {
-    return parse_uint64(game, self->f14, 0u, base);
+    return parse_uint64(game, self->text, 0u, base);
 }
 
 // Static constructor/destructor: builds a table and a string (a0 = 1), releases the string (a0 = 0).
@@ -189,7 +189,7 @@ GT_FUNCTION(0x08A6C528u, hString_copy_bytes, Word, (Game &game, Ptr<hString> sel
 }
 
 GT_FUNCTION(0x08A6C5C8u, func_08A6C5C8, Void, (Game &game, Ptr<Object_08A6C5C8> handle, Ptr<u32> destination)) {
-    String_assign(game, address_of(handle->f14), destination);
+    String_assign(game, address_of(handle->text), destination);
 }
 
 // mExternalNode_copy_from with other constants:
@@ -291,10 +291,10 @@ GT_FUNCTION(0x08A6E5B0u, adhoc_init_26B010_endWith, Void, (Game &game, u32 out, 
     if (count > 0) {
         Ptr<Object_08A6E5B0_x> x = a->f0;
         if (x == 0u) gt_core_null_object_check(game);
-        call_pointer(game, x->f0->fC, {address_of(local_8), x});
+        call_pointer(game, x->method_table->fC, {address_of(local_8), x});
         Ptr<Object_08A6E5B0_y> y = b->f0;
         if (y == 0u) gt_core_null_object_check(game);
-        call_pointer(game, y->f0->fC, {address_of(local_C), y});
+        call_pointer(game, y->method_table->fC, {address_of(local_C), y});
         Ptr<s8> p1 = local_C;
         u32 n1 = word(game, p1 - 0x0Cu);
         if (n1 == 0u) {
@@ -443,8 +443,8 @@ GT_FUNCTION(0x08A6F010u, hString_register_members, Word, (Game &game, Ptr<Object
     const auto constant = [&](u32 offset, u32 symbol) {
         const Ptr<Object_08A6F010_value> value = method_08C8EE00 + offset;
         const u32 copy = frame.at(offset);
-        const u32 low = value->f0;
-        const u32 high = value->f4;
+        const u32 low = value->low;
+        const u32 high = value->high;
         put(game, copy, low);
         put(game, copy + 4u, high);
         return register_member_object_2(game, self, symbol, copy);

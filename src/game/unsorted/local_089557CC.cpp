@@ -26,7 +26,7 @@ GT_FUNCTION(0x089557CCu, func_089557CC, Void, (Game &game, Ptr<Car> self, u32 ne
 
 GT_FUNCTION(0x08B08A0Cu, func_08B08A0C, Word, (Game &game, Ptr<Object_08B08A0C> manager, u32 index)) {
     if (index != 0u) return 0xFFFFFFFFu;
-    const Ptr<Object_08B08A0C_answer> answer = manager->f0;
+    const Ptr<Object_08B08A0C_answer> answer = manager->answer;
     return sext(answer->f3C, 16u);
 }
 

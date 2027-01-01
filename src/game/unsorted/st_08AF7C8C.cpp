@@ -46,7 +46,7 @@ GT_FUNCTION(0x08AFA57Cu, func_08AFA57C, Word, (Game &game, Ptr<Object_08AFA3F0> 
 
 // Passes `byte` and `name` on to the object at +0x4C, when there is one.
 GT_FUNCTION(0x08AFC88Cu, set_child_named_entry_byte, Void, (Game &game, Ptr<Object_08AFC88C> object, u32 byte, Ptr<u8> name)) {
-    const Ptr<Object_08AFC7C8> target = object->f4C;
+    const Ptr<Object_08AFC7C8> target = object->child;
     if (target == 0u) return;
     set_named_entry_byte(game, target, byte, name);
 }
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08B06C10u, build_two_body_axis_constraints, Word,
         compute_cross_product(game, frame.at(0x78u), scaled->f0, scaled->f4);
         negate_vector3(game, address_of(block->vector_array[1u].x), frame.at(0x78u));
 
-        const float sample = source->f0[0u].f34[axis];
+        const float sample = source->records[0u].f34[axis];
         const float weight = float_at(game, frame.at(0x60u + axis * 4u));
         block->f68 = float_of(0xFF7FFFFFu);
         block->length = sample;

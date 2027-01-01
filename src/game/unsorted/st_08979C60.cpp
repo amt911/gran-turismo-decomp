@@ -70,7 +70,7 @@ GT_FUNCTION(0x08979C60u, invoke_tick_callbacks, Void, (Game &game, Ptr<Object_08
         if (object == 0u) continue;
         const Ptr<Object_08979C60_table> table = object->f0;
         low_word_before(game, table);
-        call_address(game, table->fCC, {object, address_of(name), 1u, address_of(value)});
+        call_address(game, table->method, {object, address_of(name), 1u, address_of(value)});
     }
     gt_core_holder_destroy(game, &value.core);
     gt_core_holder_destroy(game, &name);
@@ -141,7 +141,7 @@ GT_FUNCTION(0x089A4EFCu, insert_weak_ref_if_expired, Void, (Game &game, Ptr<Obje
         slot = found + 0x14u;
         const Ptr<Object_089A4EFC_held> held = found->f14;
         if (held != 0u) {
-            const u32 uses = held->f4;
+            const u32 uses = held->use_count;
             if (uses != 0u) return;
         }
     } else {
@@ -154,7 +154,7 @@ GT_FUNCTION(0x089A4EFCu, insert_weak_ref_if_expired, Void, (Game &game, Ptr<Obje
             const u32 node_length = word(game, node->entry.f0 - 0xCu);
             const Ptr<Object_089A4EFC_shorter_at_> shorter_at = node_length < length ? frame.at(8u) : frame.at(4u);
             put(game, frame.at(8u), node_length);
-            const u32 shorter = shorter_at->f0;
+            const u32 shorter = shorter_at->shorter_value;
             s32 order = signed_of(gt_libc_memcmp(game, text, node->entry.f0, shorter));
             if (order == 0) order = signed_of(length - node_length);
             insert = order < 0;

@@ -61,8 +61,8 @@ GT_FUNCTION(0x089D4CE4u, mLeaveEvent_dispatch_to_target, Word, (Game &game, Ptr<
     if (object == 0u) {
         return 0u;
     }
-    const Ptr<Object_089D4CE4_table> table = object->f0;
-    const u32 target = table->f1E8;
+    const Ptr<Object_089D4CE4_table> table = object->table;
+    const u32 target = table->target;
     low_word_before(game, target);
     return call_pointer(game, target, {object, a1, self}).v0;
 }
@@ -270,7 +270,7 @@ GT_FUNCTION(0x089D57ECu, mKeyPressEvent_repeat, Word, (Game &game, u32 self, u32
     mKeyPressEvent_holder_from(game, address_of(slot), source);
     const Ptr<Object_089D57EC_found> found = slot;
     if (found == 0u) gt_core_null_object_check(game);
-    const u32 flag = found->f3C != 0u ? 1u : 0u;
+    const u32 flag = found->repeat_flag != 0u ? 1u : 0u;
     adhoc_new_integer_object(game, address_of(out), flag);
     if (self != address_of(out)) gt_core_holder_reset(game, self, out);
     gt_core_holder_destroy(game, &out);
@@ -312,7 +312,7 @@ GT_FUNCTION(0x089D58D0u, make_key_press_event, Void, (Game &game, u32 a0, u32 fi
     if (made == 0u) gt_core_null_object_check(game);
     const Ptr<Object_089D58D0_object> object = source->f18;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 answer = call_pointer(game, object->f0->f3C, {object}).v0;
+    const u32 answer = call_pointer(game, object->method_table->f3C, {object}).v0;
     made->f3C = answer != 0u ? 1u : 0u;
     gt_core_holder_destroy(game, &holder);
 }
@@ -359,14 +359,14 @@ GT_FUNCTION(0x089D5B74u, func_089D5B74, Word, (Game &)) {
 GT_FUNCTION(0x089D5B7Cu, set_weak_reference_2, Void, (Game &game, Ptr<Object_089D5B7C> self, u32 replacement)) {
     GT_FRAME(0x10u);
     if (replacement != 0u) gt_core_object_retain_weak(game, replacement);
-    const u32 previous = self->f24;
+    const u32 previous = self->weak_reference;
     if (previous != 0u) gt_core_object_release_weak(game, previous);
-    self->f24 = replacement;
+    self->weak_reference = replacement;
 }
 
 // mKeyEvent_get_focused_widget_or_self(this) -> get_focused_widget(o) or else o, for the live object o at +0x24; 0 without one.
 GT_FUNCTION(0x089D5BD0u, mKeyEvent_get_focused_widget_or_self, Word, (Game &game, Ptr<Object_089D5BD0> self)) {
-    const Ptr<Object_08968668> object = self->f24;
+    const Ptr<Object_08968668> object = self->focused_widget;
     Ptr<Object_08968668> result = 0u;
     if (object != 0u && object->f4 != 0u) {
         GT_FRAME(0x10u);
@@ -502,7 +502,7 @@ GT_FUNCTION(0x089D6070u, mKeyEvent_port, Word, (Game &game, u32 self, u32 source
     mKeyEvent_holder_from(game, sp, source);
     const Ptr<Object_089D6070_s0> record = word(game, sp);
     if (record == 0u) gt_core_null_object_check(game);
-    const u32 mask = record->f2C & 0xFu;
+    const u32 mask = record->port_mask & 0xFu;
     adhoc_new_integer_object(game, pair_value, mask);
     if (self != pair_value) gt_core_holder_reset(game, self, *pair_value);
     gt_core_holder_destroy(game, pair_value);
@@ -540,17 +540,17 @@ GT_FUNCTION(0x089D6284u, mKeyEvent_state, Word, (Game &game, u32 target, u32 rec
 }
 
 GT_FUNCTION(0x089D6614u, Class_08CCF440_invoke_member_function_pointer, Word, (Game &game, Ptr<u32> self, Ptr<Object_089D6614_1> pointer, u32 argument_value)) {
-    const u32 packed = pointer->f8;
+    const u32 packed = pointer->packed;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_089D6614_object> object = self + adjustment;
     u32 method = 0u;
     if ((packed & 1u) != 0u) {
-        const u32 offset = pointer->f4;
+        const u32 offset = pointer->offset;
         const Ptr<Object_089D6614_slot> slot = object->f0 + offset;
-        method = slot->f0;
+        method = slot->method;
         low_word_before(game, slot);
     } else {
-        method = pointer->f4;
+        method = pointer->offset;
         low_word_before(game, adjustment);
     }
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
@@ -996,8 +996,8 @@ GT_FUNCTION(0x089D7250u, ease_out_in_sine, Float, (Game &game, float t, float of
 // tail-called with a0 = self, a1 = the entry, f13 = 0, f14 = 1, f15 = self->[0x18] and f16 = self->[0x1C].
 GT_FUNCTION(0x089D7294u, evaluate_selected_easing, Float, (Game &game, Ptr<Object_089D7294> self, float f0_given)) {
     const Ptr<Object_089D7294_entry> table = pointer_cast<Object_089D7294_entry>(method_08CDE8CC);
-    const Ptr<Object_089D7294_entry> entry = table + self->f4 * 12u;
-    const u32 handler = entry->f0;
+    const Ptr<Object_089D7294_entry> entry = table + self->easing_index * 12u;
+    const u32 handler = entry->handler;
     const float start_value = 0.0f;
     const float range = 1.0f;
     const float next_f3 = self->f18;
@@ -1011,7 +1011,7 @@ GT_FUNCTION(0x089D7294u, evaluate_selected_easing, Float, (Game &game, Ptr<Objec
 GT_FUNCTION(0x089D72D0u, set_easing_type, Word, (Game &game, Ptr<Object_089D72D0> self, u32 index)) {
     const Ptr<Object_089D72D0_entry> entry = method_08CDE8CC + index * 0xCu;
     self->f18 = entry->f4;
-    self->f4 = index;
+    self->easing_index = index;
     self->f1C = entry->f8;
     return method_08CDE8CC;
 }
@@ -1021,7 +1021,7 @@ GT_FUNCTION(0x089D7530u, set_value_from_name_2, Word, (Game &game, Ptr<Object_08
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, text, 0u);
     set_entries_and_count_2(game, &text, data_value_name_table);
-    self->f8 = (result = get_value_or_default(game, pointer_cast<Object_08B209C4>(&text), source->f0, 0u));
+    self->f8 = (result = get_value_or_default(game, pointer_cast<Object_08B209C4>(&text), source->default_value, 0u));
     return result;
 }
 
@@ -1212,7 +1212,7 @@ GT_FUNCTION(0x089D7D54u, func_089D7D54, Word, (Game &game)) {
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
     list->string_tree.rightmost.f0 = address_of(list->string_tree);
     list->string_tree.entry.f0 = 0u;
-    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.leftmost.leftmost = address_of(list->string_tree);
     list->string_tree.parent.root = 0u;
     return list + 4u;
 }

@@ -1,4 +1,5 @@
 // Unit tests for gt::type_notes (host/type_notes.cpp). Plain executable, run by CTest.
+#include "gt/memory_access.hpp"
 #include "type_notes.hpp"
 
 #include <cstdio>
@@ -6,7 +7,7 @@
 
 int main() {
     using gt::type_notes::note;
-    psprecomp::GuestMemory memory;
+    gt::Memory memory;
     constexpr std::uint32_t kFirst = 0x09000000u, kSecond = 0x09000100u, kPlain = 0x09000200u;
     memory.store32(kFirst, 0x08CC1F60u);
     memory.store32(kSecond, 0x08CC2000u);

@@ -295,7 +295,7 @@ GT_FUNCTION(0x08AE4BB0u, execute_sequence_command, Word, (Game &game, Ptr<Object
     }
     case 0xFEu: {
         (void)evaluate(game, message, 0u);
-        if ((g_log_flags->f0 & 4u) != 0u) {  // the debug flag's bit 2 traces the message
+        if ((g_log_flags->flags & 4u) != 0u) {  // the debug flag's bit 2 traces the message
             print_formatted_message(game, text_08C9156C);
         }
         return 1u;
@@ -304,8 +304,8 @@ GT_FUNCTION(0x08AE4BB0u, execute_sequence_command, Word, (Game &game, Ptr<Object
         message->stop_flag = 1u;
         return 1u;
     default: {
-        if ((g_log_flags->f0 & 1u) != 0u) {  // the debug flag's bit 0 logs the unknown message
-            log_formatted_message(game, g_logger->f0, text_08C9145C, 0x7FFu, text_08C91550);
+        if ((g_log_flags->flags & 1u) != 0u) {  // the debug flag's bit 0 logs the unknown message
+            log_formatted_message(game, g_logger->log_handle, text_08C9145C, 0x7FFu, text_08C91550);
         }
         if (flag != 0u) message->stop_flag = 1u;
         return 1u;

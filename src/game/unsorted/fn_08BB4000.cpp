@@ -33,7 +33,7 @@ GT_FUNCTION(0x08BB404Cu, insert_node_by_float_key, Void, (Game &game, Ptr<Object
     }
 
     const Ptr<Object_08BB13D4> list = &g_pool_state;
-    if (g_pool_state_is_ready->f0 == 0u) {
+    if (g_pool_state_is_ready->is_initialized == 0u) {
         if (static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_pool_state_is_ready))) != 0u) {
             list->f18 = 0x1001u;
             list->name = pointer_cast<Object_08BB1544_name>(&g_pool_list_sentinel);
@@ -170,7 +170,7 @@ GT_FUNCTION(0x08BB404Cu, insert_node_by_float_key, Void, (Game &game, Ptr<Object
     if (attach_key) {
         const Ptr<Object_08BB404C_key_value> key_value = key->key_value;
         put(game, tail + 0x10u, key_value);
-        if (key_value != 0u) key_value->f10 += 1u;
+        if (key_value != 0u) key_value->reference_count += 1u;
     }
     tree_insert_and_rebalance(game, insert_left, tail, pointer_cast<Object_08B5F2B8_1>(node), end);
     self->header.entry.f0 += 1u;
@@ -187,7 +187,7 @@ GT_FUNCTION(0x08BB4368u, insert_by_float_key, Void, (Game &game, Ptr<Object_08BB
         const float key_value = key->key_value->f8;
         for (;;) {
             const float node_value = float_at(game, node->entry.f0 + 8u);
-            const Ptr<Object_08B5F174> next = key_value < node_value ? Ptr<Object_08B5F174>(node->leftmost.f0) : Ptr<Object_08B5F174>(node->rightmost.f0);
+            const Ptr<Object_08B5F174> next = key_value < node_value ? Ptr<Object_08B5F174>(node->leftmost.leftmost) : Ptr<Object_08B5F174>(node->rightmost.f0);
             if (next == 0u) {
                 parent = node;
                 break;

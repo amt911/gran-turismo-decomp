@@ -124,19 +124,19 @@ GT_FUNCTION(0x088E6648u, mark_slots_and_forward, Void, (Game &game, Ptr<Object_0
 // a1 to 0x08B09B5C. a0 = object, a1 = value. Returns 1 when that answers non-zero, 0 otherwise or with no item.
 GT_FUNCTION(0x088E7004u, copy_current_item_record, Word, (Game &game, Ptr<Object_088E7004> object, Ptr<Object_088D4768_1> value)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_088E7004_current> state = object->f0;
-    const s32 number = state->f548;
+    const Ptr<Object_088E7004_current> state = object->state;
+    const s32 number = state->number;
     if (number < 0) {
         return 0u;
     }
     gt_libc_page_heap_heap_lock(game, state + 0xECu);
-    const Ptr<Object_088E7004_current> current = object->f0;
+    const Ptr<Object_088E7004_current> current = object->state;
     const Ptr<Object_088E7004_item> item = call_virtual(game, current, 0x50u, {current, static_cast<u32>(number)}).v0;
     if (item == 0u) {
-        gt_libc_page_heap_heap_unlock(game, object->f0 + 0xECu);
+        gt_libc_page_heap_heap_unlock(game, object->state + 0xECu);
         return 0u;
     }
-    const Ptr<Object_088E7004_current> locked = object->f0;
+    const Ptr<Object_088E7004_current> locked = object->state;
     const u32 field_38 = item->f38;
     gt_libc_page_heap_heap_unlock(game, locked + 0xECu);
     const Ptr<Object_08B09B5C> target = func_08B0979C(game);
@@ -151,7 +151,7 @@ GT_FUNCTION(0x088E7228u, Class_08CC3778_get_linked_entry_word, Word, (Game &game
         return 0u;
     }
     const Ptr<Object_088E7228_found> found = get_entry_data(game, owner, object->entry_index);
-    return found->f7C;
+    return found->entry_word;
 }
 
 // Returns 0x088DD0E4(object->field_8, object->field_4), or 0 when field_8 is null. a0 = object.
@@ -181,7 +181,7 @@ GT_FUNCTION(0x088E7894u, set_up_slot_with_speed, Void, (Game &game, Ptr<Object_0
         low_word_before(game, handle_table);
         call_address(game, handle_table->slot_speed_setup, {handle, first}, {speed * float_of(0x3E8E38E4u)});
         const Ptr<Object_088E7894_made_table> made_table = made->f0;
-        call_pointer(game, made_table->f1C, {made, 1u, made_table});
+        call_pointer(game, made_table->method, {made, 1u, made_table});
     }
     call_address(game, made->f0->f10, {made, 0u});
 }
@@ -192,11 +192,11 @@ GT_FUNCTION(0x088E8184u, reset_and_release_owner, Void, (Game &game, Ptr<Object_
     Ptr<Object_088E8184_holder> holder = 0u;
     {
         GT_FRAME(0x10u);
-        u32 busy = object->f11;
-        holder = object->fC;
+        u32 busy = object->busy;
+        holder = object->holder;
         while (busy != 0u) {
             sleep_microseconds(game, 0x3E8u);
-            busy = object->f11;
+            busy = object->busy;
         }
         object->f2D8 = 0xFFFFFFFFu;
         object->f8 = 9u;
@@ -211,7 +211,7 @@ GT_FUNCTION(0x088E8184u, reset_and_release_owner, Void, (Game &game, Ptr<Object_
         object->f14 = 0u;
         object->f15 = 1u;
         object->f1FC = 0xFFFFFFFFu;
-        object->fC = 0u;
+        object->holder = 0u;
         object->f4 = 3u;
         object->f10 = 0u;
         object->f12 = 0u;
@@ -229,7 +229,7 @@ GT_FUNCTION(0x088E8184u, reset_and_release_owner, Void, (Game &game, Ptr<Object_
         object->f2A2 = 0u;
         object->f16 = 0u;
         for (u32 index = 0u; index < 3u; ++index) object->f2A4[index] = 0u;
-        reset_race_times_and_state(game, address_of(object->f30));
+        reset_race_times_and_state(game, address_of(object->race_times_state));
     }
     if (holder == 0u) return;
     const u32 handler = holder->f0->fD0;
@@ -266,15 +266,15 @@ GT_FUNCTION(0x088E90F0u, Class_08CC3778_construct, Void, (Game &game, Ptr<Object
     object->f2A1 = 0u;
     object->f2A2 = 0u;
     const Ptr<Object_088E90F0_block> block = static_cast<u32>(operator_new(game, 0x3Cu));
-    RecursiveLock_reset(game, address_of(block->f0));
-    block->f0.node.f0 = 0u;
+    RecursiveLock_reset(game, address_of(block->lock));
+    block->lock.node.f0 = 0u;
     put8(game, block + 0x30u, 0u);
-    block->f0.node.f8.count = 0u;
-    block->f0.node.f8.interrupt_state = 0u;
+    block->lock.node.f8.count = 0u;
+    block->lock.node.f8.interrupt_state = 0u;
     object->f2D0 = 0u;
     object->f2D4 = 0u;
     object->f2B4 = 1u;
-    object->f2B0 = block;
+    object->block = block;
     object->f2BC = 0xFFFFFFFFu;
     object->f2C8 = 3u;
     object->f2D8 = 0xFFFFFFFFu;
@@ -287,7 +287,7 @@ GT_FUNCTION(0x088E90F0u, Class_08CC3778_construct, Void, (Game &game, Ptr<Object
     object->f2C4 = 3u;
     object->f2E0 = 0u;
     object->f2E4 = 0u;
-    object->f2E8 = methods_08CC3778;
+    object->method_table = methods_08CC3778;
     object->f2F4 = 0u;
     object->f2EC = 0u;
     object->f2F0 = 0u;

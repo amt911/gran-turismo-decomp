@@ -64,7 +64,7 @@ GT_FUNCTION(0x08BC7948u, replace_named_entry_object, Void, (Game &game, Ptr<Obje
     Ptr<Object_08BBEA18> node = head;
     const Ptr<Object_08BBEA18> first = head->next;
     if (first != head) {
-        const Ptr<Object_08838DA8_1> name = name_pointer->f0;
+        const Ptr<Object_08838DA8_1> name = name_pointer->name;
         node = first;
         for (;;) {
             const u32 node_length = word(game, node->name - 0xCu);
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08BC7948u, replace_named_entry_object, Void, (Game &game, Ptr<Obje
             put(game, frame.at(4u), node_length);
             put(game, frame.at(8u), name_length);
             const Ptr<Object_08BC7948_shorter> shorter = name_length < node_length ? frame.at(8u) : frame.at(4u);
-            const u32 compared = gt_libc_memcmp(game, node->name, name, shorter->f0);
+            const u32 compared = gt_libc_memcmp(game, node->name, name, shorter->length);
             if (compared == 0u && node_length == name_length) break;
             node = node->next;
             if (node == head) break;

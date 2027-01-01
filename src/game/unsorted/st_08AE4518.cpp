@@ -74,15 +74,15 @@ GT_FUNCTION(0x08AE655Cu, get_active_record_2, Word, (Game &game, s32 index, u32 
     GT_FRAME(0x10u);
     const Ptr<Object_08AE655C_table> table = pointer_cast<Object_08AE655C_table>(&g_pool_table);
     if (index >= 0) {
-        const s32 last = static_cast<s32>(table->f28 - 1u);
+        const s32 last = static_cast<s32>(table->record_count - 1u);
         if (!(last < index)) {
             const Ptr<Object_08AE655C_result> record = table->f24 + static_cast<u32>(index) * 160u;
-            if ((record->fC & 1u) != 0u) {
+            if ((record->flags & 1u) != 0u) {
                 return record;
             }
         }
     }
-    if (reporter != 0u && (g_log_flags->f0 & 2u) != 0u) {
+    if (reporter != 0u && (g_log_flags->flags & 2u) != 0u) {
         log_formatted_message(game, g_log_target, text_08C91908, 0x17Cu, text_08C91914);
     }
     return 0u;
@@ -94,11 +94,11 @@ GT_FUNCTION(0x08AE655Cu, get_active_record_2, Word, (Game &game, s32 index, u32 
 GT_FUNCTION(0x08AE7CD8u, start_voice_group_from_offset_record, Word, (Game &game, Ptr<Object_08AE753C> object, Ptr<Object_08AE7CD8_1> source)) {
     GT_FRAME(0x30u);
     const u32 key = source->f4;
-    const u32 kind = source->f8;
-    const u32 mode_code = source->fC;
+    const u32 kind = source->kind;
+    const u32 mode_code = source->mode_code;
     const u32 stored = source->f10;
     const u32 first = source->f14;
-    const u32 count = source->f18;
+    const u32 count = source->count;
     const u32 second = source->f1C;
     const u32 third = source->f20;
     release_matching_voice_groups(game, object, key, 0u);

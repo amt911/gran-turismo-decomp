@@ -32,7 +32,7 @@ GT_FUNCTION(0x08C1EC60u, destroy_global_symbol_tree, Void, (Game &game, u32 tree
     GT_FRAME(0x10u);
     while (node != 0u) {
         destroy_global_symbol_tree(game, tree, node->fC);
-        const Ptr<Object_08C1EC60_1> next = node->f8;
+        const Ptr<Object_08C1EC60_1> next = node->next;
         free_memory(game, node);
         node = next;
     }
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08C1C5E0u, erase_attribute_key_entries, Void, (Game &game, Ptr<Obj
 // The string's length is the word 0xC bytes before its characters.
 GT_FUNCTION(0x08C1C89Cu, find_character, Word, (Game &game, Ptr<Object_08C1C89C> string, u32 character, Ptr<u8> position)) {
     GT_FRAME(0x10u);
-    const u32 text = string->f0;
+    const u32 text = string->text;
     const u32 length = word(game, text - 0xCu);
     if (position < length) {
         const u32 extended = static_cast<u32>(static_cast<s32>(static_cast<s8>(character)));
@@ -139,17 +139,17 @@ GT_FUNCTION(0x08C1ED4Cu, insert_int_keyed_node, Word, (Game &game, Ptr<Object_08
     const u32 header = tree + 4u;
     GT_FRAME(0x20u);
     bool left = true;
-    if (force_left == 0u && parent != header) left = signed_of(source->f0) < parent->f10;
+    if (force_left == 0u && parent != header) left = signed_of(source->low) < parent->key;
     const Ptr<Object_08C1ED4C_result> node = allocate_memory(game, 0x18u, 4u);
     if (node + 0x10u != 0u) {
-        const u32 high = source->f4;
-        const u32 low = source->f0;
-        node->f10 = low;
+        const u32 high = source->high;
+        const u32 low = source->low;
+        node->low = low;
         node->f14 = high;
     }
     tree_insert_and_rebalance(game, left ? 1u : 0u, pointer_cast<Object_08B5F2B8_1>(node), pointer_cast<Object_08B5F2B8_1>(parent), header);
-    const u32 size = tree->f14 + 1u;
-    tree->f14 = size;
+    const u32 size = tree->size + 1u;
+    tree->size = size;
     return node;
 }
 
@@ -158,13 +158,13 @@ GT_FUNCTION(0x08C1F510u, clear_thread_group_holder_list, Void, (Game &game, Ptr<
     GT_FRAME(0x10u);
     Ptr<Object_08C1F510_next> node = list->f0;
     if (node == list) return;
-    Ptr<Object_08C1F510_next> next = node->f0;
+    Ptr<Object_08C1F510_next> next = node->next;
     for (;;) {
-        gt_core_holder_destroy(game, address_of(node->f8));
+        gt_core_holder_destroy(game, address_of(node->holder));
         free_memory(game, node);
         node = next;
         if (node == list) break;
-        next = node->f0;
+        next = node->next;
     }
 }
 
@@ -218,8 +218,8 @@ GT_FUNCTION(0x08C213F0u, Class_08CD36C0_get_current_location, Word, (Game &game,
     }
     const s32 index = (signed_of(end - record->slots) >> 2) - 1;
     out->f0 = find_nonzero_key_backward(game, owner, static_cast<u32>(index));
-    out->f4 = object->owner;
-    out->f8 = object->output;
+    out->owner = object->owner;
+    out->output = object->output;
     return 1u;
 }
 

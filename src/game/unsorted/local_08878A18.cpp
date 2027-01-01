@@ -58,7 +58,7 @@ GT_FUNCTION(0x08BAF064u, invoke_callback_and_clear_child, Word, (Game &game, Ptr
     const Ptr<Object_08BAF064_this_pointer> this_pointer = base + static_cast<u32>(static_cast<s32>(adjustment) >> 1);
     u32 function = self->method_offset;
     if ((adjustment & 1u) != 0u) {
-        function = word(game, this_pointer->f0 + function);
+        function = word(game, this_pointer->method_table + function);
         low_word_before(game, this_pointer);
     } else {
         low_word_before(game, 0u);

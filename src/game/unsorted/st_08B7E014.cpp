@@ -22,7 +22,7 @@ using namespace structured;
 GT_FUNCTION(0x08B81378u, multiply_add_big_integer, Word, (Game &game, Ptr<Object_08B35E30> owner, Ptr<Object_08B81378_1> record, u32 multiplier, u32 carry)) {
     GT_FRAME(0x20u);
     const Saved saved(game.rt, game.ctx, frame, {{20u, 0x10u}, {19u, 0xCu}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0x14u}, {16u, 0x0u}});
-    const u32 count = record->f10;
+    const u32 count = record->count;
     Ptr<u32> data = address_of(record->f14[0u]);
     u32 index = 0u;
     bool more;
@@ -39,14 +39,14 @@ GT_FUNCTION(0x08B81378u, multiply_add_big_integer, Word, (Game &game, Ptr<Object
         ++data;
     } while (more);
     if (carry != 0u) {
-        if (!(static_cast<s32>(count) < static_cast<s32>(record->f8))) {
+        if (!(static_cast<s32>(count) < static_cast<s32>(record->capacity))) {
             const Ptr<Object_08B81378_1> block = allocate_block_of_class(game, owner, record->f4 + 1u);
-            gt_libc_memcpy(game, address_of(block->fC), address_of(record->fC.buffer[0u]), record->f10 * 4u + 8u);
+            gt_libc_memcpy(game, address_of(block->buffer), address_of(record->buffer.buffer[0u]), record->count * 4u + 8u);
             free_block_2(game, owner, pointer_cast<Object_08B82318_1>(record));
             record = block;
         }
         record->f14[count] = carry;
-        record->f10 = count + 1u;
+        record->count = count + 1u;
     }
     return record;
 }

@@ -45,7 +45,7 @@ GT_FUNCTION(0x0899A300u, mScrollBox_construct, Void, (Game &game, Ptr<mScrollBox
 GT_FUNCTION(0x0899A490u, mScrollBox_destroy, Word, (Game &game, Ptr<mScrollBox> object)) {
     {
         GT_FRAME(0x10u);
-        const u32 member = object->weak_slot.f0;
+        const u32 member = object->weak_slot.held_object;
         object->method_table = methods_of_mScrollBox;
         object->second_method_table = methods_08CCBE00;
         if (member != 0u) gt_core_object_release_weak(game, member);

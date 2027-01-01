@@ -67,8 +67,8 @@ GT_FUNCTION(0x0883E7CCu, MSpecDB_getCourseCode, Void, (Game &game, u32 out, u32 
 GT_FUNCTION(0x08A5E4E0u, raise_unsigned_long_to_power, Word, (Game &game, Ptr<Object_08A5E4E0> self, u32 output, u32, Ptr<Object_08A5E4E0_3> holder)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 high = self->f1C;
-    const u32 low = self->f18;
+    const u32 high = self->high;
+    const u32 low = self->low;
     const auto convert = [&](u32 lo, u32 hi) -> u64 {
         const u32 answer = compare_signed_int64(game, lo, hi, 0u, 0u);
         if (static_cast<s32>(answer) > 0) return convert_int64_to_double(game, lo, hi);

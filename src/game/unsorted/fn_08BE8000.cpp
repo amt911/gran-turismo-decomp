@@ -90,7 +90,7 @@ GT_FUNCTION(0x08BE834Cu, construct_record_copies_2, Void, (Game &game, u32 desti
         for (u32 i = 0u; i < 7u; ++i) words[i] = source->f4[i];
         for (u32 i = 0u; i < 7u; ++i) put(game, destination + 4u + 4u * i, words[i]);
         put(game, destination, methods_08CCFC90);
-        copy_color_array_storage(game, destination + 0x20u, address_of(source->f20));
+        copy_color_array_storage(game, destination + 0x20u, address_of(source->color_array_storage));
         copy_color_array_storage(game, destination + 0x30u, source + 0x30u);
     }
 }
@@ -746,7 +746,7 @@ GT_FUNCTION(0x08BE9B60u, StringTree_erase_subtree, Void, (Game &game, Ptr<Object
         do {
             StringTree_erase_subtree(game, owner, node->rightmost.f0);
             const Ptr<Object_08838DA8_1> data = node->entry.f0;
-            const Ptr<Object_08B5F174> next = node->leftmost.f0;
+            const Ptr<Object_08B5F174> next = node->leftmost.leftmost;
             const u32 representation = data - 0xCu;
             if (representation != &g_empty_string_sentinel) {
                 const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
@@ -791,8 +791,8 @@ GT_FUNCTION(0x08BE9F70u, mWidget_destroy_from_part, Word, (Game &game, u32 self)
 GT_FUNCTION(0x08BEA080u, func_08BEA080, Void, (Game &game, Ptr<Object_08808D54> owner, u32 holder_source, Ptr<Object_08BEA080_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32[2], local_0, 0u);
-    const u32 arg_hi = source->f4;
-    const u32 arg_lo = source->f0;
+    const u32 arg_hi = source->arg_hi;
+    const u32 arg_lo = source->arg_lo;
     const u32 static_hi = g_08C8B888;
     const u32 static_lo = method_08C8B884[0u];
     put(game, frame.at(12u), arg_hi);
@@ -806,8 +806,8 @@ GT_FUNCTION(0x08BEA080u, func_08BEA080, Void, (Game &game, Ptr<Object_08808D54> 
 GT_FUNCTION(0x08BEA7C0u, func_08BEA7C0, Void, (Game &game, Ptr<Object_08808D54> owner, u32 holder_source, Ptr<Object_08BEA7C0_2> second, u32)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32[2], local_0, 0u);
-    const u32 second_hi = second->f4;
-    const u32 second_lo = second->f0;
+    const u32 second_hi = second->second_hi;
+    const u32 second_lo = second->second_lo;
     const u32 static_hi = g_08C8B8B0;
     const u32 static_lo = method_08C8B8AC[0u];
     put(game, frame.at(0xCu), second_hi);
@@ -896,8 +896,8 @@ GT_FUNCTION(0x08BEAC44u, Class_08CCDD68_destroy, Void, (Game &game, Ptr<u32> sel
 GT_FUNCTION(0x08BEAD88u, func_08BEAD88, Word, (Game &game, Ptr<Object_08808D54> owner, u32 holder_source, Ptr<Object_08BEAD88_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32[2], local_0, 0u);
-    const u32 arg_hi = source->f4;
-    const u32 arg_lo = source->f0;
+    const u32 arg_hi = source->arg_hi;
+    const u32 arg_lo = source->arg_lo;
     const u32 static_hi = g_08C8B8C8;
     const u32 static_lo = method_08C8B8C4[0u];
     put(game, frame.at(12u), arg_hi);
@@ -927,19 +927,19 @@ GT_FUNCTION(0x08BEBB28u, Class_08CCDB28_assign_float_pair_from_getters, Void, (G
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08BE90D8_1, local_4, 4u);
-    const u32 adjustment = self->f18;
-    const u32 base = holder->f0;
+    const u32 adjustment = self->adjustment;
+    const u32 base = holder->base;
     const u32 pointer = self->f14;
     const Ptr<Object_08BEBB28_object> object = base + static_cast<u32>(static_cast<s32>(adjustment) >> 1);
     u32 method = pointer;
-    if ((adjustment & 1u) != 0) method = word(game, object->f0 + pointer);
+    if ((adjustment & 1u) != 0) method = word(game, object->method_table + pointer);
     const u32 target = call_pointer(game, method, {object, pointer, base, adjustment}).v0;
     const u32 second_adjustment = self->f20;
     const Ptr<Object_08BEBB28_receiver> receiver = target + static_cast<u32>(static_cast<s32>(second_adjustment) >> 1);
     u32 getter = 0;
     if ((second_adjustment & 1u) != 0) {
         const u32 slot = self->f1C;
-        getter = word(game, receiver->f0 + slot);
+        getter = word(game, receiver->method_table + slot);
     } else {
         getter = self->f1C;
     }
@@ -953,20 +953,20 @@ GT_FUNCTION(0x08BEBB28u, Class_08CCDB28_assign_float_pair_from_getters, Void, (G
 GT_FUNCTION(0x08BEBDF0u, Class_08CCDA98_get_bound_float_pair, Word, (Game &game, Ptr<Object_08BEBDF0> self, u32 out, Ptr<Object_08BEBDF0_2> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32[3], sp, 0u);
-    const u32 delta = self->f18;
-    const u32 base = holder->f0;
+    const u32 delta = self->delta;
+    const u32 base = holder->base;
     const u32 pointer = self->f14;
     const Ptr<Object_08BEBDF0_object> object = base + static_cast<u32>(static_cast<s32>(delta) >> 1);
     u32 method = pointer;
-    if ((delta & 1u) != 0u) method = word(game, object->f0 + pointer);
+    if ((delta & 1u) != 0u) method = word(game, object->method_table + pointer);
     const u32 first = call_pointer(game, method, {object, pointer, base, delta}).v0;
-    const u32 second_delta = self->f20;
+    const u32 second_delta = self->second_delta;
     const Ptr<Object_08BEBDF0_second> second = first + static_cast<u32>(static_cast<s32>(second_delta) >> 1);
     u32 target;
     if ((second_delta & 1u) != 0u)
-        target = word(game, second->f0 + self->f1C);
+        target = word(game, second->f0 + self->second_offset);
     else
-        target = self->f1C;
+        target = self->second_offset;
     const Ptr<Object_08BEBDF0_pair_value> pair_value = call_pointer(game, target, {second, first}).v0;
     sp[1] = pair_value->f0;
     sp[2] = pair_value->f4;

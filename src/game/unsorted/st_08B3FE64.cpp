@@ -79,7 +79,7 @@ GT_FUNCTION(0x08B40950u, send_to_entry, Word, (Game &game, Ptr<Object_08B08450> 
         call_virtual(game, self->owner, 0x98u, {self->owner, value2, value3, value4});
         return 1u;
     }
-    const u32 limit = probe->f8;
+    const u32 limit = probe->limit;
     if (signed_of(limit) < 0) {
         return 0u;
     }

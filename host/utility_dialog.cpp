@@ -1,3 +1,4 @@
+#include "gt/memory_access.hpp"
 #include "utility_dialog.hpp"
 
 #include "psprecomp/common.hpp"
@@ -36,7 +37,7 @@ std::uint32_t button_of(std::uint32_t bytes, std::uint32_t options) {
     return newest || (options & kYesNo) != 0u ? 3u : 0u;
 }
 
-void close_message(psprecomp::GuestMemory &memory, std::uint32_t parameters) {
+void close_message(gt::Memory &memory, std::uint32_t parameters) {
     const std::uint32_t bytes = memory.load32(parameters);
     memory.store32(parameters + kResult, 0u);
     std::uint32_t button = 0u;
@@ -55,7 +56,7 @@ void close_message(psprecomp::GuestMemory &memory, std::uint32_t parameters) {
 
 } // namespace
 
-std::uint32_t Dialogs::start(Kind kind, psprecomp::GuestMemory &memory, std::uint32_t parameters) {
+std::uint32_t Dialogs::start(Kind kind, gt::Memory &memory, std::uint32_t parameters) {
     const bool open = started_ && status_ != kNone;
     if (open && kind != kind_ && status_ != kClosing) return kWrongKind;
     if (open && kind == kind_) return kInvalidStatus;
@@ -70,7 +71,7 @@ std::uint32_t Dialogs::start(Kind kind, psprecomp::GuestMemory &memory, std::uin
     return 0u;
 }
 
-std::uint32_t Dialogs::update(Kind kind, psprecomp::GuestMemory &memory) {
+std::uint32_t Dialogs::update(Kind kind, gt::Memory &memory) {
     if (!started_ || kind != kind_) return kWrongKind;
     if (status_ != kRunning) return kInvalidStatus;
     if (kind == Kind::Message) {

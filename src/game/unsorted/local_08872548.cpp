@@ -130,7 +130,7 @@ GT_FUNCTION(0x08BDB970u, insertion_sort_int64_range, Void, (Game &game, Ptr<Obje
     u32 leftover = call_address(game, 0x08BDB8A0u, {first, cursor}).a1;
     while (last != cursor) {
         const Ptr<Object_08BDB970_cursor> element = cursor;
-        const u32 low = element->f0;
+        const u32 low = element->low;
         const u32 high = element->f4;
         ++cursor;
         leftover = call_address(game, 0x08BDB52Cu, {element, leftover, low, high}).a1;

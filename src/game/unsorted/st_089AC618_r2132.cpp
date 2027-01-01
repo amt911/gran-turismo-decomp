@@ -73,7 +73,7 @@ GT_FUNCTION(0x089AC618u, draw_thick_polyline, Void,
                 multiply_vector2_componentwise(game, &local_8, frame.at(0x10u), transform);
             }
             const float prev_x = float_at(game, frame.at(0u)), prev_y = float_at(game, frame.at(4u));
-            const float cur_x = local_8.f0, cur_y = local_8.f4;
+            const float cur_x = local_8.f0, cur_y = local_8.y;
             const float step_x = cur_x - prev_x;
             const float step_y = cur_y - prev_y;
             const float length = std::sqrt(psp_mul(step_x, step_x) + psp_mul(step_y, step_y));
@@ -122,7 +122,7 @@ GT_FUNCTION(0x089AC618u, draw_thick_polyline, Void,
                 put_float(game, frame.at(0x74u), ratio_x + ext_y);
             }
             if (i == segments - 1 && style->f4 != 0u) {
-                const float to_x = local_8.f0, to_y = local_8.f4;
+                const float to_x = local_8.f0, to_y = local_8.y;
                 if (end_length == 0.0f) end_length = half;
                 const float b = psp_mul(end_length, step_y / length);
                 const float a = psp_mul(end_length, step_x / length);
@@ -142,7 +142,7 @@ GT_FUNCTION(0x089AC618u, draw_thick_polyline, Void,
             put(game, frame.at(0xA0u), 0u);
             put(game, frame.at(0u), bits(local_8.f0));
             put(game, quad, word(game, quad + 0x10u));
-            put(game, frame.at(4u), bits(local_8.f4));
+            put(game, frame.at(4u), bits(local_8.y));
             for (u32 k = 4u; k != 0x10u; k += 4u) put(game, quad + k, word(game, quad + 0x10u + k));
         }
     }

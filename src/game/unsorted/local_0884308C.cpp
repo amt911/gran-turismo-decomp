@@ -51,7 +51,7 @@ GT_FUNCTION(0x08B94DF8u, find_or_insert_by_key, DoubleWord, (Game &game, Ptr<Obj
         const s32 key_value = *key;
         for (;;) {
             goes_left = key_value < signed_of(node->entry.f0);
-            const Ptr<Object_08B5F174> child = goes_left ? Ptr<Object_08B5F174>(node->leftmost.f0) : Ptr<Object_08B5F174>(node->rightmost.f0);
+            const Ptr<Object_08B5F174> child = goes_left ? Ptr<Object_08B5F174>(node->leftmost.leftmost) : Ptr<Object_08B5F174>(node->rightmost.f0);
             parent = node;
             if (child == 0u) break;
             node = child;
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08B94DF8u, find_or_insert_by_key, DoubleWord, (Game &game, Ptr<Obj
     Ptr<Object_08B5F174> candidate = node;
     bool create = false;
     if (goes_left) {
-        if (parent == self->tree.leftmost.f0) {
+        if (parent == self->tree.leftmost.leftmost) {
             create = true;
         } else {
             candidate = get_previous_tree_node(game, parent);

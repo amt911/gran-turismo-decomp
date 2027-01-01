@@ -241,8 +241,8 @@ GT_FUNCTION(0x088F0868u, Class_08CC3A50_initialize_from_source, Word, (Game &gam
     const Ptr<Object_08BB8758_result> list = address_of(self->list);
     const Ptr<Object_088F024C_1> head = address_of(self->record_list);
     const Ptr<Object_088EF814> part = address_of(self->state);
-    self->record_list.vehicle = source->f0;
-    head->watcher = source->f4;
+    self->record_list.vehicle = source->vehicle;
+    head->watcher = source->watcher;
     const u32 third = source->f8;
     head->fC = 0u;
     head->f8 = third;
@@ -331,7 +331,7 @@ GT_FUNCTION(0x088F0A20u, destroy_owned_arrays_and_handler, Word, (Game &game, Pt
     self->fD4 = 0u;
     const Ptr<Object_088F0A20_handler> handler = self->handler;
     if (handler != 0u) {
-        const Ptr<u32> vtable = handler->f0;
+        const Ptr<u32> vtable = handler->method_table;
         call_pointer(game, *vtable, {handler, self->fCC});
         self->handler = 0u;
         self->fCC = 0u;
@@ -401,13 +401,13 @@ GT_FUNCTION(0x088F1198u, get_byte_and_flag, Word, (Game &game, Ptr<Object_088F11
 GT_FUNCTION(0x088F11B4u, get_item_entry_magnitude, Float, (Game &game, Ptr<Object_088F11B4> self, Ptr<Object_088F11B4_1> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_088C50B8, out, 0u);
-    const u32 item = source->f4;
+    const u32 item = source->item;
     if (item != 0u) {
         func_088C50B8(game, &out, item, 6u);
-        s32 index = self->f30 - 1;
+        s32 index = self->item_count - 1;
         if (index < 0) index = static_cast<s32>(out.count) - 1;
         const Ptr<Object_088F11B4_entry> entry = func_088C50C4(game, pointer_cast<Object_088C50C4>(&out), static_cast<u32>(index));
-        return std::fabs(float(entry->f18));
+        return std::fabs(float(entry->magnitude));
     }
     return 0.0f;
 }
@@ -491,7 +491,7 @@ GT_FUNCTION(0x088F18CCu, write_bytes_and_advance_2, Void, (Game &game, Ptr<Objec
         const u32 low = source->f0;
         const u32 high = source->f4;
         put_word(address_of(at->f0), low);
-        put_word(address_of(at->f4), high);
+        put_word(address_of(at->high_word), high);
         break;
     }
     default: {
@@ -534,16 +534,16 @@ GT_FUNCTION(0x088F1B78u, Class_08CC3B30_update_cameras_and_draw_children, Word, 
 
 GT_FUNCTION(0x088F1C40u, allocate_elements_once, Void, (Game &game, Ptr<Object_088F1C40> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_088F1B60> owner = pointer_cast<Object_088F1B60>(self->renderer.f0);
+    const Ptr<Object_088F1B60> owner = pointer_cast<Object_088F1B60>(self->renderer.lock_base);
     const u32 answer = owner->f9C4;
     if (answer == 0u) {
         const u32 found = allocate_element_array(game, address_of(owner->part_array), 0x80u);
-        if (found != 0u) put8(game, self->renderer.f0 + 0x9C4u, 1u);
+        if (found != 0u) put8(game, self->renderer.lock_base + 0x9C4u, 1u);
     }
 }
 
 GT_FUNCTION(0x088F1C8Cu, func_088F1C8C, Word, (Game &game, Ptr<Object_088F1C8C> self)) {
-    const Ptr<Object_088F1C8C_inner> inner = self->f8;
+    const Ptr<Object_088F1C8C_inner> inner = self->inner;
     return inner->f9C4;
 }
 
@@ -552,12 +552,12 @@ GT_FUNCTION(0x088F1C8Cu, func_088F1C8C, Word, (Game &game, Ptr<Object_088F1C8C> 
 GT_FUNCTION(0x088F1D30u, func_088F1D30, Void, (Game &game, Ptr<Object_088F1C40> self, Ptr<Object_088F1D30_1> a, u32 a2, Ptr<Object_088F1D30_3> d)) {
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_088F1B60> target = pointer_cast<Object_088F1B60>(self->renderer.f0);
+        const Ptr<Object_088F1B60> target = pointer_cast<Object_088F1B60>(self->renderer.lock_base);
         const u32 value = call_pointer(game, d->f0->f24, {d, a, a2}).v0;
         (void)func_088F1B60(game, target, value);
-        set_source_and_find_entry_2(game, address_of(self->renderer.f0->nodes), a->f1C);
+        set_source_and_find_entry_2(game, address_of(self->renderer.lock_base->nodes), a->f1C);
     }
-    func_08AF1DE0(game, a->f4, self->renderer.f0, 0x10000u);
+    func_08AF1DE0(game, a->f4, self->renderer.lock_base, 0x10000u);
 }
 
 // Class_08CC3B48_queue_source_commands(this, a1, source): without a source whose virtual slots 0x68 and 0x6C both answer non-zero, release_array_if_active(this) is the result. Otherwise allocate_elements_once(this) runs and, under the lock at this[8] + 4 (gt_libc_page_heap_heap_lock / gt_libc_page_heap_heap_unlock), i = 1 - this[8][0x2C] picks the buffer b = this[8] + 0x408 * i + 0x30: when the virtual slot 0x2C of the source answers non-zero,
@@ -568,38 +568,38 @@ GT_FUNCTION(0x088F1DA0u, Class_08CC3B48_queue_source_commands, Void, (Game &game
     GT_FRAME(0x40u);
     bool usable = false;
     if (source != 0u) {
-        usable = call_pointer(game, source->f0->f68, {source, a1}).v0 != 0u;
-        if (usable) usable = call_pointer(game, source->f0->f6C, {source}).v0 != 0u;
+        usable = call_pointer(game, source->method_table->f68, {source, a1}).v0 != 0u;
+        if (usable) usable = call_pointer(game, source->method_table->f6C, {source}).v0 != 0u;
     }
     if (!usable) {
         release_array_if_active(game, pointer_cast<Object_088F1C98>(self));
         return;
     }
     allocate_elements_once(game, self);
-    const Ptr<Object_08ACD7F4_1> lock = self->renderer.f0 + 4u;  // s6
+    const Ptr<Object_08ACD7F4_1> lock = self->renderer.lock_base + 4u;  // s6
     gt_libc_page_heap_heap_lock(game, lock);
-    const u32 index = 1u - self->renderer.f0->index;  // s2, the delay slot of the jalr
+    const u32 index = 1u - self->renderer.lock_base->index;  // s2, the delay slot of the jalr
     const u32 buffer_offset = (index << 3) + (index << 10) + 0x30u;
-    const u32 answered = call_pointer(game, source->f0->f2C, {source}).v0;
+    const u32 answered = call_pointer(game, source->method_table->f2C, {source}).v0;
     if (answered != 0u) {
-        const Ptr<Object_088F1DA0_buffer> buffer = self->renderer.f0 + buffer_offset;  // s3, the delay slot of the jalr
-        const Ptr<Object_088F1DA0_object> object = call_pointer(game, source->f0->f2C, {source}).v0;
+        const Ptr<Object_088F1DA0_buffer> buffer = self->renderer.lock_base + buffer_offset;  // s3, the delay slot of the jalr
+        const Ptr<Object_088F1DA0_object> object = call_pointer(game, source->method_table->f2C, {source}).v0;
         const u32 length = call_pointer(game, object->f0->f8, {object}).v0;
-        const u32 count = buffer->f404;
+        const u32 count = buffer->count;
         const u32 grown = count + ((length + 3u) >> 2);
         if (grown < 0x101u) {
             const Ptr<u8> bytes = call_pointer(game, object->f0->fC, {object}).v0;
-            gt_libc_memcpy(game, address_of(buffer->f4[buffer->f404]), bytes, length);
-            buffer->f404 = grown;
+            gt_libc_memcpy(game, address_of(buffer->entries[buffer->count]), bytes, length);
+            buffer->count = grown;
         }
     }
-    const u32 more = call_pointer(game, source->f0->f7C, {source}).v0;
+    const u32 more = call_pointer(game, source->method_table->f7C, {source}).v0;
     if (more == 0u) {
-        const Ptr<Object_088F1DA0_b> b = self->renderer.f0 + buffer_offset;
+        const Ptr<Object_088F1DA0_b> b = self->renderer.lock_base + buffer_offset;
         const u32 used = b->f404;
         if (used + 2u < 0x101u) {
-            b->f4[used] = 0x00010002u;
-            b->f4[used + 1u] = 0x3C888889u;
+            b->entries[used] = 0x00010002u;
+            b->entries[used + 1u] = 0x3C888889u;
             b->f404 = used + 2u;
         }
     }
@@ -645,11 +645,11 @@ GT_FUNCTION(0x088F20E4u, spawn_random_sphere_nodes, Void, (Game &game, Ptr<Objec
     GT_LOCAL(Vector3, zero_block, 0x24u);
     GT_LOCAL(Vector4, matrix, 0x30u);
     const u32 rotator = renderer + 0x840u;
-    const float dx = settings->f1C, dy = settings->f20, dz = settings->f24;
+    const float dx = settings->dx, dy = settings->dy, dz = settings->f24;
     const float scaled_x = hot::psp_mul(dx, scale), scaled_y = hot::psp_mul(scale, dy), scaled_z = hot::psp_mul(scale, dz);
     const float point_x = settings->f0 - scaled_x;
-    const float point_y = settings->f4 - scaled_y;
-    const float point_z = settings->f8 - scaled_z;
+    const float point_y = settings->point_y - scaled_y;
+    const float point_z = settings->point_z - scaled_z;
     direction.x = dx;
     put_float(game, frame.at(4u), point_y);
     put_float(game, frame.at(8u), point_z);
@@ -657,7 +657,7 @@ GT_FUNCTION(0x088F20E4u, spawn_random_sphere_nodes, Void, (Game &game, Ptr<Objec
     direction.y = dy;
     direction.z = dz;
     const float length = std::sqrt(get_squared_length_vector3(game, &direction));
-    const float range_start = static_cast<float>(settings->f42) * float_of(0xBB808081u) + 1.0f;
+    const float range_start = static_cast<float>(settings->range_start) * float_of(0xBB808081u) + 1.0f;
     scale_vector3(game, &direction.x, 1.0f / length);
     u32 count = settings->f40;
     if (static_cast<s32>(count) <= 0) {
@@ -666,14 +666,14 @@ GT_FUNCTION(0x088F20E4u, spawn_random_sphere_nodes, Void, (Game &game, Ptr<Objec
     const float zero = 0.0f;
     u32 index = 0u;
     for (;;) {
-        const u32 counter = settings->f46;
+        const u32 counter = settings->counter;
         float phase = (static_cast<float>(counter) - 5.0f) / 30.0f;
         if (phase < zero) phase = 0.0f;
         else if (1.0f < phase) phase = 1.0f;
         const float gate = get_random_float_in_range(game, rotator, 0.0f, 1.0f);
         if (gate <= phase) {
             const float first_read = get_random_float_in_range(game, rotator, range_start, 1.0f);
-            const u32 span = settings->f44;
+            const u32 span = settings->span;
             const float first_distance = hot::psp_mul(first_read, 150.0f) + float_of(0x44834000u);
             const float scaled_span = hot::psp_mul(static_cast<float>(span), float_of(0x3A83126Fu));
             const float second_read = get_random_float_in_range(game, rotator, range_start, 1.0f);
@@ -701,16 +701,16 @@ GT_FUNCTION(0x088F20E4u, spawn_random_sphere_nodes, Void, (Game &game, Ptr<Objec
                 func_08B4BAA8(game, &matrix, &state);
             }
             const float first_scale = get_random_float_in_range(game, rotator, -1.0f, 1.0f);
-            const float middle_x = float_at(game, frame.at(0u)) + hot::psp_mul(first_scale, settings->f28);
-            const float middle_y = float_at(game, frame.at(4u)) + hot::psp_mul(first_scale, settings->f2C);
+            const float middle_x = float_at(game, frame.at(0u)) + hot::psp_mul(first_scale, settings->middle_offset_x);
+            const float middle_y = float_at(game, frame.at(4u)) + hot::psp_mul(first_scale, settings->middle_offset_y);
             const float middle_z = float_at(game, frame.at(8u)) + hot::psp_mul(first_scale, settings->f30);
             put_float(game, frame.at(0u), middle_x);
             put_float(game, frame.at(4u), middle_y);
             put_float(game, frame.at(8u), middle_z);
             const float second_scale = get_random_float_in_range(game, rotator, -1.0f, 1.0f);
-            const float end_x = float_at(game, frame.at(0u)) + hot::psp_mul(second_scale, settings->f34);
-            const float end_y = float_at(game, frame.at(4u)) + hot::psp_mul(second_scale, settings->f38);
-            const float end_z = float_at(game, frame.at(8u)) + hot::psp_mul(second_scale, settings->f3C);
+            const float end_x = float_at(game, frame.at(0u)) + hot::psp_mul(second_scale, settings->end_offset_x);
+            const float end_y = float_at(game, frame.at(4u)) + hot::psp_mul(second_scale, settings->end_offset_y);
+            const float end_z = float_at(game, frame.at(8u)) + hot::psp_mul(second_scale, settings->end_offset_z);
             put_float(game, frame.at(0u), end_x);
             put_float(game, frame.at(4u), end_y);
             put_float(game, frame.at(8u), end_z);
@@ -739,8 +739,8 @@ GT_FUNCTION(0x088F27F0u, func_088F27F0, Void, (Game &)) {
 // set_mode_flags(this, mode): of the object +0x8, the bytes +0x195 = (mode == 3), +0x196 = (mode == 0), +0x194 = 0.
 GT_FUNCTION(0x088F27F8u, set_mode_flags, Void, (Game &game, Ptr<Object_088F27F8> member, u32 mode)) {
     const Ptr<Object_088F27F8_object> object = member->f8;
-    object->f195 = (mode ^ 3u) == 0u ? 1u : 0u;
-    object->f196 = mode == 0u ? 1u : 0u;
+    object->is_mode_three = (mode ^ 3u) == 0u ? 1u : 0u;
+    object->is_mode_zero = mode == 0u ? 1u : 0u;
     object->f194 = 0u;
 }
 
@@ -754,7 +754,7 @@ GT_FUNCTION(0x088F2818u, func_088F2818, Void, (Game &game, Ptr<Object_088F2818> 
 GT_FUNCTION(0x088F29A8u, Class_08CC3BF8_set_source_and_submit, Void, (Game &game, Ptr<Object_088F27F0> a, Ptr<Object_088F29A8_1> b)) {
     {
         GT_FRAME(0x10u);
-        set_source_and_find_entry(game, a->renderer.f0, b->f1C);
+        set_source_and_find_entry(game, a->renderer.f0, b->source);
     }
     func_08AF1DE0(game, b->f4, a->renderer.f0, 0x10000u);
 }
@@ -974,17 +974,17 @@ GT_FUNCTION(0x088F381Cu, draw_clipped_particle, Void, (Game &game, Ptr<Object_08
     put(game, material_slot, compute_particle_colour(game, self, pointer_cast<Object_088F3084_1>(params)));
 
     const float angle = item->f14;
-    const float half_size = item->f8;
+    const float half_size = item->half_size;
     const float size = half_size + half_size;
     render::sin_cos(game, address_of(sine), address_of(cosine), angle);
 
-    const float first = psp_mul(item->f8, sine);
+    const float first = psp_mul(item->half_size, sine);
     const float x = params->x;
     const float y = params->y;
     const float z = params->z;
     const float second_factor = cosine;
     sine = first;
-    const float radius = item->f8;
+    const float radius = item->half_size;
     const float second = std::isnan(radius) ? float_of(bits_of(radius) | 0x00400000u) : psp_mul(radius, second_factor);
     const float sum = first + second;
     const float difference = second - first;
@@ -1010,7 +1010,7 @@ GT_FUNCTION(0x088F381Cu, draw_clipped_particle, Void, (Game &game, Ptr<Object_08
     render::pop_matrix(game);
 
     const float distance = float_at(game, plane + 0xCu);
-    const u32 kind = u32(item->f2) >> 6;
+    const u32 kind = u32(item->kind) >> 6;
     self->plane = plane;
     self->scale = data_particle_scales + kind * 0x20u;
     self->corners = corners;

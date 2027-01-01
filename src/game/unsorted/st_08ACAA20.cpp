@@ -66,7 +66,7 @@ GT_FUNCTION(0x08ACAA20u, list_matching_files, Word, (Game &game, Ptr<Object_08AC
         if (compare_prefix_ignoring_case(game, name + length - 5u, text_08CB49CC, 5u) != 0u) continue;
         if (records != 0u && stored < limit) {
             const Ptr<Object_08ACAA20_record> record = address_of(records->records[stored]);
-            libc_strncpy(game, address_of(record->f0), name, 0x40u);
+            libc_strncpy(game, address_of(record->name), name, 0x40u);
             ++stored;
             record->f40 = word(game, frame.at(8u));
         }
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08ACAD3Cu, check_handle_is_current, Word, (Game &game, u32, Ptr<Ob
         return 0x80001000u;
     }
     const u32 current = func_08B3412C(game);
-    return current != handle->f4 ? 0x80001005u : 0u;
+    return current != handle->generation ? 0x80001005u : 0u;
 }
 
 // Restarts the object (a0) with `value` (a1): resets it, stores the value, runs virtual +0x1C and sets the flag at +0x8C, all
@@ -171,9 +171,9 @@ GT_FUNCTION(0x08ACE96Cu, start_record_tagged_worker, Void, (Game &game, Ptr<Obje
 
 // Forwards to the virtual function at +0x4C of the object (a0), arguments unchanged.
 GT_FUNCTION(0x08AD0028u, func_08AD0028, Word, (Game &game, Ptr<Object_08AD0028> object)) {
-    const Ptr<Object_08AD0028_table> table = object->f0;
+    const Ptr<Object_08AD0028_table> table = object->table;
     low_word_before(game, table);
-    return call_address(game, table->f4C, {object}).v0;
+    return call_address(game, table->function_pointer, {object}).v0;
 }
 
 // Calls 0x08B32228 on the object at 0x08D69170, then passes what 0x08ABDC6C returns to 0x08B319B8 on the same object.
@@ -195,7 +195,7 @@ GT_FUNCTION(0x08AD0878u, release_thread_and_notify_instance, Void, (Game &game))
     }
     const Ptr<Object_08AD0878_object> object = g_global_manager;
       // the high half of the singleton's address
-    call_address(game, object->f0->f24, {object});
+    call_address(game, object->method_table->f24, {object});
 }
 
 // Level follower in decibels for the state (a0) over time step f12: moves the level (+4) toward the target made from +0 and the
@@ -204,30 +204,30 @@ GT_FUNCTION(0x08AD1374u, update_level_envelope, Void, (Game &game, Ptr<Object_08
     GT_FRAME(0x30u);
     const float rate = state->fC;
     if (rate == 0.0f) {
-        state->f4 = 1.0f;
+        state->current_level = 1.0f;
         return;
     }
-    const float input = state->f0;
+    const float input = state->input;
     float target = 1.0f;
     if (0.0f <= input) {
         const float power = compute_power(game, input, -rate);
         target = psp_mul(power, state->f8);
         if (!(target < 1000.0f)) target = 1000.0f;
     }
-    const float speed = state->f4 < target ? float(state->f14) : float(state->f10);
+    const float speed = state->current_level < target ? float(state->rise_speed) : float(state->fall_speed);
     const float log10_2 = float_of(0x3E9A209Bu);
     float target_db = compute_log2(game, target) * log10_2 * 20.0f;
     if (target_db < -120.0f) target_db = -120.0f;
-    float level_db = compute_log2(game, state->f4) * log10_2 * 20.0f;
+    float level_db = compute_log2(game, state->current_level) * log10_2 * 20.0f;
     if (level_db < -120.0f) level_db = -120.0f;
     float mix = psp_mul(speed, step);
     if (!(mix < 1.0f)) mix = 1.0f;
     const float mixed_db = level_db + psp_mul(mix, target_db - level_db);
     const float ln_10 = float_of(0x40135D8Eu);
     float level = compute_exponential(game, mixed_db * float_of(0x3D4CCCCDu) * ln_10);
-    const float cap = state->f1C / state->f0;
+    const float cap = state->cap_value / state->input;
     if (!(level < cap)) level = cap;
-    state->f4 = level;
+    state->current_level = level;
 }
 
 } // namespace gt::game

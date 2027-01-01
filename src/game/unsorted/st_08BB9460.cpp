@@ -67,8 +67,8 @@ GT_FUNCTION(0x08BBC044u, func_08BBC044, Word, (Game &game, u32 index)) {
 
 // Releases one reference held at object+8; if it was the last, tail-calls 0x08B64654 with the object. Returns the new count.
 GT_FUNCTION(0x08BBC0F4u, Class_08CC5160_release_reference, Void, (Game &game, u32, Ptr<Object_08BBC0F4_1> object)) {
-    const u32 count = object->f8 - 1u;
-    object->f8 = count;
+    const u32 count = object->reference_count - 1u;
+    object->reference_count = count;
     if (count == 0xFFFFFFFFu) {
         operator_delete(game, object);
         return;
@@ -77,8 +77,8 @@ GT_FUNCTION(0x08BBC0F4u, Class_08CC5160_release_reference, Void, (Game &game, u3
 
 // Releases one reference held at object+8; if it was the last, tail-calls 0x08B64654 with the object. Returns the new count.
 GT_FUNCTION(0x08BBC140u, Class_08CC5118_release_reference, Void, (Game &game, u32, Ptr<Object_08BBC140_1> object)) {
-    const u32 count = object->f8 - 1u;
-    object->f8 = count;
+    const u32 count = object->reference_count - 1u;
+    object->reference_count = count;
     if (count == 0xFFFFFFFFu) {
         operator_delete(game, object);
         return;
@@ -87,8 +87,8 @@ GT_FUNCTION(0x08BBC140u, Class_08CC5118_release_reference, Void, (Game &game, u3
 
 // Releases one reference held at object+4; if it was the last, tail-calls 0x08B64654 with the object. Returns the new count.
 GT_FUNCTION(0x08BBC18Cu, Class_08CC50D0_release_reference, Void, (Game &game, u32, Ptr<Object_08BBC18C_1> object)) {
-    const u32 count = object->f4 - 1u;
-    object->f4 = count;
+    const u32 count = object->reference_count - 1u;
+    object->reference_count = count;
     if (count == 0xFFFFFFFFu) {
         operator_delete(game, object);
         return;
@@ -97,8 +97,8 @@ GT_FUNCTION(0x08BBC18Cu, Class_08CC50D0_release_reference, Void, (Game &game, u3
 
 // Releases one reference held at object+4; if it was the last, tail-calls 0x08B64654 with the object. Returns the new count.
 GT_FUNCTION(0x08BBC1D0u, Class_08CC5088_release_reference, Void, (Game &game, u32, Ptr<Object_08BBC1D0_1> object)) {
-    const u32 count = object->f4 - 1u;
-    object->f4 = count;
+    const u32 count = object->reference_count - 1u;
+    object->reference_count = count;
     if (count == 0xFFFFFFFFu) {
         operator_delete(game, object);
         return;
@@ -107,8 +107,8 @@ GT_FUNCTION(0x08BBC1D0u, Class_08CC5088_release_reference, Void, (Game &game, u3
 
 // Releases one reference held at object+4; if it was the last, tail-calls 0x08B64654 with the object. Returns the new count.
 GT_FUNCTION(0x08BBC214u, Class_08CC5040_release_reference, Void, (Game &game, u32, Ptr<Object_08BBC214_1> object)) {
-    const u32 count = object->f4 - 1u;
-    object->f4 = count;
+    const u32 count = object->reference_count - 1u;
+    object->reference_count = count;
     if (count == 0xFFFFFFFFu) {
         operator_delete(game, object);
         return;
@@ -127,8 +127,8 @@ GT_FUNCTION(0x08BBC258u, Class_08CC4FF8_release_reference, Void, (Game &game, u3
 
 // Releases one reference held at object+4; if it was the last, tail-calls 0x08B64654 with the object. Returns the new count.
 GT_FUNCTION(0x08BBC29Cu, Class_08CC4FB0_release_reference, Void, (Game &game, Ptr<Object_08B9BD70>, Ptr<Object_08BBC29C_1> object)) {
-    const u32 count = object->f4 - 1u;
-    object->f4 = count;
+    const u32 count = object->reference_count - 1u;
+    object->reference_count = count;
     if (count == 0xFFFFFFFFu) {
         operator_delete(game, object);
         return;

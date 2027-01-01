@@ -43,30 +43,30 @@ GT_FUNCTION(0x08AE6B34u, release_record_and_fades, Void, (Game &game, u32 object
     const Ptr<Object_08AE6B34_head> node = get_active_record_2(game, object, 0u);
     if (node == 0u) return;
     dispatch_record_message(game, object, &g_record_release_message);
-    release_all_fade_nodes(game, address_of(node->f28));
-    const Ptr<Object_08AE6B34_head> next = node->f0;
+    release_all_fade_nodes(game, address_of(node->fade_nodes));
+    const Ptr<Object_08AE6B34_head> next = node->next;
     node->fC = 0u;
     constexpr u32 kSentinel = &g_slot_pool;
     if (next != node) {
         next->f4 = node->f4;
         const Ptr<Object_08AE6B34_head> previous = node->f4;
         node->f4 = node;
-        previous->f0 = next;
-        node->f0 = node;
+        previous->next = next;
+        node->next = node;
     }
     const Ptr<Object_08AE6B34_head> last = word(game, kSentinel);
     node->f4 = kSentinel;
     last->f4 = node;
     const Ptr<Object_08AE6B34_head> head = node->f4;
-    node->f0 = last;
-    head->f0 = node;
+    node->next = last;
+    head->next = node;
 }
 
 // Stores context at +0x14 and value at +0x10 of record a0 (56 bytes each) in the array at *(0x08D40A3C).
 GT_FUNCTION(0x08AE9E94u, set_record_callback, Void, (Game &game, u32 index, u32 value, u32 context)) {
     const u32 offset = (index * 8u - index) * 8u;
     const Ptr<Object_08AE9E94_record> record = g_level_record_table + offset;
-    record->f14 = context;
+    record->context = context;
     record->f10 = value;
 }
 

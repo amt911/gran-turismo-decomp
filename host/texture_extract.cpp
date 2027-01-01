@@ -1,7 +1,8 @@
 #include "texture_extract.hpp"
 
 #include "ge_renderer.hpp"
-#include "psprecomp/guest_memory.hpp"
+#include "game_window.hpp"
+#include "gt/memory_access.hpp"
 #include "texture_name.hpp"
 #include "txs3.hpp"
 
@@ -138,7 +139,7 @@ std::vector<std::string> names_of(std::span<const std::uint8_t> file, const txs3
 }
 
 // Level 0 decoded to RGBA8 the way the renderer samples it (palette, swizzle, DXT): the file sits at kFileAddress.
-bool decode(const psprecomp::GuestMemory &memory, const txs3::Texture &t, std::vector<std::byte> &rgba,
+bool decode(const gt::Memory &memory, const txs3::Texture &t, std::vector<std::byte> &rgba,
             std::uint32_t &width, std::uint32_t &height) {
     std::array<std::uint32_t, 256> commands{};
     const std::uint32_t pixels = kFileAddress + t.pixels, palette = kFileAddress + t.palette;
@@ -181,7 +182,12 @@ int run(int argc, char **argv) {
         if (entry.is_regular_file()) files.push_back(entry.path());
     std::sort(files.begin(), files.end());
 
-    psprecomp::GuestMemory memory;
+#ifdef GT_OWN_RUNTIME
+    const GameWindow window;
+    gt::Memory memory(window.base(), static_cast<std::uint32_t>(window.ram().size()));
+#else
+    gt::Memory memory;
+#endif
     const std::vector<std::uint8_t> zeros(kSlack);
     std::map<std::string, std::size_t> counts;
     for (const fs::path &path : files) {

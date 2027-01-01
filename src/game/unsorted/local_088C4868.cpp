@@ -60,22 +60,22 @@ void move_to_front(Game &game, u32 node, u32 anchor) {
 GT_FUNCTION(0x088C4868u, destroy_global_list, Void, (Game &game)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08BB1324> head = pointer_cast<Object_08BB1324>(&g_pool_state);
-    u32 cursor = head->f4;
-    while (cursor != head->f0) {
+    u32 cursor = head->begin;
+    while (cursor != head->end) {
         hang(game);
         cursor -= 4u;
     }
-    erase_range_2(game, head, head->f0, head->f4);
-    const Ptr<u8> first = head->f0;
-    const Ptr<u8> last = head->f4;
-    head->fC = &g_pool_list_sentinel;
+    erase_range_2(game, head, head->end, head->begin);
+    const Ptr<u8> first = head->end;
+    const Ptr<u8> last = head->begin;
+    head->sentinel = &g_pool_list_sentinel;
     head->f10 = 0u;
     head->f1C = 0u;
     head->f20 = 0u;
     head->f24 = 0u;
     head->f14 = 0u;
     func_08BB1304(game, first, last);
-    const Ptr<u8> storage = head->f0;
+    const Ptr<u8> storage = head->end;
     if (storage != 0u) gt_libc_free(game, storage);
 }
 
@@ -85,18 +85,18 @@ GT_FUNCTION(0x08A8B4E4u, compute_double_remainder, Word, (Game &game, Ptr<Object
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
 
-    Ptr<Object_08A8B4E4_source> source = source_slot->f0;
+    Ptr<Object_08A8B4E4_source> source = source_slot->source;
     if (source == 0u) gt_core_null_object_check(game);
-    Ptr<Object_08A8B4E4_table> table = source->f0;
-    u32 method = table->f58;
+    Ptr<Object_08A8B4E4_table> table = source->method_table;
+    u32 method = table->method;
     low_word_before(game, table);
     call_address(game, method, {source, method});
-    const float first = double_to_float(game, self->f18, self->f1C);
+    const float first = double_to_float(game, self->f18, self->high);
 
-    source = source_slot->f0;
+    source = source_slot->source;
     if (source == 0u) gt_core_null_object_check(game);
-    table = source->f0;
-    method = table->f58;
+    table = source->method_table;
+    method = table->method;
     low_word_before(game, table);
     const GuestResult raw = call_address(game, method, {source, method});
     const float second = double_to_float(game, raw.v0, raw.v1);

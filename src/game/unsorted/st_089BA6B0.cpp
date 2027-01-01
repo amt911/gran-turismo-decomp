@@ -67,7 +67,7 @@ GT_FUNCTION(0x089BC7E4u, mNode_dispatch_head_node_insert, Void, (Game &game, Ptr
         const Ptr<Object_089BC7E4_entry> found = find_symbol_table_lower_bound(game, map, &key);
         Ptr<Object_089BC7E4_entry> entry = found;
         bool insert = found == map + 4u;
-        if (!insert) insert = key < found->f10;
+        if (!insert) insert = key < found->key;
         if (insert) {
             GT_LOCAL(u32, blank, 0xCu);
             GT_LOCAL(u32, copy, 0x2Cu);
@@ -105,7 +105,7 @@ GT_FUNCTION(0x089BC7E4u, mNode_dispatch_head_node_insert, Void, (Game &game, Ptr
     put(game, frame.at(0x28u), our_length);
     const Ptr<Object_089BC7E4_shortest> shortest = our_length < their_length ? frame.at(0x28u) : frame.at(0x24u);
     s32 order = static_cast<s32>(their_length - our_length);
-    const u32 compared = gt_libc_memcmp(game, theirs, ours, shortest->f0);
+    const u32 compared = gt_libc_memcmp(game, theirs, ours, shortest->length);
     if (compared != 0u) order = static_cast<s32>(compared);
     const u32 string_block = ours - 0xCu;
     if (string_block != &g_empty_string_sentinel && static_cast<s32>(exchange_and_add(game, ours - 4u, 0xFFFFFFFFu)) <= 0)
@@ -126,7 +126,7 @@ GT_FUNCTION(0x089BC7E4u, mNode_dispatch_head_node_insert, Void, (Game &game, Ptr
     model = self->model;
     Ptr<Object_089BC7E4_model> target = 0u;
     if (model != 0u && model->f4 != 0u) target = model;
-    const Ptr<Object_089BC7E4_table> table = target->f0;
+    const Ptr<Object_089BC7E4_table> table = target->table;
     const u32 method = table->f100;
     call_pointer(game, method, {target, context, map, list});
 

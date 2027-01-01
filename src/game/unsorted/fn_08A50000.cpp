@@ -34,8 +34,8 @@ using namespace structured;
 // Stores a2 as the position of the stream in a1 when below its size; else error 0x80460008.
 GT_FUNCTION(0x08A500D4u, seek_stream, Word, (Game &game, u32, Ptr<Object_08A500D4_1> stream, u32 position)) {
     u32 result = 0x80460008u;
-    if (stream != 0u && position < stream->f8) {
-        stream->f4 = position;
+    if (stream != 0u && position < stream->size) {
+        stream->position = position;
         result = 0u;
     }
     return result;
@@ -43,8 +43,8 @@ GT_FUNCTION(0x08A500D4u, seek_stream, Word, (Game &game, u32, Ptr<Object_08A500D
 
 // First word of the object at +0x10, or of the one at +8 without it.
 GT_FUNCTION(0x08A5069Cu, get_active_first_word, Word, (Game &game, Ptr<Object_08A5069C> self)) {
-    Ptr<Object_08A5069C_object> object = self->f10;
-    if (object == 0u) object = self->f8;
+    Ptr<Object_08A5069C_object> object = self->active_object;
+    if (object == 0u) object = self->fallback_object;
     return object->f0;
 }
 
@@ -53,11 +53,11 @@ GT_FUNCTION(0x08A5069Cu, get_active_first_word, Word, (Game &game, Ptr<Object_08
 GT_FUNCTION(0x08A50758u, replace_font_entry, Word, (Game &game, Ptr<Object_08A50758> self, Ptr<u8> key, u32 context)) {
     GT_FRAME(0x40u);
     if (key == 0u || s8(*key) == 0) return 0u;
-    const Ptr<Object_08C1CF0C> tree = address_of(self->f14);
+    const Ptr<Object_08C1CF0C> tree = address_of(self->tree);
     const u32 count = tree->tree_header.entry.f0;
     put(game, frame.at(0u), 0u);
     if (count != 0u) {
-        Ptr<Object_08B5F174> node = tree->tree_header.leftmost.f0;
+        Ptr<Object_08B5F174> node = tree->tree_header.leftmost.leftmost;
         const u32 end = self + 0x18u;
         while (end != node) {
             const Ptr<Object_08A4FC60> value = node->entry.f0;
@@ -77,11 +77,11 @@ GT_FUNCTION(0x08A50758u, replace_font_entry, Word, (Game &game, Ptr<Object_08A50
     }
     const Ptr<Object_08A4F76C> entry = static_cast<u32>(operator_new(game, 0x14u));
     construct_font_entry(game, entry, key);
-    const u32 source = self->f0;
+    const u32 source = self->source;
     put(game, frame.at(0u), entry);
     bool accepted = false;
     if (load_font_metrics(game, entry, source, context) != 0u) {
-        accepted = build_glyph_cache(game, word(game, frame.at(0u)), self->f0, context) != 0u;
+        accepted = build_glyph_cache(game, word(game, frame.at(0u)), self->source, context) != 0u;
     }
     if (accepted) {
         const u64 inserted = insert_string_pointer_key(game, tree, frame.at(0u));
@@ -104,13 +104,13 @@ GT_FUNCTION(0x08A50758u, replace_font_entry, Word, (Game &game, Ptr<Object_08A50
 // construct_self_referential_node with other constants:
 GT_FUNCTION(0x08A50A48u, init_fields_and_list, Word, (Game &game, Ptr<Object_08A50A48> self)) {
     for (u32 offset = 0u; offset < 0x14u; offset += 4u) put(game, self + offset, 0u);
-    const Ptr<Object_08A50A48_result> node = address_of(self->f14);
+    const Ptr<Object_08A50A48_result> node = address_of(self->node);
     const u32 link = self + 0x18u;
-    node->f10 = link;
+    node->prev_link = link;
     node->f14 = 0u;
     node->f4 = 0u;
     node->f8 = 0u;
-    node->fC = link;
+    node->next_link = link;
     return node;
 }
 
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08A50A7Cu, construct_self_referential_node, Void, (Game &game, Ptr
     node->tree_header.entry.f0 = 0u;
     node->tree_header.node_colour = 0u;
     node->tree_header.parent.root = 0u;
-    node->tree_header.leftmost.f0 = link;
+    node->tree_header.leftmost.leftmost = link;
 }
 
 GT_FUNCTION(0x08A50AB0u, func_08A50AB0, Void, (Game &)) {
@@ -142,26 +142,26 @@ GT_FUNCTION(0x08A50F48u, func_08A50F48, Word, (Game &, Ptr<Object_08A50F48> self
 // capacity. Gives the matching record; otherwise takes the slot below the count, clears its record, stores key and flags.
 GT_FUNCTION(0x08A510B4u, find_or_insert_record, Word, (Game &game, Ptr<Object_08A50F48> table, Ptr<Object_08A510B4_1> source)) {
     GT_FRAME(0x10u);
-    const u32 capacity = table->f1C;
+    const u32 capacity = table->capacity;
     const u32 count = table->f20;
-    const Ptr<u16> keys = table->f10;
-    const u32 key = source->f0;
+    const Ptr<u16> keys = table->keys;
+    const u32 key = source->key;
     const u32 stop = count + capacity - 1u;
     const u32 previous = signed_of(stop) < signed_of(capacity) ? stop : count - 1u;
     const u32 last = capacity - 1u;
     u32 index = count;
     for (;;) {
         const u32 candidate = keys[index];
-        if (candidate == key) return table->fC + index * table->f1E;
+        if (candidate == key) return table->record_base + index * table->record_size;
         if (candidate == 0u || previous == index) break;
         index = index == last ? 0u : index + 1u;
     }
     const u32 next_count = count != 0u ? count - 1u : capacity - 1u;
     table->f20 = next_count;
-    const u32 size = table->f1E;
-    const Ptr<u8> record = table->fC + next_count * size;
+    const u32 size = table->record_size;
+    const Ptr<u8> record = table->record_base + next_count * size;
     gt_libc_memset(game, record, 0u, size);
-    table->f10[table->f20] = source->f0;
+    table->keys[table->f20] = source->key;
     put8(game, table->f28 + table->f20, source->f4 * 2u);
     table->f5D = 1u;
     return record;
@@ -296,7 +296,7 @@ GT_FUNCTION(0x08A51EE0u, stULong_get_value, Word, (Game &game, Ptr<stULong> outp
     GT_LOCAL(u32, local_0, 0u);
     Ptr<Object_08A51EE0_value> value = field->f1C;
     if (value == 0) {
-        const Ptr<Object_08A51EE0_node> node = field->f18;
+        const Ptr<Object_08A51EE0_node> node = field->node;
         if (node == 0) gt_core_null_object_check(game);
         value = node->fC;
     }
@@ -312,13 +312,13 @@ GT_FUNCTION(0x08A51EE0u, stULong_get_value, Word, (Game &game, Ptr<stULong> outp
 // 64-bit value (virtual +0x50).
 GT_FUNCTION(0x08A51F5Cu, stULong_set_value, Void, (Game &game, Ptr<stULong>, Ptr<Object_08A51F5C_1> slot, Ptr<Object_08A51F5C_2> holder)) {
     GT_FRAME(0x10u);
-    Ptr<Object_08A51F5C_storage> storage = slot->f1C;
+    Ptr<Object_08A51F5C_storage> storage = slot->storage;
     if (storage == 0u) {
         const Ptr<Object_08A51F5C_owner> owner = slot->f18;
         if (owner == 0u) (void)gt_core_null_object_check(game);
-        storage = owner->fC;
+        storage = owner->storage;
     }
-    if (const Ptr<Object_08A51F5C_held> held = holder->f0; held != 0u) {
+    if (const Ptr<Object_08A51F5C_held> held = holder->held; held != 0u) {
         high_word_before(game, held->f0);  // the vtable: the high word of a method that returns none
         const GuestResult value = call_pointer(game, held->f0->f50, {held});
         storage->f0 = value.v0;
@@ -421,11 +421,11 @@ GT_FUNCTION(0x08A523A8u, func_08A523A8, Word, (Game &game, u32 target, u32 sourc
 
 // Constructs the result from the request's string (its own, or the one of its owner).
 GT_FUNCTION(0x08A523B0u, stUInt_get_value, Word, (Game &game, Ptr<stUInt> result, u32, Ptr<Object_08A523B0_2> request)) {
-    Ptr<Object_08A523B0_text> text = request->f1C;
+    Ptr<Object_08A523B0_text> text = request->text;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (text == 0u) {
-        const Ptr<Object_08A523B0_owner> owner = request->f18;
+        const Ptr<Object_08A523B0_owner> owner = request->owner;
         if (owner == 0u) gt_core_null_object_check(game);
         text = owner->fC;
     }
@@ -439,14 +439,14 @@ GT_FUNCTION(0x08A523B0u, stUInt_get_value, Word, (Game &game, Ptr<stUInt> result
 // virtual +0x4C when there is one.
 GT_FUNCTION(0x08A52424u, stUInt_set_value, Void, (Game &game, Ptr<stUInt>, Ptr<Object_08A52424_1> x, Ptr<Object_08A52424_2> holder)) {
     GT_FRAME(0x10u);
-    Ptr<Object_08A52424_slot> slot = x->f1C;
+    Ptr<Object_08A52424_slot> slot = x->slot;
     if (slot == 0u) {
-        const Ptr<Object_08A52424_scope> scope = x->f18;
+        const Ptr<Object_08A52424_scope> scope = x->scope;
         if (scope == 0u) (void)gt_core_null_object_check(game);
-        slot = scope->fC;
+        slot = scope->slot;
     }
     if (const Ptr<Object_08A52424_object> object = holder->f0; object != 0u) {
-        const u32 answer = call_pointer(game, object->f0->f4C, {object}).v0;
+        const u32 answer = call_pointer(game, object->method_table->f4C, {object}).v0;
         slot->f0 = answer;
     }
 }
@@ -547,8 +547,8 @@ GT_FUNCTION(0x08A52780u, stType_construct_4, Word, (Game &game, u32 self)) {
 }
 
 GT_FUNCTION(0x08A527A8u, func_08A527A8, Word, (Game &game, u32 self, Ptr<Object_08A527A8_1> object)) {
-    const Ptr<Object_08A527A8_table> table = object->f0;
-    const u32 target = table->f128;
+    const Ptr<Object_08A527A8_table> table = object->table;
+    const u32 target = table->target;
     GT_FRAME(0x10u);
     low_word_before(game, table);
     const GuestResult result = call_address(game, target, {self});
@@ -559,7 +559,7 @@ GT_FUNCTION(0x08A527A8u, func_08A527A8, Word, (Game &game, u32 self, Ptr<Object_
 GT_FUNCTION(0x08A52824u, stType_get_aligned_end_offset, Word, (Game &game, Ptr<Object_08A52824> self, u32 offset)) {
     GT_FRAME(0x10u);
     const u32 first = round_up_to_alignment(game, self, offset);
-    return first + call_pointer(game, self->f0->f120, {self}).v0;
+    return first + call_pointer(game, self->method_table->f120, {self}).v0;
 }
 
 GT_FUNCTION(0x08A52868u, stType_enlist_class, Word, (Game &game, u32 phase, u32 priority)) {
@@ -578,21 +578,21 @@ GT_FUNCTION(0x08A528C4u, stType_add_type_name_to_crc, Word, (Game &game, Ptr<Obj
     u32 result = 0u;
     GT_FRAME(0x10u);
     const Ptr<Object_08A528C4_source> source = func_08A7BCC0(game, self);
-    const Ptr<Object_08A528C4_holder> holder = source->f0;
-    const u32 current = handle->f0;
-    const Ptr<u8> text = holder->f4;
-    handle->f0 = (result = update_crc_msb_first(game, current, text, word(game, text - 0xCu)));
+    const Ptr<Object_08A528C4_holder> holder = source->holder;
+    const u32 current = handle->current_crc;
+    const Ptr<u8> text = holder->text;
+    handle->current_crc = (result = update_crc_msb_first(game, current, text, word(game, text - 0xCu)));
     return result;
 }
 
 GT_FUNCTION(0x08A52900u, stType_take_if_class, Word, (Game &game, u32 self, Ptr<Object_08A52900_1> arg)) {
     GT_FRAME(0x10u);
-    const u32 record = arg->f0;
+    const u32 record = arg->record;
     u32 result = 0u;
     if (record != 0u) {
         const u32 found = stType_holder_class(game);
         if (gt_game_isInstanceOf(game, record, found) != 0u) {
-            gt_core_holder_reset(game, self, arg->f0);
+            gt_core_holder_reset(game, self, arg->record);
             result = 1u;
         }
     }
@@ -663,7 +663,7 @@ GT_FUNCTION(0x08A52EC4u, adhoc_init_24EC1C_tsm_new, Word, (Game &game, u32 out, 
     if (static_cast<s32>(count) > 0) {
         const Ptr<Object_08A52EC4_object> object = source->f0;
         if (object == 0u) gt_core_null_object_check(game);
-        value = call_pointer(game, object->f0->f3C, {object}).v0;
+        value = call_pointer(game, object->method_table->f3C, {object}).v0;
     }
     stType_holder_from(game, address_of(local_0), arg1);
     const u32 first = local_0;
@@ -831,11 +831,11 @@ GT_FUNCTION(0x08A5345Cu, stStructure_get_max_alignment, Word, (Game &game, Ptr<s
         (void)func_08A52A98(game, &local_0, entry + 12u);
         Ptr<Object_08A5345C_item> item = local_0;
         if (item == 0u) (void)gt_core_null_object_check(game);
-        const auto value = static_cast<s32>(call_pointer(game, item->f0->f124, {item}).v0);
+        const auto value = static_cast<s32>(call_pointer(game, item->method_table->f124, {item}).v0);
         if (static_cast<s32>(word(game, self + 84u)) < value) {
             item = local_0;
             if (item == 0u) (void)gt_core_null_object_check(game);
-            put(game, self + 84u, call_pointer(game, item->f0->f124, {item}).v0);
+            put(game, self + 84u, call_pointer(game, item->method_table->f124, {item}).v0);
         }
         node = func_08B5F16C(game, node);
         (void)gt_core_holder_destroy(game, &local_0);
@@ -888,14 +888,14 @@ GT_FUNCTION(0x08A539ACu, stStructure_compute_layout, Word, (Game &game, Ptr<stSt
             target->f10 = value;
             holder = local_8[0];
             if (holder == 0u) (void)gt_core_null_object_check(game);
-            accumulated = call_pointer(game, holder->f0->f15C, {holder, accumulated}).v0;
+            accumulated = call_pointer(game, holder->method_table->f15C, {holder, accumulated}).v0;
             holder = local_8[0];
             if (holder == 0u) (void)gt_core_null_object_check(game);
-            const u32 measure = call_pointer(game, holder->f0->f124, {holder}).v0;
+            const u32 measure = call_pointer(game, holder->method_table->f124, {holder}).v0;
             if (signed_of(word(game, self + 0x54u)) < signed_of(measure)) {
                 holder = local_8[0];
                 if (holder == 0u) (void)gt_core_null_object_check(game);
-                put(game, self + 0x54u, call_pointer(game, holder->f0->f124, {holder}).v0);
+                put(game, self + 0x54u, call_pointer(game, holder->method_table->f124, {holder}).v0);
             }
             gt_core_holder_destroy(game, &local_8[0]);
         }
@@ -965,14 +965,14 @@ GT_FUNCTION(0x08A53EB0u, stStructure_add_members_to_crc, Void, (Game &game, Ptr<
         do {
             const u32 offset = static_cast<u32>(index) << 3;
             const Ptr<u8> label = word(game, array + offset);
-            const u32 sink = output->f0;
+            const u32 sink = output->sink;
             ++index;
             const u32 joined = update_crc_msb_first(game, sink, label, word(game, label - 0xCu));
             const u32 current = word(game, frame.at(0xC));
-            output->f0 = joined;
+            output->sink = joined;
             const Ptr<Object_08A53EB0_target> target = word(game, current + offset + 4u);
             if (target == 0u) gt_core_null_object_check(game);
-            call_pointer(game, target->f0->f158, {target, output});
+            call_pointer(game, target->method_table->f158, {target, output});
             array = word(game, frame.at(0xC));
         } while (count != index);
     }

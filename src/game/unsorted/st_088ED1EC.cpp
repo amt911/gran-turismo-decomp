@@ -78,7 +78,7 @@ GT_FUNCTION(0x088ED3F4u, are_all_records_storable, Void, (Game &game, u32, Ptr<O
 
 // Address of entry index in the table at self+4: the entries are 0x90 bytes each (index << 7 plus index << 4).
 GT_FUNCTION(0x088EEE98u, func_088EEE98, Word, (Game &game, Ptr<Object_088EEE98> self, u32 index)) {
-    return self->f4 + ((index << 4) + (index << 7));
+    return self->base_offset + ((index << 4) + (index << 7));
 }
 
 // Builds the owner's object: a 0x3C block from 0x08B62344 initialised by 0x08B083E4 with vtable 0x08CC3A20, owner at +0x38
@@ -112,10 +112,10 @@ GT_FUNCTION(0x088EEFC0u, func_088EEFC0, Word, (Game &game, Ptr<Object_088EEFC0> 
     {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, mutex);
-        const u32 buffer = self->f4;
+        const u32 buffer = self->buffer;
         if (buffer != 0u) operator_delete_array(game, buffer);
-        const u32 owned = self->f0;
-        self->f4 = 0u;
+        const u32 owned = self->owned;
+        self->buffer = 0u;
         if (owned != 0u) call_virtual(game, owned, 4u, {owned});
         gt_libc_page_heap_heap_unlock(game, mutex);
     }

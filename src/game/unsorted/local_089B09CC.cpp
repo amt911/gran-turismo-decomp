@@ -173,7 +173,7 @@ GT_FUNCTION(0x089B09CCu, mRenderContext_build_render_list, Word, (Game &game, Pt
         const Ptr<Object_089B09CC_source> source = get_prelight_widget_locked(game, self);
         const Ptr<Object_08808D54> target = self->cursor;
         if (source != 0u) {
-            const u32 bits = source->fE0;
+            const u32 bits = source->bits;
             target->state_flags = (target->state_flags & ~0xFu) | (bits & 0xFu);
         } else {
             target->state_flags &= ~0xFu;
@@ -261,8 +261,8 @@ GT_FUNCTION(0x089EED04u, mGraphFace_points, Word, (Game &game, u32 self, u32 obj
                 if (object == 0u) gt_core_null_object_check(game);
                 const float answer_2 = call_pointer(game, word(game, object->f0 + 0x54u), {object}).f0;
                 ++index;
-                out->f4 = answer_2;
-                out->f0 = x;
+                out->y = answer_2;
+                out->x = x;
                 gt_core_holder_destroy(game, &local_C);
                 gt_core_holder_destroy(game, &local_10);
                 gt_core_holder_destroy(game, &local_1C);
@@ -292,10 +292,10 @@ GT_FUNCTION(0x089EED04u, mGraphFace_points, Word, (Game &game, u32 self, u32 obj
             gt_core_null_object_check(game);
             owner = local_18;
         }
-        const s32 size = static_cast<s32>(original->f264);
+        const s32 size = static_cast<s32>(original->size);
         if (owner == 0u) gt_core_null_object_check(game);
         hArray_new_object(game, &local_1C);
-        Ptr<Object_089EED04_in> in = address_of(owner->f268);
+        Ptr<Object_089EED04_in> in = address_of(owner->input_point);
         for (s32 index = 0; index < size;) {
             hArray_new_object(game, &local_20);
             Ptr<Object_08B8A03C> object = local_20;
@@ -381,11 +381,11 @@ GT_FUNCTION(0x08AEA378u, execute_script_command, Void, (Game &game, Ptr<s8> inpu
     put(game, frame.at(0x100u), text);
     const Ptr<Object_08AEA378_found> found = gt_libc_bsearch(game, frame.at(0x100u), base, size, 0x8u, 0x08AE9F78u);
     if (found == 0u) {
-        if ((g_log_flags->f0 & 1u) != 0u)
-            log_formatted_message(game, g_logger->f0, text_08C91D20, 0x1F7u, text_08C91D2C, text);
+        if ((g_log_flags->flags & 1u) != 0u)
+            log_formatted_message(game, g_logger->log_handle, text_08C91D20, 0x1F7u, text_08C91D2C, text);
         return;
     }
-    const u32 command = found->f4;
+    const u32 command = found->command;
     // The next argument of the line.
     const auto take = [&](Ptr<s8> from, Ptr<Object_08AEA204_1> destination, u32 third) { return parse_next_value(game, from, destination, third); };
     // Positive values are a time in the script's unit; scale them to seconds.

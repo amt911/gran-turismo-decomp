@@ -31,7 +31,7 @@ GT_FUNCTION(0x08ABBE00u, get_voice_from_holder, Word, (Game &game, Ptr<Object_08
     if (holder == 0u) {
         return 0u;
     }
-    const u32 object = holder->f0;
+    const u32 object = holder->held_voice;
     if (object == 0u) {
         return 0u;
     }
@@ -50,7 +50,7 @@ GT_FUNCTION(0x08ABC318u, find_first_handler_result, Word, (Game &game, u32 self,
         if (result != 0u) {
             return result;
         }
-        node = node->f0;
+        node = node->next;
     }
     return 0u;
 }
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08ABE778u, format_short_date_time, Void, (Game &game, u32 low, u32
     local_4 = time;
     local_10 = date;
     local_14 = time;
-    if (func_08B49688(game, g_language_setting->f0) != 0u)
+    if (func_08B49688(game, g_language_setting->language_index) != 0u)
         { frame.close(); gt_libc_snprintf(game, buffer, size, text_08CB46A8, day, month, year, hour, minute); }
     else
         { frame.close(); gt_libc_snprintf(game, buffer, size, text_08CB468C, year, month, day, hour, minute); }
@@ -136,7 +136,7 @@ GT_FUNCTION(0x08ABE778u, format_short_date_time, Void, (Game &game, u32 low, u32
 // walked with 0x08ABF6F0(list, node) until the next node is null or has its +6 above key's +6, ending in 0x08ABF770.
 GT_FUNCTION(0x08ABEA40u, insert_node_sorted_3, Word, (Game &game, Ptr<Object_08ABEA40> self, Ptr<Object_08ABEA40_1> key)) {
     Ptr<Object_08ABEA40_1> result = 0u;
-    const Ptr<Object_08ABF770> list = address_of(self->f144);
+    const Ptr<Object_08ABF770> list = address_of(self->list);
     bool insert_after = false;
     Ptr<Object_08ABEA40_1> node = 0u;
     {

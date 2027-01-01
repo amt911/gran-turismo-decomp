@@ -52,13 +52,13 @@ GT_FUNCTION(0x089D43F8u, mListBox_load_navigate_sound, Void, (Game &game, Ptr<mL
     GT_LOCAL(u32, text, 4u);
     const u32 stream = frame.at(8u);
     const u32 empty = &g_empty_string_table;
-    const Ptr<Object_089D43F8_table> table = source->f0;
+    const Ptr<Object_089D43F8_table> table = source->table;
     put(game, frame.at(0x10u), 0xFFFFFFFFu);
     put(game, frame.at(0xCu), empty);
     text = empty;
     put(game, stream, methods_08CCD9D8);
     put(game, frame.at(0x14u), address_of(text));
-    call_pointer(game, table->f8, {source, stream, table});
+    call_pointer(game, table->method, {source, stream, table});
     const u32 written = word(game, frame.at(0xCu));
     put(game, stream, methods_08CCD990);
     release_text_073(game.rt, game.ctx, written, frame.at(1u));

@@ -252,8 +252,8 @@ GT_FUNCTION(0x08952B68u, apply_input_record, Void, (Game &game, Ptr<Car> car, Pt
             Single angle = 0.0f;
             if (variant == 1u) {
                 const Single radius = Single(constants->planar_speed);
-                const Single dx = pd(Single(constants->velocity.f0[1u]), radius);
-                const Single dy = pd(Single(constants->velocity.f0[0u]), radius);
+                const Single dx = pd(Single(constants->velocity.velocity[1u]), radius);
+                const Single dy = pd(Single(constants->velocity.velocity[0u]), radius);
                 const Single distance = pa(pm(x, x), pm(y, y));
                 const Single numerator = pm(pm(radius, kNegativeTwo), ps(pm(x, dx), pm(y, dy)));
                 const Single arm = ps(Single(constants->lateral_speed),
@@ -286,11 +286,11 @@ GT_FUNCTION(0x08952B68u, apply_input_record, Void, (Game &game, Ptr<Car> car, Pt
     if (driving) {
         // 0x08953164..0x08953194: the block's first entry scales the travel by the gear's factor.
         if (params->f0 != 0u) {
-            travel *= Single(params->f4[u32(constants->option_flags) >> 4 & 1u]);
+            travel *= Single(params->travel_scales[u32(constants->option_flags) >> 4 & 1u]);
         }
         // 0x0895319C..0x08953218: the second entry pulls the travel toward zero by the angle it reports.
         if (params->fC != 0u && kTwoPointSevenValue < speed) {
-            const Single pull = arc_tangent(game, speed * Single(params->f10) + Single(params->f14), speed);
+            const Single pull = arc_tangent(game, speed * Single(params->pull_speed_scale) + Single(params->pull_offset), speed);
             if (0.0f < travel) {
                 travel -= pull;
                 if (travel < 0.0f) travel = 0.0f;
@@ -307,18 +307,18 @@ GT_FUNCTION(0x08952B68u, apply_input_record, Void, (Game &game, Ptr<Car> car, Pt
             upper = gain;
             lower = negative_gain;
         } else if (strength > 0.0f) {
-            const Single factor1 = 1.0f - strength * Single(params->f1C);
+            const Single factor1 = 1.0f - strength * Single(params->first_strength_coefficient);
             upper = gain * (factor1 < 0.5f ? 0.5f : factor1);
-            const Single factor2 = 1.0f - strength * Single(params->f20);
+            const Single factor2 = 1.0f - strength * Single(params->second_strength_coefficient);
             lower = (factor2 < 0.5f ? 0.5f : factor2) * negative_gain;
             if (travel < 0.0f) {
                 const Single factor3 = 1.0f - strength * Single(params->f24);
                 travel *= (factor3 < 0.5f ? 0.5f : factor3);
             }
         } else if (strength < 0.0f) {
-            const Single factor1 = strength * Single(params->f1C) + 1.0f;
+            const Single factor1 = strength * Single(params->first_strength_coefficient) + 1.0f;
             lower = (factor1 < 0.5f ? 0.5f : factor1) * negative_gain;
-            const Single factor2 = strength * Single(params->f20) + 1.0f;
+            const Single factor2 = strength * Single(params->second_strength_coefficient) + 1.0f;
             upper = gain * (factor2 < 0.5f ? 0.5f : factor2);
             if (travel > 0.0f) {
                 const Single factor3 = strength * Single(params->f24) + 1.0f;
@@ -336,8 +336,8 @@ GT_FUNCTION(0x08952B68u, apply_input_record, Void, (Game &game, Ptr<Car> car, Pt
     // speed term choose, the travel is re-derived from the angle between heading and velocity and replaces one side
     // of the mean; the same angle feeds the reflected travel used just below.
     // The block's +0x28 / +0x34 words are read again at each use (a callee in between may have changed them).
-    const auto select_word = [&]() { return static_cast<s32>(params->f28); };
-    const auto transmission_word = [&]() { return static_cast<s32>(params->f34); };
+    const auto select_word = [&]() { return static_cast<s32>(params->selection_word); };
+    const auto transmission_word = [&]() { return static_cast<s32>(params->transmission_word); };
     const Single travel_factor = Single(constants->travel_factor);
     const Single velocity_factor = Single(constants->velocity_factor);
     Single reflected = travel;
@@ -346,7 +346,7 @@ GT_FUNCTION(0x08952B68u, apply_input_record, Void, (Game &game, Ptr<Car> car, Pt
     if (select_word() != 0) {
         if (driving && kTwoPointSevenValue < speed && 0.0f < travel_factor * Single(constants->body_yaw_rate)) {
             const Single arm = Single(constants->lateral_speed) +
-                              velocity_factor * Single(params->f30) -
+                              velocity_factor * Single(params->first_velocity_coefficient) -
                               (Single(constants->body_yaw_rate) + travel_factor * Single(params->f2C)) *
                                   Single(chassis->f10[0u]);
             const Single delta = arc_tangent(game, -arm, speed) - travel;
@@ -362,8 +362,8 @@ GT_FUNCTION(0x08952B68u, apply_input_record, Void, (Game &game, Ptr<Car> car, Pt
     }
     if (transmission_word() != 0 && driving) {
         const Single arm = Single(constants->lateral_speed) +
-                          velocity_factor * Single(params->f3C) -
-                          (Single(constants->body_yaw_rate) + travel_factor * Single(params->f38)) *
+                          velocity_factor * Single(params->second_velocity_coefficient) -
+                          (Single(constants->body_yaw_rate) + travel_factor * Single(params->second_travel_coefficient)) *
                               Single(chassis->f10[0u]);
         const Single angle = arc_tangent(game, -arm, speed);
         reflected = travel - (angle - travel);
@@ -507,7 +507,7 @@ GT_FUNCTION(0x08952B68u, apply_input_record, Void, (Game &game, Ptr<Car> car, Pt
             } else if (ratio == 0.0f) {
                 ratio = 0.0f;  // 0x089538B8: mov.s f3, f1 (+0), also for -0
             } else {
-                if (params->fA9 != 0u && pm(ratio, shift) < 0.0f) shift = 0.0f;
+                if (params->clamp_negative_shift != 0u && pm(ratio, shift) < 0.0f) shift = 0.0f;
                 const Single magnitude = absf(ratio);
                 Single candidate;
                 if (shift < ratio) {
@@ -532,20 +532,20 @@ GT_FUNCTION(0x08952B68u, apply_input_record, Void, (Game &game, Ptr<Car> car, Pt
             put(game, frame.at(0x54u), constants + 0x51Cu);  // 0x0895396C, before the call
             const Single saved_524 = Single(stable->shift);
             const Single rate = Single(func_0895549C(game, car));
-            const Single force_scale = Single(params->f44);
+            const Single force_scale = Single(params->force_scale);
             const Single steer_scale = Single(params->f48);
             const Single helper_scale = Single(params->f4C);
-            Single steer = Single(params->f5C);
+            Single steer = Single(params->initial_steer);
             if (params->f50 != 0u) {
                 const Single current_speed = Single(stable->speed);
-                const Single speed_high = Single(params->f58);
+                const Single speed_high = Single(params->speed_high);
                 if (speed_high <= current_speed) {
-                    steer = Single(params->f60);
+                    steer = Single(params->replacement_steer);
                 } else {
-                    const Single speed_low = Single(params->f54);
+                    const Single speed_low = Single(params->speed_low);
                     if (speed_low < current_speed) {
                         steer += (current_speed - speed_low) / (speed_high - speed_low) *
-                                 (Single(params->f60) - steer);
+                                 (Single(params->replacement_steer) - steer);
                     }
                 }
             }
@@ -626,9 +626,9 @@ GT_FUNCTION(0x08952B68u, apply_input_record, Void, (Game &game, Ptr<Car> car, Pt
             Single value = saved_524 + chosen;
             if (params->f64 != 0u) {
                 const Single current_speed = Single(stable->speed);
-                const Single speed_low = Single(params->f68);
+                const Single speed_low = Single(params->second_speed_low);
                 if (speed_low < current_speed) {
-                    const Single speed_high = Single(params->f6C);
+                    const Single speed_high = Single(params->second_speed_high);
                     if (!(speed_high <= current_speed)) {
                         below += (above - below) * (current_speed - speed_low) / (speed_high - speed_low);
                     } else {

@@ -55,9 +55,9 @@ GT_FUNCTION(0x08B50424u, build_ortho_matrix, Void,
 
 // Passes eight floats of the object, and one more on the stack, to 0x08B513B0.
 GT_FUNCTION(0x08B504B4u, compute_determinant, Float, (Game &game, Ptr<Object_08B504B4> self)) {
-    const float ninth = self->f20;
-    const float first = self->f0, second = self->f4, third = self->f8, fourth = self->fC;
-    const float fifth = self->f10, sixth = self->f14, seventh = self->f18, eighth = self->f1C;
+    const float ninth = self->ninth_element;
+    const float first = self->first_element, second = self->second_element, third = self->third_element, fourth = self->fourth_element;
+    const float fifth = self->fifth_element, sixth = self->f14, seventh = self->seventh_element, eighth = self->eighth_element;
     Frame frame(game, 0x20u);
     put_float(game, frame.at(0x0u), ninth);
     return compute_3x3_determinant(game, first, second, third, fourth, fifth, sixth, seventh, eighth);
@@ -263,13 +263,13 @@ GT_FUNCTION(0x08B50BF8u, set_inverse_2x2, Float, (Game &game, Ptr<Vector4> self,
 // Spreads a nine-float matrix into the nine-pointer setter.
 GT_FUNCTION(0x08B50C20u, set_inverse_3x3, Void, (Game &game, Ptr<Object_08B507D8> self, Ptr<Object_08B507D8> source)) {
     Frame frame(game, 0x20u);
-    const float first = source->f0, second = source->f4, third = source->f8, fourth = source->fC;
-    const float fifth = source->f10, sixth = source->f14, seventh = source->f18, eighth = source->f1C;
-    const u32 ninth = source->f20;
+    const float first = source->first_element, second = source->second_element, third = source->f8, fourth = source->fourth_element;
+    const float fifth = source->f10, sixth = source->sixth_element, seventh = source->seventh_element, eighth = source->f1C;
+    const u32 ninth = source->ninth_element;
     put(game, frame.at(0x0u), self + 0x20u);
     put(game, frame.at(0x4u), ninth);
-    invert_3x3_matrix(game, address_of(self->f0), address_of(self->f4), address_of(self->f8), address_of(self->fC), address_of(self->f10), address_of(self->f14),
-                  address_of(self->f18), address_of(self->f1C), first, second, third, fourth, fifth, sixth, seventh, eighth);
+    invert_3x3_matrix(game, address_of(self->first_element), address_of(self->second_element), address_of(self->f8), address_of(self->fourth_element), address_of(self->f10), address_of(self->sixth_element),
+                  address_of(self->seventh_element), address_of(self->f1C), first, second, third, fourth, fifth, sixth, seventh, eighth);
 }
 
 // Inverts the 2x2 matrix (a b; c d) into the four outputs and returns the determinant; a singular matrix leaves them untouched.
@@ -340,7 +340,7 @@ GT_FUNCTION(0x08B51774u, skip_angle_bracket_tag, Word, (Game &game, Ptr<Object_0
         if (token == 0u) {
             return 0u;
         }
-        const u32 character = token->fC == 0u ? 0u : static_cast<u32>(static_cast<s8>(token->f4));
+        const u32 character = token->fC == 0u ? 0u : static_cast<u32>(static_cast<s8>(token->character));
         put8(game, cursor++, character);
         if (character == 0x3Eu) {
             return 1u;
@@ -389,7 +389,7 @@ GT_FUNCTION(0x08B518F4u, parse_command_and_dispatch, Void, (Game &game, Ptr<Obje
         if (token == 0u) break;
         const Ptr<Object_08B52208_1> text = fp->cursor;
         s32 first = 0;
-        if (token->fC != 0u) first = token->f4;
+        if (token->is_valid != 0u) first = token->first_character;
         const u32 toggle = quoted ^ 1u;
         if (state == 1u && first == 0x3D) {
             cursor->f4 = previous;
@@ -433,17 +433,17 @@ GT_FUNCTION(0x08B518F4u, parse_command_and_dispatch, Void, (Game &game, Ptr<Obje
     Ptr<Object_08B518F4_record_cursor> record_cursor = fp + 0x2Cu;
     for (u32 index = 0u; index < records; ++index) {
         const Ptr<Object_08B518F4_source> start = word(game, record_cursor - 4u);
-        const u32 end = record_cursor->f0;
+        const u32 end = record_cursor->end;
         const u32 span = end - start;
         const Ptr<Object_0880D054_2> entry = frame.alloca_bytes(span, 0x1Fu, 4u);
         *pointer_cursor = entry;
         u32 copy_length = span;
         Ptr<Object_08B518F4_source> source = start;
-        if (s8(start->f0) == 0x22) {
+        if (s8(start->first_character) == 0x22) {
             copy_length = span - 2u;
             source = start + 1u;
         }
-        gt_libc_memcpy(game, entry, address_of(source->f0), copy_length);
+        gt_libc_memcpy(game, entry, address_of(source->first_character), copy_length);
         ++record_cursor;
         put8(game, *pointer_cursor + copy_length, 0u);
         ++pointer_cursor;
@@ -484,7 +484,7 @@ GT_FUNCTION(0x08B51BF8u, read_next_tag_segment, Word, (Game &game, Ptr<Object_08
         if (current == 0u) {
             return 0u;
         }
-        const s32 character = current->fC != 0u ? s32(current->f4) : 0;
+        const s32 character = current->is_valid != 0u ? s32(current->f4) : 0;
         if (character == 0x22) quoted ^= 1u;
         if (character == 0x3E && quoted == 0u) {
             if (previous != 0x2F) break;
@@ -553,7 +553,7 @@ GT_FUNCTION(0x08B52238u, construct_text_encoding_node, Word, (Game &game, Ptr<Ob
 // Class_08CDAC68_destroy with other constants:
 GT_FUNCTION(0x08B52268u, reset_node_vtables_destructor, Word, (Game &game, Ptr<Object_08B52268> self)) {
     const u32 value = methods_08CDAC68;
-    self->f4 = methods_08CDAC78;
+    self->method_table = methods_08CDAC78;
     self->f0 = value;
     return methods_08CDAC78;
 }

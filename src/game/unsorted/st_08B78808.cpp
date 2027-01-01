@@ -256,12 +256,12 @@ GT_FUNCTION(0x08B7A0A8u, remove_thread_record, Word, (Game &game, Ptr<Object_08B
     Ptr<Object_08B7A0A8_table> table = pointer_cast<Object_08B7A0A8_table>(&g_thread_record_chain);
     Ptr<Object_08B7A0A8_entry> entry = table + offset;
     while (true) {
-        if (entry->f84 == key) {
-            entry->f84 = 0u;
+        if (entry->key == key) {
+            entry->key = 0u;
             entry->f4 = 0u;
             break;
         }
-        table = table->f0;
+        table = table->next;
         entry = offset + table;
         if (table == 0u) {
             key = 0xFFFFFFFFu;

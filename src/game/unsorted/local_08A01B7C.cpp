@@ -56,7 +56,7 @@ GT_FUNCTION(0x08ADBD84u, lookup_entry_value_by_name, Word, (Game &game, Ptr<u8> 
     call_leave_hook(game);
     for (s32 index = 0; index < total; ++index) {
         const Ptr<Object_08ADBD84_entry> entry = entries[index];
-        const Ptr<u8> entry_name = entry->f18;
+        const Ptr<u8> entry_name = entry->name;
         if (entry_name != 0u && gt_libc_strcmp(game, entry_name, name) == 0u) return entry->f8;
     }
     return 0u;
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08B77D5Cu, exit_with_handlers, Word, (Game &game, u32 status)) {
     registers.set(4, block);
     if (block != 0u) registers.set(8, 1u);
     while (block != 0u) {
-        const u32 count = block->f4;
+        const u32 count = block->count;
         registers.set(6, count);
         const s32 last = signed_of(count) - 1;
         const Ptr<u32> words = address_of(block->f88);
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08B77D5Cu, exit_with_handlers, Word, (Game &game, u32 status)) {
                 registers.set(2, word_slot);
             }
         }
-        block = block->f0;
+        block = block->next;
         registers.set(4, block);
     }
     {

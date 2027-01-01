@@ -61,8 +61,8 @@ GT_FUNCTION(0x08ADEBA0u, create_pool_object, Word, (Game &game, u32 kind, u32 id
     put(game, owner_slot, owner);
     if ((kind - 3u) >= 2u) {
         if (try_add_record_reference(game, id) == 0u) {
-            if ((g_log_flags->f0 & 1u) != 0u) {
-                log_formatted_message(game, g_logger->f0, text_08C90FE4, 0x316u, text_08C9106C, id);
+            if ((g_log_flags->flags & 1u) != 0u) {
+                log_formatted_message(game, g_logger->log_handle, text_08C90FE4, 0x316u, text_08C9106C, id);
             }
             return 0xFFFFFFFEu;
         }
@@ -113,8 +113,8 @@ GT_FUNCTION(0x08ADEBA0u, create_pool_object, Word, (Game &game, u32 kind, u32 id
     }
     call_enter_hook(game);
     const Ptr<Object_08ADEBA0_limits> limits = kPool + 0x134u + index_value * 8u;
-    const u32 low = limits->f0;
-    const u32 high = limits->f4;
+    const u32 low = limits->low;
+    const u32 high = limits->high;
     Ptr<Object_08ADDF88> found = 0u;
     if (low == 0u && high == word(game, kPool + 0x28u) - 1u) {
         found = live_node_r2115(game, word(game, kPool + 0x18u));
@@ -131,7 +131,7 @@ GT_FUNCTION(0x08ADEBA0u, create_pool_object, Word, (Game &game, u32 kind, u32 id
     }
     call_leave_hook(game);
     if (found == 0u) {
-        if ((g_log_flags->f0 & 2u) != 0u) {
+        if ((g_log_flags->flags & 2u) != 0u) {
             log_formatted_message(game, g_log_target, text_08C90FE4, 0x39Du, text_08C9104C, id, key, word(game, owner_slot));
         }
         put(game, frame.at(0x24u), 0xFFFFFFFFu);

@@ -124,7 +124,7 @@ GT_FUNCTION(0x08AFED50u, integrate_motion_step, Void, (Game &game, Ptr<Object_08
     local_D0[3] = rel_high;
     put(game, frame.at(0x200u), rel_low);
     put(game, frame.at(0x204u), rel_high);
-    scale_vector3_2(game, &local_170.x, address_of(rel_high->f0), rel_high->f4);
+    scale_vector3_2(game, &local_170.x, address_of(rel_high->scale), rel_high->vector);
     add_vector3_2(game, out_position, local_D0[2], &local_170.x);
 
     const float dx = self->delta_x;
@@ -165,8 +165,8 @@ GT_FUNCTION(0x08AFED50u, integrate_motion_step, Void, (Game &game, Ptr<Object_08
     put(game, frame.at(0x204u), static_cast<u32>(step1 >> 32));
     const Ptr<Object_08AFED50_made1> made1 = func_08C45DD8(game, address_of(local_B8[0]));
     local_C = made1;
-    scale_vector4_2(game, &local_160.x, address_of(made1->f4->f0), made1->f4->f4);
-    add_vector4_2(game, &local_170.x, made1->f0, &local_160.x);
+    scale_vector4_2(game, &local_160.x, address_of(made1->scale_vector_pair->f0), made1->scale_vector_pair->f4);
+    add_vector4_2(game, &local_170.x, made1->vector, &local_160.x);
     normalize_vector4(game, &local_100, &local_170);
     compute_combined_rotation_matrix(game, self, frame.at(0x1D0u), pointer_cast<Object_08AFD67C>(&local_100));
     const u64 sum1 = func_08C45E2C(game, frame.at(0x1D0u), self + 0x44u);
@@ -192,7 +192,7 @@ GT_FUNCTION(0x08AFED50u, integrate_motion_step, Void, (Game &game, Ptr<Object_08
     put(game, frame.at(0x200u), static_cast<u32>(second));
     put(game, frame.at(0x204u), static_cast<u32>(second >> 32));
     const Ptr<Object_08AFED50_second_high> second_high = static_cast<u32>(second >> 32);
-    quaternion_product_r10(game, address_of(local_160), second_high->f0, second_high->f4);
+    quaternion_product_r10(game, address_of(local_160), second_high->first_quaternion, second_high->second_quaternion);
     scale_vector4_2(game, &local_110, frame.at(0xA0u), &local_160.x);
     const u64 scaled2_result = func_08C45EF0(game, address_of(local_110), half_angle);
 
@@ -208,8 +208,8 @@ GT_FUNCTION(0x08AFED50u, integrate_motion_step, Void, (Game &game, Ptr<Object_08
     put(game, frame.at(0x204u), static_cast<u32>(step2 >> 32));
     const Ptr<Object_08AFED50_made2> made2 = func_08C45DD8(game, address_of(local_90[0]));
     local_8 = made2;
-    scale_vector4_2(game, &local_170.x, address_of(made2->f4->f0), made2->f4->f4);
-    add_vector4_2(game, &local_160.x, made2->f0, &local_170.x);
+    scale_vector4_2(game, &local_170.x, address_of(made2->scale_vector_pair->f0), made2->scale_vector_pair->f4);
+    add_vector4_2(game, &local_160.x, made2->vector, &local_170.x);
     normalize_vector4(game, &local_120, &local_160);
     compute_combined_rotation_matrix(game, self, frame.at(0x1D0u), pointer_cast<Object_08AFD67C>(&local_120));
     const u64 sum2 = func_08C45E2C(game, frame.at(0x1D0u), self + 0x44u);
@@ -235,7 +235,7 @@ GT_FUNCTION(0x08AFED50u, integrate_motion_step, Void, (Game &game, Ptr<Object_08
     put(game, frame.at(0x200u), static_cast<u32>(third));
     put(game, frame.at(0x204u), static_cast<u32>(third >> 32));
     const Ptr<Object_08AFED50_third_high> third_high = static_cast<u32>(third >> 32);
-    quaternion_product_r10(game, address_of(local_170), third_high->f0, third_high->f4);
+    quaternion_product_r10(game, address_of(local_170), third_high->first_quaternion, third_high->second_quaternion);
     scale_vector4_2(game, &local_130, frame.at(0x78u), &local_170.x);
     const u64 scaled3_result = func_08C45EF0(game, address_of(local_130), angle);
 
@@ -251,8 +251,8 @@ GT_FUNCTION(0x08AFED50u, integrate_motion_step, Void, (Game &game, Ptr<Object_08
     put(game, frame.at(0x204u), static_cast<u32>(step3 >> 32));
     const Ptr<Object_08AFED50_made3> made3 = func_08C45DD8(game, address_of(local_68[0]));
     local_4 = made3;
-    scale_vector4_2(game, &local_160.x, address_of(made3->f4->f0), made3->f4->f4);
-    add_vector4_2(game, &local_170.x, made3->f0, &local_160.x);
+    scale_vector4_2(game, &local_160.x, address_of(made3->scale_vector_pair->f0), made3->scale_vector_pair->f4);
+    add_vector4_2(game, &local_170.x, made3->vector, &local_160.x);
     normalize_vector4(game, &local_140, &local_170);
     compute_combined_rotation_matrix(game, self, frame.at(0x1D0u), pointer_cast<Object_08AFD67C>(&local_140));
     const u64 sum3 = func_08C45E2C(game, frame.at(0x1D0u), self + 0x44u);
@@ -324,17 +324,17 @@ GT_FUNCTION(0x08AFED50u, integrate_motion_step, Void, (Game &game, Ptr<Object_08
     const Ptr<Object_08C45DF8> made = func_08C45DF8(game, frame.at(0x40u));
     local_0 = made;
 
-    const Ptr<Object_08AFED50_level1> level1 = made->f4;
-    const Ptr<Object_08AFED50_level2> level2 = level1->f4;
-    const Ptr<Object_08AFED50_level3> level3 = level2->f0;
-    const Ptr<Object_08AFED50_level4> level4 = level3->f0;
-    scale_vector4_2(game, &local_1C0, address_of(level4->f4->f0), level4->f4->f4);
-    add_vector4_2(game, &local_1A0, level4->f0, &local_1C0);
-    scale_vector4_2(game, &local_1B0, address_of(level3->f4->f0), level3->f4->f4);
+    const Ptr<Object_08AFED50_level1> level1 = made->level1;
+    const Ptr<Object_08AFED50_level2> level2 = level1->next;
+    const Ptr<Object_08AFED50_level3> level3 = level2->next;
+    const Ptr<Object_08AFED50_level4> level4 = level3->next;
+    scale_vector4_2(game, &local_1C0, address_of(level4->scale_vector_pair->f0), level4->scale_vector_pair->f4);
+    add_vector4_2(game, &local_1A0, level4->vector, &local_1C0);
+    scale_vector4_2(game, &local_1B0, address_of(level3->scale_vector_pair->f0), level3->scale_vector_pair->f4);
     add_vector4_2(game, &local_190, &local_1A0, &local_1B0);
-    add_vector4_2(game, &local_180, &local_190, level2->f4);
-    scale_vector4_2(game, &local_170.x, address_of(level1->f0), &local_180);
-    add_vector4_2(game, &local_160.x, made->f0, &local_170.x);
+    add_vector4_2(game, &local_180, &local_190, level2->vector);
+    scale_vector4_2(game, &local_170.x, address_of(level1->scale), &local_180);
+    add_vector4_2(game, &local_160.x, made->vector, &local_170.x);
     normalize_vector4(game, word(game, frame.at(0x210u)), &local_160);
 }
 

@@ -42,7 +42,7 @@ GT_FUNCTION(0x08AB57E4u, hBinaryWriter_endian, Word, (Game &game, u32 destinatio
     hBinaryWriter_holder_from(game, address_of(local_0), holder_source);
     const Ptr<Object_08AB57E4_held_v2> held = local_0;
     if (held == 0u) gt_core_null_object_check(game);
-    const u32 inner = object->f0;
+    const u32 inner = object->inner;
     if (inner == 0u) gt_core_null_object_check(game);
     const u32 result = call_virtual(game, inner, 0x3Cu, {inner}).v0;
     held->f1C = result;

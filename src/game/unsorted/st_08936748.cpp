@@ -23,7 +23,7 @@ using namespace structured;
 GT_FUNCTION(0x08936748u, load_file_data_by_key, Word, (Game &game, Ptr<Object_08936748> owner, u32 entry_a1, u32 entry_a2, u32 entry_a3, Ptr<Object_08936748_4> out)) {
     GT_FRAME(0x240u);
     GT_LOCAL(u32[2], local_0, 0u);
-    const Ptr<Object_08938E50> sub = address_of(owner->f2D0);
+    const Ptr<Object_08938E50> sub = address_of(owner->sub);
     const u32 first = func_0893656C(game, owner, entry_a1, entry_a2, entry_a3);
     const u32 second = func_08936578(game, owner, entry_a1, entry_a2, entry_a3);
     Ptr<Object_08936748_result> result = 0u;
@@ -38,7 +38,7 @@ GT_FUNCTION(0x08936748u, load_file_data_by_key, Word, (Game &game, Ptr<Object_08
             append_c_string_at_end(game, &iterator, text_08CA21B8);
             const u32 status = func_08B0C99C(game, buffer, address_of(iterator), 0u, 0u);
             if (static_cast<s32>(status) >= 0) {
-                seek_file(game, buffer, 0u, entry->f4, 0u);
+                seek_file(game, buffer, 0u, entry->offset, 0u);
                 const Ptr<Object_08936748_result> value = func_08937AF4(game, entry->f8);
                 result = value;
                 local_0[1] = entry->f8;

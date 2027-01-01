@@ -30,65 +30,65 @@ float unsigned_to_float(u32 value) {
 // Writes the tagged value of `object` (type tag at +0, data pointer at +4) as a float to `out`; 1 if converted, 0 otherwise.
 GT_FUNCTION(0x08C4DC48u, get_as_float, Word, (Game &game, Ptr<Object_08B19EA0> object, Ptr<float> out)) {
     GT_FRAME(0x10u);
-    u32 tag = object->f0;
+    u32 tag = object->tag;
     if (tag == static_cast<u32>(get_holding_thread_record(game))) {
         const Ptr<Object_08C4DC48_value> value = object->f4;
-        if (value != 0u) return store_converted(game, out, value->f0);
+        if (value != 0u) return store_converted(game, out, value->low_word);
     }
-    tag = object->f0;
+    tag = object->tag;
     if (tag == get_64_bit_value_type_tag(game)) {
         const Ptr<Object_08C4DC48_value> value = object->f4;
         if (value != 0u) {
-            const u32 low = bits(value->f0);
-            const u32 high = value->f4;
+            const u32 low = bits(value->low_word);
+            const u32 high = value->high_word;
             return store_converted(game, out, double_to_float(game, low, high));
         }
     }
-    tag = object->f0;
+    tag = object->tag;
     if (tag == get_signed_char_type(game)) {
         const Ptr<Object_08C4DC48_value> value = object->f4;
         if (value != 0u) return store_converted(game, out, static_cast<float>(s8_at(game, value)));
     }
-    tag = object->f0;
+    tag = object->tag;
     if (tag == get_unsigned_char_type(game)) {
         const Ptr<Object_08C4DC48_value> value = object->f4;
         if (value != 0u) return store_converted(game, out, static_cast<float>(u8_at(game, value)));
     }
-    tag = object->f0;
+    tag = object->tag;
     if (tag == get_signed_short_type(game)) {
         const Ptr<Object_08C4DC48_value> value = object->f4;
         if (value != 0u) return store_converted(game, out, static_cast<float>(s16_at(game, value)));
     }
-    tag = object->f0;
+    tag = object->tag;
     if (tag == func_08BC444C(game)) {
         const Ptr<Object_08C4DC48_value> value = object->f4;
         if (value != 0u) return store_converted(game, out, static_cast<float>(u16_at(game, value)));
     }
-    tag = object->f0;
+    tag = object->tag;
     if (tag == get_signed_int_type(game)) {
         const Ptr<Object_08C4DC48_value> value = object->f4;
-        if (value != 0u) return store_converted(game, out, static_cast<float>(signed_of(bits(value->f0))));
+        if (value != 0u) return store_converted(game, out, static_cast<float>(signed_of(bits(value->low_word))));
     }
-    tag = object->f0;
+    tag = object->tag;
     if (tag == static_cast<u32>(func_08B9E8D4(game))) {
         const Ptr<Object_08C4DC48_value> value = object->f4;
-        if (value != 0u) return store_converted(game, out, unsigned_to_float(bits(value->f0)));
+        if (value != 0u) return store_converted(game, out, unsigned_to_float(bits(value->low_word)));
     }
-    tag = object->f0;
+    tag = object->tag;
     if (tag == func_08BC415C(game)) {
         const Ptr<Object_08C4DC48_value> value = object->f4;
         if (value != 0u) {
-            const u32 low = bits(value->f0);
-            const u32 high = value->f4;
+            const u32 low = bits(value->low_word);
+            const u32 high = value->high_word;
             return store_converted(game, out, convert_int64_to_float(game, low, high));
         }
     }
-    tag = object->f0;
+    tag = object->tag;
     if (tag == func_08BC3FE4(game)) {
         const Ptr<Object_08C4DC48_value> value = object->f4;
         if (value != 0u) {
-            const u32 low = bits(value->f0);
-            const u32 high = value->f4;
+            const u32 low = bits(value->low_word);
+            const u32 high = value->high_word;
             if (static_cast<s32>(compare_signed_int64(game, low, high, 0u, 0u)) > 0) {
                 return store_converted(game, out, convert_int64_to_float(game, low, high));
             }
@@ -98,12 +98,12 @@ GT_FUNCTION(0x08C4DC48u, get_as_float, Word, (Game &game, Ptr<Object_08B19EA0> o
             return store_converted(game, out, half + half);
         }
     }
-    tag = object->f0;
+    tag = object->tag;
     if (tag == static_cast<u32>(get_current_thread_record(game))) {
         const Ptr<Object_08C4DC48_value> value = object->f4;
         if (value != 0u) return store_converted(game, out, static_cast<float>(u8_at(game, value)));
     }
-    tag = object->f0;
+    tag = object->tag;
     if (tag == func_08BC4A2C(game)) {
         const Ptr<Object_08C4DC48_value> value = object->f4;
         if (value != 0u) return store_converted(game, out, static_cast<float>(s8_at(game, value)));

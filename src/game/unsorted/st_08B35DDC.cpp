@@ -269,7 +269,7 @@ GT_FUNCTION(0x08B81488u, convert_decimal_to_big_integer, Word,
     }
     Ptr<Object_08B81378_1> number = allocate_block_of_class(game, context, size_class);
     number->f14[0u] = first_value;
-    number->f10 = 1u;
+    number->count = 1u;
 
     s32 consumed = 9;
     Ptr<s8> cursor = address_of(digits->fA);

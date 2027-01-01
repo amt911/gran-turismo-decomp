@@ -143,20 +143,20 @@ GT_FUNCTION(0x08B907F8u, construct_large_scheduler_object, Void, (Game &game, Pt
     self->f4284 = 0u;
     func_08B8ED84(game, address_of(self->f4490));
     self->f44A8 = 0u;
-    self->shared_entry_range.f4 = 0u;
-    self->shared_entry_range.f0 = 0u;
+    self->shared_entry_range.end = 0u;
+    self->shared_entry_range.begin = 0u;
     func_08B8ED84(game, address_of(self->f44AC));
     func_08B8ED84(game, address_of(self->f44BC));
     func_08B8ED84(game, address_of(self->f44CC));
     clear_eleven_words_2(game, address_of(self->f44DC));
     func_08B8ED84(game, address_of(self->f4508));
     func_0890F1B0(game, address_of(self->held_shared_block));
-    self->name.f0 = pointer_cast<Object_08AF1274_1_0>(methods_08CD70F8);
+    self->name.method_table = pointer_cast<Object_08AF1274_1_0>(methods_08CD70F8);
     self->f4528.end = 0u;
     self->f4528.f8 = 0u;
     self->f4528.begin = 0u;
     reserve_word_capacity(game, address_of(self->f4528), 8u);
-    self->f4534 = methods_08CBF440;
+    self->method_table = methods_08CBF440;
     construct_container_in_large_object(game, address_of(self->f4538), self + 0x4534u);
     self->f4554.method_table = pointer_cast<Object_0888832C_1_0>(methods_08CBF4B8);
     self->f4558.method_table = pointer_cast<Object_0888832C_2_0>(methods_08CBF4E8);
@@ -330,41 +330,41 @@ GT_FUNCTION(0x08B90E50u, Class_08CBF5E8_destroy, Void, (Game &game, Ptr<Object_0
     self->f4538.secondary_method_table = methods_08CBF578;
     const u32 end_4528 = self->f4528.end;
     self->f4538.method_table = methods_08CBF518;
-    self->f4534 = methods_08CBF4A0;
-    self->name.f0 = pointer_cast<Object_08AF1274_1_0>(methods_08CD70F8);
+    self->method_table = methods_08CBF4A0;
+    self->name.method_table = pointer_cast<Object_08AF1274_1_0>(methods_08CD70F8);
     func_08B8E4D0(game, begin_4528, end_4528);
     delete_block(self->f4528.begin);
 
-    self->name.f0 = pointer_cast<Object_08AF1274_1_0>(methods_08CD7118);
+    self->name.method_table = pointer_cast<Object_08AF1274_1_0>(methods_08CD7118);
     release_held_and_shared_block(game, address_of(self->held_shared_block));
     const Ptr<Object_088D8B20_1> member_4508 = address_of(self->f4508);
-    release_block(game, self->f4508.second_previous.f0);
-    release_block(game, member_4508->first_previous.f0);
+    release_block(game, self->f4508.second_previous.previous);
+    release_block(game, member_4508->first_previous.previous);
 
     destroy_shared_entry_range_2(game, self->shared_entry_begin, self->shared_entry_count, frame.at(3u));
     delete_block(self->shared_entry_begin);
     const Ptr<Object_08B90E50_member_44ec> member_44ec = address_of(self->f44EC);
     const Ptr<Object_08B907C4> member_44dc = address_of(self->f44DC);
     release_block(game, self->block);
-    release_block(game, member_44ec->f4);
+    release_block(game, member_44ec->block_handle);
     release_block(game, member_44dc->fC);
     release_block(game, member_44dc->f4);
     const Ptr<Object_088D8B20_1> member_44cc = address_of(self->f44CC);
-    release_block(game, self->f44CC.second_previous.f0);
-    release_block(game, member_44cc->first_previous.f0);
+    release_block(game, self->f44CC.second_previous.previous);
+    release_block(game, member_44cc->first_previous.previous);
     const Ptr<Object_088D8B20_1> member_44bc = address_of(self->f44BC);
-    release_block(game, self->f44BC.second_previous.f0);
-    release_block(game, member_44bc->first_previous.f0);
+    release_block(game, self->f44BC.second_previous.previous);
+    release_block(game, member_44bc->first_previous.previous);
     const Ptr<Object_08B90E50_member_44a0> member_44a0 = address_of(self->shared_entry_range);
     const Ptr<Object_088D8B20_1> member_44ac = address_of(self->f44AC);
-    release_block(game, self->f44AC.second_previous.f0);
-    release_block(game, member_44ac->first_previous.f0);
+    release_block(game, self->f44AC.second_previous.previous);
+    release_block(game, member_44ac->first_previous.previous);
 
-    destroy_shared_entry_range_2(game, member_44a0->f0, member_44a0->f4, frame.at(2u));
-    delete_block(member_44a0->f0);
+    destroy_shared_entry_range_2(game, member_44a0->begin, member_44a0->end, frame.at(2u));
+    delete_block(member_44a0->begin);
     const Ptr<Object_088D8B20_1> member_4490 = address_of(self->f4490);
-    release_block(game, self->f4490.second_previous.f0);
-    release_block(game, member_4490->first_previous.f0);
+    release_block(game, self->f4490.second_previous.previous);
+    release_block(game, member_4490->first_previous.previous);
 
     func_08B8E584(game, self->ahead.begin, self->ahead.end);
     delete_block(self->ahead.begin);
@@ -415,14 +415,14 @@ GT_FUNCTION(0x08B91AF0u, Class_08CBF5E8_destroy_and_delete, Void, (Game &game, P
     // Drops a shared control block: strong count at +4, weak count at +8, virtual hooks at +8 and +0xC.
     const auto release = [&](Ptr<Object_08B90E50_holder_4578> block) {
         if (block == 0) return;
-        const u32 strong = block->f4;
-        block->f4 = strong - 1u;
+        const u32 strong = block->strong_count;
+        block->strong_count = strong - 1u;
         if (strong != 1u) return;
-        call_pointer(game, block->f0->f8, {block});
-        const u32 weak = block->f8;
-        block->f8 = weak - 1u;
+        call_pointer(game, block->method_table->f8, {block});
+        const u32 weak = block->weak_count;
+        block->weak_count = weak - 1u;
         if (weak != 1u) return;
-        call_pointer(game, block->f0->fC, {block});
+        call_pointer(game, block->method_table->fC, {block});
     };
     // Returns the {data, deleter} pair_value at `pair_value` through the deleter's first virtual and clears it.
     const auto drop = [&](Ptr<Object_08889BB4> pair_value) {
@@ -495,33 +495,33 @@ GT_FUNCTION(0x08B91AF0u, Class_08CBF5E8_destroy_and_delete, Void, (Game &game, P
     self->f4538.secondary_method_table = methods_08CBF578;
     const u32 last_d = self->f4528.end;
     self->f4538.method_table = methods_08CBF518;
-    self->f4534 = methods_08CBF4A0;
-    self->name.f0 = pointer_cast<Object_08AF1274_1_0>(methods_08CD70F8);
+    self->method_table = methods_08CBF4A0;
+    self->name.method_table = pointer_cast<Object_08AF1274_1_0>(methods_08CD70F8);
     func_08B8E4D0(game, first_d, last_d);
     free_if_set(self->f4528.begin);
-    self->name.f0 = pointer_cast<Object_08AF1274_1_0>(methods_08CD7118);
+    self->name.method_table = pointer_cast<Object_08AF1274_1_0>(methods_08CD7118);
 
     release_held_and_shared_block(game, address_of(self->held_shared_block));
-    release(pointer_cast<Object_08B90E50_holder_4578>(self->f4508.second_previous.f0));
-    release(pointer_cast<Object_08B90E50_holder_4578>(self->f4508.first_previous.f0));
+    release(pointer_cast<Object_08B90E50_holder_4578>(self->f4508.second_previous.previous));
+    release(pointer_cast<Object_08B90E50_holder_4578>(self->f4508.first_previous.previous));
 
     destroy_shared_entry_range_2(game, self->shared_entry_begin, self->shared_entry_count, frame.at(3));
     free_if_set(self->shared_entry_begin);
     release(self->block);
-    release(self->f44EC.f4);
+    release(self->f44EC.block_handle);
     release(self->f44DC.fC);
     release(self->f44DC.f4);
-    release(pointer_cast<Object_08B90E50_holder_4578>(self->f44CC.second_previous.f0));
-    release(pointer_cast<Object_08B90E50_holder_4578>(self->f44CC.first_previous.f0));
-    release(pointer_cast<Object_08B90E50_holder_4578>(self->f44BC.second_previous.f0));
-    release(pointer_cast<Object_08B90E50_holder_4578>(self->f44BC.first_previous.f0));
-    release(pointer_cast<Object_08B90E50_holder_4578>(self->f44AC.second_previous.f0));
-    release(pointer_cast<Object_08B90E50_holder_4578>(self->f44AC.first_previous.f0));
+    release(pointer_cast<Object_08B90E50_holder_4578>(self->f44CC.second_previous.previous));
+    release(pointer_cast<Object_08B90E50_holder_4578>(self->f44CC.first_previous.previous));
+    release(pointer_cast<Object_08B90E50_holder_4578>(self->f44BC.second_previous.previous));
+    release(pointer_cast<Object_08B90E50_holder_4578>(self->f44BC.first_previous.previous));
+    release(pointer_cast<Object_08B90E50_holder_4578>(self->f44AC.second_previous.previous));
+    release(pointer_cast<Object_08B90E50_holder_4578>(self->f44AC.first_previous.previous));
 
-    destroy_shared_entry_range_2(game, self->shared_entry_range.f0, self->shared_entry_range.f4, frame.at(2));
-    free_if_set(self->shared_entry_range.f0);
-    release(pointer_cast<Object_08B90E50_holder_4578>(self->f4490.second_previous.f0));
-    release(pointer_cast<Object_08B90E50_holder_4578>(self->f4490.first_previous.f0));
+    destroy_shared_entry_range_2(game, self->shared_entry_range.begin, self->shared_entry_range.end, frame.at(2));
+    free_if_set(self->shared_entry_range.begin);
+    release(pointer_cast<Object_08B90E50_holder_4578>(self->f4490.second_previous.previous));
+    release(pointer_cast<Object_08B90E50_holder_4578>(self->f4490.first_previous.previous));
 
     func_08B8E584(game, self->ahead.begin, self->ahead.end);
     free_if_set(self->ahead.begin);
@@ -597,7 +597,7 @@ GT_FUNCTION(0x08B92BC0u, uninitialized_copy_pairs_2, Void, (Game &game, Ptr<Obje
         if (dst != 0u) {
             const u32 high = src->pair_array[0u].f4;
             const u32 low = src->pair_array[0u].f0;
-            dst->f4 = high;
+            dst->high_word = high;
             dst->f0 = low;
         }
         src = next;
@@ -614,8 +614,8 @@ GT_FUNCTION(0x08B931BCu, insert_pair_copies, Void, (Game &game, Ptr<Object_08B93
     put(game, count_slot, count);
     if (count == 0u) return;
 
-    const Ptr<Object_08B8E770_1> finish = vector->f4;
-    const u32 room = static_cast<u32>(signed_of(vector->f8 - finish) >> 3);
+    const Ptr<Object_08B8E770_1> finish = vector->finish;
+    const u32 room = static_cast<u32>(signed_of(vector->capacity - finish) >> 3);
     if (room >= count) {
         GT_LOCAL(Object_08B92974_2, value_copy, 0xCu);
         const u32 value_low = value->low_value;
@@ -627,9 +627,9 @@ GT_FUNCTION(0x08B931BCu, insert_pair_copies, Void, (Game &game, Ptr<Object_08B93
             copy_eight_byte_records(game, finish - count * 8u, finish, pointer_cast<Object_08B8E770_2>(finish));
             const u32 inserted = word(game, count_slot);
             const Ptr<Object_08B931BC_from> tail_start = finish - inserted * 8u;
-            const Ptr<Object_08B8E770_1> new_finish = vector->f4 + inserted * 8u;
+            const Ptr<Object_08B8E770_1> new_finish = vector->finish + inserted * 8u;
             const s32 moved = signed_of(tail_start - position) >> 3;
-            vector->f4 = new_finish;
+            vector->finish = new_finish;
             u32 from = tail_start;
             u32 to = finish;
             for (s32 copied = 0; copied < moved; ++copied) {
@@ -642,10 +642,10 @@ GT_FUNCTION(0x08B931BCu, insert_pair_copies, Void, (Game &game, Ptr<Object_08B93
         } else {
             fill_n_pairs_2(game, pointer_cast<Object_08B92BF8>(finish), count - after, pointer_cast<Object_08B92BF8_2>(&value_copy));
             const u32 added = (word(game, count_slot) - after) * 8u;
-            const Ptr<Object_08B8E770_1> new_finish = vector->f4 + added;
-            vector->f4 = new_finish;
+            const Ptr<Object_08B8E770_1> new_finish = vector->finish + added;
+            vector->finish = new_finish;
             uninitialized_copy_pairs_2(game, position, finish, pointer_cast<Object_08B92BC0_2>(new_finish));
-            vector->f4 = vector->f4 + after * 8u;
+            vector->finish = vector->finish + after * 8u;
             fill_pair_range(game, position, finish, &value_copy);
         }
         return;
@@ -675,21 +675,21 @@ GT_FUNCTION(0x08B931BCu, insert_pair_copies, Void, (Game &game, Ptr<Object_08B93
     const u32 copied = uninitialized_copy_pairs(game, old_start, position, block);
     fill_n_pairs(game, copied, word(game, count_slot), value);
     const u32 inserted_end = word(game, count_slot) * 8u + copied;
-    const Ptr<Object_08B8E770_1> new_finish = uninitialized_copy_pairs(game, position, vector->f4, inserted_end);
-    func_08B8E584(game, vector->f0, vector->f4);
+    const Ptr<Object_08B8E770_1> new_finish = uninitialized_copy_pairs(game, position, vector->finish, inserted_end);
+    func_08B8E584(game, vector->f0, vector->finish);
     const u32 storage_end = block + bytes;
     if (vector->f0 != 0u) {
         gt_libc_free(game, vector->f0);
     }
-    vector->f8 = storage_end;
-    vector->f4 = new_finish;
+    vector->capacity = storage_end;
+    vector->finish = new_finish;
     vector->f0 = block;
 }
 
 GT_FUNCTION(0x08B934E0u, func_08B934E0, Word, (Game &game)) {
     GT_FRAME(0x10u);
     {
-        if (g_static_type_info_is_ready->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_static_type_info_is_ready))) != 0u) {
+        if (g_static_type_info_is_ready->is_initialized == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_static_type_info_is_ready))) != 0u) {
             g_08D752B0 = data_static_type_info_table;
             g_08D752AC = data_shared_type_name;
             g_static_type_info_record->f0 = 0u;
@@ -825,7 +825,7 @@ GT_FUNCTION(0x08B93AB0u, find_lower_bound_node, Word, (Game &game, Ptr<Object_08
                 node = node->rightmost.f0;
             } else {
                 result = node;
-                node = node->leftmost.f0;
+                node = node->leftmost.leftmost;
             }
             if (node == 0u) break;
         }
@@ -868,8 +868,8 @@ GT_FUNCTION(0x08B93D3Cu, free_tree_nodes_recursively, Void, (Game &game, u32 tre
     if (node == 0u) return;
     GT_FRAME(0x10u);
     do {
-        (void)free_tree_nodes_recursively(game, tree, node->fC);
-        const Ptr<Object_08B93D3C_1> next = node->f8;
+        (void)free_tree_nodes_recursively(game, tree, node->child);
+        const Ptr<Object_08B93D3C_1> next = node->next;
         gt_libc_free(game, node);
         node = next;
     } while (node != 0u);

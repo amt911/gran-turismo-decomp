@@ -134,7 +134,7 @@ GT_FUNCTION(0x08A1917Cu, Class_08CD0618_describe_object, Word, (Game &game, Ptr<
     const u32 name = func_08A5D454(game, pointer_cast<Object_08A5D454>(object));
     const u32 stream = append_c_string_3(game, address_of(text), name);
     append_c_string_3(game, stream, table_describe_object_stream_text);
-    const u32 member = object->f14;
+    const u32 member = object->member;
     if (member == 0u) {
         append_c_string_3(game, address_of(text), text_08CA9CC0);
     } else {
@@ -154,19 +154,19 @@ GT_FUNCTION(0x08A19698u, get_cached_path, Word, (Game &game)) {
     GT_FRAME(0x90u);
     GT_LOCAL(u8, local_6, 6u);
     const Ptr<Object_08A19698_cache> cache = &g_cached_path;
-    const u32 cached = cache->f0;
+    const u32 cached = cache->cached_path;
     if (cached != 0u) return cached;
     const Ptr<Object_08A19698_initial> initial = pointer_cast<Object_08A19698_initial>(text_08C8E350);
     const u32 directory = frame.at(0u);
     const u32 tail = initial->f4;
-    const u32 head = initial->f0;
+    const u32 head = initial->head;
     put16(game, frame.at(4u), tail);
     put(game, directory, head);
     gt_libc_memset(game, &local_6, 0u, 0x7Au);
     copy_string_global_by_name(game, directory, 0x80u, text_08CA9CF8);
     const u32 path = data_cached_path;
     gt_libc_snprintf(game, path, 0x80u, text_08CA9D0C, directory);
-    cache->f0 = path;
+    cache->cached_path = path;
     return path;
 }
 

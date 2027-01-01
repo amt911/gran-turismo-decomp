@@ -64,7 +64,7 @@ GT_FUNCTION(0x08905A18u, release_members_3, Void, (Game &game, Ptr<Object_08905A
         for (u32 offset = 4u; offset <= 0x18u; offset += 4u) func_08BD2D48(game, word(game, object + offset));
         func_08BD2C50(game, object->f50);
         func_08BD2C50(game, object->f54);
-        component = object->f84;
+        component = object->component;
     }
     if (component != 0u) reset_entries_if_held(game, component);
 }
@@ -73,18 +73,18 @@ GT_FUNCTION(0x08905A18u, release_members_3, Void, (Game &game, Ptr<Object_08905A
 // of the block at +0xA8 (count = word +0xC / word +0x10).
 GT_FUNCTION(0x08905AE4u, set_up_sprites, Void, (Game &game, Ptr<Object_08905AE4> object)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_08905AE4_holder> holder = object->f48;
+    const Ptr<Object_08905AE4_holder> holder = object->holder;
     const u32 component = holder->component;
     if (component != 0u) {
         func_08AF7CB8(game, component);
         return;
     }
-    const Ptr<Object_08905AE4_block> block = object->fA8;
+    const Ptr<Object_08905AE4_block> block = object->block;
     u32 total = 0u;
     u32 per_slot = 0u;
     if (block != 0u) {
-        per_slot = block->f10;
-        total = block->fC;
+        per_slot = block->per_slot;
+        total = block->total;
     }
     const s32 available = quotient(signed_of(total), signed_of(per_slot));
     const u32 limit_slot = frame.at(4u);
@@ -160,7 +160,7 @@ GT_FUNCTION(0x08906038u, adjust_children_by_playback_value, Void, (Game &game, P
 // For a non-null object, tail-calls 0x08AF8214 with the first word of the record at +0x68, the record and 0.
 GT_FUNCTION(0x089061D8u, run_record_handlers, Void, (Game &game, Ptr<Object_089061D8> object)) {
     if (object == 0u) return;
-    const Ptr<Object_08AF7FF8_1> record = object->f68;
+    const Ptr<Object_08AF7FF8_1> record = object->record;
     run_entry_handlers_and_scripts(game, record->header, record, 0u);
 }
 
@@ -192,21 +192,21 @@ GT_FUNCTION(0x08907D6Cu, find_entry_index_by_key, Word, (Game &game, Ptr<Object_
 GT_FUNCTION(0x0890815Cu, relocate_resource, Void, (Game &game, Ptr<Object_0890815C> object)) {
     constexpr u32 kTag = 0x34504552u;
     GT_FRAME(0x20u);
-    if (object->f0 != kTag) {
+    if (object->tag != kTag) {
         return;
     }
-    const u32 delta = object - object->f4;
-    const Ptr<Object_0890815C_entries> moved_entries = object->f24 + delta;
-    u32 count = object->f20;
-    object->f4 = object;
-    object->f24 = moved_entries;
+    const u32 delta = object - object->old_address;
+    const Ptr<Object_0890815C_entries> moved_entries = object->entries + delta;
+    u32 count = object->count;
+    object->old_address = object;
+    object->entries = moved_entries;
     if (count != 0u) {
         u32 offset = 0u;
         u32 index = 0u;
         do {
-            const Ptr<Object_0890815C_entries> entries = object->f24;
+            const Ptr<Object_0890815C_entries> entries = object->entries;
             relocate_rep4_resource_entry(game, entries + offset, delta);
-            count = object->f20;
+            count = object->count;
             ++index;
             offset += 0x7Cu;
         } while (index < count);
@@ -221,20 +221,20 @@ GT_FUNCTION(0x0890815Cu, relocate_resource, Void, (Game &game, Ptr<Object_089081
     if (count == 0u) {
         return;
     }
-    const Ptr<Object_0890815C_entries> entries = object->f24;
+    const Ptr<Object_0890815C_entries> entries = object->entries;
     Ptr<Object_0890815C_entries> entry = entries;
     for (u32 index = 0u; index < count; ++index, ++entry) {
-        const float sample = entry->f8;
+        const float sample = entry->sample;
         if (object->f18 < sample) object->f18 = sample;
     }
 }
 
 // Sets the word at +8 to the object's own address and tail-calls 0x08BD5C88(distance moved, object+0x14, word +0x10).
 GT_FUNCTION(0x08908F54u, relocate_table_entries, Void, (Game &game, Ptr<Object_08908F54> object)) {
-    const Ptr<Object_08908F54> old_address = object->f8;
-    const u32 field_10 = object->f10;
-    object->f8 = object;
-    apply_to_table_entries(game, object - old_address, address_of(object->f14), field_10);
+    const Ptr<Object_08908F54> old_address = object->old_address;
+    const u32 field_10 = object->entry_count;
+    object->old_address = object;
+    apply_to_table_entries(game, object - old_address, address_of(object->entries), field_10);
 }
 
 } // namespace gt::game

@@ -92,9 +92,9 @@ GT_FUNCTION(0x08B16BB0u, store_combined_value, Word, (Game &game, Ptr<Object_08B
         second = call_virtual(game, self, 0xA0u, {self, other_field}).v0;
         const u32 first_data = func_08B17A98(game, first);
         const u32 second_data = func_08B17A98(game, second);
-        const u32 method = self->f0->fB4;
+        const u32 method = self->method_table->fB4;
         const u32 answer = call_address(game, method, {self, first_data, second_data}).v0;
-        other->fA8 = answer;
+        other->answer = answer;
         func_08B17AA8(game, first);
     }
     return func_08B17AA8(game, second);
@@ -106,11 +106,11 @@ GT_FUNCTION(0x08B16DA4u, store_record_from_fields, Word, (Game &game, Ptr<Object
     GT_FRAME(0xA0u);
     const u32 handle = call_virtual(game, self, 0xA0u, {self}).v0;
     const u32 data = func_08B17A98(game, handle);
-    const Ptr<Object_08B16DA4_vtable> vtable = self->f0;
-    const u32 is_three = other->f7C == 3u ? 1u : 0u;
+    const Ptr<Object_08B16DA4_vtable> vtable = self->method_table;
+    const u32 is_three = other->kind == 3u ? 1u : 0u;
     const u32 field_9C = other->f9C;
     const u32 field_98 = other->f98;
-    call_address(game, vtable->fA8, {frame.at(0x40u), self, data, field_98, field_9C, is_three});
+    call_address(game, vtable->method, {frame.at(0x40u), self, data, field_98, field_9C, is_three});
     copy_words_121(game, frame.at(0x40u), frame.at(0u), 15u);
     copy_words_121(game, frame.at(0u), other + 0xA8u, 15u);
     return func_08B17AA8(game, handle);

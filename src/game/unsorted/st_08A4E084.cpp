@@ -122,12 +122,12 @@ GT_FUNCTION(0x08A50328u, find_glyph_record, Word, (Game &game, Ptr<Object_08A502
 // and empties the map.
 GT_FUNCTION(0x08A508E0u, erase_by_name, Void, (Game &game, Ptr<Object_08A508E0> owner, Ptr<u8> name)) {
     GT_FRAME(0x40u);
-    const Ptr<Object_08C1CC2C> map = address_of(owner->f14);
+    const Ptr<Object_08C1CC2C> map = address_of(owner->map);
     const Ptr<Object_08B5F174> header = address_of(map->tree_header);
     const u32 size = map->tree_header.entry.f0;
     if (size == 0u) return;
     if (name != 0u) {
-        for (Ptr<Object_08B5F174> node = map->tree_header.leftmost.f0; node != header; node = func_08B5F16C(game, node)) {
+        for (Ptr<Object_08B5F174> node = map->tree_header.leftmost.leftmost; node != header; node = func_08B5F16C(game, node)) {
             const Ptr<Object_08A4FC60> value = node->entry.f0;
             if (gt_libc_strcmp(game, value->name, name) != 0u) continue;
             if (value != 0u) {
@@ -143,7 +143,7 @@ GT_FUNCTION(0x08A508E0u, erase_by_name, Void, (Game &game, Ptr<Object_08A508E0> 
         }
         return;
     }
-    for (Ptr<Object_08B5F174> node = map->tree_header.leftmost.f0; node != header; node = func_08B5F16C(game, node)) {
+    for (Ptr<Object_08B5F174> node = map->tree_header.leftmost.leftmost; node != header; node = func_08B5F16C(game, node)) {
         const Ptr<Object_08A4FC60> value = node->entry.f0;
         if (value != 0u) {
             destroy_string_reference_holder(game, value);
@@ -152,7 +152,7 @@ GT_FUNCTION(0x08A508E0u, erase_by_name, Void, (Game &game, Ptr<Object_08A508E0> 
     }
     free_subtree(game, map, pointer_cast<Object_08C1CC2C_1>(map->tree_header.parent.root));
     map->tree_header.rightmost.f0 = header;
-    map->tree_header.leftmost.f0 = header;
+    map->tree_header.leftmost.leftmost = header;
     map->tree_header.parent.root = 0u;
     map->tree_header.entry.f0 = 0u;
     // An empty map on the stack, exchanged with this one and then destroyed.

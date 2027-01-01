@@ -238,14 +238,14 @@ GT_FUNCTION(0x08C34358u, Class_08CD5588_write_iterated_entries, Word, (Game &gam
     for (;;) {
         object = holder8;
         if (object == 0u) gt_core_null_object_check(game);
-        Ptr<Object_08C34358_cursor> cursor = object->f14;
+        Ptr<Object_08C34358_cursor> cursor = object->cursor;
         const u32 more = call_virtual(game, cursor, 8u, {cursor}).v0;
         if (more == 0u) break;
-        cursor = object->f14;
+        cursor = object->cursor;
         call_virtual(game, cursor, 0xCu, {cursor});
         object = holder8;
         if (object == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_08C34358_cursor> item = object->f14;
+        const Ptr<Object_08C34358_cursor> item = object->cursor;
         Holder_copy_3(game, address_of(item_holder), address_of(item->f4));
         append_item(&holder4, 0u);
         append_item(&holder0, 1u);
@@ -261,7 +261,7 @@ GT_FUNCTION(0x08C345A8u, destroy_string_nodes, Void, (Game &game, Ptr<Object_08C
         do {
             destroy_string_nodes(game, owner, node->rightmost.f0);
             const Ptr<Object_08838DA8_1> data = node->entry.f0;
-            const Ptr<Object_08B5F174> next = node->leftmost.f0;
+            const Ptr<Object_08B5F174> next = node->leftmost.leftmost;
             const u32 representation = data - 0xCu;
             if (representation != &g_empty_string_sentinel) {
                 const s32 remaining = static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
@@ -284,19 +284,19 @@ GT_FUNCTION(0x08C34770u, find_lower_bound_by_key, Word, (Game &game, Ptr<Object_
     Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(map->header.parent.root);
     Ptr<Object_08B5F174> best = address_of(map->header);
     if (node != 0u) {
-        const u32 number = key->f4;
+        const u32 number = key->number;
         do {
             const Ptr<Object_08A5D460> node_number = node->entry.key;
             u32 next;
             if (node_number < number) {
                 next = node->rightmost.f0;
             } else if (number < node_number) {
-                next = node->leftmost.f0;
+                next = node->leftmost.leftmost;
                 best = node;
             } else {
                 const Ptr<Object_08838DA8_1> node_chars = node->entry.f0;
                 const u32 node_length = word(game, node_chars - 0xCu);
-                const Ptr<Object_08838DA8_1> key_chars = key->f0;
+                const Ptr<Object_08838DA8_1> key_chars = key->key_chars;
                 local_0 = node_length;
                 const u32 key_length = word(game, key_chars - 0xCu);
                 local_4 = key_length;
@@ -307,7 +307,7 @@ GT_FUNCTION(0x08C34770u, find_lower_bound_by_key, Word, (Game &game, Ptr<Object_
                 if (order < 0) {
                     next = node->rightmost.f0;
                 } else {
-                    next = node->leftmost.f0;
+                    next = node->leftmost.leftmost;
                     best = node;
                 }
             }
@@ -389,7 +389,7 @@ GT_FUNCTION(0x08C35D44u, partition_records_by_pivot_2, Word, (Game &game, u32 fo
         if (other == 0u) gt_core_null_object_check(game);
         const u32 key = node->f14;
         if (!(static_cast<s32>(other->f14) < static_cast<s32>(key)) &&
-            static_cast<s32>(gt_libc_strcmp(game, word(game, forward), pivot->f0)) < 0) {
+            static_cast<s32>(gt_libc_strcmp(game, word(game, forward), pivot->text)) < 0) {
             forward += 0xCu;
             continue;
         }
@@ -404,7 +404,7 @@ GT_FUNCTION(0x08C35D44u, partition_records_by_pivot_2, Word, (Game &game, u32 fo
             backward -= 0xCu;
             Ptr<Object_08C35D44_entry> entry = word(game, backward + 4u);
             if (entry == 0u) gt_core_null_object_check(game);
-            if (static_cast<s32>(previous->f14) < static_cast<s32>(entry->f14)) continue;
+            if (static_cast<s32>(previous->f14) < static_cast<s32>(entry->rank)) continue;
             previous = pivot->f4;
             if (previous == 0u) {
                 gt_core_null_object_check(game);
@@ -413,8 +413,8 @@ GT_FUNCTION(0x08C35D44u, partition_records_by_pivot_2, Word, (Game &game, u32 fo
             entry = word(game, backward + 4u);
             if (entry == 0u) gt_core_null_object_check(game);
             const u32 pivot_key = previous->f14;
-            if (static_cast<s32>(entry->f14) < static_cast<s32>(pivot_key)) break;
-            if (static_cast<s32>(gt_libc_strcmp(game, pivot->f0, word(game, backward))) >= 0) break;
+            if (static_cast<s32>(entry->rank) < static_cast<s32>(pivot_key)) break;
+            if (static_cast<s32>(gt_libc_strcmp(game, pivot->text, word(game, backward))) >= 0) break;
         }
         if (forward >= backward) {
             return forward;
@@ -507,7 +507,7 @@ GT_FUNCTION(0x08C36BCCu, func_08C36BCC, Word, (Game &)) {
 
 GT_FUNCTION(0x08C36C6Cu, hVoid_get_file, Word, (Game &game, u32 self, Ptr<Object_08C36C6C_1> object)) {
     GT_FRAME(0x10u);
-    String_copy(game, self, address_of(object->f14));
+    String_copy(game, self, address_of(object->string));
     return self;
 }
 
@@ -582,8 +582,8 @@ GT_FUNCTION(0x08C376C8u, Class_08CD56D8_destroy, Void, (Game &game, Ptr<u32> sel
 GT_FUNCTION(0x08C377C8u, func_08C377C8, Void, (Game &game, Ptr<Object_08808D54> holder, u32 a1, Ptr<Object_08C377C8_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32[2], local_0, 0u);
-    const u32 arg_hi = source->f4;
-    const u32 arg_lo = source->f0;
+    const u32 arg_hi = source->arg_hi;
+    const u32 arg_lo = source->arg_lo;
     const u32 static_hi = g_08C90014;
     const u32 static_lo = method_08C90010[0u];
     put(game, frame.at(12u), arg_hi);
@@ -620,8 +620,8 @@ GT_FUNCTION(0x08C378F8u, Class_08CD5720_destroy, Void, (Game &game, Ptr<u32> sel
 GT_FUNCTION(0x08C379F8u, func_08C379F8, Void, (Game &game, Ptr<Object_08808D54> out, u32 a1, Ptr<Object_08C379F8_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32[2], local_0, 0u);
-    const u32 arg_hi = source->f4;
-    const u32 arg_lo = source->f0;
+    const u32 arg_hi = source->arg_hi;
+    const u32 arg_lo = source->arg_lo;
     const u32 static_hi = g_08C90168;
     const u32 static_lo = method_08C90164[0u];
     put(game, frame.at(12u), arg_hi);
@@ -650,7 +650,7 @@ GT_FUNCTION(0x08C37A54u, erase_cleared_element_range, Word, (Game &game, Ptr<Obj
 }
 
 GT_FUNCTION(0x08C37AD4u, write_byte_via_vtable_2, Word, (Game &game, Ptr<Object_08AB5500> self, u32 value)) {
-    const Ptr<Object_08C37AD4_vtable> vtable = self->f0;
+    const Ptr<Object_08C37AD4_vtable> vtable = self->method_table;
     GT_FRAME(0x20u);
     const u32 slot = frame.at(0x0u);
     put8(game, slot, value);
@@ -663,7 +663,7 @@ GT_FUNCTION(0x08C37AD4u, write_byte_via_vtable_2, Word, (Game &game, Ptr<Object_
 // complement only sets bits the byte store drops). The object's virtual +0x108 is then called with (object, sp, 8).
 GT_FUNCTION(0x08C37BB4u, write_int64, Word, (Game &game, Ptr<Object_08AB5520> object, u32, u32 low_word, u32 high_word)) {
     GT_FRAME(0x20u);
-    const u32 reversed = object->f1C;
+    const u32 reversed = object->is_reversed;
     const u32 bytes = frame.at(0u);
     const u32 doubled = high_word << 1;
     for (u32 index = 0; index < 8u; ++index) {
@@ -672,12 +672,12 @@ GT_FUNCTION(0x08C37BB4u, write_int64, Word, (Game &game, Ptr<Object_08AB5520> ob
         if ((bit & 0x20u) != 0u) packed = static_cast<u32>(static_cast<s32>(high_word) >> (bit & 31u));
         put8(game, bytes + index, packed);
     }
-    const u32 handler = object->f0->f108;
+    const u32 handler = object->method_table->f108;
     return call_pointer(game, handler, {object, bytes, 0x8u}).v0;
 }
 
 GT_FUNCTION(0x08C37C38u, write_byte_via_vtable_3, Word, (Game &game, Ptr<Object_08AB5528> self, u32 value)) {
-    const Ptr<Object_08C37C38_vtable> vtable = self->f0;
+    const Ptr<Object_08C37C38_vtable> vtable = self->method_table;
     GT_FRAME(0x20u);
     const u32 slot = frame.at(0x0u);
     put8(game, slot, value);
@@ -703,7 +703,7 @@ GT_FUNCTION(0x08C37CC0u, write_word_in_byte_order, Word, (Game &game, Ptr<Object
 // The object's virtual +0x108 is then called with (object, sp, 8).
 GT_FUNCTION(0x08C37D18u, write_qword_in_byte_order, Word, (Game &game, Ptr<Object_08AB5540> object, u32, u32 low_word, u32 high_word)) {
     GT_FRAME(0x20u);
-    const u32 reversed = object->f1C;
+    const u32 reversed = object->is_reversed;
     const u32 bytes = frame.at(0u);
     const u32 doubled = high_word << 1;
     for (u32 index = 0; index < 8u; ++index) {
@@ -712,7 +712,7 @@ GT_FUNCTION(0x08C37D18u, write_qword_in_byte_order, Word, (Game &game, Ptr<Objec
         if ((bit & 0x20u) != 0u) packed = high_word >> (bit & 31u);
         put8(game, bytes + index, packed);
     }
-    const u32 handler = object->f0->f108;
+    const u32 handler = object->method_table->f108;
     return call_pointer(game, handler, {object, bytes, 0x8u}).v0;
 }
 

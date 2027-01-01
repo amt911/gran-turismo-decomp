@@ -33,26 +33,26 @@ GT_FUNCTION(0x08C3A0A8u, Class_08CD5DE8_call_chained_text_method, Word, (Game &g
     GT_FRAME(0x30u);
     const u32 parameter = get_held_uint(game, parameter_source);
 
-    const u32 member = self->f18;
+    const u32 member = self->member;
     const u32 object = holder->f0;
-    const u32 slot = self->f14;
+    const u32 slot = self->slot;
     const Ptr<Object_08C3A0A8_adjusted> adjusted = object + static_cast<u32>(signed_of(member) >> 1);
     u32 target = slot;
     if ((member & 1u) != 0u) {
-        const Ptr<Object_08C3A0A8_entry> entry = adjusted->f0 + slot;
-        target = entry->f0;
+        const Ptr<Object_08C3A0A8_entry> entry = adjusted->entry_base + slot;
+        target = entry->target;
         low_word_before(game, entry);
     }
     const u32 first = call_address(game, target, {adjusted, member, slot, target}).v0;
 
-    const u32 next_member = self->f20;
+    const u32 next_member = self->next_member;
     const Ptr<Object_08C3A0A8_next_adjusted> next_adjusted = first + static_cast<u32>(signed_of(next_member) >> 1);
     u32 next_target;
     if ((next_member & 1u) != 0u) {
-        const u32 next_slot = self->f1C;
-        next_target = word(game, next_adjusted->f0 + next_slot);
+        const u32 next_slot = self->next_slot;
+        next_target = word(game, next_adjusted->method_table + next_slot);
     } else {
-        next_target = self->f1C;
+        next_target = self->next_slot;
     }
     GT_LOCAL(u32, built, 0u);
     GT_LOCAL(u32, shaped, 4u);
@@ -174,7 +174,7 @@ GT_FUNCTION(0x08C3EE20u, partial_sort_float_keys, Void, (Game &game, Ptr<Object_
         if (middle < end) {
             const u32 count = static_cast<u32>(signed_of(middle - base) >> 3);
             for (Ptr<Object_08C3E840_1> entry = middle; entry < end; ++entry) {
-                const float key = entry->f4;
+                const float key = entry->key;
                 if (key < base->key) {
                     const u32 value = entry->f0;
                     local_0.key = key;
@@ -182,7 +182,7 @@ GT_FUNCTION(0x08C3EE20u, partial_sort_float_keys, Void, (Game &game, Ptr<Object_
                     local_0.payload = value;
                     const u32 top_key = bits(base->key);
                     entry->f0 = top_value;
-                    bits(entry->f4) = top_key;
+                    bits(entry->key) = top_key;
                     sift_down_heap_float_key(game, pointer_cast<Object_08C3E628>(base), 0u, count, &local_0);
                 }
             }

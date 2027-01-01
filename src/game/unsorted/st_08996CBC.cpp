@@ -65,8 +65,8 @@ using namespace st_08996CBC;
 GT_FUNCTION(0x0899B224u, mScrollArea_register_members, Word, (Game &game, Ptr<Object_0899B224> object)) {
     GT_FRAME(0x80u);
     GT_LOCAL(Object_08B85EB8, text, 4u);
-    const Ptr<Object_0899B224_table> table = object->f0;
-    const u32 method = table->f108;
+    const Ptr<Object_0899B224_table> table = object->method_table;
+    const u32 method = table->method;
     String_from_text(game, &text, text_08CA46AC, frame.at(1u));
     call_address(game, method, {object, address_of(text)});
     release_string_345(game.rt, game.ctx, address_of(text), frame.at(0u));
@@ -155,7 +155,7 @@ GT_FUNCTION(0x0899CD50u, create_script_event_3, Void, (Game &game, u32 out)) {
 GT_FUNCTION(0x0899D540u, mScaleBar_handle_arrow_key_event, Word, (Game &game, Ptr<mScaleBar> self, u32 arg1, Ptr<Object_0899D540_2> event)) {
     {
         GT_FRAME(0x20u);
-        const u32 item = event->f28;
+        const u32 item = event->item;
         if (is_left_or_up_key(game, self, item) != 0u || is_right_or_down_key(game, self, item) != 0u) {
             clamp_scalebar_value_set_flag(game, pointer_cast<Object_0899D06C>(self), self->position);
         }
@@ -199,7 +199,7 @@ GT_FUNCTION(0x0899F5CCu, mScaleBar_cancel, Void, (Game &game, u32 out, u32 sourc
     const Ptr<Object_0899F5CC_object> object = found;
     if (object == 0u) gt_core_null_object_check(game);
     GT_LOCAL(u32, number, 0u);
-    adhoc_new_integer_object(game, address_of(number), bit_field(object->f13C, 4, 1));
+    adhoc_new_integer_object(game, address_of(number), bit_field(object->flags, 4, 1));
     if (out != address_of(number)) gt_core_holder_reset(game, out, number);
     gt_core_holder_destroy(game, &number);
     gt_core_holder_destroy(game, &found);
@@ -242,7 +242,7 @@ GT_FUNCTION(0x0899FD68u, finish_scalebar_edit, Void, (Game &game, Ptr<Object_089
     const Ptr<Object_0899FD68_has_listener> listener = self->listener;
     if (listener == 0u) gt_core_null_object_check(game);
     const Ptr<Object_0899FD68_table> table = listener->f0;
-    const u32 method = table->fCC;
+    const u32 method = table->method;
     low_word_before(game, table);
     call_address(game, method, {listener, address_of(name), 1u, address_of(list)});
     gt_core_holder_destroy(game, &list.core);
@@ -256,12 +256,12 @@ GT_FUNCTION(0x089A0610u, mScaleBar_load_scale_direction, Word, (Game &game, Ptr<
     GT_LOCAL(u32, flag, 4u);
     const u32 record = frame.at(8u);
     const u32 empty = &g_empty_string_sentinel;
-    const Ptr<Object_089A0610_table> table = source->f0;
+    const Ptr<Object_089A0610_table> table = source->method_table;
     put(game, record + 4u, empty + 0xCu);
     put(game, record + 8u, 0xFFFFFFFFu);
     put(game, record + 0xCu, address_of(flag));
     put(game, record, methods_08CCD978);
-    call_pointer(game, table->f8, {source, record, table});
+    call_pointer(game, table->method, {source, record, table});
     const u32 data = word(game, record + 4u);
     const u32 header = data - 0xCu;
     put(game, record, methods_08CCD990);

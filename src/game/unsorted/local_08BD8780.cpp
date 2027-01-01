@@ -139,7 +139,7 @@ GT_FUNCTION(0x08BD8780u, step_cached_resource_load, Void, (Game &game, Ptr<Objec
                 RecursiveLock_acquire(game, address_of(object0->lock));
                 const u32 found = allocate_aligned_block_3(game, address_of(object0->allocator), length, 0x80u);
                 (void)RecursiveLock_release(game, address_of(object0->lock));
-                control = box->f4;
+                control = box->control;
                 if (control != 0u) count_up(game, control + 4u);
                 put(game, slot(0x2Cu), found);
                 if (control != 0u) {

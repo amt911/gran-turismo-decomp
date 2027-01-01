@@ -29,7 +29,7 @@ GT_FUNCTION(0x08ABBE60u, find_effect_code_listener_entry, Word, (Game &game, Ptr
             result = 1u;
             break;
         }
-        node = node->f0;
+        node = node->next;
     }
     if (node == 0u) {
         *out = 0u;

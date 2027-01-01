@@ -38,7 +38,7 @@ GT_FUNCTION(0x08A506B8u, select_entry_by_name, Void, (Game &game, Ptr<Object_08A
         const u32 sentinel = self + 0x18u;
         Ptr<Object_08A506B8_node> node = self->node;
         while (node != sentinel) {
-            const Ptr<Object_08A4F73C> item = node->f10;
+            const Ptr<Object_08A4F73C> item = node->item;
             const u32 match = gt_libc_strcmp(game, item->name, key);
             if (match == 0u) {
                 self->current_font = item;
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08A511E0u, open_font_and_start_worker, Void, (Game &game, Ptr<Obje
 
     gt_libc_memset(game, descriptor, 0u, 0xA8u);
     gt_libc_page_heap_heap_lock(game, kLock);
-    if (g_language_setting->f0 == 0xBu) {
+    if (g_language_setting->language_index == 0xBu) {
         const u32 made = platform::font_open_user_file(game, source, kName, 0u, address_of(status));
         self->made_font = made;
         if (status != 0u) self->made_font = 0u;
@@ -208,14 +208,14 @@ GT_FUNCTION(0x08A5159Cu, run_glyph_render_loop, Word, (Game &game, Ptr<Object_08
     do {
         gt_libc_page_heap_heap_lock(game, kLock);
         const u32 start = self->f24;
-        const u32 count = self->f1C;
+        const u32 count = self->count;
         u32 stop = start + 1u;
         if (stop >= count) stop -= count;
         u32 current = start;
         for (;;) {
-            const u32 flags = self->f28[current];
+            const u32 flags = self->flags[current];
             if (((flags ^ 1u) & 1u) != 0u) {
-                const u32 entry = self->f10[current];
+                const u32 entry = self->entries[current];
                 if (entry != 0u) {
                     u32 object = self->f0;
                     if (((flags >> 1) & 3u) == 3u) {
@@ -224,10 +224,10 @@ GT_FUNCTION(0x08A5159Cu, run_glyph_render_loop, Word, (Game &game, Ptr<Object_08
                     }
                     if (object != 0u) {
                         platform::font_get_char_info(game, object, entry, frame.at(0x18u));
-                        const u32 record = self->fC + current * self->f1E;
-                        const u32 middle = self->f9;
+                        const u32 record = self->record_base + current * self->record_size;
+                        const u32 middle = self->middle;
                         const u32 first = self->f8;
-                        const u32 last = self->fB;
+                        const u32 last = self->last;
                         const u32 shifted = word(game, frame.at(0x20u)) << 6;
                         const u32 adjustment = (middle - word(game, frame.at(0x24u)) - last) << 6;
                         put16(game, frame.at(0x10u), first >> 1);
@@ -238,19 +238,19 @@ GT_FUNCTION(0x08A5159Cu, run_glyph_render_loop, Word, (Game &game, Ptr<Object_08
                         put(game, frame.at(8u), adjustment);
                         put(game, frame.at(0u), 0u);
                         put16(game, frame.at(0x12u), 0u);
-                        platform::font_get_char_glyph_image_clip(game, object, self->f10[current], frame.at(0u), 0, 0, first, middle);
+                        platform::font_get_char_glyph_image_clip(game, object, self->entries[current], frame.at(0u), 0, 0, first, middle);
                     }
-                    const Ptr<u8> mark = address_of(self->f28[current]);
+                    const Ptr<u8> mark = address_of(self->flags[current]);
                     *mark |= 1u;
                     if (self->f24 != 0u) self->f24 = current - 1u;
-                    else self->f24 = self->f1C - 1u;
+                    else self->f24 = self->count - 1u;
                 }
             }
             if (stop == current) break;
-            current = current != 0u ? current - 1u : u32(self->f1C) - 1u;
+            current = current != 0u ? current - 1u : u32(self->count) - 1u;
         }
         gt_libc_page_heap_heap_unlock(game, kLock);
-        wait_for_signal_locked(game, address_of(self->f30));
+        wait_for_signal_locked(game, address_of(self->lock));
         done = u8_at(game, self + 0x5Cu);
     } while (done == 0u);
     return done;
@@ -322,13 +322,13 @@ GT_FUNCTION(0x08A54718u, stStructure_process_member_records, Void, (Game &game, 
         if (holder->f1C != 0u) {
             key = holder->f1C + base;
         } else {
-            const Ptr<Object_08A54718_table> table = holder->f18;
+            const Ptr<Object_08A54718_table> table = holder->table;
             if (table == 0u) gt_core_null_object_check(game);
-            key = table->fC + base;
+            key = table->key_offset + base;
         }
         const Ptr<Object_08A5D460> entry_object = node->entry.key;
         if (entry_object == 0u) gt_core_null_object_check(game);
-        construct_st_record(game, address_of(local_0), entry_object + 0xCu, address_of(holder->f18), key);
+        construct_st_record(game, address_of(local_0), entry_object + 0xCu, address_of(holder->table), key);
         const Ptr<Object_08A56974> built = local_0;
         if (built == 0u) gt_core_null_object_check(game);
         call_held_object_virtual_with_self(game, built);

@@ -97,8 +97,8 @@ GT_FUNCTION(0x08B905CCu, destroy_shared_pointer_list, Void, (Game &game, Ptr<Obj
     GT_FRAME(0x20u);
     const u32 sp = frame.at(0u);
 
-    destroy_shared_entry_range_2(game, self->f20, self->f24, sp);
-    const Ptr<Object_088E884C_1> object = self->f20;
+    destroy_shared_entry_range_2(game, self->begin, self->end, sp);
+    const Ptr<Object_088E884C_1> object = self->begin;
     if (object != 0u) gt_libc_free(game, object);
 
     u32 owned = self->f1C;

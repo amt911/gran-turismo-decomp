@@ -97,12 +97,12 @@ GT_FUNCTION(0x089626C8u, get_free_block_sizes, DoubleWord, (Game &game, u32 obje
     const Ptr<Object_089626C8_first_content> first_content = Ptr<Object_089626C8_given_v2>(func_089624EC(game, object))->f0;
     u32 excess = 0u;
     if (first_content != 0u) {
-        const s32 size = signed_of(get_largest_free_block_size(game, address_of(first_content->f8)));
+        const s32 size = signed_of(get_largest_free_block_size(game, address_of(first_content->heap)));
         if (size >= 0x81) excess = static_cast<u32>(size) - 0x80u;
     }
     const Ptr<Object_089626C8_second_content> second_content = Ptr<Object_089626C8_given>(func_089624F4(game, object))->f0;
     u32 second = 0u;
-    if (second_content != 0u) second = get_largest_aligned_free_size(game, address_of(second_content->f8), 0x80u);
+    if (second_content != 0u) second = get_largest_aligned_free_size(game, address_of(second_content->heap), 0x80u);
     return pair(excess, second);
 }
 

@@ -29,8 +29,8 @@ GT_FUNCTION(0x08BBC2E0u, Class_08CC4F68_release_reference, Void, (Game &game, u3
 
 // Releases one reference held at object+0x4AC; if it was the last, tail-calls 0x08B64654 with the object. Returns the new count.
 GT_FUNCTION(0x08BBC384u, Class_08CC43B8_release_reference, Void, (Game &game, u32, Ptr<Object_08BBC384_1> object)) {
-    const u32 count = object->f4AC - 1u;
-    object->f4AC = count;
+    const u32 count = object->reference_count - 1u;
+    object->reference_count = count;
     if (count == 0xFFFFFFFFu) {
         operator_delete(game, object);
         return;
@@ -39,8 +39,8 @@ GT_FUNCTION(0x08BBC384u, Class_08CC43B8_release_reference, Void, (Game &game, u3
 
 // Releases one reference held at object+0x10; if it was the last, tail-calls 0x08B64654 with the object. Returns the new count.
 GT_FUNCTION(0x08BBC584u, Class_08CC4CD0_release_reference, Void, (Game &game, u32, Ptr<Object_08BBC584_1> object)) {
-    const u32 count = object->f10 - 1u;
-    object->f10 = count;
+    const u32 count = object->reference_count - 1u;
+    object->reference_count = count;
     if (count == 0xFFFFFFFFu) {
         operator_delete(game, object);
         return;
@@ -49,8 +49,8 @@ GT_FUNCTION(0x08BBC584u, Class_08CC4CD0_release_reference, Void, (Game &game, u3
 
 // Releases one reference held at object+0x10; if it was the last, tail-calls 0x08B64654 with the object. Returns the new count.
 GT_FUNCTION(0x08BBC610u, Class_08CC4428_release_reference, Void, (Game &game, u32, Ptr<Object_08BBC610_1> object)) {
-    const u32 count = object->f10 - 1u;
-    object->f10 = count;
+    const u32 count = object->reference_count - 1u;
+    object->reference_count = count;
     if (count == 0xFFFFFFFFu) {
         operator_delete(game, object);
         return;
@@ -59,8 +59,8 @@ GT_FUNCTION(0x08BBC610u, Class_08CC4428_release_reference, Void, (Game &game, u3
 
 // Releases one reference held at object+0x14; if it was the last, tail-calls 0x08B64654 with the object. Returns the new count.
 GT_FUNCTION(0x08BBC684u, Class_08CC4940_release_reference, Void, (Game &game, u32, Ptr<Object_08BBC684_1> object)) {
-    const u32 count = object->f14 - 1u;
-    object->f14 = count;
+    const u32 count = object->reference_count - 1u;
+    object->reference_count = count;
     if (count == 0xFFFFFFFFu) {
         operator_delete(game, object);
         return;
@@ -69,8 +69,8 @@ GT_FUNCTION(0x08BBC684u, Class_08CC4940_release_reference, Void, (Game &game, u3
 
 // Releases one reference held at object+0x28; if it was the last, tail-calls 0x08B64654 with the object. Returns the new count.
 GT_FUNCTION(0x08BBC6E8u, Class_08CC4560_release_reference, Void, (Game &game, u32, Ptr<Object_08BBC6E8_1> object)) {
-    const u32 count = object->f28 - 1u;
-    object->f28 = count;
+    const u32 count = object->reference_count - 1u;
+    object->reference_count = count;
     if (count == 0xFFFFFFFFu) {
         operator_delete(game, object);
         return;
@@ -108,22 +108,22 @@ GT_FUNCTION(0x08BC0DFCu, assign_shared_reference, Void, (Game &game, Ptr<Object_
     {
         GT_FRAME(0x10u);
         if (source == 0u) {
-            const Ptr<Object_08BC0DFC_current> current = self->f2C;
+            const Ptr<Object_08BC0DFC_current> current = self->current;
             self->f28 = 0u;
-            self->f2C = 0u;
+            self->current = 0u;
             if (current != 0u) {
                 if (count_down(game, current + 4u)) {
                     call_virtual(game, current, 8u, {current});
                     if (count_down(game, current + 8u)) {
                         frame.close();
-                        call_address(game, current->f0->fC, {current});
+                        call_address(game, current->method_table->fC, {current});
                     }
                 }
             }
             return;
         }
         const u32 object = source->f0;
-        const Ptr<Object_08BC0DFC_current> previous = self->f2C;
+        const Ptr<Object_08BC0DFC_current> previous = self->current;
         self->f28 = object;
         const Ptr<Object_08BC0DFC_current> incoming = source->f4;
         if (incoming == previous) {
@@ -131,7 +131,7 @@ GT_FUNCTION(0x08BC0DFCu, assign_shared_reference, Void, (Game &game, Ptr<Object_
         }
         retain_block(game, incoming);
         if (previous != 0u) release_block(game, previous);
-        self->f2C = incoming;
+        self->current = incoming;
     }
 }
 

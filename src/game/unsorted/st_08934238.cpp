@@ -35,9 +35,9 @@ GT_FUNCTION(0x08B4AB04u, multiply_matrix3_by_vector3, Void, (Game &game, u32 res
     for (u32 row = 0u; row < 3u; ++row) {
         const u32 offset = row * 4u;
         const Ptr<Object_08B4AB04_row_address> row_address = matrix + offset;
-        const float sum = psp_mul(row_address->f0, vector->x) +
-                          psp_mul(row_address->fC, vector->y) +
-                          psp_mul(row_address->f18, vector->z);
+        const float sum = psp_mul(row_address->x_coefficient, vector->x) +
+                          psp_mul(row_address->y_coefficient, vector->y) +
+                          psp_mul(row_address->z_coefficient, vector->z);
         put_float(game, result + offset, sum);
     }
 }
@@ -55,8 +55,8 @@ GT_FUNCTION(0x08BDE5B0u, construct_repeated_28byte_records, Void, (Game &game, P
         ++index;
         if (record != 0u) {
             record->f0 = source->f0;
-            const u32 source_end = source->f8;
-            const Ptr<Object_08BDD8D8> source_begin = source->f4;
+            const u32 source_end = source->source_end;
+            const Ptr<Object_08BDD8D8> source_begin = source->source_begin;
             record->f8 = 0u;
             const s32 elements = signed_of(source_end - source_begin) >> 1;
             record->f4 = 0u;
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08BDE5B0u, construct_repeated_28byte_records, Void, (Game &game, P
             record->f8 = buffer;
             record->f4 = buffer;
             record->fC = buffer + bytes;
-            const u32 end = copy_first_pair_vector(game, source->f4, source->f8, buffer);
+            const u32 end = copy_first_pair_vector(game, source->source_begin, source->source_end, buffer);
             record->f8 = end;
             const u32 second_source_end = source->f14;
             const Ptr<Object_08BDD910> second_source_begin = source->f10;

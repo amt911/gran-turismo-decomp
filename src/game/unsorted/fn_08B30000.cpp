@@ -77,7 +77,7 @@ GT_FUNCTION(0x08B30284u, start_adhoc_matching, Word, (Game &game, Ptr<Object_08B
             if (init_adhoc_matching(game, object, size) == 0u) return 0u;
         }
         reset_matching_key(game, object);
-        const u32 kind = config->f0;
+        const u32 kind = config->kind;
         u32 mode = 0u;
         u32 handler = 0u;
         if (kind == 1u) {
@@ -103,7 +103,7 @@ GT_FUNCTION(0x08B30284u, start_adhoc_matching, Word, (Game &game, Ptr<Object_08B
         if (first < 0xC00) first = signed_of(static_cast<u32>(first) + 0xC00u);
         if (second == 0) second = 0xC00;
         const u64 base = func_08B2E05C(game);
-        const u32 bytes = config->f44 * 1000u;
+        const u32 bytes = config->kilobytes * 1000u;
         object->matching_id = handle;
         const u32 base_low = static_cast<u32>(base);
         const u32 end_low = base_low + bytes;
@@ -130,7 +130,7 @@ GT_FUNCTION(0x08B30284u, start_adhoc_matching, Word, (Game &game, Ptr<Object_08B
         gt_libc_page_heap_heap_unlock(game, heap);
         func_08B2E0A4(game, previous);
         if (started >= 0) {
-            if (config->f0 == 1u) {
+            if (config->kind == 1u) {
                 const u32 key_low = word(game, object + 0xA0u);
                 const u32 key_high = word(game, object + 0xA4u);
                 object->member_slots[14u].f88 = 0u;
@@ -140,10 +140,10 @@ GT_FUNCTION(0x08B30284u, start_adhoc_matching, Word, (Game &game, Ptr<Object_08B
             } else {
                 object->member_slots[14u].f88 = 0xFFFFFFFFu;
             }
-            if (set_entry_count(game, object, config->f8) != 0u) {
+            if (set_entry_count(game, object, config->entry_count) != 0u) {
                 object->f7 = config->f40;
                 object->send_count = config->f4;
-                if (config->f0 == 1u) notify_event_with_buffer(game, object);
+                if (config->kind == 1u) notify_event_with_buffer(game, object);
                 return 1u;
             }
         }
@@ -214,7 +214,7 @@ GT_FUNCTION(0x08B30660u, send_matching_data, Word, (Game &game, Ptr<Object_08B2F
     const u32 mode = word(game, frame.at(0x18u));
     const Ptr<Object_08B30660_message> message = frame.alloca_bytes(size, 0x2Au, 4u);  // from here on the callees run below the message
     const u32 key_low = word(game, frame.at(8u));
-    message->f0 = mode;
+    message->mode = mode;
     const u32 key_high = word(game, frame.at(0xCu));
     message->f4 = key_low;
     message->f8 = key_high;
@@ -269,16 +269,16 @@ GT_FUNCTION(0x08B31328u, send_shared_objects_to_address, Void, (Game &game, Ptr<
     bool more = true;
     while (more) {
         const Ptr<Object_08B31328_entry> entry = func_08B2F948(game, object, index);
-        const u32 has_text = entry->f4;
+        const u32 has_text = entry->has_text;
         ++index;
         if (has_text != 0u) {
             put(game, frame.at(0x18u), entry->f0);
-            put(game, frame.at(0x1Cu), entry->f4);
+            put(game, frame.at(0x1Cu), entry->has_text);
             const u32 high = entry->fA4;
-            const u32 low = entry->fA0;
+            const u32 low = entry->low;
             put(game, frame.at(0x24u), high);
             put(game, frame.at(0x20u), low);
-            gt_libc_memcpy(game, &local_28, address_of(entry->fA8), entry->f4);
+            gt_libc_memcpy(game, &local_28, address_of(entry->text), entry->has_text);
             const Ptr<Object_08B31328_length> length = word(game, frame.at(0x1Cu));
             const u32 first = local_10;
             const u32 second = word(game, frame.at(0x14u));
@@ -429,7 +429,7 @@ GT_FUNCTION(0x08B322C4u, func_08B322C4, Void, (Game &)) {
 GT_FUNCTION(0x08B32394u, set_status_from_error, Word, (Game &game, Ptr<Object_08B32394> self, u32 mode, u32 error)) {
     if (error != 0u) {
         if (error == 0x80410B03u) self->f4 = 0u;
-        self->f8 = error;
+        self->error_code = error;
         self->f4 = 0u;
     }
     if (mode == 3u) self->f4 = 2u;
@@ -619,8 +619,8 @@ GT_FUNCTION(0x08B32F9Cu, Class_08CDA840_destroy_and_free, Void, (Game &game, Ptr
 // build_packet(this, 0, &pair, &request, 0).
 GT_FUNCTION(0x08B32FDCu, Class_08CDA840_build_id_request_packet, Word, (Game &game, Ptr<Object_08B32EC4> self, Ptr<Object_08B32FDC_1> source)) {
     GT_FRAME(0xC0u);
-    (void)enter_critical_section(game, address_of(source->f4));
-    const u32 id = source->fC;
+    (void)enter_critical_section(game, address_of(source->critical_section));
+    const u32 id = source->id;
     const u32 a = source->f10;
     const u32 b = source->f11;
     put16(game, frame.at(38u), 2u);
@@ -631,7 +631,7 @@ GT_FUNCTION(0x08B32FDCu, Class_08CDA840_build_id_request_packet, Word, (Game &ga
     put8(game, frame.at(6u), static_cast<u8>(id >> 8));
     put8(game, frame.at(7u), static_cast<u8>(id >> 16));
     put8(game, frame.at(5u), static_cast<u8>(id));
-    (void)leave_critical_section(game, address_of(source->f4));
+    (void)leave_critical_section(game, address_of(source->critical_section));
     (void)build_packet(game, pointer_cast<Object_08B215B8>(self), 0u, frame.at(36u), frame.at(0u), 0u);
     return self;
 }
@@ -691,7 +691,7 @@ GT_FUNCTION(0x08B33294u, stop_and_delete_thread, Void, (Game &game)) {
 GT_FUNCTION(0x08B333C8u, poll_controller_loop, Word, (Game &game, Ptr<Object_08B333C8> self)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 stopped = self->fC;
+    const u32 stopped = self->is_stopped;
     if (stopped != 0u) {
         return stopped;
     }
@@ -730,7 +730,7 @@ GT_FUNCTION(0x08B333C8u, poll_controller_loop, Word, (Game &game, Ptr<Object_08B
             if (deflected) func_08B2DBE8(game);
         }
         func_08B330D4(game);
-        stop = self->fC;
+        stop = self->is_stopped;
     } while (stop == 0u);
     return stop;
 }
@@ -784,10 +784,10 @@ GT_FUNCTION(0x08B33624u, notify_umd_listeners, Word, (Game &game, u32, u32 notif
         const u32 value = notified_value;
         Ptr<Object_08B33624_node> node = g_umd_listeners;
         g_umd_notify_value = value;
-        for (; node != 0u; node = node->f0) {
-            const Ptr<Object_08B33624_listener> listener = node->f4;
-            const u32 handler = listener->f8;
-            if (handler != 0u) call_pointer(game, handler, {value, listener->fC});
+        for (; node != 0u; node = node->next) {
+            const Ptr<Object_08B33624_listener> listener = node->listener;
+            const u32 handler = listener->handler;
+            if (handler != 0u) call_pointer(game, handler, {value, listener->context});
         }
         return 0u;
     }

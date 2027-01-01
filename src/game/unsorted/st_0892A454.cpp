@@ -17,13 +17,13 @@ using namespace structured;
 GT_FUNCTION(0x089333A0u, get_record_third_byte, Word, (Game &game, Ptr<Object_089333A0> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_0880D054_2, local_0, 0u);
-    const u32 field_b0 = self->fB0;
-    if (field_b0 == 0xFFFFFFFFu && self->fB4 == field_b0) {
+    const u32 field_b0 = self->key_low;
+    if (field_b0 == 0xFFFFFFFFu && self->key_high == field_b0) {
         return 0xFFFFFFFFu;
     }
     const Ptr<Object_089364AC> handle = SpecDB_instance(game);
-    const u32 low = self->fB0;  // both read again after the call
-    const u32 high = self->fB4;
+    const u32 low = self->key_low;  // both read again after the call
+    const u32 high = self->key_high;
     load_record_by_key(game, handle, 0u, low, high, &local_0);
     return local_0.buffer[2];
 }

@@ -26,7 +26,7 @@ using namespace structured;
 GT_FUNCTION(0x08B952A8u, append_chars, Void, (Game &game, Ptr<Object_08B952A8> string, Ptr<u8> chars, u32 count)) {
     GT_FRAME(0x20u);
     if (count == 0u) return;
-    u32 text = string->f0;
+    u32 text = string->text;
     u32 length = word(game, text - 0xCu);
     u32 capacity;
     if (0x3FFFFFFCu - length < count) {
@@ -42,11 +42,11 @@ GT_FUNCTION(0x08B952A8u, append_chars, Void, (Game &game, Ptr<Object_08B952A8> s
     if (capacity < total || s32_at(game, text - 4u) > 0) {
         if (chars < text || text + length < chars) {
             reserve_string_capacity(game, pointer_cast<Object_08B951FC>(string), total);
-            text = string->f0;
+            text = string->text;
         } else {
             const u32 offset = chars - text;
             reserve_string_capacity(game, pointer_cast<Object_08B951FC>(string), total);
-            text = string->f0;
+            text = string->text;
             chars = text + offset;
         }
     }
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08B952A8u, append_chars, Void, (Game &game, Ptr<Object_08B952A8> s
     } else {
         gt_libc_memcpy(game, end, chars, count);
     }
-    text = string->f0;
+    text = string->text;
     put(game, text - 4u, 0u);
     put(game, text - 0xCu, total);
     put8(game, text + total, g_counted_string_terminator);
@@ -73,18 +73,18 @@ GT_FUNCTION(0x08C219C4u, reserve_word_vector_capacity, Void, (Game &game, Ptr<Ob
         pointer = pointer_cast<Object_08C219C4>(text_08CB02C0);
     }
     const u32 begin = pointer->f0;
-    const u32 capacity = static_cast<u32>(signed_of(pointer->f8 - begin) >> 2);
+    const u32 capacity = static_cast<u32>(signed_of(pointer->capacity - begin) >> 2);
     if (capacity >= count) return;
-    const u32 end = pointer->f4;
+    const u32 end = pointer->end;
     const u32 size = static_cast<u32>(signed_of(end - begin) >> 2);
     const u32 bytes = count * 4u;
     const u32 fresh = allocate_memory(game, bytes, 4u);
     copy_construct_holder_symbols(game, begin, end, fresh);
-    destroy_holder_range(game, vector->f0, vector->f4, frame.at(0x1u));
+    destroy_holder_range(game, vector->f0, vector->end, frame.at(0x1u));
     const u32 old = vector->f0;
     if (old != 0u) free_memory(game, old);
-    vector->f8 = fresh + bytes;
-    vector->f4 = fresh + size * 4u;
+    vector->capacity = fresh + bytes;
+    vector->end = fresh + size * 4u;
     vector->f0 = fresh;
 }
 
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08C4F32Cu, reserve_16_byte_element_capacity, Void, (Game &game, Pt
         pointer = pointer_cast<Object_08C4F32C>(text_08CB538C);
     }
     const u32 capacity_end = pointer->f8;
-    const Ptr<Object_08C4F218> begin = pointer->f0;
+    const Ptr<Object_08C4F218> begin = pointer->begin;
     if (static_cast<u32>(signed_of(capacity_end - begin) >> 4) >= wanted) return;
     const u32 end = pointer->f4;
     const s32 size = signed_of(end - begin) >> 4;
@@ -110,13 +110,13 @@ GT_FUNCTION(0x08C4F32Cu, reserve_16_byte_element_capacity, Void, (Game &game, Pt
         storage = static_cast<u32>(gt_libc_malloc(game, bytes));
     }
     copy_buffer_records(game, begin, end, storage);
-    delete_arrays_in_range(game, vector->f0, vector->f4);
-    const Ptr<Object_08C4F218> old_storage = vector->f0;
+    delete_arrays_in_range(game, vector->begin, vector->f4);
+    const Ptr<Object_08C4F218> old_storage = vector->begin;
     const u32 used = static_cast<u32>(size) * 16u;
     if (old_storage != 0u) gt_libc_free(game, old_storage);
     vector->f8 = storage + bytes;
     vector->f4 = storage + used;
-    vector->f0 = storage;
+    vector->begin = storage;
 }
 
 } // namespace gt::game

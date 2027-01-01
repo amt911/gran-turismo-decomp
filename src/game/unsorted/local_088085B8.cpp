@@ -87,8 +87,8 @@ GT_FUNCTION(0x089CE1F4u, get_active_array_element, Word, (Game &game, Ptr<Object
     const Ptr<Object_089CE1F4_entry> entry = self + ((count << 4) - (count << 2) + 0x160u);
     low_word_before(game, count << 2);
     const u32 result = normalize_entry_index(game, self, static_cast<s32>(index));
-    const Ptr<Object_089CE1F4_table> table = entry->f0 + (result << 2);
-    return table->f0;
+    const Ptr<Object_089CE1F4_table> table = entry->table + (result << 2);
+    return table->active_element;
 }
 
 // Same as 089CE1F4 (a second registration of the same body).
@@ -98,8 +98,8 @@ GT_FUNCTION(0x089CEFE8u, get_active_array_element_copy, Word, (Game &game, Ptr<O
     const Ptr<Object_089CEFE8_entry> entry = self + ((count << 4) - (count << 2) + 0x160u);
     low_word_before(game, count << 2);
     const u32 result = normalize_entry_index(game, self, static_cast<s32>(index));
-    const Ptr<Object_089CEFE8_table> table = entry->f0 + (result << 2);
-    return table->f0;
+    const Ptr<Object_089CEFE8_table> table = entry->table + (result << 2);
+    return table->active_element;
 }
 
 // Clears the object's byte at +0xAC and its words +4..+0x28, resets it through 0x08B08450, and returns 1.
@@ -124,14 +124,14 @@ GT_FUNCTION(0x08B2D7D8u, send_value_two, Word, (Game &game, u32 handle)) {
 // Looks up the source object's key in the self list and applies handler to the matching entry; returns 1 on match, 0 otherwise.
 GT_FUNCTION(0x08B40F28u, copy_record_matching_key, Word, (Game &game, Ptr<Object_08B40F28> self, Ptr<Object_08B3E788> handler)) {
     GT_FRAME(0x20u);
-    const u32 source = self->fB0;
+    const u32 source = self->source;
     const GuestResult key = call_virtual(game, source, 0x3Cu, {source});
     const u32 key_low = key.v0;
     const u32 key_high = key.v1;
     Ptr<Object_08B40F28_node> node = get_first_occupied_head(game, address_of(self->f8DC));
     while (node != 0u) {
-        const Ptr<Object_08B40F28_entry> entry = node->f0;
-        if (entry->f38 == key_low && entry->f3C == key_high) {
+        const Ptr<Object_08B40F28_entry> entry = node->entry;
+        if (entry->key_low == key_low && entry->key_high == key_high) {
             copy_record_fields(game, handler, pointer_cast<Object_08B3E7FC_1>(entry));
             return 1u;
         }

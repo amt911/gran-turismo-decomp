@@ -64,7 +64,7 @@ GT_FUNCTION(0x08A0F16Cu, mActor_flip, Word, (Game &game, Ptr<Object_089D83F4> se
 // (self): walks the nodes from word(self + 0x4C); the first whose virtual +0x174 answers 0 is tail-called through its
 // virtual +0x168 with (node), else the chain continues through the node's +0x4C and 0 is returned when it runs out.
 GT_FUNCTION(0x08A0F858u, invoke_first_unflagged_node, Word, (Game &game, Ptr<Object_08A0F858> self)) {
-    Ptr<Object_08A0F858_node> node = self->f4C;
+    Ptr<Object_08A0F858_node> node = self->first_node;
     if (node == 0u) {
         return 0u;
     }
@@ -72,10 +72,10 @@ GT_FUNCTION(0x08A0F858u, invoke_first_unflagged_node, Word, (Game &game, Ptr<Obj
     {
         GT_FRAME(0x10u);
         for (;;) {
-            const Ptr<Object_08A0F858_table> table = node->f0;
-            const u32 method = table->f174;
+            const Ptr<Object_08A0F858_table> table = node->method_table;
+            const u32 method = table->method;
             if (call_pointer(game, method, {node}).v0 == 0u) {
-                target = node->f0->f168;
+                target = node->method_table->f168;
                 break;
             }
             node = node->f4C;

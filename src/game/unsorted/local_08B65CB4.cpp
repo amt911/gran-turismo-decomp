@@ -23,7 +23,7 @@ u64 reduce_quadrant(Game &game, u32 low, u32 high, bool swapped) {
     }
     if (magnitude > 0x7FEFFFFFu) return subtract_doubles(game, low, high, low, high);
     const u32 kind = reduce_angle_modulo_half_pi(game, low, high, &local_0) & 3u;
-    const u32 a = local_0.f0;
+    const u32 a = local_0.low_word;
     const u32 b = local_0.f4;
     const u32 c = local_0.f8;
     const u32 d = local_0.fC;

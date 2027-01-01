@@ -94,7 +94,7 @@ GT_FUNCTION(0x0890E41Cu, set_up_lit_render_pass, Word, (Game &game, Ptr<Object_0
     float half_y = 0.5f;
     if (size != 0u) half_y = hot::psp_mul(size->y, half_y);
     const Ptr<Vector4> vector_1 = scale_vector_xyz(game, &local_10, address_of(part->f20), half_y);
-    Ptr<Vector4> vector_4 = address_of(part->f30);
+    Ptr<Vector4> vector_4 = address_of(part->vector_4);
     if (size != 0u) vector_4 = scale_vector_xyz(game, &local_20, vector_4, size->z);
     render::set_light(game, 0x65u, 0u, address_of(vector_0->x));
     render::set_light(game, 0x65u, 1u, address_of(vector_1->x));
@@ -141,7 +141,7 @@ GT_FUNCTION(0x0890E764u, construct_static_records, Word, (Game &game, u32 initia
     const Ptr<Object_0890E764_first> first = func_08B9BFC0(game);
     const u32 first_value = func_08B9BF48(game);
     first->f8 = first_value;
-    first->f4 = text_08CA175C;
+    first->text = text_08CA175C;
     const Ptr<Object_0890E764_second> second = func_08B9BED0(game);
     const u32 second_value = func_08B9BFC0(game);
     second->f8 = second_value;
@@ -159,7 +159,7 @@ GT_FUNCTION(0x0890E900u, Class_08CC57B0_draw_nested_scene_slices, Word, (Game &g
     put(game, frame.at(0x40Cu), owner);
     const Ptr<Object_0890E900_source> source = func_08AF2834(game, owner);
     const s32 rows = static_cast<s32>(source->f18);
-    const s32 count = static_cast<s32>(source->f1C);
+    const s32 count = static_cast<s32>(source->count);
     for (u32 slice = 0u; slice < 3u; ++slice) Class_08CD77F0_construct(game, frame.at(0xF0u + 0xD4u * slice));
 
     const s32 half_h = static_cast<s32>(static_cast<u32>(rows) + (static_cast<u32>(rows) >> 31u)) >> 1;
@@ -227,8 +227,8 @@ GT_FUNCTION(0x0890E900u, Class_08CC57B0_draw_nested_scene_slices, Word, (Game &g
 
         const Ptr<Object_0890E900_block_ptr> block_ptr = word(game, frame.at(0x408u));
         const float matrix = float_at(game, frame.at(0x3Cu));
-        const float depth = block_ptr->fC;
-        const float base = block_ptr->f8;
+        const float depth = block_ptr->depth;
+        const float base = block_ptr->base;
         const float product = psp_mul(psp_mul(depth, matrix), 0.5f);
         const float range = depth / count_float;
         const float ratio = psp_mul(product, base) / (product + base);
@@ -246,8 +246,8 @@ GT_FUNCTION(0x0890E900u, Class_08CC57B0_draw_nested_scene_slices, Word, (Game &g
             for (u32 step = 0u; step != 2u; ++step) {
                 const Ptr<Object_0890E900_step_block> step_block = word(game, frame.at(0x408u));
                 const float table = float_at(game, data_scene_slice_values + 4u * slice);
-                const float depth_word = step_block->f4;
-                const float margin = ratio - step_block->f8;
+                const float depth_word = step_block->depth_word;
+                const float margin = ratio - step_block->margin;
                 float value = psp_mul(range, (table + static_cast<float>(step)) - 1.0f);
                 value = psp_mul(value, depth_word);
                 value = psp_mul(value, margin);
@@ -427,13 +427,13 @@ GT_FUNCTION(0x0890FDA4u, update_targets_from_list, Void, (Game &game, Ptr<Object
 GT_FUNCTION(0x0890FEB0u, update_crossfaded_slots, Word, (Game &game, Ptr<Object_0890FEB0> self, Ptr<Object_0890F664_1> out, Ptr<Object_0890FEB0_2> obj, float fa)) {
     GT_FRAME(0x80u);
     const u32 state = call_pointer(game, obj->f0->f24, {obj}, {fa}).v0;
-    const s32 st = self->f28;
+    const s32 st = self->st;
     const u32 old80 = self->f80;
     self->f80 = state;
 
     bool rebuild;
     if (st < 0) {
-        self->f28 = 0;
+        self->st = 0;
         rebuild = true;
     } else {
         rebuild = state != old80;
@@ -454,10 +454,10 @@ GT_FUNCTION(0x0890FEB0u, update_crossfaded_slots, Word, (Game &game, Ptr<Object_
         self->f78 = self->f48.z;
         self->f7C = self->f48.w;
 
-        const u32 ub = u8(self->f28);
-        const s32 ramp_flag = self->f2A;
+        const u32 ub = u8(self->st);
+        const s32 ramp_flag = self->ramp_flag;
         const s32 flipped = static_cast<s8>(1 - static_cast<s32>(ub));  // `seb`
-        self->f28 = static_cast<u32>(flipped);
+        self->st = static_cast<u32>(flipped);
         s32 other = -1;
         if (ramp_flag != 0) other = static_cast<s8>(1 - flipped);
         self->f29 = static_cast<u32>(other);
@@ -467,7 +467,7 @@ GT_FUNCTION(0x0890FEB0u, update_crossfaded_slots, Word, (Game &game, Ptr<Object_
         const u32 mode = call_pointer(game, obj->f0->f60, {obj}).v0;
         const float interval = (mode == 4u) ? 2.0f : 10.0f;
         self->f14 = interval;
-        self->f10 = interval;
+        self->interval = interval;
         func_08AB8720(game, out);
     }
 
@@ -489,10 +489,10 @@ GT_FUNCTION(0x0890FEB0u, update_crossfaded_slots, Word, (Game &game, Ptr<Object_
     self->f40 = float_at(game, scratch + 4u);
     self->f44 = float_at(game, scratch + 8u);
 
-    self->f2A = 1u;
-    set_second_vector3(game, out, static_cast<u32>(self->f28), self + 0x30u);
-    func_08AB8930(game, out, static_cast<u32>(self->f28), address_of(self->f48));
-    set_first_vector3(game, out, static_cast<u32>(self->f28), self + 0x3Cu);
+    self->ramp_flag = 1u;
+    set_second_vector3(game, out, static_cast<u32>(self->st), self + 0x30u);
+    func_08AB8930(game, out, static_cast<u32>(self->st), address_of(self->f48));
+    set_first_vector3(game, out, static_cast<u32>(self->st), self + 0x3Cu);
 
     // The +0x64..+0x6C floats go to the stack argument, then the call takes f12 (the entry's f12, kept in f20).
     GT_LOCAL(float[3], vec, 0u);
@@ -502,12 +502,12 @@ GT_FUNCTION(0x0890FEB0u, update_crossfaded_slots, Word, (Game &game, Ptr<Object_
     scale_vector3(game, &vec[0], fa);
 
     add_vector3(game, address_of(self->f58), address_of(self->f58), &vec[0]);
-    set_second_vector3(game, out, static_cast<u32>(1 - self->f28), self + 0x58u);
-    func_08AB8930(game, out, static_cast<u32>(1 - self->f28), word(game, frame.at(0x30u)));
-    set_first_vector3(game, out, static_cast<u32>(1 - self->f28), self + 0x64u);
-    func_08AB897C(game, out, static_cast<u32>(self->f28), 0u, self->f8);
+    set_second_vector3(game, out, static_cast<u32>(1 - self->st), self + 0x58u);
+    func_08AB8930(game, out, static_cast<u32>(1 - self->st), word(game, frame.at(0x30u)));
+    set_first_vector3(game, out, static_cast<u32>(1 - self->st), self + 0x64u);
+    func_08AB897C(game, out, static_cast<u32>(self->st), 0u, self->f8);
 
-    const s32 side = self->f28;
+    const s32 side = self->st;
     const s32 ramp = self->f29;
     float blend = 0.0f;
     if (ramp >= 0) blend = 1.0f - self->f8;

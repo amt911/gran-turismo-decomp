@@ -21,15 +21,15 @@ GT_FUNCTION(0x08BDDCC8u, destroy_records_2, Void, (Game &game, Ptr<Object_08BDDC
     GT_FRAME(0x30u);
     if (first == end) return;
     u32 current = first;
-    Ptr<Object_08BDDCC8_slot> slot = address_of(first->f4);
+    Ptr<Object_08BDDCC8_slot> slot = address_of(first->slot);
     for (;;) {
-        const u32 upper = slot->fC;
+        const u32 upper = slot->upper;
         func_08BDD7C8(game, upper, slot->f10);
-        const u32 first_pointer = slot->fC;
+        const u32 first_pointer = slot->upper;
         if (first_pointer != 0u) gt_libc_free(game, first_pointer);
-        const u32 lower = slot->f0;
+        const u32 lower = slot->lower;
         func_08BDD7B8(game, lower, slot->f4);
-        const u32 second_pointer = slot->f0;
+        const u32 second_pointer = slot->lower;
         ++slot;
         if (second_pointer != 0u) gt_libc_free(game, second_pointer);
         current += 0x1Cu;
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08BE06B0u, Class_08CC68C0_destroy, Word, (Game &game, Ptr<Object_0
     if ((flags & 1u) == 0u) {
         call_pointer(game, self->method_offset, {entry});
     } else {
-        const u32 record = entry->f0;
+        const u32 record = entry->record;
         const u32 offset = self->method_offset;
         const u32 target = word(game, record + offset);
         call_pointer(game, target, {entry});

@@ -23,7 +23,7 @@ GT_FUNCTION(0x08A50FCCu, flush_held_fonts, Word, (Game &game, Ptr<Object_08A50FC
     {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, &g_font_lock);
-        const u32 first = self->f0;
+        const u32 first = self->first_font;
         if (first != 0u) platform::font_flush(game, first);
         const u32 second = self->f4;
         if (second != 0u) platform::font_flush(game, second);

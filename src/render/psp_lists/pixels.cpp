@@ -145,10 +145,10 @@ GT_FUNCTION(0x08B58218u, PspLists_clear, Word, (Game &game, u32 what)) {
     render_state->vertices_top = top_left_vertex;
     top_left_vertex->f4 = 0u;
     top_left_vertex->f6 = 0u;
-    top_left_vertex->f8 = depth_value;
+    top_left_vertex->depth_value = depth_value;
     put(game, third - 0xCu, clear_colour);
-    bottom_right_vertex->f4 = half_b0;
-    bottom_right_vertex->f6 = half_b2;
+    bottom_right_vertex->first_half = half_b0;
+    bottom_right_vertex->second_half = half_b2;
     bottom_right_vertex->f8 = depth_value;
     put(game, third - 0x18u, clear_colour);
     return render::write(render::command(Command::Clear, clear_flags), render::base_of(top_left_vertex), render::command(Command::Vertices, top_left_vertex),

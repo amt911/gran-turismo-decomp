@@ -35,8 +35,8 @@ GT_FUNCTION(0x089727C0u, mWidget_load_detach_parent, Void, (Game &game, Ptr<Obje
     put(game, frame.at(12u), 0xFFFFFFFFu);
     put(game, frame.at(16u), frame.at(1u));
     put(game, frame.at(4u), methods_08CCD9C0);
-    const Ptr<Object_089727C0_vtable> vtable = stream->f0;
-    call_pointer(game, vtable->f8, {stream, frame.at(4u), vtable});
+    const Ptr<Object_089727C0_vtable> vtable = stream->vtable;
+    call_pointer(game, vtable->callback, {stream, frame.at(4u), vtable});
     const u32 data = word(game, frame.at(8u));
     put(game, frame.at(4u), methods_08CCD990);
     const u32 owner = data - 0xCu;

@@ -114,8 +114,8 @@ GT_FUNCTION(0x08BF9DBCu, merge_sorted_ranges, Void, (Game &game, Ptr<Object_08BF
         for (;;) {
             const Ptr<Object_08BF9DBC_right_value> right_value = word(game, right);
             const Ptr<Object_08BF9DBC_left_value> left_value = left->elements[0u].f0;
-            const u32 right_key = right_value->f134;
-            const u32 left_key = left_value->f134;
+            const u32 right_key = right_value->key;
+            const u32 left_key = left_value->key;
             bool take_right;
             if (static_cast<s32>(right_key) < static_cast<s32>(left_key)) {
                 take_right = true;

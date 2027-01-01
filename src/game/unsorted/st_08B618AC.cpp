@@ -215,7 +215,7 @@ GT_FUNCTION(0x08B61FC8u, destroy_exception_list, Void, (Game &game, Ptr<Object_0
         Saved saved(game.rt, game.ctx, frame, {{31u, 0x8u}, {16u, 0x0u}, {17u, 0x4u}});
         Ptr<Object_08B61FC8_next> node = list->f0;
         while (node != 0u) {
-            const Ptr<Object_08B61FC8_next> next = node->f10;
+            const Ptr<Object_08B61FC8_next> next = node->next;
             run_exception_cleanup(game, address_of(node->f30));
             node = next;
         }
@@ -255,7 +255,7 @@ GT_FUNCTION(0x08B62804u, SiClassTypeInfo_do_find_public_src, Word, (Game &game, 
         }
     }
     const Ptr<Object_08B62804_inner> inner = object->inner_object;
-    const u32 method = inner->f0->f20;
+    const u32 method = inner->vtable->f20;
     return call_pointer(game, method, {inner, a1, kind, other, wanted, object}).v0;
 }
 

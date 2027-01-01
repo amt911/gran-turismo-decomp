@@ -71,7 +71,7 @@ GT_FUNCTION(0x08BF0874u, mTextFace_destroy_from_part, Word, (Game &game, u32 sel
 
 GT_FUNCTION(0x08BF087Cu, push_list_node_2, Word, (Game &game, Ptr<Object_08BF087C> node)) {
     if (node != 0u) {
-        node->fC = g_list_node_2_head;
+        node->next = g_list_node_2_head;
         g_list_node_2_head = node;
     }
     return g_list_node_2_head;

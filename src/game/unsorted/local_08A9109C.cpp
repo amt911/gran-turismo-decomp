@@ -84,7 +84,7 @@ GT_FUNCTION(0x08A9109Cu, load_from_stream, Void, (Game &game, Ptr<hCode> functio
             assign_reference_2(game, entry, sp(symbol));
             Symbol_release(game, sp(symbol));
             if (indexed) read_u32(sp(0x24u));
-            list->begin[i].f4 = indexed ? word(game, sp(0x24u)) : static_cast<u32>(i);
+            list->begin[i].tail = indexed ? word(game, sp(0x24u)) : static_cast<u32>(i);
         }
     };
     if (signed_of(original_version) < 8) {
@@ -111,7 +111,7 @@ GT_FUNCTION(0x08A9109Cu, load_from_stream, Void, (Game &game, Ptr<hCode> functio
             } else {
                 const Ptr<Object_08A9109C_target> target = pointer_cast<Object_08A9109C_target>(code());
                 const u32 length = gt_libc_strlen(game, sp(0x4Cu));
-                assign_chars(game, address_of(target->f28), sp(0x4Cu), length);
+                assign_chars(game, address_of(target->chars), sp(0x4Cu), length);
             }
         }
         if (signed_of(word(game, code() + 0x34u)) >= 12) {

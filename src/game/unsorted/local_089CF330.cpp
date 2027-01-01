@@ -67,7 +67,7 @@ GT_FUNCTION(0x089CF330u, set_item_widget_2, Void, (Game &game, Ptr<Object_0896E9
     const Ptr<Object_089CF330_element> element = address_of(Ptr<Object_089CF330_given>(get_active_array_element(game, self, key))->fC);
     if (address_of(result) != element) gt_core_holder_reset(game, &result, element->f0);
     if (holder != element) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(element), *holder);
-    if (key == self->style.fA8) self->style.fCC.f4 = 1u;
+    if (key == self->style.fA8) self->style.fCC.end = 1u;
     gt_libc_page_heap_heap_unlock(game, kMutex);
     Ptr<Object_08808D54> node = result.core;
     if (node != 0u) {

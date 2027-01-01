@@ -113,7 +113,7 @@ GT_FUNCTION(0x08C6E08Cu, extract_unsigned_long_long, DoubleWord, (Game &game, Pt
     // The numpunct cache of the stream's locale, built on first use.
     const u32 index = LocaleId_index_of(game, &g_number_format_facet);
     const Ptr<Object_08C6E08C_cache_entry> cache_entry = host->f6C->fC + index * 4u;
-    Ptr<Object_08C6E08C_cache> cache = cache_entry->f0;
+    Ptr<Object_08C6E08C_cache> cache = cache_entry->cache;
     put(game, frame.at(0x54u), 0u);
     put(game, frame.at(0x50u), 0u);
     const u32 locale = host + 0x6Cu;
@@ -137,7 +137,7 @@ GT_FUNCTION(0x08C6E08Cu, extract_unsigned_long_long, DoubleWord, (Game &game, Pt
             func_08C661C4(game, created, word(game, frame.at(0x3Cu)));
         }
         install_slot_entry(game, word(game, word(game, frame.at(0x3Cu))), pointer_cast<Object_08B5C2F8_1>(created), index);
-        cache = cache_entry->f0;
+        cache = cache_entry->cache;
     }
     const u32 flags_field = host->fC;
     put(game, atoms_slot, cache + 0x4Au);
@@ -158,7 +158,7 @@ GT_FUNCTION(0x08C6E08Cu, extract_unsigned_long_long, DoubleWord, (Game &game, Pt
         bool parse_prefix = true;
         // A '+' is skipped unless it doubles as the separator or the decimal point.
         if (current == s8_at(game, word(game, atoms_slot) + 1u) &&
-            !(cache->f10 != 0u && cache->f25 == current) && cache->f24 != current) {
+            !(cache->has_separator != 0u && cache->f25 == current) && cache->f24 != current) {
             const u32 next_character = advance_zr917(game.rt, game.ctx, reader_slot, character);
             const u32 bound_character = peek_zr917(game.rt, game.ctx, address_of(end_slot), end_character);
             if ((next_character == 0xFFFFFFFFu) == (bound_character == 0xFFFFFFFFu)) {
@@ -172,7 +172,7 @@ GT_FUNCTION(0x08C6E08Cu, extract_unsigned_long_long, DoubleWord, (Game &game, Pt
             // Leading zeros and the "0x" prefix, which may also settle the base.
             put(game, leading_zero, 0u);
             while (true) {
-                if ((cache->f10 != 0u && current == cache->f25) ||
+                if ((cache->has_separator != 0u && current == cache->f25) ||
                     current == cache->f24) {
                     at_end = false;
                     break;
@@ -211,7 +211,7 @@ GT_FUNCTION(0x08C6E08Cu, extract_unsigned_long_long, DoubleWord, (Game &game, Pt
     }
 
     put(game, search_count_slot, base == 16u ? 0x16u : base);
-    const bool reserve = cache->f10 != 0u;
+    const bool reserve = cache->has_separator != 0u;
     put(game, text, table_shared_empty_string);  // the shared empty string
     const OnException leave([&] { leave_characters(game, text); });
     if (reserve) reserve_string_capacity_2(game, text, 0x20u);
@@ -230,7 +230,7 @@ GT_FUNCTION(0x08C6E08Cu, extract_unsigned_long_long, DoubleWord, (Game &game, Pt
         put(game, total_high, 0u);
         put(game, group_length, 0u);
         while (true) {
-            if (cache->f10 != 0u && current == cache->f25) {
+            if (cache->has_separator != 0u && current == cache->f25) {
                 // A thousands separator records how long the group before it was.
                 const u32 group = word(game, group_length);
                 if (group == 0u) {
@@ -300,8 +300,8 @@ GT_FUNCTION(0x08C6E08Cu, extract_unsigned_long_long, DoubleWord, (Game &game, Pt
         const u32 low = word(game, total_low);
         const u32 high = word(game, total_high);
         const Ptr<Object_08C6E08C_out_value> out_value = word(game, value_slot);
-        out_value->f0 = low;
-        out_value->f4 = high;
+        out_value->low_word = low;
+        out_value->high_word = high;
     } else {
         out_flags->f0 = state | 4u;
     }

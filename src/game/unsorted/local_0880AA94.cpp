@@ -98,9 +98,9 @@ GT_FUNCTION(0x08ABCA48u, get_group_count, Word, (Game &game, Ptr<Object_08ABCA48
     if (holder == 0u) return 0u;
     const Ptr<Object_08ABCA48_object> object = holder->f0;
     if (object == 0u) return 0u;
-    const Ptr<Object_08ABCA48_table> table = object->f0;
+    const Ptr<Object_08ABCA48_table> table = object->method_table;
     low_word_before(game, table);
-    return call_address(game, table->f44, {object, holder}).v0;
+    return call_address(game, table->method, {object, holder}).v0;
 }
 
 // Advances the linear congruential word at a0 by one step and returns 15 bits from bit 12 on.
@@ -115,7 +115,7 @@ GT_FUNCTION(0x08AD9E08u, generate_random_number, Word, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x08B20168u, call_instance_first_method_2, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B20168_record> record = get_instance_with_methods_08_2(game);
-    const Ptr<Object_08B20168_table> table = record->f0;
+    const Ptr<Object_08B20168_table> table = record->table;
     const u32 target = table->f8;
     frame.close();
     low_word_before(game, record);

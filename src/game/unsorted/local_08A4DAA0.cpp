@@ -73,8 +73,8 @@ GT_FUNCTION(0x08AEDA20u, get_available_record, Word, (Game &game, u32 index, u32
         const Ptr<Object_08AEDA20_result> record = word(game, kBlock + 0x478u) + index * 0x60B0u;
         if (record != 0u && record->in_use == 0u) return record;
     }
-    if (complain != 0u && (g_log_flags->f0 & 1u) != 0u) {
-        log_formatted_message(game, g_logger->f0, text_08C91F50, 0x9D4u, text_08C92334, complain, index, extra0, extra1);
+    if (complain != 0u && (g_log_flags->flags & 1u) != 0u) {
+        log_formatted_message(game, g_logger->log_handle, text_08C91F50, 0x9D4u, text_08C92334, complain, index, extra0, extra1);
     }
     return 0u;
 }

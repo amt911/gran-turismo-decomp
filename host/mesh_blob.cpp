@@ -1,3 +1,4 @@
+#include "gt/memory_access.hpp"
 #include "mesh_blob.hpp"
 
 namespace gt::mesh {
@@ -18,7 +19,7 @@ bool format(std::uint32_t vtype, std::uint32_t &stride, std::uint32_t &position_
 }
 } // namespace
 
-bool parse_blob(const psprecomp::GuestMemory &m, std::uint32_t blob, BlobInfo &out) {
+bool parse_blob(const gt::Memory &m, std::uint32_t blob, BlobInfo &out) {
     if (blob == 0u || !m.contains(blob, 4u)) return false;
     BlobInfo info;
     std::uint32_t base = 0u, vtype = 0u, total = 0u;
@@ -52,7 +53,7 @@ bool parse_blob(const psprecomp::GuestMemory &m, std::uint32_t blob, BlobInfo &o
     return false;
 }
 
-bool parse_runs(const psprecomp::GuestMemory &m, std::uint32_t blob, std::vector<Run> &runs) {
+bool parse_runs(const gt::Memory &m, std::uint32_t blob, std::vector<Run> &runs) {
     runs.clear();
     if (blob == 0u || !m.contains(blob, 4u)) return false;
     std::uint32_t base = 0u, vtype = 0u;
@@ -99,49 +100,49 @@ bool parse_runs(const psprecomp::GuestMemory &m, std::uint32_t blob, std::vector
     return false;
 }
 
-bool read_run_vertex(const psprecomp::GuestMemory &m, const Run &run, std::uint32_t index, std::int16_t xyz[3]) {
+bool read_run_vertex(const gt::Memory &m, const Run &run, std::uint32_t index, std::int16_t xyz[3]) {
     if (index >= run.count) return false;
     const std::uint32_t at = run.vertex_data + index * run.stride + run.position_offset;
     for (int c = 0; c < 3; ++c) xyz[c] = static_cast<std::int16_t>(m.load16(at + 2u * c));
     return true;
 }
 
-bool write_run_vertex(psprecomp::GuestMemory &m, const Run &run, std::uint32_t index, const std::int16_t xyz[3]) {
+bool write_run_vertex(gt::Memory &m, const Run &run, std::uint32_t index, const std::int16_t xyz[3]) {
     if (index >= run.count) return false;
     const std::uint32_t at = run.vertex_data + index * run.stride + run.position_offset;
     for (int c = 0; c < 3; ++c) m.store16(at + 2u * c, static_cast<std::uint16_t>(xyz[c]));
     return true;
 }
 
-bool read_run_normal(const psprecomp::GuestMemory &m, const Run &run, std::uint32_t index, std::int8_t xyz[3]) {
+bool read_run_normal(const gt::Memory &m, const Run &run, std::uint32_t index, std::int8_t xyz[3]) {
     if (index >= run.count || run.normal_offset == 0u) return false;
     const std::uint32_t at = run.vertex_data + index * run.stride + run.normal_offset;
     for (int c = 0; c < 3; ++c) xyz[c] = static_cast<std::int8_t>(m.load8(at + c));
     return true;
 }
 
-bool write_run_normal(psprecomp::GuestMemory &m, const Run &run, std::uint32_t index, const std::int8_t xyz[3]) {
+bool write_run_normal(gt::Memory &m, const Run &run, std::uint32_t index, const std::int8_t xyz[3]) {
     if (index >= run.count || run.normal_offset == 0u) return false;
     const std::uint32_t at = run.vertex_data + index * run.stride + run.normal_offset;
     for (int c = 0; c < 3; ++c) m.store8(at + c, static_cast<std::uint8_t>(xyz[c]));
     return true;
 }
 
-bool read_vertex(const psprecomp::GuestMemory &m, const BlobInfo &info, std::uint32_t index, std::int16_t xyz[3]) {
+bool read_vertex(const gt::Memory &m, const BlobInfo &info, std::uint32_t index, std::int16_t xyz[3]) {
     if (index >= info.vertex_count) return false;
     const std::uint32_t at = info.vertex_data + index * info.stride + info.position_offset;
     for (int c = 0; c < 3; ++c) xyz[c] = static_cast<std::int16_t>(m.load16(at + 2u * c));
     return true;
 }
 
-bool write_vertex(psprecomp::GuestMemory &m, const BlobInfo &info, std::uint32_t index, const std::int16_t xyz[3]) {
+bool write_vertex(gt::Memory &m, const BlobInfo &info, std::uint32_t index, const std::int16_t xyz[3]) {
     if (index >= info.vertex_count) return false;
     const std::uint32_t at = info.vertex_data + index * info.stride + info.position_offset;
     for (int c = 0; c < 3; ++c) m.store16(at + 2u * c, static_cast<std::uint16_t>(xyz[c]));
     return true;
 }
 
-bool copy_blob(psprecomp::GuestMemory &m, std::uint32_t blob, std::uint32_t destination) {
+bool copy_blob(gt::Memory &m, std::uint32_t blob, std::uint32_t destination) {
     BlobInfo info;
     if (!parse_blob(m, blob, info) || !m.contains(destination, copy_bytes(info))) return false;
     for (std::uint32_t i = 0; i < info.command_bytes; ++i) m.store8(destination + i, m.load8(blob + i));

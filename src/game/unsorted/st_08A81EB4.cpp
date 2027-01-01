@@ -65,13 +65,13 @@ GT_FUNCTION(0x08A81F80u, erase_entry_by_key, Void, (Game &game, Ptr<Object_08A80
 GT_FUNCTION(0x08A83DD4u, post_increment_long, Word, (Game &game, Ptr<Object_08A83DD4> self, u32 target)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 lo = self->f18;
-    const u32 hi = self->f1C;
+    const u32 lo = self->low_word;
+    const u32 hi = self->high_word;
     const u32 new_lo = lo + 1u;
     const u32 carry = new_lo < lo ? 1u : 0u;
     const u32 new_hi = carry + hi;
-    self->f18 = new_lo;
-    self->f1C = new_hi;
+    self->low_word = new_lo;
+    self->high_word = new_hi;
     new_long_holder_from_words(game, &local_0, carry, lo, hi);
     if (target != address_of(local_0)) gt_core_holder_reset(game, target, local_0);
     return gt_core_holder_destroy(game, &local_0);
@@ -83,8 +83,8 @@ GT_FUNCTION(0x08A83E98u, bitwise_and_long, Word, (Game &game, Ptr<Object_08A83E9
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     const u32 object = ptr->f0;
-    const u32 low_mask = self->f18;
-    const u32 high_mask = self->f1C;
+    const u32 low_mask = self->low_mask;
+    const u32 high_mask = self->high_mask;
     if (object == 0u) gt_core_null_object_check(game);
     const GuestResult both = call_virtual(game, object, 0x50u, {object});
     const u32 result_lo = both.v0;
@@ -100,12 +100,12 @@ GT_FUNCTION(0x08A83E98u, bitwise_and_long, Word, (Game &game, Ptr<Object_08A83E9
 GT_FUNCTION(0x08A84048u, shift_left_long_2, Word, (Game &game, Ptr<Object_08A84048> self, u32 out, u32, Ptr<Object_08A84048_3> ptr)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_08A84048_target> target = ptr->f0;
-    const u32 lo_in = self->f18;
-    const u32 hi_in = self->f1C;
+    const Ptr<Object_08A84048_target> target = ptr->target_object;
+    const u32 lo_in = self->low_word;
+    const u32 hi_in = self->high_word;
     if (target == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_08A84048_vtable> vtable = target->f0;
-    const u32 count = call_pointer(game, vtable->f4C, {target}).v0;
+    const Ptr<Object_08A84048_vtable> vtable = target->method_table;
+    const u32 count = call_pointer(game, vtable->count_method, {target}).v0;
     const u32 flag = count & 0x20u;
     const u32 shift = count & 31u;
     const u32 low_shifted = lo_in << shift;
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08A84B28u, hLocalVariable_register_members, Word, (Game &game, Ptr
     GT_LOCAL(u32[2], local_10, 0x10u);
     GT_LOCAL(u32[2], local_18, 0x18u);
     const u32 text = frame.at(0x4u);
-    const u32 method = object->f0->f108;
+    const u32 method = object->method_table->f108;
     String_from_text(game, text, text_08CB176C, frame.at(0x1u));
     call_address(game, method, {object, text});
     const u32 data = word(game, text);
@@ -187,7 +187,7 @@ GT_FUNCTION(0x08A86E70u, hFunctionObject_to_string, Word, (Game &game, Ptr<hFunc
     GT_LOCAL(u32, text, 4u);
     func_08AAB5DC(game, &text);
     const u32 beginning = append_c_string_3(game, address_of(text), text_08CB18F8);
-    const u32 member = source->f14;
+    const u32 member = source->member;
     if (member == 0u) gt_core_null_object_check(game);
     const u32 rendered = func_08A5D454(game, member);
     const u32 with_member = append_c_string_3(game, beginning, rendered);

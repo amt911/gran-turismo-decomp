@@ -24,7 +24,7 @@ GT_FUNCTION(0x08B520F8u, read_and_match_character, Word, (Game &game, Ptr<Object
     } else {
         const u32 flag = record->fC;
         s32 current = 0;
-        if (flag != 0u) current = record->f4;
+        if (flag != 0u) current = record->current_character;
         if (current != wanted) result = 0u;
     }
     return result;

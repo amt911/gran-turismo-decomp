@@ -48,7 +48,7 @@ GT_FUNCTION(0x0887D5F4u, func_0887D5F4, Word, (Game &game, Ptr<Object_0887D38C> 
 // released and the holder at +4 released with its last virtual left as the tail call.
 GT_FUNCTION(0x08909EB0u, release_resources_3, Void, (Game &game, Ptr<Object_08909EB0> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_088853F0_1> extra = self->f8;
+    const Ptr<Object_088853F0_1> extra = self->extra;
     if (extra != 0u) release_loaded_resources(game, extra);
     const u32 first = self->fC;
     if (first != 0u) release_block(game, first);
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08909EB0u, release_resources_3, Void, (Game &game, Ptr<Object_0890
     call_virtual(game, second, 8u, {second});
     if (!count_down(game, second + 8u)) return;
     const Ptr<Object_08909EB0_table> table = second->f0;
-    const u32 destroy = table->fC;
+    const u32 destroy = table->destroy;
     low_word_before(game, table);
     frame.close();
     call_address(game, destroy, {second});

@@ -185,7 +185,7 @@ GT_FUNCTION(0x08C3FD78u, find_record_by_two_words, Word, (Game &game, u32 first,
 GT_FUNCTION(0x08C41D90u, decode_stream_command, Word, (Game &game, Ptr<Object_08AF9CB0>, Ptr<Object_08C41D90_1> out, u32 context, Ptr<Object_08AF9CB0_3> object, Ptr<Object_08AF9CB0_1> cursor, u32 mode)) {
     GT_FRAME(0x40u);
     const Ptr<Object_08C41D90_pair_skip_pair> start = cursor->start;
-    const Ptr<s32> table = object->fC;
+    const Ptr<s32> table = object->table;
     const u32 opcode = start->f0;
     cursor->start = start + 1u;
     u32 result = 1u;
@@ -235,7 +235,7 @@ GT_FUNCTION(0x08C41D90u, decode_stream_command, Word, (Game &game, Ptr<Object_08
         float ratio = 0.0f;
         if (g_display_command_flag != 0u) {
             u32 payload = 0u;
-            const u32 provider = object->f4;
+            const u32 provider = object->provider;
             if (provider != 0u) payload = call_virtual(game, provider, 0x14u, {provider, context}).v0;
             if (payload == 0u) {
                 payload = frame.at(0u);
@@ -248,7 +248,7 @@ GT_FUNCTION(0x08C41D90u, decode_stream_command, Word, (Game &game, Ptr<Object_08
         }
         position += 0x10u;
         cursor->start = position;
-        const u32 provider = object->f4;
+        const u32 provider = object->provider;
         s32 index;
         if (provider != 0u) {
             index = signed_of(call_virtual(game, provider, 0x18u, {provider}, {ratio}).v0);
@@ -264,7 +264,7 @@ GT_FUNCTION(0x08C41D90u, decode_stream_command, Word, (Game &game, Ptr<Object_08
     case 5u: {  // the values 0x2710-0x2712 select a case by the game state
         const s32 value = signed_of(signed_packed_half_670(game, start + 1u));
         cursor->start = start + 3u;
-        const s32 limit = static_cast<s32>(start->f3);
+        const s32 limit = static_cast<s32>(start->limit);
         cursor->start = start + 4u;
         s32 chosen = 0;
         if (value == 0x2710) {
@@ -297,7 +297,7 @@ GT_FUNCTION(0x08C41D90u, decode_stream_command, Word, (Game &game, Ptr<Object_08
         const u32 field = packed_half_670(game, start + 1u);
         cursor->start = start + 3u;
         const s32 chosen = table[field];
-        const s32 limit = static_cast<s32>(start->f3);
+        const s32 limit = static_cast<s32>(start->limit);
         cursor->start = start + 4u;
         if (chosen < limit && chosen >= 0) {
             skip_pair(start + 4u + static_cast<u32>(chosen) * 2u);

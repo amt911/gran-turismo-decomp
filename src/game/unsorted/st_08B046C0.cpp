@@ -52,7 +52,7 @@ using namespace st_08B046C0;
 // Walks a chain of 84-byte elements in the table at owner +0x60, from the index in record +4 until a negative link (+0x52).
 // Each element whose kind (+0x50) is below 3 is given to the visitor object (a3, virtual +0xC) with a1 and three of its floats.
 GT_FUNCTION(0x08B046C0u, visit_chain_nodes, Word, (Game &game, Ptr<Object_08B03CE4> owner, u32 passed, Ptr<Object_08B046C0_2> record, u32 visitor)) {
-    const s32 first = record->f4;
+    const s32 first = record->first_index;
     if (first < 0) {
         return static_cast<u32>(first);
     }

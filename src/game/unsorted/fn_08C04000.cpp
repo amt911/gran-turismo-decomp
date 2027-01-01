@@ -82,12 +82,12 @@ GT_FUNCTION(0x08C0455Cu, mInterpolator_get_total_time, Float, (Game &game, Ptr<O
 }
 
 GT_FUNCTION(0x08C04564u, mInterpolator_get_time, Float, (Game &game, Ptr<Object_08C04564> self)) {
-    return self->f90;
+    return self->time;
 }
 
 // Difference of the floats at +0x9C and +0x90.
 GT_FUNCTION(0x08C0456Cu, mInterpolator_get_ramain_time, Float, (Game &game, Ptr<Object_08C0456C> self)) {
-    const float low = self->f90;
+    const float low = self->remaining_time;
     const float high = self->total_time;
     return high - low;
 }
@@ -481,9 +481,9 @@ GT_FUNCTION(0x08C066F4u, copy_float_pair_range, Void, (Game &game, Ptr<Object_08
     while (src != end) {
         if (dst != 0u) {
             const float head_value = src->f0;
-            dst->f0 = bits_of(head_value);
-            const float tail_value = src->f4;
-            dst->f4 = bits_of(tail_value);
+            dst->head_value = bits_of(head_value);
+            const float tail_value = src->tail_value;
+            dst->tail_value = bits_of(tail_value);
         }
         ++src;
         ++dst;

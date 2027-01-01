@@ -43,7 +43,7 @@ GT_FUNCTION(0x088DCFD0u, run_pending_car_request, Word, (Game &game, Ptr<Object_
     GT_FRAME(0x20u);
     const Ptr<Object_08865F04_2> object = request->f28;
     const u32 id = request->f20;
-    const Ptr<Object_088E7E94> holder = request->f1C;
+    const Ptr<Object_088E7E94> holder = request->holder;
     const Ptr<Object_08ACD7F4_1> lock = address_of(object->lock);
     gt_libc_page_heap_heap_lock(game, lock);
     if (check_entry_id_active(game, object, id) != 0u) {
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08BB0C98u, call_method_on_each_2, DoubleWord, (Game &game, Ptr<u32
             const u32 element = *cursor;
             ++cursor;
             const Ptr<Object_08BB0C98_receiver> receiver = element + static_cast<u32>(static_cast<s32>(adjust) >> 1);
-            const u32 function = (adjust & 1u) != 0u ? word(game, receiver->f0 + function_word) : function_word;
+            const u32 function = (adjust & 1u) != 0u ? word(game, receiver->method_table + function_word) : function_word;
             high_word_before(game, element);
             call_pointer(game, function, {receiver});
         } while (end != cursor);

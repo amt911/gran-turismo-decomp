@@ -46,16 +46,16 @@ GT_FUNCTION(0x08A554BCu, stString_set_value, Word, (Game &game, Ptr<stString> bu
         }
         const u32 length = buffer->value_size;
         if (length == 0u) return length;
-        const u32 item = item_holder->f0;
+        const u32 item = item_holder->item;
         if (item == 0u) return length;
         position = length - 1u;
         const u32 at = call_virtual(game, item, 0xD8u, {item}).v0;
         if (at < buffer->value_size) {
-            const u32 again = item_holder->f0;
+            const u32 again = item_holder->item;
             if (again == 0u) gt_core_null_object_check(game);
             position = call_virtual(game, again, 0xD8u, {again}).v0;
         }
-        const u32 source = item_holder->f0;
+        const u32 source = item_holder->item;
         if (source == 0u) gt_core_null_object_check(game);
         const Ptr<u8> bytes = call_virtual(game, source, 0xDCu, {source, 0u}).v0;
         gt_libc_memcpy(game, data, bytes, position);
@@ -67,22 +67,22 @@ GT_FUNCTION(0x08A554BCu, stString_set_value, Word, (Game &game, Ptr<stString> bu
 // Picks the destination at a1+0x1C (or the +0xC of a1+0x18 when null) and, when *a2 is an object, calls its virtual +0x40 with
 // (object, a1, a2) and stores the returned pair at the destination; otherwise v0 stays as the lookup left it.
 GT_FUNCTION(0x08A59434u, stLong_set_value, Void, (Game &game, Ptr<stLong>, Ptr<Object_08A59434_1> record, Ptr<Object_08A59434_2> source)) {
-    Ptr<Object_08A59434_destination> destination = record->f1C;
+    Ptr<Object_08A59434_destination> destination = record->destination;
     GT_FRAME(0x10u);
     if (destination == 0u) {
         const Ptr<Object_08A59434_node> node = record->f18;
         if (node == 0u) gt_core_null_object_check(game);
-        destination = node->fC;
+        destination = node->destination;
     }
     const Ptr<Object_08A59434_object> object = source->f0;
     if (object == 0u) return;
-    const Ptr<Object_08A59434_table> table = object->f0;
-    const u32 method = table->f40;
+    const Ptr<Object_08A59434_table> table = object->method_table;
+    const u32 method = table->method;
     high_word_before(game, table);
     const GuestResult both = call_pointer(game, method, {object, record, source});
     const u32 low = both.v0;
     destination->f0 = low;
-    destination->f4 = both.v1;
+    destination->high = both.v1;
 }
 
 // a0 = self, a1 = output holder, a3 = holder. Takes the word at self+0x14 modulo the virtual +0x4C value of the object *a3,
@@ -90,16 +90,16 @@ GT_FUNCTION(0x08A59434u, stLong_set_value, Void, (Game &game, Ptr<stLong>, Ptr<O
 GT_FUNCTION(0x08A5FF2Cu, modulo_value, Word, (Game &game, Ptr<Object_08A5FF2C> self, u32 output, u32, Ptr<Object_08A5FF2C_3> holder)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_08A5FF2C_first> first = holder->f0;
+    const Ptr<Object_08A5FF2C_first> first = holder->first_operand;
     if (first == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_08A5FF2C_first_table> first_table = first->f0;
-    const u32 first_method = first_table->f4C;
+    const Ptr<Object_08A5FF2C_first_table> first_table = first->method_table;
+    const u32 first_method = first_table->method_offset;
     call_pointer(game, first_method, {first});
-    const Ptr<Object_08A5FF2C_first> second = holder->f0;
+    const Ptr<Object_08A5FF2C_first> second = holder->first_operand;
     const u32 dividend = self->f14;
     if (second == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_08A5FF2C_first_table> second_table = second->f0;
-    const u32 second_method = second_table->f4C;
+    const Ptr<Object_08A5FF2C_first_table> second_table = second->method_table;
+    const u32 second_method = second_table->method_offset;
     const u32 divisor = call_pointer(game, second_method, {second}).v0;
     // `divu` with no zero check: the Allegrex leaves the dividend as the remainder.
     const u32 index = divisor == 0u ? dividend : dividend % divisor;
@@ -115,8 +115,8 @@ GT_FUNCTION(0x08A79214u, Object_toDouble, Word, (Game &game, u32 out, Ptr<Object
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08A79214_object> object = source->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_08A79214_table> table = object->f0;
-    const u32 method = table->f58;
+    const Ptr<Object_08A79214_table> table = object->method_table;
+    const u32 method = table->to_double_method;
     // The table is in v0, the target in a1, and v1 is left as it was: a callee may hand any of them back.
     low_word_before(game, table);
     const GuestResult both = call_address(game, method, {object, method});
@@ -134,11 +134,11 @@ GT_FUNCTION(0x08ACF010u, begin_next_frame, Void, (Game &game, Ptr<Object_08ACEFD
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08ACF010_table> table = &g_buffer_descriptor_table;
-        const u32 previous = table->fC;
+        const u32 previous = table->previous_value;
         const u32 second = table->f8;
         const u32 step = 1u - previous;
-        const u32 first = table->f0[step];
-        table->fC = step;
+        const u32 first = table->step_values[step];
+        table->previous_value = step;
         render::set_list_memory(game, first, second);
         render::begin_list(game);
         u32 entry = base + self->lock.channel.owner_thread * 0xD4u;

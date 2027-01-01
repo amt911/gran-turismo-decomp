@@ -31,7 +31,7 @@ GT_FUNCTION(0x08A4064Cu, make_formatted_string_object, Void, (Game &game, u32 ta
     constexpr u32 kStringRepDestroy = 0x08B8542Cu;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
-    const u32 text = call_pointer(game, formatter->f14, {u32(formatter->f1A), argument_value, 4u, a3}).v0;
+    const u32 text = call_pointer(game, formatter->format_function, {u32(formatter->f1A), argument_value, 4u, a3}).v0;
     String_from_text(game, pointer_cast<Object_08B85EB8>(&local_4), text, frame.at(1u));
     StringObject_make(game, target, &local_4);
     release_cell(game, local_4, frame.at(0u), kEmptyStringRep, kStringRepDestroy);

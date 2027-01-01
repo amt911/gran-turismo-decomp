@@ -107,7 +107,7 @@ GT_FUNCTION(0x089CE820u, set_current_item_index, Void, (Game &game, Ptr<Object_0
             }
         }
         index = object->style.fA8;
-        object->style.fCC.f4 = 1u;
+        object->style.fCC.end = 1u;
         if (is_item_index_valid(game, object, index) == 0u) return;
         const u32 pending = object->style.fB0;
         if (signed_of(pending) >= 0) return;
@@ -164,7 +164,7 @@ GT_FUNCTION(0x089D0BE0u, mListBox_magnify_type_name, Word, (Game &game, u32 out,
     } else if (kind == 1u) {
         const u32 object = holder;
         if (object == 0u) gt_core_null_object_check(game);
-        const u32 writer = source->f0;
+        const u32 writer = source->writer;
         if (writer == 0u) gt_core_null_object_check(game);
         GT_LOCAL(u32, string, 4u);
         call_virtual(game, writer, 0xCu, {address_of(string), writer});

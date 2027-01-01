@@ -77,7 +77,7 @@ GT_FUNCTION(0x08B78EC8u, call_and_store_error, Word, (Game &game, Ptr<Object_08B
     const u32 result = func_08B779D8(game, handle, record);
     if (result == 0xFFFFFFFFu) {
         const u32 error = g_stored_errno;
-        if (error != 0u) errno_out->f0 = error;
+        if (error != 0u) errno_out->error_code = error;
     }
     return result;
 }
@@ -105,18 +105,18 @@ GT_FUNCTION(0x08B79074u, write_vectors_to_stream, Word, (Game &game, Ptr<Object_
         }
         flags = self->flags;
     }
-    Ptr<Object_08B79074_block> block = request->f0;
+    Ptr<Object_08B79074_block> block = request->block;
     if ((flags & 2u) != 0u) {
         // The writer path: each entry, at most 0x400 bytes a call, until the request is satisfied or the writer stops.
         u32 data;
         u32 length;
         for (;;) {
             data = block->f0;
-            length = block->f4;
+            length = block->length;
             ++block;
             while (length == 0u) {
                 data = block->f0;
-                length = block->f4;
+                length = block->length;
                 ++block;
             }
             for (;;) {
@@ -143,7 +143,7 @@ GT_FUNCTION(0x08B79074u, write_vectors_to_stream, Word, (Game &game, Ptr<Object_
         for (;;) {  // per entry: the next non-empty {data, length} pair (0x08B792E4)
             do {
                 data = block->f0;
-                length = block->f4;
+                length = block->length;
                 ++block;
             } while (length == 0u);
             for (;;) {  // per chunk of the entry
@@ -220,7 +220,7 @@ GT_FUNCTION(0x08B79074u, write_vectors_to_stream, Word, (Game &game, Ptr<Object_
     for (;;) {  // per entry: the next non-empty {data, length} pair (0x08B790EC)
         do {
             data = block->f0;
-            length = block->f4;
+            length = block->length;
             ++block;
         } while (length == 0u);
         find_chunk = true;
@@ -398,13 +398,13 @@ GT_FUNCTION(0x08B79F58u, insert_thread_record, Word, (Game &game, u32 key, Ptr<O
     const u32 slot = ((key + sign) & 0x1Fu) - sign;
     const u32 offset = slot << 2;  // s2
     Ptr<Object_08B79F58_cell> cell = pointer_cast<Object_08B79F58_cell>(&g_thread_record_chain);
-    value->f37C = key;
+    value->key = key;
     for (;;) {
         const Ptr<Object_08B79F58_entry> entry = cell + offset;
-        const u32 stored = entry->f84;
+        const u32 stored = entry->key;
         if (stored == 0u) {
             entry->f4 = value;
-            entry->f84 = key;
+            entry->key = key;
             platform::cpu_resume_intr(game, mask);
             return 0u;
         }
@@ -412,7 +412,7 @@ GT_FUNCTION(0x08B79F58u, insert_thread_record, Word, (Game &game, u32 key, Ptr<O
             platform::cpu_resume_intr(game, mask);
             return 0xFFFFFFFFu;
         }
-        const Ptr<Object_08B79F58_cell> next = cell->f0;
+        const Ptr<Object_08B79F58_cell> next = cell->next;
         if (next == 0u) break;
         cell = next;
     }
@@ -422,7 +422,7 @@ GT_FUNCTION(0x08B79F58u, insert_thread_record, Word, (Game &game, u32 key, Ptr<O
     put(game, fresh + offset + 4u, value);
     put(game, fresh + offset + 0x84u, key);
     const u32 second = platform::cpu_suspend_intr(game);
-    cell->f0 = fresh;  // the delay slot of the jal
+    cell->next = fresh;  // the delay slot of the jal
     platform::cpu_resume_intr(game, second);
     return 0u;
 }
@@ -443,7 +443,7 @@ GT_FUNCTION(0x08B7A2C8u, open_file_storing_errno, Word, (Game &game, Ptr<Object_
 GT_FUNCTION(0x08B7AD14u, seed_random, Word, (Game &game, u32 owner)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B7AD14_result> object = libc_reent(game);
-    object->fA8 = owner;
+    object->owner = owner;
     object->fAC = 0u;
     return object;
 }
@@ -457,9 +457,9 @@ GT_FUNCTION(0x08B7AFDCu, run_exit_callbacks, Void, (Game &game, Ptr<Object_08B7A
     if (self == 0u) {
         self = libc_reent(game);
     }
-    Ptr<Object_08B7AFDC_node> node = self->f148;
+    Ptr<Object_08B7AFDC_node> node = self->callback_list;
     while (node != 0u) {
-        const u32 count = node->f4;
+        const u32 count = node->count;
         const u32 last = count - 1u;
         if (static_cast<s32>(last) < 0) {
         } else {
@@ -472,9 +472,9 @@ GT_FUNCTION(0x08B7AFDCu, run_exit_callbacks, Void, (Game &game, Ptr<Object_08B7A
                 call_pointer(game, target, {});
             } while (count != index);
         }
-        node = node->f0;
+        node = node->next;
     }
-    const u32 tail = self->f3C;
+    const u32 tail = self->tail;
     if (tail == 0u) return;
     frame.close();
     call_address(game, tail, {self});
@@ -586,16 +586,16 @@ GT_FUNCTION(0x08B7B5D0u, func_08B7B5D0, Word, (Game &)) {
 // 0x08B7B780: when bit 8 of the half at +0xC is set, seek_file_storing_errno(libc_reent(), half at +0xE, 0, 2); bit 12 cleared; tail call
 // write_file_storing_errno(libc_reent(), half at +0xE, a1, a2).
 GT_FUNCTION(0x08B7B780u, write_to_stream_file, Word, (Game &game, Ptr<Object_08B7B780> self, u32 first, u32 second)) {
-    u32 flags = self->fC;
+    u32 flags = self->flags;
     u32 handle;
     {
         GT_FRAME(0x10u);
         if ((flags & 0x100u) != 0u) {
             const u32 state = libc_reent(game);
             seek_file_storing_errno(game, state, static_cast<u32>(static_cast<s32>(static_cast<s16>(self->fE))), 0u, 2u);
-            flags = self->fC;
+            flags = self->flags;
         }
-        self->fC = static_cast<u16>(flags & ~(1u << 12));
+        self->flags = static_cast<u16>(flags & ~(1u << 12));
         handle = libc_reent(game);
     }
     return write_file_storing_errno(game, handle, static_cast<u32>(static_cast<s32>(static_cast<s16>(self->fE))), first, second);

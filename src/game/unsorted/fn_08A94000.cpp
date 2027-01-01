@@ -310,26 +310,26 @@ GT_FUNCTION(0x08A951B8u, store_new_sized_holder, Void, (Game &game, Ptr<u32> sel
 GT_FUNCTION(0x08A95220u, concatenate_data, Word, (Game &game, Ptr<Object_08A95220> self, u32 destination, u32, Ptr<Object_08A95220_3> other)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 own = call_pointer(game, self->f0->fD8, {self}).v0;
+    const u32 own = call_pointer(game, self->method_table->fD8, {self}).v0;
     const Ptr<Object_08A95220_object> object = other->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 object_size = call_pointer(game, object->f0->fD8, {object}).v0;
+    const u32 object_size = call_pointer(game, object->method_table->fD8, {object}).v0;
     // The delay slot of `jal 0x08A951B8` copies v0 (object_size) into s5 before the call; the helper's result is
     // never read, so the value passed on below is object_size.
     store_new_sized_holder(game, &local_0, own + object_size);
     const Ptr<Object_08A95220_temporary> temporary = local_0;
     if (temporary == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_08A95220_holder> holder = temporary->f0;
-    const Ptr<Object_08A95220_vtable> vtable = self->f0;
+    const Ptr<Object_08A95220_holder> holder = temporary->holder;
+    const Ptr<Object_08A95220_vtable> vtable = self->method_table;
     const u32 swap = holder->fE0;
     const u32 value = call_pointer(game, vtable->fDC, {self, 0u}).v0;
     call_pointer(game, swap, {temporary, 0u, value, own});
     const Ptr<Object_08A95220_again> again = local_0;
     if (again == 0u) gt_core_null_object_check(game);
-    const u32 source = again->f0->fE0;
+    const u32 source = again->method_table->fE0;
     const Ptr<Object_08A95220_object> target = other->f0;
     if (target == 0u) gt_core_null_object_check(game);
-    const u32 value2 = call_pointer(game, target->f0->fDC, {target, 0u, value, own}).v0;
+    const u32 value2 = call_pointer(game, target->method_table->fDC, {target, 0u, value, own}).v0;
     call_pointer(game, source, {again, own, value2, object_size});
     if (destination != address_of(local_0)) gt_core_holder_reset(game, destination, local_0);
     const u32 released = gt_core_holder_destroy(game, &local_0);
@@ -343,12 +343,12 @@ GT_FUNCTION(0x08A954B8u, store_is_data_not_equal, Word, (Game &game, Ptr<Object_
     GT_FRAME(0x30u);
     GT_LOCAL(u32, p0, 0u);
     GT_LOCAL(u32, p4, 4u);
-    u32 vtable = self->f0;
+    u32 vtable = self->method_table;
     u32 slot = Ptr<Object_08A954B8_vtable_v2>(vtable)->fD8;
     const u32 first = call_pointer(game, slot, {self, out, a2}).v0;
     Ptr<Object_08A954B8_object> object = args->f0;
     if (object == 0u) (void)gt_core_null_object_check(game);
-    vtable = object->f0;
+    vtable = object->method_table;
     slot = Ptr<Object_08A954B8_vtable>(vtable)->fD8;
       // the delay slot of the jalr
     const u32 second = call_pointer(game, slot, {object}).v0;
@@ -359,16 +359,16 @@ GT_FUNCTION(0x08A954B8u, store_is_data_not_equal, Word, (Game &game, Ptr<Object_
         if (out != address_of(p0)) (void)gt_core_holder_reset(game, out, p0);
         return gt_core_holder_destroy(game, &p0);
     }
-    vtable = self->f0;
+    vtable = self->method_table;
     slot = Ptr<Object_08A954B8_vtable_v2>(vtable)->fDC;
       // the delay slot of the jalr
     const Ptr<Object_08838DA8_1> x = call_pointer(game, slot, {self, 0u}).v0;
     object = args->f0;
     if (object == 0u) (void)gt_core_null_object_check(game);
-    vtable = object->f0;
+    vtable = object->method_table;
     slot = Ptr<Object_08A954B8_vtable>(vtable)->fDC;
     const Ptr<Object_08838DA8_1> y = call_pointer(game, slot, {object, 0u}).v0;
-    vtable = self->f0;
+    vtable = self->method_table;
     slot = Ptr<Object_08A954B8_vtable_v2>(vtable)->fD8;
       // the delay slot of the jalr
     const u32 z = call_pointer(game, slot, {self}).v0;
@@ -591,7 +591,7 @@ GT_FUNCTION(0x08A9600Cu, hByte_assign_value, Void, (Game &game, Ptr<hByte> self,
     const Ptr<Object_08A9600C_object> object = holder->f0;
     GT_FRAME(0x10u);
     if (object == 0u) (void)gt_core_null_object_check(game);
-    const u32 result = call_pointer(game, object->f0->f34, {object}).v0;
+    const u32 result = call_pointer(game, object->method_table->f34, {object}).v0;
     self->f14 = result;
 }
 
@@ -609,7 +609,7 @@ GT_FUNCTION(0x08A96120u, hByte_converted, Word, (Game &game, Ptr<hByte> self, u3
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08A96120_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 value = call_pointer(game, object->f0->f34, {object}).v0;
+    const u32 value = call_pointer(game, object->method_table->f34, {object}).v0;
     store_new_byte_holder(game, &local_0, value);
     Holder_copy_3(game, self, &local_0);
     gt_core_holder_destroy(game, &local_0);
@@ -757,7 +757,7 @@ GT_FUNCTION(0x08A971B4u, build_and_apply_three_args, Void, (Game &game, Ptr<Obje
     const u32 build = self->f0->f38;
     if (true) (void)call_address(game, build, {self, address_of(local_0), x, y, z});
     else (void)call_address(game, build, {self, address_of(local_0), x, y});
-    const Ptr<Object_08A61584> target = holder->f0;
+    const Ptr<Object_08A61584> target = holder->target;
     if (target == 0u) (void)gt_core_null_object_check(game);
     (void)func_08A61584(game, target, &local_0);
     gt_core_holder_destroy(game, &local_0.holder);
@@ -774,10 +774,10 @@ GT_FUNCTION(0x08A9728Cu, build_and_apply_two_args, Void, (Game &game, Ptr<Object
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08A61584_1, local_0, 0u);
     (void)Holder_make_empty(game, address_of(local_0));
-    const u32 build = self->f0->f38;
+    const u32 build = self->method_table->f38;
     if (false) (void)call_address(game, build, {self, address_of(local_0), x, y});
     else (void)call_address(game, build, {self, address_of(local_0), x, y});
-    const Ptr<Object_08A61584> target = holder->f0;
+    const Ptr<Object_08A61584> target = holder->target;
     if (target == 0u) (void)gt_core_null_object_check(game);
     (void)func_08A61584(game, target, &local_0);
     gt_core_holder_destroy(game, &local_0.holder);
@@ -976,7 +976,7 @@ GT_FUNCTION(0x08A97C70u, equals_flag_with_virtual_result, Void, (Game &game, Ptr
     const Ptr<Object_08A97C70_object> object = x->f0;
     GT_FRAME(0x20u);
     if (object == 0u) (void)gt_core_null_object_check(game);
-    const u32 result = call_pointer(game, object->f0->f30, {object}).v0;
+    const u32 result = call_pointer(game, object->method_table->f30, {object}).v0;
     (void)adhoc_new_bool_object(game, frame.at(0u), (flag ^ result) < 1u ? 1u : 0u);
     {
         u32 source = frame.at(0u);

@@ -39,7 +39,7 @@ GT_FUNCTION(0x08B437C0u, refresh_registration_handles, Void, (Game &game, Ptr<Ob
     }
     table->f4 = 1u;
     const Ptr<Object_08B437C0_base> base = object + 0x454u;
-    const u32 count = base->f480;
+    const u32 count = base->count;
     u32 index = 0u;
     bool located = false;
     for (u32 i = 0u; i != count; ++i) {  // count 0 skips the scan (bnel at 0x08B4382C)
@@ -50,16 +50,16 @@ GT_FUNCTION(0x08B437C0u, refresh_registration_handles, Void, (Game &game, Ptr<Ob
         }
     }
     if (located) {
-        Ptr<Object_08B437C0_entry> entry = base->f0[index];
+        Ptr<Object_08B437C0_entry> entry = base->entries[index];
         while (entry != 0u) {
             const Ptr<Object_08B437C0_item> item = entry->f0;
             if (item != 0u && item->f8 != 0u) {
-                const u32 previous = static_cast<u32>(item->f16);  // the delay slot, so before the call
+                const u32 previous = static_cast<u32>(item->previous);  // the delay slot, so before the call
                 if (previous != call_virtual_v0(game, object, 0x90u, {object})) {
-                    item->f16 = static_cast<u16>(call_virtual_v0(game, object, 0x90u, {object}));
+                    item->previous = static_cast<u16>(call_virtual_v0(game, object, 0x90u, {object}));
                 }
             }
-            entry = entry->f8;  // the original reads it again after the calls unless the item slot was null
+            entry = entry->next;  // the original reads it again after the calls unless the item slot was null
         }
     }
     put(game, frame.at(8u), 0u);
@@ -73,14 +73,14 @@ GT_FUNCTION(0x08B437C0u, refresh_registration_handles, Void, (Game &game, Ptr<Ob
     const Ptr<Object_08B437C0_cursor> list = func_08B3F3C8(game, registration);
     if (list != 0u) {
         Ptr<Object_08B437C0_cursor> cursor = list;
-        Ptr<Object_08B437C0_node> node = cursor->f0;
+        Ptr<Object_08B437C0_node> node = cursor->node;
         while (cursor != 0u) {
             if (node != 0u) {
                 node->f30 = low_high.v0;
                 node->f34 = low_high.v1;
             }
-            cursor = cursor->f8;
-            if (cursor != 0u) node = cursor->f0;
+            cursor = cursor->next;
+            if (cursor != 0u) node = cursor->node;
         }
     }
 }

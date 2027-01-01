@@ -105,9 +105,9 @@ GT_FUNCTION(0x08C6A6C0u, NumGet_do_get_bool, DoubleWord, (Game &game, Ptr<Object
     const auto name_18 = [&] { return local_34 != 0u; };
     const u32 format_flags = format->format_flags;
     Ptr<Object_08C6A6C0_a_node> a_node = stream_a->f0;
-    const u32 b_start = stream_b->f0;
-    u32 a_value = stream_a->f4;
-    u32 b_value = stream_b->f4;
+    const u32 b_start = stream_b->b_start;
+    u32 a_value = stream_a->a_value;
+    u32 b_value = stream_b->b_value;
     local_3C = bool_output;
     local_40 = 0u;
     local_44 = 0u;
@@ -234,9 +234,9 @@ GT_FUNCTION(0x08C6A6C0u, NumGet_do_get_bool, DoubleWord, (Game &game, Ptr<Object
             // Step stream A and look at what follows.
             u32 next = 0xFFFFFFFFu;
             if (node != 0u) {
-                const u32 cursor = node->f8;
-                if (cursor < node->fC) {
-                    node->f8 = cursor + 1u;
+                const u32 cursor = node->cursor;
+                if (cursor < node->limit) {
+                    node->cursor = cursor + 1u;
                 } else {
                     call_virtual(game, node, 0x28u, {node});
                 }

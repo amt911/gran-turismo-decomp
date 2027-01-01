@@ -142,7 +142,7 @@ GT_FUNCTION(0x08A395B4u, mProgress_value, Word, (Game &game, u32 out, u32 object
         if (target == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08A395B4_object> object = source->f0;
         if (object == 0u) gt_core_null_object_check(game);
-        const u32 getter = object->f0->f54;
+        const u32 getter = object->method_table->f54;
         low_word_before(game, getter);
         const float value = call_pointer(game, getter, {object}).f0;
         update_progress_time_estimate(game, target, value);

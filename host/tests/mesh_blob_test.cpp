@@ -1,4 +1,5 @@
 // host/mesh_blob.hpp: GE "blob" parsing, vertex access and copy-on-write copies, against a guest image built here.
+#include "gt/memory_access.hpp"
 #include "mesh_blob.hpp"
 
 #include <cstdio>
@@ -16,7 +17,7 @@ void check(bool condition, const char *what) {
 using namespace gt::mesh;
 // A blob like the game's: BASE, VADR, VTYPE, PRIM, RET, then its vertices (docs/superpowers/specs/2026-11-07-crash-deformation-design.md).
 constexpr std::uint32_t cmd(std::uint32_t op, std::uint32_t param) { return (op << 24) | (param & 0xFFFFFFu); }
-std::uint32_t make_blob(psprecomp::GuestMemory &m, std::uint32_t at, std::uint32_t vtype, std::uint32_t count, std::uint32_t stride,
+std::uint32_t make_blob(gt::Memory &m, std::uint32_t at, std::uint32_t vtype, std::uint32_t count, std::uint32_t stride,
                         std::uint32_t pos_offset, const std::int16_t (*positions)[3]) {
     const std::uint32_t vertices = at + 5u * 4u;
     m.store32(at + 0, cmd(0x10, (vertices >> 8) & 0xFF0000u));
@@ -31,8 +32,8 @@ std::uint32_t make_blob(psprecomp::GuestMemory &m, std::uint32_t at, std::uint32
 } // namespace
 
 int main() {
-    auto owned = std::make_unique<psprecomp::GuestMemory>();
-    psprecomp::GuestMemory &m = *owned;
+    auto owned = std::make_unique<gt::Memory>();
+    gt::Memory &m = *owned;
     const std::int16_t pos[3][3] = {{100, 200, 300}, {-5, 6, -7}, {1, 2, 3}};
     constexpr std::uint32_t blob = 0x09200000u;
     make_blob(m, blob, 0x122, 3, 14, 8, pos);

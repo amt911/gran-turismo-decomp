@@ -69,8 +69,8 @@ GT_FUNCTION(0x08A20EC0u, mStreamPlayer_delay, Word, (Game &game, u32 out, u32 ob
         mStreamPlayer_holder_from(game, &holder, object_reference);
         const Ptr<Object_08A20EC0_object> object = checked_object_086(game.rt, game.ctx, holder, text_08CAA7F4);
         const Ptr<Object_08A20EC0_source> source = checked_object_086(game.rt, game.ctx, *reference, text_08CAA7EC);
-        const Ptr<Object_08A20EC0_table> table = source->f0;
-        const u32 method = table->f54;
+        const Ptr<Object_08A20EC0_table> table = source->method_table;
+        const u32 method = table->method;
         low_word_before(game, method);
         const float value = call_pointer(game, method, {source}).f0;
         object->f1C = value;
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08A213C0u, MStreamPlayer_load, Void, (Game &game, u32 out, u32 key
     GT_LOCAL(u32, lookup_holder, 4u);
     const u32 result_holder = frame.at(8u);
     const Ptr<Object_08A213C0_argument> argument = checked_object_086(game.rt, game.ctx, *args, text_08CAA7EC);
-    const Ptr<Object_08A213C0_table> table = argument->f0;
+    const Ptr<Object_08A213C0_table> table = argument->method_table;
     const u32 method = table->fC;
     call_pointer(game, method, {text_holder, argument});
     mStreamPlayer_holder_from(game, &lookup_holder, key);
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08A21928u, mSoundEffect_default_volume, Word, (Game &game, u32 out
     if (count > 0) {
         const Ptr<Object_08A21928_object> object = checked_object_086(game.rt, game.ctx, *source, text_08CAA8B4);
         const Ptr<Object_08A21928_table> table = object->f0;
-        const u32 method = table->f54;
+        const u32 method = table->method;
         low_word_before(game, method);
         const float value = call_pointer(game, method, {object}).f0;
         temporary->f1C = value;

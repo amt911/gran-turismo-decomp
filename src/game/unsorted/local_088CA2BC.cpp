@@ -55,8 +55,8 @@ GT_FUNCTION(0x088CA2BCu, probe_surface_contact, DoubleWord, (Game &game, Ptr<Obj
     reset_surface_query_record(game, frame.at(0u));
     put8(game, frame.at(0x2Cu), 1u);
     put_float(game, frame.at(4u), rad);
-    out->f0 = x;
-    out->f8 = y;
+    out->x = x;
+    out->y = y;
     put_float(game, frame.at(0u), x);
     put_float(game, frame.at(8u), y);
     for (u32 attempt = 0u; attempt < 3u; ++attempt) {
@@ -78,7 +78,7 @@ GT_FUNCTION(0x088CA2BCu, probe_surface_contact, DoubleWord, (Game &game, Ptr<Obj
             const u32 reflect_y = word(game, frame.at(0xCu));
             low = word(game, frame.at(0x30u));
             high = word(game, frame.at(0x34u));
-            bits(out->f4) = reflect_y;
+            bits(out->reflected_y) = reflect_y;
             if (norm != 0u) {
                 const u32 normal_y = word(game, frame.at(0x1Cu));
                 const u32 normal_x = word(game, frame.at(0x18u));
@@ -100,7 +100,7 @@ GT_FUNCTION(0x088CA2BCu, probe_surface_contact, DoubleWord, (Game &game, Ptr<Obj
             break;
         }
         if (attempt == 2u) {
-            out->f4 = z;
+            out->reflected_y = z;
             if (norm != 0u) {
                 norm->y = 1.0f;
                 norm->z = 0.0f;

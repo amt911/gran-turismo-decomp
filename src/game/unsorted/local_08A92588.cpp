@@ -50,7 +50,7 @@ GT_FUNCTION(0x08A92588u, hClass_find_or_create_entry, Word, (Game &game, Ptr<Obj
         return build_entry(game, out, key, address_of(local_C), frame.at(0x10u), address_of(local_14));
     }
     func_08A7D708(game, map, out, key);
-    const u32 existing = out->f0;
+    const u32 existing = out->existing;
     if (existing != 0u) return existing;
     if (*key == g_method_symbol) return 0x08CF0000u;
     const Ptr<Object_08808D54> node = word(game, map + 0x38u);
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08B7AE14u, destroy_arena, Void, (Game &game, Ptr<Object_08B35E30> 
     const u32 sentinel = arena + 0x14Cu;
     if (ring != 0u && ring != sentinel) {
         do {
-            const Ptr<Object_08B7AE14_next> next = ring->f0;
+            const Ptr<Object_08B7AE14_next> next = ring->next;
             func_08B354A4(game, arena, ring);
             ring = next;
         } while (ring != sentinel);

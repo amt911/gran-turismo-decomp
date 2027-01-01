@@ -119,11 +119,11 @@ GT_FUNCTION(0x08A37510u, MRText_load, Void, (Game &game, u32, u32 source, u32 co
 GT_FUNCTION(0x08B9355Cu, erase_tree_releasing_shared_holders, Void, (Game &game, Ptr<Object_08B9355C> owner, Ptr<Object_08B9355C_1> node)) {
     GT_FRAME(0x30u);
     while (node != 0u) {
-        erase_tree_releasing_shared_holders(game, owner, node->fC);
-        const u32 shared = node->f18;
-        const Ptr<Object_08B9355C_1> left = node->f8;
+        erase_tree_releasing_shared_holders(game, owner, node->right_child);
+        const u32 shared = node->shared;
+        const Ptr<Object_08B9355C_1> left = node->left_child;
         if (shared != 0u && own_count_down(game, shared + 8u)) call_virtual(game, shared, 0xCu, {shared});
-        release_string(game, node->f10, data_shared_empty_cell, 0x08B93554u, frame.at(0));
+        release_string(game, node->string, data_shared_empty_cell, 0x08B93554u, frame.at(0));
         gt_libc_free(game, node);
         node = left;
     }

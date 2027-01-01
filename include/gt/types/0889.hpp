@@ -184,7 +184,7 @@ GT_STRUCT(Object_08891014, 0x78) {
     GT_MEMBER(u32, f18, 0x18);
     GT_MEMBER(u32, f1C, 0x1c);
     GT_MEMBER(u32, f20, 0x20);
-    GT_MEMBER(Ptr<Object_0889605C>, f24, 0x24);
+    GT_MEMBER(Ptr<Object_0889605C>, stream, 0x24);
     GT_MEMBER(Ptr<Object_0889605C>, second_stream, 0x28);
     GT_MEMBER(u32[3], buffers, 0x2c);
     GT_MEMBER(u32[3], sizes, 0x38);

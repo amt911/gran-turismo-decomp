@@ -72,9 +72,9 @@ GT_FUNCTION(0x088F1CC0u, Class_08CC3B48_destroy_and_free, Void, (Game &game, Ptr
         release_array_if_active(game, pointer_cast<Object_088F1C98>(self));
         const u32 held = self->handler;
         if (held != 0u) {
-            call_virtual(game, held, 0u, {held, self->renderer.f0});
+            call_virtual(game, held, 0u, {held, self->renderer.lock_base});
             self->handler = 0u;
-            self->renderer.f0 = 0u;
+            self->renderer.lock_base = 0u;
         }
         self->method_table = methods_08CBF518;
     }
@@ -153,7 +153,7 @@ GT_FUNCTION(0x088F5670u, func_088F5670, Void, (Game &game, Ptr<Object_088F5670> 
                 cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
             }
         }
-        out->f4 = holder;
+        out->holder = holder;
     }
     init_suspension_records(game);
 }

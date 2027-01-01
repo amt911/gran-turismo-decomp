@@ -54,8 +54,8 @@ GT_FUNCTION(0x08B35254u, gt_libc_free, Void, (Game &game, u32 ptr)) {
     if (index >= 0) {
         const u32 table = word(game, table_out);
         const Ptr<Object_08B35254_entry> entry = table + static_cast<u32>(index) * kEntryStride;
-        const Ptr<Object_08B34E44_2> page = entry->f10;
-        const Ptr<Object_08B35254_base> base = entry->f14;
+        const Ptr<Object_08B34E44_2> page = entry->page;
+        const Ptr<Object_08B35254_base> base = entry->base;
         const u32 size_class = page->size_class;
 
         // The slot the pointer falls in (large classes hold one block per page).

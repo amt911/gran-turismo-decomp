@@ -71,7 +71,7 @@ GT_FUNCTION(0x08A598FCu, stInt_set_value, Void, (Game &game, Ptr<stInt>, Ptr<Obj
     if (target == 0u) {
         const Ptr<Object_08A598FC_object> object = owner->f18;
         if (object == 0u) gt_core_null_object_check(game);
-        target = object->fC;
+        target = object->target;
     }
     const u32 source = source_holder->f0;
     if (source != 0u) {

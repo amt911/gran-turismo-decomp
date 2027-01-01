@@ -23,8 +23,8 @@ GT_FUNCTION(0x08C333A0u, insert_text_node_2, Word, (Game &game, Ptr<Object_08C33
     const u32 head = owner + 4u;
     bool left = true;
     if (force_left == 0u && node != head) {
-        const Ptr<Object_08838DA8_1> holder_text = holder->f0;
-        const Ptr<Object_08838DA8_1> node_text = node->f10;
+        const Ptr<Object_08838DA8_1> holder_text = holder->holder_text;
+        const Ptr<Object_08838DA8_1> node_text = node->node_text;
         const u32 holder_length = word(game, holder_text - 0xCu);
         const u32 node_length = word(game, node_text - 0xCu);
         const u32 shorter = node_length < holder_length ? node_length : holder_length;
@@ -33,9 +33,9 @@ GT_FUNCTION(0x08C333A0u, insert_text_node_2, Word, (Game &game, Ptr<Object_08C33
         if (order >= 0) left = false;
     }
     const Ptr<Object_08C333A0_result> made = allocate_memory(game, 0x18u, 4u);
-    const Ptr<Object_08C333A0_part> part = address_of(made->f10);
+    const Ptr<Object_08C333A0_part> part = address_of(made->part);
     if (part != 0u) {
-        String_copy(game, pointer_cast<Object_08B88F44>(part), address_of(holder->f0));
+        String_copy(game, pointer_cast<Object_08B88F44>(part), address_of(holder->holder_text));
         part->f4 = holder->f4;
     }
     tree_insert_and_rebalance(game, left ? 1u : 0u, pointer_cast<Object_08B5F2B8_1>(made), pointer_cast<Object_08B5F2B8_1>(node), head);

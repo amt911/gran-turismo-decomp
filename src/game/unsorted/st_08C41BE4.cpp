@@ -153,8 +153,8 @@ GT_FUNCTION(0x08C4B174u, erase_halfword_pairs, Void, (Game &game, Ptr<Object_089
     for (s32 i = 0; i < pairs; ++i, ++in, ++out) {
         const u32 first_half = in->first_half;
         const u32 second_half = in->second_half;
-        out->f0 = first_half;
-        out->f2 = second_half;
+        out->first_half = first_half;
+        out->second_half = second_half;
     }
     func_08C4B164(game, out, array->f0[1u]);
     const Ptr<Object_08C4B014> end = array->f0[1u];
@@ -166,10 +166,10 @@ GT_FUNCTION(0x08C4B174u, erase_halfword_pairs, Void, (Game &game, Ptr<Object_089
 GT_FUNCTION(0x08C4E874u, destroy_string_tree_subtree, Void, (Game &game, Ptr<Object_08C4E874> allocator, Ptr<Object_08C4E874_1> node)) {
     GT_FRAME(0x30u);
     while (node != 0u) {
-        destroy_string_tree_subtree(game, allocator, node->fC);
-        const Ptr<Object_08C4E874_1> next = node->f8;
+        destroy_string_tree_subtree(game, allocator, node->child);
+        const Ptr<Object_08C4E874_1> next = node->next;
         release_text_447(game.rt, game.ctx, node->f14, frame.at(1u));
-        release_text_447(game.rt, game.ctx, node->f10, frame.at(0u));
+        release_text_447(game.rt, game.ctx, node->first_text_id, frame.at(0u));
         operator_delete(game, node);
         node = next;
     }

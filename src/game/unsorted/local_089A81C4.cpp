@@ -120,8 +120,8 @@ GT_FUNCTION(0x089A81C4u, finish_and_reset, Void, (Game &game, Ptr<mRootTransitio
     self->current_state = 3u;
     gt_libc_page_heap_heap_unlock(game, kMutex);
 
-    const Ptr<Object_089A81C4_vptr> vptr = target->f0;
-    const u32 slot_target = vptr->f164;
+    const Ptr<Object_089A81C4_vptr> vptr = target->method_table;
+    const u32 slot_target = vptr->slot_target;
     ;  // `lw v1, 0(s4); lw v0, 0x164(v1); jalr v0`
     call_address(game, slot_target, {target, arg});
 }

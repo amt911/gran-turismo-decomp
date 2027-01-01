@@ -90,8 +90,8 @@ GT_FUNCTION(0x08932100u, get_entry_first_pair, DoubleWord, (Game &game, Ptr<Obje
     u32 high = 0xFFFFFFFFu;
     if (signed_of(index) < signed_of(count)) {
         const Ptr<Object_08932100_entry> entry = address_of(self->entries->f0[index]);
-        low = entry->f8;
-        high = entry->fC;
+        low = entry->first_pair_low;
+        high = entry->first_pair_high;
     }
     return pair(low, high);
 }
@@ -112,8 +112,8 @@ GT_FUNCTION(0x089324F8u, interpolate_by_step, Word, (Game &, Ptr<Object_0892C9F0
 GT_FUNCTION(0x08932644u, is_transmission_kind_seven, Word, (Game &game, Ptr<Object_08932644> self)) {
     GT_FRAME(0x40u);
     const Ptr<Object_089364AC> manager = SpecDB_instance(game);
-    const u32 second = self->f40;
-    const u32 third = self->f44;
+    const u32 second = self->second_key;
+    const u32 third = self->third_key;
     load_record_by_key(game, manager, 0u, second, third, frame.at(0u));
     return u8_at(game, frame.at(0x23u)) == 7u ? 1u : 0u;
 }
@@ -123,11 +123,11 @@ GT_FUNCTION(0x08932644u, is_transmission_kind_seven, Word, (Game &game, Ptr<Obje
 GT_FUNCTION(0x08932B28u, get_record_third_string, Word, (Game &game, Ptr<Object_08932B28> self)) {
     GT_FRAME(0x90u);
     const Ptr<Object_089364AC> manager = SpecDB_instance(game);
-    const u32 second = self->f30;
-    const u32 third = self->f34;
+    const u32 second = self->key_low;
+    const u32 third = self->key_high;
     load_record_by_key(game, manager, 0u, second, third, frame.at(0u));
     const Ptr<Object_08932B28_again> again = SpecDB_instance(game);
-    return get_string_by_index(game, again->f1EC, word(game, frame.at(8u)));
+    return get_string_by_index(game, again->string_table, word(game, frame.at(8u)));
 }
 
 // Fills a stack record from self+0 and self+4; zero returns 0. Otherwise the byte at record+0x15 picks: 1 -> 3,

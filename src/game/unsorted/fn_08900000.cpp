@@ -97,7 +97,7 @@ GT_FUNCTION(0x08900158u, Class_08CC5408_evaluate_control_point, Void, (Game &gam
     GT_LOCAL(float, local_4, 4u);
     GT_LOCAL(float, local_8, 8u);
     GT_LOCAL(Vector3, local_C, 0xCu);
-    const float u = control->f4, v = control->f8;
+    const float u = control->u, v = control->v;
     const auto weight = [&](u32 at, float a, float b) {
         return combine_four_factors(game, float_at(game, self + at), float_at(game, self + at + 4u), a, b);
     };
@@ -106,14 +106,14 @@ GT_FUNCTION(0x08900158u, Class_08CC5408_evaluate_control_point, Void, (Game &gam
     local_C.z = weight(1048u, u, v);
     (void)func_089000C4(game, address_of(self->fog_control), x, &local_C);
     const float low = self->fog_control.f400;
-    const float blend = low + hot::psp_mul(control->f8, self->fog_control.f3FC - low);
-    const float alpha = hot::psp_mul(blend, control->f4);
-    const Ptr<Object_08900158_out> out = control->fC;
+    const float blend = low + hot::psp_mul(control->v, self->fog_control.f3FC - low);
+    const float alpha = hot::psp_mul(blend, control->u);
+    const Ptr<Object_08900158_out> out = control->out;
     if (out == 0u) return;
     for (u32 i = 0u; i < 3u; ++i) out->f0[i] = self->fog_control.f424[i];
     out->fC = hot::psp_mul(alpha, self->fog_control.f430);
     out->f14 = bits(self->fog_control.f434);
-    const float last = weight(1064u, control->f4, control->f8);
+    const float last = weight(1064u, control->u, control->v);
     const float level = self->fog_control.f10;
     local_8 = 1.0f;
     local_4 = 0.0f;
@@ -413,9 +413,9 @@ GT_FUNCTION(0x08900A38u, func_08900A38, Void, (Game &game, Ptr<Object_089000CC> 
 }
 
 GT_FUNCTION(0x08900D94u, get_record_entry_range, Void, (Game &game, Ptr<Object_08900D94> out, Ptr<Object_08900D94_1> source, Ptr<u32> record_index)) {
-    const Ptr<Object_08900D94_record> record = source->f88 + *record_index * 20u;
-    const u32 packed = record->f10;
-    const u32 begin = source->fA8 + ((packed & 0xFFFFFFu) << 1);
+    const Ptr<Object_08900D94_record> record = source->records + *record_index * 20u;
+    const u32 packed = record->packed;
+    const u32 begin = source->begin_offset + ((packed & 0xFFFFFFu) << 1);
     out->begin = source->fA0;
     out->end = begin + ((packed >> 24) << 1);
     out->cursor = begin;
@@ -433,31 +433,31 @@ GT_FUNCTION(0x08900DE8u, get_second_pair_row_word, Word, (Game &game, Ptr<Object
 // Address of an 8-byte element, or zero past the count.
 GT_FUNCTION(0x08900E48u, get_second_pair_row_address, Word, (Game &game, Ptr<Object_08900E48> self, s32 index)) {
     u32 element = 0u;
-    if (index < static_cast<s32>(self->f44))
-        element = self->f48 + (static_cast<u32>(index) << 3);
+    if (index < static_cast<s32>(self->count))
+        element = self->element_base + (static_cast<u32>(index) << 3);
     return element;
 }
 
 // get_second_pair_row_word with other constants:
 GT_FUNCTION(0x08900EF4u, get_row_word, Word, (Game &game, Ptr<Object_08900EF4> self, s32 index)) {
     u32 element = 0u;
-    if (index < static_cast<s32>(self->f10))
-        element = self->f14[index].f0;
+    if (index < static_cast<s32>(self->count))
+        element = self->elements[index].f0;
     return element;
 }
 
 // get_second_pair_row_address with other constants:
 GT_FUNCTION(0x08900F54u, get_row_address, Word, (Game &game, Ptr<Object_08900F54> self, s32 index)) {
     u32 element = 0u;
-    if (index < static_cast<s32>(self->f10))
+    if (index < static_cast<s32>(self->count))
         element = self->f14 + (static_cast<u32>(index) << 3);
     return element;
 }
 
 GT_FUNCTION(0x08900F7Cu, func_08900F7C, Void, (Game &game, Ptr<Object_08900F7C> self, u32 delta)) {
-    const u32 answer = self->f4;
+    const u32 answer = self->answer;
     const u32 moved_address = delta + answer;
-    if (answer != 0u) self->f4 = moved_address;
+    if (answer != 0u) self->answer = moved_address;
 }
 
 // --- get_distance_along_track ---
@@ -517,7 +517,7 @@ GT_FUNCTION(0x0890265Cu, get_distance_along_track, Float, (Game &game, Ptr<Objec
                 const float magnitude = std::fabs(local_0.z);
                 if (magnitude < best_magnitude) {
                     float low = current->angle;
-                    float high = following->f24;
+                    float high = following->high;
                     const float wrap = self->wrap_period;
                     if (high < low) high += wrap;
                     best = low + (high - low) * local_0.x;
@@ -556,13 +556,13 @@ GT_FUNCTION(0x08902884u, get_point_beside_track, Void, (Game &game, Ptr<Vector3>
 
     // The current and the next point's vectors; the next one is also kept at sp + 0x6C for the last add.
     const u32 vec_current = frame.at(0x78u);
-    put_float(game, vec_current, current->fC.f0);
+    put_float(game, vec_current, current->fC.x);
     put_float(game, vec_current + 4u, current->fC.f4);
-    put_float(game, vec_current + 8u, current->fC.f8);
+    put_float(game, vec_current + 8u, current->fC.z);
     const u32 vec_next = frame.at(0x60u);
-    put_float(game, vec_next, next->fC.f0);
+    put_float(game, vec_next, next->fC.x);
     put_float(game, vec_next + 4u, next->fC.f4);
-    put_float(game, vec_next + 8u, next->fC.f8);
+    put_float(game, vec_next + 8u, next->fC.z);
     subtract_vector3(game, vec_next, vec_next, vec_current);
 
     // The difference goes to sp + 0x48 and to sp + 0x6C, is scaled by the ratio and offset by the current point.
@@ -713,8 +713,8 @@ GT_FUNCTION(0x08903350u, get_first_pair_row_word, Word, (Game &game, Ptr<Object_
 // get_address_of_element with other constants:
 GT_FUNCTION(0x089033B0u, get_first_pair_row_address, Word, (Game &game, Ptr<Object_089033B0> self, s32 index)) {
     u32 element = 0u;
-    if (index < static_cast<s32>(self->f38))
-        element = self->f58 + (static_cast<u32>(index) << 3);
+    if (index < static_cast<s32>(self->row_count))
+        element = self->rows + (static_cast<u32>(index) << 3);
     return element;
 }
 
@@ -856,9 +856,9 @@ GT_FUNCTION(0x08903958u, relocate_object_with_tables, Void, (Game &game, Ptr<Obj
         const u32 value = word(game, object + field);
         if (value != 0u) put(game, object + field, delta + value);
     }
-    for (u32 i = 0u; i < u32(object->f38); ++i) (void)func_088FB578(game, object->f58 + (i << 3), delta);
-    for (u32 i = 0u; i < u32(object->f4A); ++i) (void)func_088FB560(game, object->f7C + (i << 4), delta);
-    for (u32 i = 0u; i < u32(object->f54); ++i) (void)relocate_table_pointers(game, object->f9C + (i << 5), delta);
+    for (u32 i = 0u; i < u32(object->first_count); ++i) (void)func_088FB578(game, object->first_table + (i << 3), delta);
+    for (u32 i = 0u; i < u32(object->f4A); ++i) (void)func_088FB560(game, object->second_table + (i << 4), delta);
+    for (u32 i = 0u; i < u32(object->third_count); ++i) (void)relocate_table_pointers(game, object->third_table + (i << 5), delta);
 }
 
 } // namespace gt::game

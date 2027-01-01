@@ -99,8 +99,8 @@ GT_FUNCTION(0x08BBEED0u, fill_twenty_byte_record_range, Void, (Game &game, u32 f
     GT_FRAME(0x20u);
     for (u32 dest = first; dest != end; dest += 0x14u) {
         assign_shared_string(game, dest, pointer_cast<Object_088B0AA0>(source));
-        assign_vector_3(game, dest + 4u, address_of(source->f4));
-        put(game, dest + 0x10u, source->f4.fC);
+        assign_vector_3(game, dest + 4u, address_of(source->vector));
+        put(game, dest + 0x10u, source->vector.fC);
     }
 }
 
@@ -188,13 +188,13 @@ GT_FUNCTION(0x08BBFE68u, destroy_and_free_entry, Word, (Game &game, u32, Ptr<Obj
 // alive meanwhile. Returns the word the call left at +0x1C.
 GT_FUNCTION(0x08BC0090u, invoke_member_with_value, Word, (Game &game, Ptr<Object_08BC0090> object, u32 value)) {
     GT_FRAME(0x10u);
-    const u32 block = object->f2C;
+    const u32 block = object->block;
     retain_block(game, block);
-    const u32 adjust = object->f34;
+    const u32 adjust = object->adjust;
     object->f18 = value;
     object->fE = 0u;
     object->f1C = 0u;
-    const u32 base = object->f28;
+    const u32 base = object->base;
     const u32 self = base + static_cast<u32>(signed_of(adjust) >> 1);
     const u32 target = member_target_143(game, self, adjust, object);
     call_address(game, target, {self, base, adjust});
@@ -222,12 +222,12 @@ GT_FUNCTION(0x08BC0808u, start_load_task, Void, (Game &game, u32 first, Ptr<Obje
 // Returns the word the call left at +0x1C.
 GT_FUNCTION(0x08BC0F50u, invoke_member_pointer, Word, (Game &game, Ptr<Object_08BC0F50> object)) {
     GT_FRAME(0x10u);
-    const u32 block = object->f2C;
+    const u32 block = object->block;
     retain_block(game, block);
-    const u32 adjust = object->f34;
+    const u32 adjust = object->adjust;
     object->fE = 0u;
     object->f1C = 0u;
-    const u32 base = object->f28;
+    const u32 base = object->base;
     const u32 self = base + static_cast<u32>(signed_of(adjust) >> 1);
     const u32 target = member_target_143(game, self, adjust, object);
     call_address(game, target, {self, adjust, base});

@@ -46,7 +46,7 @@ GT_FUNCTION(0x08AB0788u, raise_halfword_to_power, Word, (Game &game, Ptr<Object_
     const Ptr<Object_08AB0788_object> object = other->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08AB0788_table> table = object->f0;
-    const u32 method = table->f48;
+    const u32 method = table->method;
     const u32 scaled = call_pointer(game, method, {object}).v0;
     const float answer = raise_to_power_checked(game, number, static_cast<float>(signed_of(scaled)));
     adhoc_new_integer_object(game, address_of(slot), static_cast<u32>(gt::trunc_word(answer)));
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08ABBB20u, forward_query_to_object, Word, (Game &game, Ptr<Object_
     if (object == 0u) {
         return 0u;
     }
-    const Ptr<Object_08ABBB20_inner> inner = object->f0;
+    const Ptr<Object_08ABBB20_inner> inner = object->inner;
     if (inner == 0u) {
         return 0u;
     }

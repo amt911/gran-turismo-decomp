@@ -18,11 +18,11 @@ GT_FUNCTION(0x08B0A9F4u, get_newest_ring_item, Word, (Game &game, Ptr<Object_08B
     u32 last = 0u;
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, lock);
-    u32 index = ring->f4;
-    const u32 end = ring->f0;
+    u32 index = ring->tail;
+    const u32 end = ring->head;
     if (index != end) {
         do {
-            last = ring->f8[index];
+            last = ring->items[index];
             index = (index + 1u) & 0xFu;
         } while (index != end);
     }

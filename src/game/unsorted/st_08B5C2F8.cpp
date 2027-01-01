@@ -57,7 +57,7 @@ GT_FUNCTION(0x08B5D72Cu, install_listed_facets, Void, (Game &game, Ptr<Object_08
     const Ptr<Object_08B5D72C_2> list = element_list;
     GT_FRAME(0x10u);
     const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
-    u32 element = list->f0;
+    u32 element = list->element;
     if (element == 0u) return;
     Ptr<u32> cursor = address_of(list->f4);
     do {
@@ -79,8 +79,8 @@ GT_FUNCTION(0x08B5DF40u, set_global_locale, Word, (Game &game, Ptr<Object_08B5C1
     run_once_initialization(game);
     g_saved_interrupt_state = platform::cpu_suspend_intr(game);
     const u32 previous = g_global_locale;
-    func_08B6085C(game, pointer->f0, 1u);
-    g_global_locale = pointer->f0;
+    func_08B6085C(game, pointer->locale_object, 1u);
+    g_global_locale = pointer->locale_object;
     build_name_value_string(game, frame.at(4u), pointer_cast<Object_08B5C4B0_1>(pointer));
     if (compare_with_c_string_2(game, frame.at(4u), &g_locale_name) != 0u) {
         set_name_if_known(game, 0u, word(game, frame.at(4u)));

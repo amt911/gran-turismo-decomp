@@ -49,7 +49,7 @@ GT_FUNCTION(0x08B1DEB4u, find_node_by_path, Word, (Game &game, Ptr<Object_08B1DE
         while (entry != 0u) {
             const s32 order = signed_of(libc_strcasecmp(game, frame.at(0u), entry->f4));
             if (order > 0) {
-                entry = entry->f14;
+                entry = entry->next_entry;
                 continue;
             }
             if (order != 0) {
@@ -70,8 +70,8 @@ GT_FUNCTION(0x08C65E3Cu, MoneyPut_do_put_text, DoubleWord, (Game &game, Ptr<Obje
     GT_FRAME(0x30u);
     const u32 result = frame.at(0u);
     const u32 iterator = frame.at(8u);
-    const u32 failed = source->f4;
-    const u32 buffer = source->f0;
+    const u32 failed = source->failed;
+    const u32 buffer = source->buffer;
     put8(game, iterator + 4u, failed);
     put(game, iterator, buffer);
     const u32 fill_character = static_cast<u32>(static_cast<s8>(fill));

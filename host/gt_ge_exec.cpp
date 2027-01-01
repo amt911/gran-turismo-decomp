@@ -17,6 +17,7 @@
 //
 // LCS (GTA: Liberty City Stories) kernel HLE.
 
+#include "gt/memory_access.hpp"
 #include "lcs_ge_exec.hpp"
 
 #include "draw/direct.hpp"
@@ -43,7 +44,7 @@ namespace {
 // thread, then execute_ge_list_rendered on the GE thread).
 class ListReader {
 public:
-    explicit ListReader(const psprecomp::GuestMemory &memory) : memory_(memory) {}
+    explicit ListReader(const gt::Memory &memory) : memory_(memory) {}
     // False when the word is outside guest memory.
     bool read(std::uint32_t address, std::uint32_t &word) {
         const std::uint32_t base = address & ~0xFFFu;
@@ -63,7 +64,7 @@ public:
     }
 
 private:
-    const psprecomp::GuestMemory &memory_;
+    const gt::Memory &memory_;
     const std::uint8_t *block_ = nullptr;
     std::uint32_t block_base_ = 0xFFFFFFFFu;
 };
@@ -104,7 +105,7 @@ void note_block_transfer_stats(std::uint32_t source, std::uint32_t destination, 
     ++stats.counts[{source, destination, width, height, bytes_per_pixel}];
 }
 
-void execute_block_transfer(psprecomp::GuestMemory &memory, std::uint32_t kick) {
+void execute_block_transfer(gt::Memory &memory, std::uint32_t kick) {
     const auto full = [](std::uint32_t low, std::uint32_t width_command) {
         return (((width_command >> 16u) & 0xFFu) << 24u | (low & 0x00FFFFFFu)) & 0x0FFFFFFFu;
     };
@@ -148,7 +149,7 @@ struct Next {
 };
 
 // Does one command. `op_pc`: where it is, 0 when it is not in memory.
-Next execute_command(psprecomp::GuestMemory &memory, std::uint32_t word, std::uint32_t op_pc) {
+Next execute_command(gt::Memory &memory, std::uint32_t word, std::uint32_t op_pc) {
     const std::uint32_t command = word >> 24u;
     const std::uint32_t data = word & 0x00FFFFFFu;
     ge_revision.on_command(command, ge_commands[command], data);
@@ -220,7 +221,7 @@ Next execute_command(psprecomp::GuestMemory &memory, std::uint32_t word, std::ui
 }
 
 // Reads commands from memory until they end (false), or until the ones that were called return to who called them (true).
-bool execute_from(psprecomp::GuestMemory &memory, std::uint32_t pc, bool called) {
+bool execute_from(gt::Memory &memory, std::uint32_t pc, bool called) {
     std::array<std::uint32_t, 16> call_stack{};
     std::uint32_t call_depth = 0u;
     ListReader reader(memory);
@@ -263,14 +264,14 @@ void begin_execution() {
 
 }  // namespace
 
-void execute_ge_list_rendered(psprecomp::GuestMemory &memory, std::uint32_t list_address) {
+void execute_ge_list_rendered(gt::Memory &memory, std::uint32_t list_address) {
     begin_execution();
     if (list_address == 0u) return;
     (void)execute_from(memory, list_address, false);
     flush_ge_deferred_rasterization(memory);
 }
 
-void execute_picture_rendered(psprecomp::GuestMemory &memory, const gt::render::Picture &picture) {
+void execute_picture_rendered(gt::Memory &memory, const gt::render::Picture &picture) {
     begin_execution();
     for (const std::uint32_t word : picture.words) {
         const Next next = execute_command(memory, word, 0u);
@@ -279,7 +280,7 @@ void execute_picture_rendered(psprecomp::GuestMemory &memory, const gt::render::
     flush_ge_deferred_rasterization(memory);
 }
 
-GeListPrescan prescan_ge_list(psprecomp::GuestMemory &memory, std::uint32_t list_address) {
+GeListPrescan prescan_ge_list(gt::Memory &memory, std::uint32_t list_address) {
     GeListPrescan result{};
     if (list_address == 0u) return result;
     std::uint32_t base_register = ge_base_register;

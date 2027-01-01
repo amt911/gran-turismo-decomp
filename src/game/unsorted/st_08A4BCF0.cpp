@@ -166,8 +166,8 @@ GT_FUNCTION(0x08A4D9ECu, get_text_end_position, Void, (Game &game, Ptr<Object_08
     GT_FRAME(0x10u);
     lay_out_text(game, pointer_cast<Object_08A4CDD8>(object), setting, 0u, 0u, 1u);
     // One at a time: an output may alias the second field.
-    *out_x = object->f34;
-    *out_y = object->f38;
+    *out_x = object->end_x;
+    *out_y = object->end_y;
 }
 
 // Reloads the object's handle at +0xA4 from `source`: releases the old one (0x08A4DD4C), reads a record with 0x08B10204
