@@ -18,15 +18,12 @@ void texture_use(DrawState::Texture &texture, std::uint32_t value) {
     texture.twice = bits(value, 16u, 1u) != 0u;
 }
 
-} // namespace
-
-void apply(DrawState &state, Command which, std::uint32_t value) {
-    value &= 0x00FFFFFFu;
-    const bool on = (value & 1u) != 0u;
+// The commands that come in rows: one for each light, for each size of the texture, for each axis.
+void apply_to_one_of_several(DrawState &state, Command which, std::uint32_t value) {
     const auto from = [which](Command first) { return static_cast<std::uint32_t>(which) - static_cast<std::uint32_t>(first); };
     const auto within = [&from](Command first, std::uint32_t count) { return from(first) < count; };  // below `first` it goes round, and is large
+    const bool on = (value & 1u) != 0u;
     DrawState::Texture &texture = state.texture;
-
     if (within(Command::Light0, 4u)) { state.lights[from(Command::Light0)].on = on; return; }
     if (within(Command::ScreenScaleX, 3u)) { state.screen.scale[from(Command::ScreenScaleX)] = number(value); return; }
     if (within(Command::ScreenCentreX, 3u)) { state.screen.centre[from(Command::ScreenCentreX)] = number(value); return; }
@@ -61,6 +58,14 @@ void apply(DrawState &state, Command which, std::uint32_t value) {
         size.width = 1u << bits(value, 0u, 4u), size.height = 1u << bits(value, 8u, 4u);
         return;
     }
+}
+
+} // namespace
+
+void apply(DrawState &state, Command which, std::uint32_t value) {
+    value &= 0x00FFFFFFu;
+    const bool on = (value & 1u) != 0u;
+    DrawState::Texture &texture = state.texture;
 
     switch (which) {
     case Command::VertexFormat: state.vertex_format = value, state.on_screen = bits(value, 23u, 1u) != 0u; break;
@@ -137,7 +142,7 @@ void apply(DrawState &state, Command which, std::uint32_t value) {
         texture.palette.format = bits(value, 0u, 2u), texture.palette.shift = bits(value, 2u, 5u);
         texture.palette.mask = bits(value, 8u, 8u), texture.palette.first = bits(value, 16u, 5u) << 4u;
         break;
-    default: break;
+    default: apply_to_one_of_several(state, which, value); break;
     }
 }
 
