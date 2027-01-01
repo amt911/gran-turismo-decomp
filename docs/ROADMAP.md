@@ -1602,7 +1602,7 @@ Spec: `docs/superpowers/specs/2026-10-10-phase3-diff-harness-design.md`.
 - [ ] **Aplicación «Turismo PC»** (`docs/superpowers/specs/2026-11-11-standalone-app-design.md`):
   - [x] El juego se lee de la ISO del jugador, sin extraerla: se comprueba y se descifra una sola vez (2027-01-01).
   - [x] Los menús sobre el juego (ajustes, mods y trucos) con una interfaz propia, también con ratón (2027-01-01).
-  - [ ] La ventana de inicio que pide la ISO, con los ajustes y los mods.
+  - [x] La ventana de inicio que pide la ISO, con los ajustes y los mods (2027-01-01).
   - [ ] El paquete para descargar. No compila nada en casa del jugador: el juego ya no lleva código recompilado.
 - [ ] **Mods**: cambios sobre la fuente decompilada (lógica, coches, circuitos, UI) sin tocar el
       binario original; carga de datos modificados de `GT.VOL` con las herramientas de Nenkai.
