@@ -291,7 +291,7 @@ if(GT_PLAY)
         "${GT_IMGUI_DIR}/backends/imgui_impl_vulkan.cpp")
     target_include_directories(gt_imgui SYSTEM PUBLIC "${GT_IMGUI_DIR}" "${GT_IMGUI_DIR}/backends")
     if(EXISTS "${CMAKE_SOURCE_DIR}/tools/src/Vulkan-Headers/include/vulkan/vulkan.h")  # tools/setup.sh
-        target_include_directories(gt_imgui BEFORE SYSTEM PUBLIC "${CMAKE_SOURCE_DIR}/tools/src/Vulkan-Headers/include")
+        target_include_directories(gt_imgui SYSTEM BEFORE PUBLIC "${CMAKE_SOURCE_DIR}/tools/src/Vulkan-Headers/include")
     endif()
     target_compile_definitions(gt_imgui PUBLIC IMGUI_DISABLE_DEMO_WINDOWS IMGUI_DISABLE_OBSOLETE_FUNCTIONS)
     target_compile_options(gt_imgui PRIVATE -w)
