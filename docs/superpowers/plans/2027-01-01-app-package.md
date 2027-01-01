@@ -74,3 +74,4 @@
 
 1. The licence of our own code: the repository has none today, so nobody else may legally use or change it. MIT is what the projects that it comes from use.
 2. Where it is published, and when.
+3. Whether the package may carry `pspdecrypt` (it has the console's public keys inside) and the key with which the game's saved games are written (`kirk_slot_keys.hpp`, which the repository does not have either).
