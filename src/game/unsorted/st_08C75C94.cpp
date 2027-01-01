@@ -16,7 +16,7 @@ using namespace structured;
 GT_FUNCTION(0x08C7835Cu, open_file_buffer, Word, (Game &game, Ptr<Object_08C53F94> buffer, u32 name, u32 mode)) {
     GT_FRAME(0x60u);
     GT_LOCAL(u32[8], local_20, 0x20u);
-    const Saved callers(game.rt, game.ctx, frame, {{16u, 0x40u}, {17u, 0x44u}, {18u, 0x48u}, {19u, 0x4Cu}, {31u, 0x50u}});
+    const Saved callers(game, frame, {{16u, 0x40u}, {17u, 0x44u}, {18u, 0x48u}, {19u, 0x4Cu}, {31u, 0x50u}});
     const Ptr<Object_08B61528> file = address_of(buffer->file);
     if (func_08B61534(game, pointer_cast<u32>(file)) != 0u) {
         return 0u;

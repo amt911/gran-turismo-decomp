@@ -23,36 +23,20 @@ using namespace gt::game::structured;
 
 namespace {
 
-// A value below `limit` stays as it is; the others are moved up by `span`.
-static u32 wrapped_208(u32 value, u32 limit, u32 span) {
-    return value < limit ? value : value + span;
-}
-
 // Copies the bytes of the string {data, length} at `from` into new storage for the string at `to`, whose length is already set.
-static void copy_string_data_208(Runtime &rt, AllegrexContext &ctx, u32 to, u32 from, u32 length) {
+static void copy_string_data_208(Game &game, u32 to, u32 from, u32 length) {
     if (signed_of(length) <= 0) return;
-    const u32 buffer = call(rt, ctx, 0x08B6461Cu, {length});
-    const s32 stored = s32_at(rt, to + 4u);
-    put(rt, to, buffer);
+    const u32 buffer = operator_new_array(game, length);
+    const s32 stored = s32_at(game, to + 4u);
+    put(game, to, buffer);
     if (stored <= 0) return;
     u32 index = 0u;
     do {
-        const u32 source = word(rt, from) + index;
-        const u32 destination = word(rt, to) + index;
-        put8(rt, destination, u8_at(rt, source));
+        const u32 source = word(game, from) + index;
+        const u32 destination = word(game, to) + index;
+        put8(game, destination, u8_at(game, source));
         ++index;
-    } while (signed_of(index) < s32_at(rt, to + 4u));
-}
-
-// Fills the `size` halfwords at `table` from the last one down with trunc(0x08B1EF70(source) * factor), the factor counting
-// down from `factor`.
-static void fill_table_208(Runtime &rt, AllegrexContext &ctx, u32 table, u32 size, u32 source, u32 factor) {
-    for (u32 index = size; index != 0u; --index, --factor) {
-        const u32 entry = table + (index - 1u) * 2u;
-        const float scale = call_float(rt, ctx, 0x08B1EF70u, {source});
-        const float product = psp_mul(scale, static_cast<float>(factor));
-        put16(rt, entry, static_cast<u32>(gt::trunc_word(product)));
-    }
+    } while (signed_of(index) < s32_at(game, to + 4u));
 }
 
 // (u32)(0x08B1EF70's scale times `factor`), by way of the signed truncation as the compiler does it.
@@ -142,7 +126,7 @@ GT_FUNCTION(0x08C50794u, uninitialized_copy_records_2, Word, (Game &game, Ptr<Ob
         const u32 length = record->length;
         destination->f0 = 0u;
         destination->length = length;
-        copy_string_data_208(game.rt, game.ctx, destination, record, length);
+        copy_string_data_208(game, destination, record, length);
         const u32 field_c = record->fC;
         const u32 field_8 = record->f8;
         const u32 field_9 = record->f9;
@@ -203,7 +187,7 @@ GT_FUNCTION(0x08C51360u, insert_node_at_2, Word, (Game &game, Ptr<Object_08C5136
         put8(game, node + 0x10u, flag);
         node->entry.key = 0u;
         node->entry.f8 = length;
-        copy_string_data_208(game.rt, game.ctx, node + 0x14u, value + 4u, length);
+        copy_string_data_208(game, node + 0x14u, value + 4u, length);
         payload->fC = value->fC;
     }
     tree_insert_and_rebalance(game, before, pointer_cast<Object_08B5F2B8_1>(node), pointer_cast<Object_08B5F2B8_1>(position), header);

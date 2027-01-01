@@ -21,9 +21,9 @@ using namespace gt::game::structured;
 namespace {
 
 // The member function stored at function when adjust is even, otherwise the virtual slot at (object + (adjust >> 1))[0] + function.
-static u32 member_function_r423(Runtime &rt, u32 receiver, u32 adjust, u32 function) {
+static u32 member_function_r423(Game &game, u32 receiver, u32 adjust, u32 function) {
     if ((adjust & 1u) == 0u) return function;
-    return word(rt, word(rt, receiver) + function);
+    return word(game, word(game, receiver) + function);
 }
 // Releases the string whose text is at `text`: its header lies 0xC before it, and the shared empty string is never released.
 static void release_string_r423(Game &game, u32 text) {

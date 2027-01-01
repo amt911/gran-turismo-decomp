@@ -14,7 +14,7 @@ using namespace structured;
 // `limit` of them are stored in the array `out`, when there is one. A set bit of the mask at self + 0x2C skips a slot.
 GT_FUNCTION(0x088F8BACu, collect_answered_slot_objects, Word, (Game &game, Ptr<Object_08865F04_2> self, Ptr<u32> out, u32 max_count)) {
     GT_FRAME(0x40u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u},
+    const Saved saved(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u},
                                         {21u, 0x24u}, {22u, 0x28u}, {23u, 0x2Cu}, {30u, 0x30u}, {31u, 0x34u}});
     put(game, frame.at(0x0u), max_count);
     put(game, frame.at(0x4u), self + 0x2Cu);
@@ -40,7 +40,7 @@ GT_FUNCTION(0x088F8BACu, collect_answered_slot_objects, Word, (Game &game, Ptr<O
 GT_FUNCTION(0x088F8EE8u, collect_accepting_objects, Word, (Game &game, u32 self, u32 subject, u32 value, u32 max_count)) {
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u},
+    const Saved saved(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u},
                                         {21u, 0x24u}, {22u, 0x28u}, {23u, 0x2Cu}, {30u, 0x30u}, {31u, 0x34u}});
     local_0 = value;
     put(game, frame.at(0x4u), max_count);

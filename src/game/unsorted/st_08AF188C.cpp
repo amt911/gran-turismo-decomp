@@ -78,7 +78,7 @@ GT_FUNCTION(0x08AF623Cu, build_node_poses, Void, (Game &game, Ptr<Object_08AF623
     GT_FRAME(0x50u);
     GT_LOCAL(Vector4, local_0, 0u);
     // Past node 255 the bitmap reads run into these saved registers.
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x30u}, {17u, 0x34u}, {18u, 0x38u}, {19u, 0x3Cu}, {20u, 0x40u}, {31u, 0x44u}});
+    const Saved saved(game, frame, {{16u, 0x30u}, {17u, 0x34u}, {18u, 0x38u}, {19u, 0x3Cu}, {20u, 0x40u}, {31u, 0x44u}});
     if (object->f9C == 0u) {
         return;
     }

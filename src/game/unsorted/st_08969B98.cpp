@@ -20,7 +20,7 @@ GT_FUNCTION(0x08969B98u, get_screen_box, Word, (Game &game, Ptr<Object_08965BE0>
     GT_LOCAL(float, local_4, 4u);
     GT_LOCAL(float, local_8, 8u);
     GT_LOCAL(float, local_C, 0xCu);
-    const Saved saved(game.rt, game.ctx, frame, {{20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}, {31u, 0x24u}});
+    const Saved saved(game, frame, {{20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}, {31u, 0x24u}});
     const u32 mode = func_08965BD4(game, pointer_cast<Object_08808D54>(layout));
     if (mode == 2u) {
         bits(local_8) = 0u;

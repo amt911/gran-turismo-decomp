@@ -24,21 +24,6 @@ static float quiet_r2064(float value) { return float_of(bits_of(value) | 0x00400
 static float add_r2064(float a, float b) { return std::isnan(a) ? quiet_r2064(a) : std::isnan(b) ? quiet_r2064(b) : a + b; }
 static float mul_r2064(float a, float b) { return std::isnan(a) ? quiet_r2064(a) : std::isnan(b) ? quiet_r2064(b) : psp_mul(a, b); }
 
-// The s0-s6 the callees see during the function, given back to the caller's values on return.
-struct KeptRegisters_r2064 {
-    AllegrexContext &ctx;
-    u32 before[7];
-    explicit KeptRegisters_r2064(AllegrexContext &context) : ctx(context) {
-        for (unsigned i = 0u; i < 7u; ++i) before[i] = ctx.gpr[16u + i];
-    }
-    ~KeptRegisters_r2064() {
-        for (unsigned i = 0u; i < 7u; ++i) ctx.gpr[16u + i] = before[i];
-    }
-    KeptRegisters_r2064(const KeptRegisters_r2064 &) = delete;
-    KeptRegisters_r2064 &operator=(const KeptRegisters_r2064 &) = delete;
-    void saved(unsigned n, u32 value) { ctx.gpr[16u + n] = value; }  // $s0 + n
-};
-
 } // namespace
 
 } // namespace st_089AAB80

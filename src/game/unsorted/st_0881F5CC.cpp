@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0881F5CC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08C87.hpp"
 #include "gt/globals/08C99.hpp"
 #include "gt/globals/08CB8.hpp"
@@ -32,11 +33,11 @@ using namespace gt::game::structured;
 namespace {
 
 // Drops one reference to the reference-counted string whose characters start at `text`; the shared empty one is left alone.
-static void release_string_006(Runtime &rt, AllegrexContext &ctx, u32 text, u32 allocator_slot) {
+static void release_string_006(Game &game, u32 text) {
     const u32 header = text - 0xCu;
     if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
-        call(rt, ctx, 0x08B8542Cu, {header, allocator_slot});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
+        String_free_block(game, header);
     }
 }
 
@@ -234,9 +235,9 @@ GT_FUNCTION(0x08821ADCu, is_string_less_than, Word, (Game &game, Ptr<u32> first_
     u32 order = gt_libc_memcmp(game, first_text, second_text, shorter->length);
     if (order == 0u) order = first_length - second_length;
 
-    release_string_006(game.rt, game.ctx, second_text, frame.at(1u));
+    release_string_006(game, second_text);
     gt_core_holder_destroy(game, &second_holder);
-    release_string_006(game.rt, game.ctx, first_string, frame.at(0u));
+    release_string_006(game, first_string);
     gt_core_holder_destroy(game, &first_holder);
     return order >> 31;
 }

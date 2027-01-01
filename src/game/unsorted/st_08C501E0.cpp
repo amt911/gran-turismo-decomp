@@ -80,7 +80,7 @@ GT_FUNCTION(0x08C501E0u, unshuffle_ring_elements, Void, (Game &game, Ptr<Object_
 // is set at +0x14 of the source's sub-object, its stream at +0x78 (virtual +0x10) gives eight words for the object and sp.
 GT_FUNCTION(0x08C557CCu, get_stream_position, Word, (Game &game, Ptr<u32> object, Ptr<Object_08C557CC_1> source)) {
     GT_FRAME(0x50u);
-    Saved saved(game.rt, game.ctx, frame, {{17u, 0x44u}, {16u, 0x40u}, {31u, 0x48u}});
+    Saved saved(game, frame, {{17u, 0x44u}, {16u, 0x40u}, {31u, 0x48u}});
     const u32 source_table = source->f0;
     for (u32 offset = 8u; offset <= 0x1Cu; offset += 4u) put(game, object + offset, 0u);
     const u32 sub_offset = word(game, source_table - 0xCu);
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08C557CCu, get_stream_position, Word, (Game &game, Ptr<u32> object
 GT_FUNCTION(0x08C5693Cu, read_available_characters, Word, (Game &game, Ptr<Object_08C5693C> object, u32 destination, u32 limit)) {
     GT_FRAME(0x30u);
     GT_LOCAL(u8, local_0, 0u);
-    Saved saved(game.rt, game.ctx, frame, {{16u, 0x20u}, {17u, 0x24u}, {31u, 0x28u}});
+    Saved saved(game, frame, {{16u, 0x20u}, {17u, 0x24u}, {31u, 0x28u}});
     put(game, frame.at(0x10u), limit);
     object->f4 = 0u;
     forward_locale_digit_step(game, &local_0, pointer_cast<Object_08C55FDC_1>(object), 1u);

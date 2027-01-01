@@ -17,7 +17,7 @@ using namespace structured;
 // v0 = value on entry and on exit.
 GT_FUNCTION(0x088C9630u, set_source_and_find_three_entries, Void, (Game &game, Ptr<Object_088C9630> self, Ptr<Object_088C7844_1> value)) {
     GT_FRAME(0x10u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
+    const Saved saved(game, frame, {{16u, 0x0u}, {31u, 0x4u}});
     self->source = 0u;
     if (value == 0u) return;
     self->source = value;

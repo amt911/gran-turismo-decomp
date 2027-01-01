@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A6A6F0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CB0.hpp"
 #include "gt/globals/08CCD.hpp"
 #include "gt/globals/08CD2.hpp"
@@ -27,13 +28,13 @@ namespace {
 
 // Drops one reference of the string whose characters start at `data` (header 0xC bytes below, count at data - 4); the shared
 // empty string 0x08D74FD0 is left alone. `scratch` is a stack byte handed to the deallocator.
-static void release_string_594(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
+static void release_string_594(Game &game, u32 data) {
     const u32 header = data - 0xCu;
     if (header == &g_empty_string_sentinel) {
-        give(ctx, &g_empty_string_sentinel);
+        low_word_before(game, &g_empty_string_sentinel);
         return;
     }
-    if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 } // namespace
@@ -70,7 +71,7 @@ GT_FUNCTION(0x08A6B4A0u, hStringStream_destroy, Word, (Game &game, Ptr<hStringSt
     GT_FRAME(0x20u);
     object->method_table = methods_of_hStringStream;
     clear_buffer(game, object);
-    release_string_594(game.rt, game.ctx, object->buffer, frame.at(0u));
+    release_string_594(game, object->buffer);
     return func_08A72308(game, pointer_cast<hStream>(object));
 }
 
@@ -79,7 +80,7 @@ GT_FUNCTION(0x08A6B518u, hStringStream_destroy_2, Word, (Game &game, Ptr<hString
     GT_FRAME(0x20u);
     object->method_table = methods_of_hStringStream;
     clear_buffer(game, object);
-    release_string_594(game.rt, game.ctx, object->buffer, frame.at(0u));
+    release_string_594(game, object->buffer);
     return func_08A72308(game, pointer_cast<hStream>(object));
 }
 
@@ -140,7 +141,7 @@ GT_FUNCTION(0x08A70A48u, hStreamWriter_destroy_2, Word, (Game &game, Ptr<hStream
     GT_FRAME(0x20u);
     const u32 data = object->f18;
     object->method_table = methods_of_hStreamWriter;
-    release_string_594(game.rt, game.ctx, data, frame.at(0u));
+    release_string_594(game, data);
     gt_core_holder_destroy(game, address_of(object->f14));
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(object));
 }
@@ -213,7 +214,7 @@ GT_FUNCTION(0x08A74B34u, Class_08CD3A58_build_state_description, Word, (Game &ga
     append_c_string_3(game, after_state, table_state_description_text);
     const Ptr<u32> result = func_08AAB540(game, &stream);
     String_copy(game, pointer_cast<Object_08B88F44>(out), result);
-    release_string_594(game.rt, game.ctx, stream, frame.at(0u));
+    release_string_594(game, stream);
     return out;
 }
 

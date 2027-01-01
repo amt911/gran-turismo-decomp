@@ -21,42 +21,6 @@ namespace st_08BCCA54 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// For every halfword code in [a1, a2) that 0x089063A8 accepts, looks it up, reads its float from the table of the record
-// at a3 and hands both to `apply`; then copies the five-word record to a0, which is returned.
-static void apply_codes_145(Runtime &rt, AllegrexContext &ctx, u32 apply) {
-    const u32 destination = argument(ctx, 0);
-    const u32 first = argument(ctx, 1);
-    const u32 end = argument(ctx, 2);
-    const u32 record = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x50u);
-    const u32 owner = word(rt, record);
-    const u32 field_10 = word(rt, record + 0x10u);
-    const u32 table = word(rt, record + 0xCu);
-    const u32 field_4 = word(rt, record + 4u);
-    const u32 filter = word(rt, record + 8u);
-    for (u32 cursor = first; cursor != end;) {
-        const u32 code = u16_at(rt, cursor);
-        const u32 accepted = call(rt, ctx, 0x089063A8u, {table, filter, code});
-        cursor += 2u;
-        if (accepted == 0u) continue;
-        put16(rt, frame.at(0u), code);
-        const u32 found = call(rt, ctx, 0x08BD32A8u, {field_4, frame.at(0u)});
-        const u32 entry = word(rt, table + 0x30u) + code * 48u + 4u;
-        const float value = call_float(rt, ctx, 0x08906304u, {field_10, entry});
-        call(rt, ctx, apply, {owner, found}, {value});
-    }
-    put(rt, destination + 0x10u, field_10);
-    put(rt, destination + 4u, field_4);
-    put(rt, destination + 8u, filter);
-    put(rt, destination, owner);
-    put(rt, destination + 0xCu, table);
-    give(ctx, destination);
-}
-
-} // namespace
-
 } // namespace st_08BCCA54
 } // namespace gt::game
 

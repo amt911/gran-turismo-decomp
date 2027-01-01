@@ -28,18 +28,6 @@ namespace st_088F3484 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Calls 0x089467AC on the curve at `curve` with `input`; the other argument registers go through as they stand.
-static float curve_value_328(Runtime &rt, AllegrexContext &ctx, u32 curve, float input) {
-    return call_float(rt, ctx, 0x089467ACu,
-                      {curve, argument(ctx, 1), argument(ctx, 2), argument(ctx, 3), argument(ctx, 4), argument(ctx, 5),
-                       argument(ctx, 6)},
-                      {input});
-}
-
-} // namespace
-
 } // namespace st_088F3484
 } // namespace gt::game
 

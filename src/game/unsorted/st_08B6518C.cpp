@@ -14,27 +14,6 @@ namespace st_08B6518C {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Ends a body that falls out of its frame into the next function's code (no epilogue): the resume address is left pending.
-static void fall_through_647(AllegrexContext &ctx, u32 resume) { ctx.pc = resume; }
-
-// Writes the text at `text` (length `count`) to the stderr stream the terminate handler uses: fetches the per-thread block
-// through 0x08B796C4, takes the stream word at +0xC and calls 0x08B79618(text, 1, count, stream).
-static void write_text_647(Runtime &rt, AllegrexContext &ctx, u32 text, u32 count) {
-    const u32 block = call(rt, ctx, 0x08B796C4u);
-    call(rt, ctx, 0x08B79618u, {text, 1u, count, word(rt, block + 0xCu)});
-}
-
-// Writes the C string at `text` to the same stderr stream: the block through 0x08B796C4, the stream at +0xC, then
-// 0x08B78808(text, stream).
-static void write_string_647(Runtime &rt, AllegrexContext &ctx, u32 text) {
-    const u32 block = call(rt, ctx, 0x08B796C4u);
-    call(rt, ctx, 0x08B78808u, {text, word(rt, block + 0xCu)});
-}
-
-} // namespace
-
 } // namespace st_08B6518C
 } // namespace gt::game
 

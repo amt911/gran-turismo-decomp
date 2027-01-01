@@ -123,7 +123,7 @@ GT_FUNCTION(0x08AD6AB8u, initialize_voice_pool, Void, (Game &game, Ptr<Object_08
     self->f34 = 0u;
     self->f38 = 0u;
     self->f3C = 0u;
-    if (0x1FFFFFFFu < count) func_08B5A9C8(game);
+    if (0x1FFFFFFFu < count) throw_bad_alloc(game);
     const u32 bytes = count * 8u;
     const u32 block = static_cast<u32>(operator_new(game, bytes));
     self->f3C = block + bytes;

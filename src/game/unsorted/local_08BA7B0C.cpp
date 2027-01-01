@@ -17,9 +17,9 @@ GuestResult own_call_virtual(Game &game, u32 object, u32 slot) {
     return call_pointer(game, target, {object});
 }
 
-u32 fetch_add(Runtime &rt, u32 address, u32 delta) {
-    const u32 old = word(rt, address);
-    put(rt, address, old + delta);
+u32 fetch_add(Game &game, u32 address, u32 delta) {
+    const u32 old = word(game, address);
+    put(game, address, old + delta);
     return old;
 }
 

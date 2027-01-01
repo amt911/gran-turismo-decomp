@@ -11,19 +11,19 @@ using namespace structured;
 
 namespace {
 
-u32 copy_element(Runtime &rt, u32 destination, u32 source) {
+u32 copy_element(Game &game, u32 destination, u32 source) {
     constexpr u32 kElementBytes = 0x30u;
     u32 first_of_round = 0u;
     for (u32 offset = 0u; offset != kElementBytes; offset += 0x10u) {
-        const u32 w0 = word(rt, source + offset);
-        const u32 w1 = word(rt, source + offset + 4u);
-        const u32 w2 = word(rt, source + offset + 8u);
-        const u32 w3 = word(rt, source + offset + 0xCu);
+        const u32 w0 = word(game, source + offset);
+        const u32 w1 = word(game, source + offset + 4u);
+        const u32 w2 = word(game, source + offset + 8u);
+        const u32 w3 = word(game, source + offset + 0xCu);
         first_of_round = w0;
-        put(rt, destination + offset, w0);
-        put(rt, destination + offset + 4u, w1);
-        put(rt, destination + offset + 8u, w2);
-        put(rt, destination + offset + 0xCu, w3);
+        put(game, destination + offset, w0);
+        put(game, destination + offset + 4u, w1);
+        put(game, destination + offset + 8u, w2);
+        put(game, destination + offset + 0xCu, w3);
     }
     return first_of_round;
 }

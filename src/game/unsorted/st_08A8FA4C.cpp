@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A8FA4C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08D74.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08A9.hpp"
@@ -25,10 +26,10 @@ namespace {
 
 // Releases the string reference whose characters are at `data` (its header is 12 bytes below, the shared empty one
 // 0x08D74FD0 is never released): 0x08B60804(data - 4, -1) says whether it was the last reference, then 0x08B8542C frees it.
-static void release_string_r128(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
+static void release_string_r128(Game &game, u32 data) {
     if (data - 0xCu == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) > 0) return;
-    call(rt, ctx, 0x08B8542Cu, {data - 0xCu, scratch});
+    if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, data - 0xCu);
 }
 
 } // namespace
@@ -48,7 +49,7 @@ GT_FUNCTION(0x08A9FE54u, get_array_global_by_name, Word, (Game &game, u32 out, u
     GT_LOCAL(u32, result_holder, 0xCu);
     String_from_text(game, pointer_cast<Object_08B85EB8>(&result_holder), arg, frame.at(1u));
     const u32 accepted = forward_to_global_object(game, &result_holder);
-    release_string_r128(game.rt, game.ctx, result_holder, frame.at(0u));
+    release_string_r128(game, result_holder);
     if (accepted == 0u) {
         return 0u;
     }
@@ -100,7 +101,7 @@ GT_FUNCTION(0x08AA99DCu, func_08AA99DC, Void, (Game &game, Ptr<Object_08AA95E8_1
     get_string_at_index(game, address_of(string), self, length);
     String_assign(game, out, &string);
     const u32 data = string;
-    release_string_r128(game.rt, game.ctx, data, frame.at(0u));
+    release_string_r128(game, data);
 }
 
 } // namespace gt::game

@@ -34,25 +34,25 @@ u32 sext(u32 value, unsigned bits) {
     return static_cast<u32>(static_cast<s32>(value << shift) >> shift);
 }
 
-u32 copy_record(Runtime &rt, u32 source, u32 destination) {
+u32 copy_record(Game &game, u32 source, u32 destination) {
     u32 last = 0u;
     for (u32 offset = 0u; offset < 0x30u; offset += 0x10u) {
-        const u32 w0 = word(rt, source + offset);
-        const u32 w1 = word(rt, source + offset + 4u);
-        const u32 w2 = word(rt, source + offset + 8u);
-        const u32 w3 = word(rt, source + offset + 0xCu);
-        put(rt, destination + offset, w0);
-        put(rt, destination + offset + 4u, w1);
-        put(rt, destination + offset + 8u, w2);
-        put(rt, destination + offset + 0xCu, w3);
+        const u32 w0 = word(game, source + offset);
+        const u32 w1 = word(game, source + offset + 4u);
+        const u32 w2 = word(game, source + offset + 8u);
+        const u32 w3 = word(game, source + offset + 0xCu);
+        put(game, destination + offset, w0);
+        put(game, destination + offset + 4u, w1);
+        put(game, destination + offset + 8u, w2);
+        put(game, destination + offset + 0xCu, w3);
         last = w0;
     }
-    last = word(rt, source + 0x30u);
-    put(rt, destination + 0x30u, last);
+    last = word(game, source + 0x30u);
+    put(game, destination + 0x30u, last);
     return last;
 }
 
-void release_tail(Game &game, u32 slot, u32 frame_slot) {
+void release_tail(Game &game, u32 slot) {
     const u32 value = word(game, slot);
     const u32 header = value - 0xCu;
     if (header == data_shared_empty_cell) {
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08878248u, set_target_vector, Void, (Game &game, Ptr<Object_088782
         const Ptr<Object_08878248_head> head = func_0886AFA8(game, owner->head_id);
         set_block_vector_2(game, address_of(head->vector), &slot);
     }
-    release_tail(game, address_of(pair_value), frame.at(0u));
+    release_tail(game, address_of(pair_value));
 }
 
 // Two pairs of 0x08AB856C / 0x08B77BFC results; when the count at frame+0xC is positive, 0x0886CB54 gets the owner's first word, the
@@ -132,7 +132,7 @@ GT_FUNCTION(0x088787F4u, set_key_value_from_command, Void, (Game &game, Ptr<Obje
     if (static_cast<s32>(slot.count) > 0) {
         set_value_for_key(game, owner->key_value_store, fourth, second);
     }
-    release_tail(game, address_of(slot), frame.at(0u));
+    release_tail(game, address_of(slot));
 }
 
 // Fills the pair at frame+4 through 0x08AB85F0 / 0x08AB856C and 0x088756F0; a handle from 0x0886A9A0 (with text = 4) that is nonzero goes to
@@ -148,7 +148,7 @@ GT_FUNCTION(0x08879670u, reset_named_item_rotation, Void, (Game &game, Ptr<Objec
             const u32 result = get_child(game, handle, 4u);
             if (result != 0u) set_rotation_from_angles(game, result, 0.0f, 0.0f, 0.0f);
         }
-        release_tail(game, address_of(slot), frame.at(0u));
+        release_tail(game, address_of(slot));
     }
 }
 

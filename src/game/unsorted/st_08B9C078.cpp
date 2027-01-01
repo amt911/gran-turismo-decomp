@@ -27,7 +27,7 @@ GT_FUNCTION(0x08BA5EECu, Class_08CC17C0_get_cached_or_virtual_value, Word, (Game
 // with 0x08BA7C74 and moves the end back. Returns a1.
 GT_FUNCTION(0x08BA7D2Cu, erase_shared_holder_pair_range, Void, (Game &game, Ptr<Object_08BA7D2C> vector, Ptr<Object_08BA7C74> position, Ptr<Object_08BA7D2C_2> from)) {
     GT_FRAME(0x50u);
-    const Saved saved(game.rt, game.ctx, frame, {{30u, 0x40u}, {23u, 0x3Cu}, {22u, 0x38u}, {17u, 0x24u}, {31u, 0x44u},
+    const Saved saved(game, frame, {{30u, 0x40u}, {23u, 0x3Cu}, {22u, 0x38u}, {17u, 0x24u}, {31u, 0x44u},
                                        {21u, 0x34u}, {20u, 0x30u}, {19u, 0x2Cu}, {18u, 0x28u}, {16u, 0x20u}});
     Ptr<Object_08BA7C74> destination = position;
     const s32 count = signed_of(vector->end - from) >> 3;

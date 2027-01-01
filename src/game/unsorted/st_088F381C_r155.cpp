@@ -14,17 +14,6 @@ namespace st_088F381C_r155 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Bit test of the 32-bit mask words at `base`: true when bit `index` is set (an index below 0 is not set).
-static bool mask_bit_r155(Runtime &rt, u32 base, s32 index) {
-    if (index < 0) return false;
-    const u32 mask = word(rt, base + static_cast<u32>(index >> 5) * 4u);
-    return ((mask >> (static_cast<u32>(index) & 31u)) & 1u) != 0u;
-}
-
-} // namespace
-
 } // namespace st_088F381C_r155
 } // namespace gt::game
 

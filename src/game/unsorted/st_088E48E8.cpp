@@ -26,9 +26,9 @@ using namespace gt::game::structured;
 namespace {
 
 // True when word +0x548 of the state is not -1 and word +0x54C holds the same value.
-static bool field_548_confirmed_325(Runtime &rt, u32 state) {
-    const u32 value = word(rt, state + 0x548u);
-    return value != 0xFFFFFFFFu && value == word(rt, state + 0x54Cu);
+static bool field_548_confirmed_325(Game &game, u32 state) {
+    const u32 value = word(game, state + 0x548u);
+    return value != 0xFFFFFFFFu && value == word(game, state + 0x54Cu);
 }
 
 } // namespace

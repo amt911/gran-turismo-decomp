@@ -96,7 +96,7 @@ GT_FUNCTION(0x08AEFE28u, initialize_channels, Word, (Game &game, Ptr<s8> cursor)
     constexpr u32 kFirstHead = &g_channel_list_head;
     constexpr u32 kSecondHead = &g_channel_free_list;
     GT_FRAME(0x10u);
-    Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
+    Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
     get_string_or_default_3(game, cursor, text_08C925D4, kCount, 2u);
     const u32 block = allocate_aligned_block_2(game, word(game, kCount) * 0x40u, 1u);
     put(game, kBlock, block);

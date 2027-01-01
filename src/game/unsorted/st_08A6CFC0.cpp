@@ -27,65 +27,36 @@ using namespace gt::game::structured;
 namespace {
 
 // Appends each of the `count` words at `items` to the vector at +0x14 of the object in `holder`.
-static void append_words_097(Runtime &rt, AllegrexContext &ctx, u32 holder, u32 count, u32 items) {
+static void append_words_097(Game &game, u32 holder, u32 count, u32 items) {
     for (u32 index = 0u; index != count; ++index) {
         const u32 item = items + index * 4u;
-        const u32 object = word(rt, holder);
-        give(ctx, object);
-        if (object == 0u) call(rt, ctx, guest::null_object_check, {text_08CB0774});
+        const u32 object = word(game, holder);
+        low_word_before(game, object);
+        if (object == 0u) call_address(game, guest::null_object_check, {text_08CB0774});
         const u32 vector = object + 0x14u;
-        u32 end = word(rt, vector + 4u);
-        const u32 capacity = word(rt, vector + 8u);
-        give(ctx, capacity);
+        u32 end = word(game, vector + 4u);
+        const u32 capacity = word(game, vector + 8u);
+        low_word_before(game, capacity);
         if (end == capacity) {
-            call(rt, ctx, 0x08B8A03Cu, {vector, end, item});
+            insert_into_holder_vector(game, vector, end, item);
         } else {
             if (end != 0u) {
-                call(rt, ctx, 0x08A76ABCu, {end, item, item});
-                end = word(rt, vector + 4u);
+                Holder_copy_3(game, end, item);
+                end = word(game, vector + 4u);
             }
-            put(rt, vector + 4u, end + 4u);
+            put(game, vector + 4u, end + 4u);
         }
     }
 }
 
 // Drops one use of the string whose characters start at `data` (the shared empty string is left alone).
-static void release_string_097(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
+static void release_string_097(Game &game, u32 data) {
     const u32 header = data - 0xCu;
-    give(ctx, &g_empty_string_sentinel);
+    low_word_before(game, &g_empty_string_sentinel);
     if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) {
-        call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
+        String_free_block(game, header);
     }
-}
-
-// Compares the string at self+0x14 with the one the member's virtual +0xC returns and stores in `out` the boolean
-// `difference > 0` (greater) or `difference < 1` (otherwise).
-static void compare_strings_097(Runtime &rt, AllegrexContext &ctx, bool greater) {
-    const u32 self = argument(ctx, 0);
-    const u32 out = argument(ctx, 1);
-    const u32 args = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x40u);
-    const u32 result = frame.at(8u);
-    const u32 member = word(rt, args);
-    if (member == 0u) call(rt, ctx, guest::null_object_check, {text_08CB06B8});
-    call_virtual(rt, ctx, member, 0xCu, {frame.at(4u), member});
-    const u32 own = word(rt, self + 0x14u);
-    const u32 other = word(rt, frame.at(4u));
-    const u32 own_length = word(rt, own - 0xCu);
-    put(rt, frame.at(0xCu), own_length);
-    const u32 other_length = word(rt, other - 0xCu);
-    const u32 shorter = other_length < own_length ? frame.at(0x10u) : frame.at(0xCu);
-    put(rt, frame.at(0x10u), other_length);
-    s32 difference = signed_of(own_length - other_length);
-    const u32 order = call(rt, ctx, guest::memcmp, {own, other, word(rt, shorter), shorter});
-    if (order != 0u) difference = signed_of(order);
-    const bool answer = greater ? difference > 0 : difference < 1;
-    // holder_destroy gets the a1 the previous callee left.
-    u32 leftover = call_full(rt, ctx, guest::new_bool_object, {result, answer ? 1u : 0u}).a1;
-    if (out != result) leftover = call_full(rt, ctx, guest::holder_reset, {out, word(rt, result)}).a1;
-    call(rt, ctx, guest::holder_destroy, {result, leftover});
-    release_string_097(rt, ctx, word(rt, frame.at(4u)), frame.at(0u));
 }
 
 } // namespace
@@ -100,7 +71,7 @@ using namespace st_08A6CFC0;
 
 // Mode 3: calls virtual +0xE0 of the copy of `args` with the values of its second and third objects and what
 // `value`'s virtual +0x110 makes of them, and stores that result in `out` as an integer object.
-static u32 invoke_with_text_097(Game &game, u32 out, u32 value, u32 mode, u32 args, u32 args_name, u32 value_name) {
+static u32 invoke_with_text_097(Game &game, u32 out, u32 value, u32 mode, u32 args) {
     GT_FRAME(0x40u);
     if (mode != 3u) return 3u;
     GT_LOCAL(u32, copy, 8u);
@@ -144,7 +115,7 @@ GT_FUNCTION(0x08A6CFC0u, adhoc_init_26B010_format, Void, (Game &game, u32 out, P
     GT_LOCAL(u32, list, 8u);
     convert_to_string(game, &target, source);
     hArray_new_object(game, &list);
-    append_words_097(game.rt, game.ctx, address_of(list), count, items);
+    append_words_097(game, address_of(list), count, items);
     const Ptr<hString> object = target;
     if (object == 0u) gt_core_null_object_check(game);
     make_formatted_string(game, address_of(result), object, count, items);
@@ -163,7 +134,7 @@ GT_FUNCTION(0x08A6D10Cu, adhoc_init_26B010_build, Void, (Game &game, u32 out, Pt
     GT_LOCAL(Object_08AB398C_2, list, 8u);
     convert_to_string(game, &target, source);
     hArray_new_object(game, pointer_cast<u32>(&list));
-    append_words_097(game.rt, game.ctx, address_of(list), count, items);
+    append_words_097(game, address_of(list), count, items);
     const Ptr<Object_08A6BFFC> object = target;
     if (object == 0u) gt_core_null_object_check(game);
     build_keyed_string_from_holder(game, address_of(result), object, &list);
@@ -198,10 +169,10 @@ GT_FUNCTION(0x08A6DF48u, adhoc_init_26B010_at, Void, (Game &game, u32 out, Ptr<O
             adhoc_new_integer_object(game, address_of(result), character);
             if (out != address_of(result)) gt_core_holder_reset(game, out, result);
             gt_core_holder_destroy(game, &result);
-            release_string_097(game.rt, game.ctx, text, frame.at(0u));
+            release_string_097(game, text);
             return;
         }
-        release_string_097(game.rt, game.ctx, data, frame.at(0u));
+        release_string_097(game, data);
     }
     GT_LOCAL(u32, nothing, 4u);
     Holder_make_empty(game, address_of(nothing));
@@ -228,7 +199,7 @@ GT_FUNCTION(0x08A6F704u, adhoc_init_26B010_split, Word, (Game &game, u32 out, Pt
         split_string(game, &result, unit, text);
         if (out != address_of(result)) gt_core_holder_reset(game, out, result);
         gt_core_holder_destroy(game, &result);
-        release_string_097(game.rt, game.ctx, word(game, text), frame.at(0u));
+        release_string_097(game, word(game, text));
     } else {
         hArray_new_object(game, &holder);
         const Ptr<Object_08A6F704_object_v2> object = holder;
@@ -258,7 +229,7 @@ GT_FUNCTION(0x08A70820u, hStreamWriter_register_members, Word, (Game &game, Ptr<
     const u32 method = table->registration_method;
     String_from_text(game, name, text_08CB0964, frame.at(1u));
     call_address(game, method, {self, name});
-    release_string_097(game.rt, game.ctx, word(game, name), frame.at(0u));
+    release_string_097(game, word(game, name));
     const Ptr<Object_08808D54> created = hObject_the_class(game);
     if (created != 0u) gt_core_object_retain_weak(game, created);
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
@@ -271,12 +242,12 @@ GT_FUNCTION(0x08A70820u, hStreamWriter_register_members, Word, (Game &game, Ptr<
 
 // Script method (out, value, mode, args), mode 3 only: see invoke_with_text_097.
 GT_FUNCTION(0x08A71370u, adhoc_init_26D844_read, Word, (Game &game, u32 out, u32 value, u32 mode, Ptr<Object_08A71370_3> args)) {
-    return invoke_with_text_097(game, out, value, mode, args, text_08CB098C, text_08CB09F4);
+    return invoke_with_text_097(game, out, value, mode, args);
 }
 
 // The same method as 0x08A71370 for another class (other class names for the null checks).
 GT_FUNCTION(0x08A71F70u, adhoc_init_26E364_read, Word, (Game &game, u32 out, u32 value, u32 mode, Ptr<Object_08A71370_3> args)) {
-    return invoke_with_text_097(game, out, value, mode, args, text_08CB0A60, text_08CB0A94);
+    return invoke_with_text_097(game, out, value, mode, args);
 }
 
 } // namespace gt::game

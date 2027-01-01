@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0883A3DC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08C9C.hpp"
 #include "gt/globals/08CE2.hpp"
 #include "gt/globals/08CF6.hpp"
@@ -27,32 +28,12 @@ namespace {
 
 // Drops one reference of the string whose characters start at `data` (header 0xC bytes before, count at data - 4);
 // the shared empty string is left alone, and `scratch` is the stack byte handed to the deallocator.
-static void release_string_707(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
+static void release_string_707(Game &game, u32 data) {
     constexpr u32 empty_header = &g_empty_string_sentinel;
     const u32 header = data - 0xCu;
-    give(ctx, empty_header);
+    low_word_before(game, empty_header);
     if (header == empty_header) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
-}
-
-// Takes the object out of the temporary holder, converts it with 0x0884177C and destroys the holder.
-static u32 unwrap_707(Runtime &rt, AllegrexContext &ctx, u32 holder) {
-    const u32 value = word(rt, holder);
-    if (value == 0u) call(rt, ctx, guest::null_object_check, {text_08C9C584});
-    const u32 result = call(rt, ctx, 0x0884177Cu, {value});
-    call(rt, ctx, guest::holder_destroy, {holder});
-    return result;
-}
-
-// Stores the temporary holder's object in `target`, then destroys the temporary.
-static void move_to_holder_707(Runtime &rt, AllegrexContext &ctx, u32 target, u32 temporary) {
-    if (target != temporary) call(rt, ctx, guest::holder_reset, {target, word(rt, temporary)});
-    call(rt, ctx, guest::holder_destroy, {temporary});
-}
-
-// The four bytes of a word in reverse order.
-static u32 reverse_bytes_707(u32 value) {
-    return value << 24 | (value & 0x0000FF00u) << 8 | (value >> 8 & 0x0000FF00u) | value >> 24;
+    if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 } // namespace
@@ -105,7 +86,7 @@ GT_FUNCTION(0x0883EB00u, MSpecDB_getRaceLabel, Void, (Game &game, u32 object, s3
     const u32 made = local_8;
     if (object != address_of(local_8)) gt_core_holder_reset(game, object, made);
     gt_core_holder_destroy(game, &local_8);
-    release_string_707(game.rt, game.ctx, local_4, frame.at(0u));
+    release_string_707(game, local_4);
 }
 
 // With count (argument_count) of 2 or more: looks up the value of the first holder of the pair `holders` (a2) and, when found, puts
@@ -128,7 +109,7 @@ GT_FUNCTION(0x0883F73Cu, MSpecDB_getOpponentCars, Void, (Game &game, u32 destina
         const u64 key = find_race_code(game, word(game, frame.at(8u)));
         key_low = static_cast<u32>(key);
         key_high = static_cast<u32>(key >> 32);
-        release_string_707(game.rt, game.ctx, word(game, frame.at(8u)), frame.at(0u));
+        release_string_707(game, word(game, frame.at(8u)));
     } else {
         key_low = (both = call_virtual(game, first, 0x50u, {first})).v0;
         key_high = both.v1;
@@ -171,7 +152,7 @@ GT_FUNCTION(0x08843F8Cu, mRaceBuildParameter_register_members, Word, (Game &game
     const u32 set_name = table->registration_method;
     String_from_text(game, name, text_08C9C7CC, frame.at(1u));
     call_pointer(game, set_name, {self, name});
-    release_string_707(game.rt, game.ctx, word(game, name), frame.at(0u));
+    release_string_707(game, word(game, name));
     const Ptr<Object_08808D54> made = hObject_the_class(game);
     if (made != 0u) gt_core_object_retain_weak(game, made);
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);

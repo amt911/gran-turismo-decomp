@@ -19,32 +19,32 @@ namespace {
 
 // Copies `count` bytes (a multiple of 16) from `source` to `destination` sixteen bytes at a time, reading the source
 // and writing the destination with unaligned word accesses; for aligned source and destination a plain word loop.
-static void copy_bytes_r276(Runtime &rt, u32 destination, u32 source, u32 count) {
+static void copy_bytes_r276(Game &game, u32 destination, u32 source, u32 count) {
     const u32 end = source + count;
     if (((source | destination) & 3u) == 0u) {
         while (source != end) {
-            const u32 w0 = word(rt, source);
-            const u32 w1 = word(rt, source + 4u);
-            const u32 w2 = word(rt, source + 8u);
-            const u32 w3 = word(rt, source + 0xCu);
-            put(rt, destination, w0);
-            put(rt, destination + 4u, w1);
-            put(rt, destination + 8u, w2);
-            put(rt, destination + 0xCu, w3);
+            const u32 w0 = word(game, source);
+            const u32 w1 = word(game, source + 4u);
+            const u32 w2 = word(game, source + 8u);
+            const u32 w3 = word(game, source + 0xCu);
+            put(game, destination, w0);
+            put(game, destination + 4u, w1);
+            put(game, destination + 8u, w2);
+            put(game, destination + 0xCu, w3);
             source += 16u;
             destination += 16u;
         }
         return;
     }
     while (source != end) {
-        const u32 w0 = unaligned_word(rt, source);
-        const u32 w1 = unaligned_word(rt, source + 4u);
-        const u32 w2 = unaligned_word(rt, source + 8u);
-        const u32 w3 = unaligned_word(rt, source + 0xCu);
-        put_unaligned(rt, destination, w0);
-        put_unaligned(rt, destination + 4u, w1);
-        put_unaligned(rt, destination + 8u, w2);
-        put_unaligned(rt, destination + 0xCu, w3);
+        const u32 w0 = unaligned_word(game, source);
+        const u32 w1 = unaligned_word(game, source + 4u);
+        const u32 w2 = unaligned_word(game, source + 8u);
+        const u32 w3 = unaligned_word(game, source + 0xCu);
+        put_unaligned(game, destination, w0);
+        put_unaligned(game, destination + 4u, w1);
+        put_unaligned(game, destination + 8u, w2);
+        put_unaligned(game, destination + 0xCu, w3);
         source += 16u;
         destination += 16u;
     }

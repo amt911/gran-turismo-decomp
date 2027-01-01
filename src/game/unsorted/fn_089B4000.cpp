@@ -128,7 +128,7 @@ GT_FUNCTION(0x089B44E4u, load_localized_sibling_file, Void, (Game &game, Ptr<Obj
         const u32 slash = find_last_char_2(game, &text, 0x2Fu, 0xFFFFFFFFu);
         if (slash != 0xFFFFFFFFu) {
             const u32 length = word(game, text - 0xCu);
-            if (length < slash) func_08B5AEDC(game, text_08CA56E8);
+            if (length < slash) throw_out_of_range(game, text_08CA56E8);
             mutate_string_gap(game, pointer_cast<Object_08B8634C>(&text), slash, length - slash, 0u);
         }
         const u32 formatted = get_language_code(game, g_language_setting->language_index);

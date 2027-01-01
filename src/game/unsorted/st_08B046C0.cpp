@@ -15,26 +15,12 @@ using namespace gt::game::structured;
 
 namespace {
 
-// Makes the first three floats of `block` the unit vector along `axis`.
-static void put_unit_axis_117(Runtime &rt, u32 block, u32 axis) {
-    for (u32 i = 0u; i < 3u; ++i) put_float(rt, block + i * 4u, i == axis ? 1.0f : 0.0f);
-}
-
-// The packed word at block +0x6C: bits 0-11 all set, `middle` in bits 12-21, `top` in bits 22-31.
-static void put_block_word_117(Runtime &rt, u32 block, u32 middle, u32 top) {
-    u32 packed = word(rt, block + 0x6Cu);
-    packed = with_bit_field(packed, 0xFFFu, 0u, 12u);
-    packed = with_bit_field(packed, middle, 12u, 10u);
-    packed = with_bit_field(packed, top, 22u, 10u);
-    put(rt, block + 0x6Cu, packed);
-}
-
 // total + max-floored (total * record[+0x2C]), the floor being -min(record[+0x30], cap) * scale.
-static float floored_total_117(Runtime &rt, u32 record, float total, float scale, float cap) {
-    float limit = float_at(rt, record + 0x30u);
+static float floored_total_117(Game &game, u32 record, float total, float scale, float cap) {
+    float limit = float_at(game, record + 0x30u);
     if (!(limit < cap)) limit = cap;
     const float floor_value = psp_mul(-limit, scale);
-    float scaled = psp_mul(total, float_at(rt, record + 0x2Cu));
+    float scaled = psp_mul(total, float_at(game, record + 0x2Cu));
     if (!(scaled < floor_value)) scaled = floor_value;
     return scaled + total;
 }

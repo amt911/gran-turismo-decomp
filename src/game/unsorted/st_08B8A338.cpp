@@ -31,11 +31,11 @@ using namespace gt::game::structured;
 namespace {
 
 // Order of the (float key, signed tag) records at two addresses: by key, then by tag.
-static bool record_less_430(Runtime &rt, u32 left, u32 right) {
-    const float left_key = float_at(rt, left), right_key = float_at(rt, right);
+static bool record_less_430(Game &game, u32 left, u32 right) {
+    const float left_key = float_at(game, left), right_key = float_at(game, right);
     if (left_key < right_key) return true;
     if (right_key < left_key) return false;
-    return s32_at(rt, left + 4u) < s32_at(rt, right + 4u);
+    return s32_at(game, left + 4u) < s32_at(game, right + 4u);
 }
 
 } // namespace

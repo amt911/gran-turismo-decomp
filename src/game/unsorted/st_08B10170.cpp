@@ -13,19 +13,6 @@ namespace st_08B10170 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// The successor of `code` when it counts from its top bit downwards, `bit` being that top bit.
-static u32 next_reversed_r356(u32 code, s32 bit) {
-    while ((code & static_cast<u32>(bit)) != 0u) {
-        code ^= static_cast<u32>(bit);
-        bit >>= 1;
-    }
-    return code ^ static_cast<u32>(bit);
-}
-
-} // namespace
-
 } // namespace st_08B10170
 } // namespace gt::game
 

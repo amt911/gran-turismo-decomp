@@ -16,29 +16,6 @@ namespace st_08916D48 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Builds the stream reader descriptor: its type, the name 0x08D74FDC (static empty string), no limit, and where the value goes.
-static void make_reader_r263(Runtime &rt, u32 reader, u32 type, u32 destination) {
-    put(rt, reader + 4u, &g_empty_string_table);
-    put(rt, reader + 8u, 0xFFFFFFFFu);
-    put(rt, reader + 0xCu, destination);
-    put(rt, reader, type);
-}
-
-// Destroys a reader descriptor: drops its reference to the name unless it is the static empty string (0x08D74FD0).
-static void destroy_reader_r263(Runtime &rt, AllegrexContext &ctx, u32 reader, u32 scratch) {
-    const u32 name = word(rt, reader + 4u);
-    const u32 header = name - 0xCu;
-    put(rt, reader, methods_08CCD990);
-    give(ctx, methods_08CCD990);
-    if (header == &g_empty_string_sentinel) return;
-    const s32 uses = signed_of(call(rt, ctx, 0x08B60804u, {name - 4u, 0xFFFFFFFFu}));
-    if (uses <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
-}
-
-} // namespace
-
 } // namespace st_08916D48
 } // namespace gt::game
 
@@ -57,7 +34,7 @@ GT_FUNCTION(0x089260C8u, func_089260C8, Word, (Game &game, Ptr<Object_089260C8> 
 // 0x089277B4() answers an object; tail-calls its virtual slot +8 with the object.
 GT_FUNCTION(0x089277BCu, forward_to_object_method, Word, (Game &game, Ptr<Object_0891FC34_3> self)) {
     GT_FRAME(0x10u);
-    const Saved saved(game.rt, game.ctx, frame, {{31u, 0x0u}});
+    const Saved saved(game, frame, {{31u, 0x0u}});
     const Ptr<Object_089277BC_answer> object = func_089277B4(game, self);
     const Ptr<Object_089277BC_table> table = object->method_table;
     const u32 target = table->method_address;

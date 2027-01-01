@@ -71,9 +71,9 @@ void release_slot(Game &game, u32 slot) {
     if (count == 0u) call_own_slot(game, object, 0x4u);
 }
 
-void acquire_slot(Runtime &rt, u32 slot) {
-    const u32 object = word(rt, slot);
-    if (object != 0u) put(rt, object + 4u, word(rt, object + 4u) + 1u);
+void acquire_slot(Game &game, u32 slot) {
+    const u32 object = word(game, slot);
+    if (object != 0u) put(game, object + 4u, word(game, object + 4u) + 1u);
 }
 
 } // namespace

@@ -26,7 +26,7 @@ using namespace st_08860080;
 GT_FUNCTION(0x08884EF8u, build_index_list, Void, (Game &game, Ptr<Object_088737EC> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
+    const Saved saved(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     Ptr<Object_08884B98_object> owner = bits(self->f48.f0);
     put16(game, self + 0x7Au, 0u);
     if (owner == 0u) return;

@@ -8,8 +8,8 @@ using namespace structured;
 
 namespace {
 
-void copy_vector(Runtime &rt, u32 destination, u32 source) {
-    for (u32 offset = 0u; offset < 12u; offset += 4u) put(rt, destination + offset, word(rt, source + offset));
+void copy_vector(Game &game, u32 destination, u32 source) {
+    for (u32 offset = 0u; offset < 12u; offset += 4u) put(game, destination + offset, word(game, source + offset));
 }
 
 } // namespace

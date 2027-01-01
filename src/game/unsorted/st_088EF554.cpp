@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088EF554 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/088A.hpp"
 #include "gt/globals/08C89.hpp"
 #include "gt/globals/08C8A.hpp"
 #include "gt/globals/08CC3.hpp"
@@ -28,32 +29,32 @@ using namespace gt::game::structured;
 namespace {
 
 // Stores `value` at `address` as a byte-swapped (big-endian) halfword and returns the swapped register, as `wsbh` + `sh`.
-static void put_swapped_327(Runtime &rt, AllegrexContext &ctx, u32 address, u32 value) {
+static void put_swapped_327(Game &game, u32 address, u32 value) {
     const u32 swapped = ((value & 0x00FF00FFu) << 8) | ((value >> 8) & 0x00FF00FFu);
-    put16(rt, address, swapped);
-    give(ctx, swapped);
+    put16(game, address, swapped);
+    low_word_before(game, swapped);
 }
 
 // The teardown two destructors share: frees the buffers at +0xDC and +0xD4, hands +0xCC back to the owner at +0xD0
 // (its virtual slot 0), finishes the member at +0xBC and leaves the base vtable.
-static void release_members_327(Runtime &rt, AllegrexContext &ctx, u32 object) {
-    const u32 first = word(rt, object + 0xDCu);
-    put(rt, object, methods_08CC3A50);
-    if (first != 0u) call(rt, ctx, 0x08B61FC0u, {first});
-    put(rt, object + 0xE0u, 0u);
-    const u32 second = word(rt, object + 0xD4u);
-    put(rt, object + 0xDCu, 0u);
-    if (second != 0u) call(rt, ctx, 0x08B61FC0u, {second});
-    put(rt, object + 0xD8u, 0u);
-    put(rt, object + 0xD4u, 0u);
-    const u32 owner = word(rt, object + 0xD0u);
+static void release_members_327(Game &game, u32 object) {
+    const u32 first = word(game, object + 0xDCu);
+    put(game, object, methods_08CC3A50);
+    if (first != 0u) operator_delete_array(game, first);
+    put(game, object + 0xE0u, 0u);
+    const u32 second = word(game, object + 0xD4u);
+    put(game, object + 0xDCu, 0u);
+    if (second != 0u) operator_delete_array(game, second);
+    put(game, object + 0xD8u, 0u);
+    put(game, object + 0xD4u, 0u);
+    const u32 owner = word(game, object + 0xD0u);
     if (owner != 0u) {
-        call_virtual(rt, ctx, owner, 0u, {owner, word(rt, object + 0xCCu)});
-        put(rt, object + 0xD0u, 0u);
-        put(rt, object + 0xCCu, 0u);
+        call_virtual(game, owner, 0u, {owner, word(game, object + 0xCCu)});
+        put(game, object + 0xD0u, 0u);
+        put(game, object + 0xCCu, 0u);
     }
-    call(rt, ctx, 0x088AFB14u, {object + 0xBCu});
-    put(rt, object, methods_08CC3AA8);
+    func_088AFB14(game, object + 0xBCu);
+    put(game, object, methods_08CC3AA8);
 }
 
 } // namespace
@@ -86,44 +87,44 @@ GT_FUNCTION(0x088EF554u, set_clamped_field, Void, (Game &game, Ptr<Object_088EF5
     switch (handler) {
     case 0x088EF5A8u: object->fA = clamped; break;
     case 0x088EF5B0u: object->fB = clamped; break;
-    case 0x088EF5B8u: put_swapped_327(game.rt, game.ctx, object + 0xCu, clamped); break;
-    case 0x088EF5C8u: put_swapped_327(game.rt, game.ctx, object + 0xEu, clamped); break;
+    case 0x088EF5B8u: put_swapped_327(game, object + 0xCu, clamped); break;
+    case 0x088EF5C8u: put_swapped_327(game, object + 0xEu, clamped); break;
     case 0x088EF5D8u: object->f10 = clamped; break;
     case 0x088EF5E0u: object->f11 = clamped; break;
-    case 0x088EF5E8u: put_swapped_327(game.rt, game.ctx, object + 0x12u, clamped); break;
-    case 0x088EF5F8u: put_swapped_327(game.rt, game.ctx, object + 0x14u, clamped); break;
+    case 0x088EF5E8u: put_swapped_327(game, object + 0x12u, clamped); break;
+    case 0x088EF5F8u: put_swapped_327(game, object + 0x14u, clamped); break;
     case 0x088EF608u: object->f16 = clamped; break;
     case 0x088EF610u: object->f17 = clamped; break;
-    case 0x088EF618u: put_swapped_327(game.rt, game.ctx, object + 0x18u, clamped); break;
-    case 0x088EF628u: put_swapped_327(game.rt, game.ctx, object + 0x1Au, clamped); break;
+    case 0x088EF618u: put_swapped_327(game, object + 0x18u, clamped); break;
+    case 0x088EF628u: put_swapped_327(game, object + 0x1Au, clamped); break;
     case 0x088EF638u: object->f6C = clamped; break;
     case 0x088EF640u: object->f6D = clamped; break;
-    case 0x088EF648u: put_swapped_327(game.rt, game.ctx, object + 0x6Eu, clamped); break;
-    case 0x088EF658u: put_swapped_327(game.rt, game.ctx, object + 0x70u, clamped); break;
+    case 0x088EF648u: put_swapped_327(game, object + 0x6Eu, clamped); break;
+    case 0x088EF658u: put_swapped_327(game, object + 0x70u, clamped); break;
     case 0x088EF668u: object->f1C = clamped; break;
     case 0x088EF670u: object->f1D = clamped; break;
     case 0x088EF678u: object->f9 = clamped; break;
     case 0x088EF680u: object->f8 = clamped; break;
     case 0x088EF688u: object->f4 = clamped; break;
     case 0x088EF690u: object->f5 = clamped; break;
-    case 0x088EF698u: put_swapped_327(game.rt, game.ctx, object + 0x6u, clamped); break;
+    case 0x088EF698u: put_swapped_327(game, object + 0x6u, clamped); break;
     case 0x088EF6A8u: object->f1 = clamped; break;
-    case 0x088EF6B0u: put_swapped_327(game.rt, game.ctx, object + 0x2u, clamped); break;
+    case 0x088EF6B0u: put_swapped_327(game, object + 0x2u, clamped); break;
     case 0x088EF6C0u: object->f7A = clamped; break;
     case 0x088EF6C8u: object->f7B = clamped; break;
     case 0x088EF6D0u: object->f1E = clamped; break;
     case 0x088EF6D8u: object->f1F = clamped; break;
     case 0x088EF6E0u: object->f20 = clamped; break;
-    case 0x088EF6E8u: put_swapped_327(game.rt, game.ctx, object + 0x66u, clamped); break;
+    case 0x088EF6E8u: put_swapped_327(game, object + 0x66u, clamped); break;
     case 0x088EF6F8u: object->f68 = clamped; break;
     case 0x088EF700u: object->f6B = clamped; break;
     case 0x088EF708u: object->f69 = clamped; break;
     case 0x088EF710u: object->f6A = clamped; break;
     case 0x088EF718u: object->f73 = clamped; break;
     case 0x088EF720u: object->f72 = clamped; break;
-    case 0x088EF728u: put_swapped_327(game.rt, game.ctx, object + 0x74u, clamped); break;
-    case 0x088EF738u: put_swapped_327(game.rt, game.ctx, object + 0x76u, clamped); break;
-    case 0x088EF748u: put_swapped_327(game.rt, game.ctx, object + 0x7Cu, clamped); break;
+    case 0x088EF728u: put_swapped_327(game, object + 0x74u, clamped); break;
+    case 0x088EF738u: put_swapped_327(game, object + 0x76u, clamped); break;
+    case 0x088EF748u: put_swapped_327(game, object + 0x7Cu, clamped); break;
     case 0x088EF758u: object->f78 = clamped; break;
     case 0x088EF760u: object->f21 = clamped; break;
     case 0x088EF768u: object->f64 = clamped; break;
@@ -151,7 +152,7 @@ GT_FUNCTION(0x088EF8C4u, compute_block_size, Word, (Game &game)) {
 GT_FUNCTION(0x088EF93Cu, Class_08CC3A50_destroy_and_free, Void, (Game &game, Ptr<Object_088DB5CC_1> object)) {
     {
         GT_FRAME(0x10u);
-        release_members_327(game.rt, game.ctx, object);
+        release_members_327(game, object);
     }
     operator_delete(game, object);
 }
@@ -179,7 +180,7 @@ GT_FUNCTION(0x088EFC74u, Class_08CC3A50_remove_list_entry, Void, (Game &game, Pt
 // Destructor of `object` without the base step: releases its members.
 GT_FUNCTION(0x088F0AD8u, Class_08CC3A50_destroy, Word, (Game &game, Ptr<Object_088DB5CC_1> object)) {
     GT_FRAME(0x10u);
-    release_members_327(game.rt, game.ctx, object);
+    release_members_327(game, object);
     return methods_08CC3AA8;
 }
 

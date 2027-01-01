@@ -9,8 +9,8 @@ using namespace structured;
 
 namespace {
 
-u32 entry_index(Runtime &rt, u32 self, u32 value) {
-    const u32 base = word(rt, word(rt, self + 4u));
+u32 entry_index(Game &game, u32 self, u32 value) {
+    const u32 base = word(game, word(game, self + 4u));
     const s32 difference = static_cast<s32>(value - base) >> 4;
     const u32 product = static_cast<u32>(difference) * 0xEEEEEEEFu;
     return static_cast<u32>(static_cast<s32>(static_cast<s16>(product)));

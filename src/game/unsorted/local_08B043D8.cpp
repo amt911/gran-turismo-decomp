@@ -12,9 +12,9 @@ using namespace structured;
 
 namespace {
 
-void clear_mark(Runtime &rt, u32 base, u32 offset) {
-    put16(rt, base + offset + 2u, 0xFFFFu);
-    put(rt, base + offset + 4u, 0u);
+void clear_mark(Game &game, u32 base, u32 offset) {
+    put16(game, base + offset + 2u, 0xFFFFu);
+    put(game, base + offset + 4u, 0u);
 }
 
 } // namespace

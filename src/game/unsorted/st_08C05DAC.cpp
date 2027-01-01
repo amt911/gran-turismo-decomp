@@ -31,9 +31,9 @@ namespace {
 
 // The code address of a member function pointer {function, adjust} on `object`: with the low bit of adjust set, `function` is
 // an offset into the table at +0 of the adjusted object.
-static u32 member_function_r551(Runtime &rt, u32 object, u32 adjust, u32 function) {
+static u32 member_function_r551(Game &game, u32 object, u32 adjust, u32 function) {
     const u32 target = object + static_cast<u32>(signed_of(adjust) >> 1);
-    if ((adjust & 1u) != 0u) return word(rt, word(rt, target) + function);
+    if ((adjust & 1u) != 0u) return word(game, word(game, target) + function);
     return function;
 }
 
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08C1FC90u, insert_twelve_byte_record, Word, (Game &game, Ptr<Objec
     }
 
     u32 size = static_cast<u32>(signed_of(end - vector->begin) >> 2) * 0xAAAAAAABu;
-    if (size == 0x15555555u) size = static_cast<u32>(throw_length_error(game, text_08CB026C));
+    if (size == 0x15555555u) throw_length_error(game, text_08CB026C);
     const u32 capacity = size == 0u ? 1u : size * 2u;
     const u32 bytes = size != 0u && capacity < size ? 0xFFFFFFFCu : capacity * 12u;
     const Ptr<Object_08C1FC40> storage = allocate_memory(game, bytes, 4u);

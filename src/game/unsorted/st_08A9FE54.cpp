@@ -44,7 +44,7 @@ GT_FUNCTION(0x08AA27A4u, get_held_string, Void, (Game &game, u32 self, Ptr<Objec
 GT_FUNCTION(0x08AA2964u, func_08AA2964, Word, (Game &game, Ptr<Object_08AA2964> self)) {
     const u32 object = self->f0;
     GT_FRAME(0x10u);
-    Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
+    Saved saved(game, frame, {{16u, 0x0u}, {31u, 0x4u}});
     if (object == 0u) gt_core_null_object_check(game);
     return call_virtual(game, object, 0x48u, {object}).v0;
 }
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08AA5944u, build_module_with_members, Void, (Game &game, Ptr<u32> 
     GT_LOCAL(u32, local_20, 0x20u);
     GT_LOCAL(u32, local_24, 0x24u);
     GT_LOCAL(u32, local_28, 0x28u);
-    Saved saved(game.rt, game.ctx, frame, {{16u, 0x30u}, {17u, 0x34u}, {18u, 0x38u}, {31u, 0x3Cu}});
+    Saved saved(game, frame, {{16u, 0x30u}, {17u, 0x34u}, {18u, 0x38u}, {31u, 0x3Cu}});
     Symbol_from_text(game, &local_0, text_08CB2E2C);
     const Ptr<hModule> block = allocate_memory(game, 0x38u, 4u);
     hModule_construct(game, block, &local_0.symbol);

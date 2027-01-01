@@ -33,7 +33,7 @@ GT_FUNCTION(0x088AFBA4u, drive_thread_handler_and_frame_slots, Word, (Game &game
     GT_LOCAL(Object_08BAEF98, local_C, 0xCu);
     GT_LOCAL(Object_08963418_1, local_10, 0x10u);
     GT_LOCAL(Object_08BAEF98, local_24, 0x24u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x30u}, {17u, 0x34u}, {18u, 0x38u}, {19u, 0x3Cu}, {20u, 0x40u},
+    const Saved saved(game, frame, {{16u, 0x30u}, {17u, 0x34u}, {18u, 0x38u}, {19u, 0x3Cu}, {20u, 0x40u},
                                        {21u, 0x44u}, {22u, 0x48u}, {31u, 0x4Cu}});
     const Ptr<Object_08AC0248_1> state = self->child;
     if (word(game, state + 0xA8u) != 0u) {

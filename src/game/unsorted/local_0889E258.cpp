@@ -15,17 +15,17 @@ using namespace structured;
 
 namespace {
 
-u32 call_method(Game &game, u32 vtable, u32 target, std::initializer_list<u32> arguments) {
+u32 call_method(Game &game, u32 target, std::initializer_list<u32> arguments) {
     return call_pointer(game, target, arguments).v0;
 }
 
-void increment(Runtime &rt, u32 address) {
-    put(rt, address, word(rt, address) + 1u);
+void increment(Game &game, u32 address) {
+    put(game, address, word(game, address) + 1u);
 }
 
-u32 decrement(Runtime &rt, u32 address) {
-    const u32 old = word(rt, address);
-    put(rt, address, old - 1u);
+u32 decrement(Game &game, u32 address) {
+    const u32 old = word(game, address);
+    put(game, address, old - 1u);
     return old;
 }
 
@@ -54,7 +54,7 @@ GT_FUNCTION(0x0889E258u, prepare_or_defer_held_objects, Void, (Game &game, Ptr<O
             const Ptr<Object_0889E258_held> held = slot->held;
             if (held != 0u) {
                 const Ptr<Object_0889E258_vtable> vtable = held->method_table;
-                call_method(game, vtable, vtable->f0, {held});
+                call_method(game, vtable->f0, {held});
                 slot->held = 0u;
                 slot->node = 0u;
             }
@@ -70,10 +70,10 @@ GT_FUNCTION(0x0889E258u, prepare_or_defer_held_objects, Void, (Game &game, Ptr<O
         }
         if (control != 0u && decrement(game, control + 4u) == 1u) {
             const Ptr<Object_0889E258_second> vtable = control->vtable;
-            call_method(game, vtable, vtable->f8, {control});
+            call_method(game, vtable->f8, {control});
             if (decrement(game, control + 8u) == 1u) {
                 const Ptr<Object_0889E258_second> second = control->vtable;
-                call_method(game, second, second->method, {control});
+                call_method(game, second->method, {control});
             }
         }
     }
@@ -81,10 +81,10 @@ GT_FUNCTION(0x0889E258u, prepare_or_defer_held_objects, Void, (Game &game, Ptr<O
     if (control == 0u) return;
     if (decrement(game, control + 4u) == 1u) {
         const Ptr<Object_0889E258_second> vtable = control->vtable;
-        call_method(game, vtable, vtable->f8, {control});
+        call_method(game, vtable->f8, {control});
         if (decrement(game, control + 8u) == 1u) {
             const Ptr<Object_0889E258_second> second = control->vtable;
-            call_method(game, second, second->method, {control});
+            call_method(game, second->method, {control});
         }
     }
     if (decrement(game, control + 4u) != 1u) {
@@ -92,7 +92,7 @@ GT_FUNCTION(0x0889E258u, prepare_or_defer_held_objects, Void, (Game &game, Ptr<O
     }
     {
         const Ptr<Object_0889E258_second> vtable = control->vtable;
-        call_method(game, vtable, vtable->f8, {control});
+        call_method(game, vtable->f8, {control});
     }
     if (decrement(game, control + 8u) != 1u) {
         return;

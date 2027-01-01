@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0886F2DC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B9.hpp"
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08C89.hpp"
 #include "gt/globals/08C9F.hpp"
 #include "gt/globals/08CA0.hpp"
@@ -27,12 +29,12 @@ namespace {
 
 // Drops the text at `data` whose header sits 0xC bytes before it (0x08D75298 is the shared empty text and is never
 // counted); `scratch` is the caller's frame base handed to 0x08B93554. Leaves 0x08D75298 in v0 unless 0x08B93554 runs.
-static void release_text_514(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
+static void release_text_514(Game &game, u32 data) {
     constexpr u32 kEmptyText = data_shared_empty_cell;
     const u32 header = data - 0xCu;
-    give(ctx, kEmptyText);
+    low_word_before(game, kEmptyText);
     if (header == kEmptyText) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B93554u, {header, scratch});
+    if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) free_memory_3(game, header);
 }
 
 } // namespace
@@ -50,7 +52,7 @@ using namespace st_0886F2DC;
 // vtable 0x08CBF428. Leaves 0x08CBF428 in v0.
 GT_FUNCTION(0x0887104Cu, Class_08CBF948_destroy, Word, (Game &game, Ptr<Object_08870210> self)) {
     GT_FRAME(0x10u);
-    const Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
+    const Saved saved(game, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
     self->method_table = methods_08CBF948;
     const Ptr<Object_08870218_child> child = self->owner->child;
     if (child != 0u) {
@@ -71,7 +73,7 @@ GT_FUNCTION(0x0887104Cu, Class_08CBF948_destroy, Word, (Game &game, Ptr<Object_0
 // for each; returns the first record whose call gives 0, or 0 when the walk ends.
 GT_FUNCTION(0x08875330u, find_member_function_by_name, Word, (Game &game, u32, Ptr<u8> key)) {
     GT_FRAME(0x10u);
-    const Saved saved(game.rt, game.ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {31u, 0xCu}, {16u, 0x0u}});
+    const Saved saved(game, frame, {{18u, 0x8u}, {17u, 0x4u}, {31u, 0xCu}, {16u, 0x0u}});
     Ptr<Object_08875330_result> record = &g_member_function_record;
     Ptr<u8> name = record->name;
     while (name != 0u) {
@@ -92,7 +94,7 @@ GT_FUNCTION(0x088757ECu, shut_down_named_object, Void, (Game &game, Ptr<Object_0
     bool release = false;
     {
         GT_FRAME(0x10u);
-        const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
+        const Saved saved(game, frame, {{16u, 0x0u}, {31u, 0x4u}});
         found = find_by_name_and_qualifier(game, self, 0u, name);
         if (found == 0u) return;
         if (compare_object_tag_string(game, found, text_08C9FF94) != 0u) return;
@@ -106,7 +108,7 @@ GT_FUNCTION(0x088757ECu, shut_down_named_object, Void, (Game &game, Ptr<Object_0
 // +0x3E0 and +0x814, then tail-calls 0x088763E8(self+0x82C).
 GT_FUNCTION(0x0887661Cu, initialize_stream_with_value, Word, (Game &game, Ptr<Object_0887661C> self, u32 value)) {
     GT_FRAME(0x10u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
+    const Saved saved(game, frame, {{16u, 0x0u}, {31u, 0x4u}});
     self->f0 = value;
     self->f4 = 0u;
     self->f8 = 0u;
@@ -123,7 +125,7 @@ GT_FUNCTION(0x0887661Cu, initialize_stream_with_value, Word, (Game &game, Ptr<Ob
 GT_FUNCTION(0x08877354u, set_child_field_of_view_command, Void, (Game &game, Ptr<Object_088756F0> factory, u32 text)) {
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08AB85F0, local_4, 4u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x20u}, {17u, 0x24u}, {31u, 0x28u}});
+    const Saved saved(game, frame, {{16u, 0x20u}, {17u, 0x24u}, {31u, 0x28u}});
     Tokenizer_start(game, &local_4, text);
     const Ptr<u8> key = Tokenizer_next_word(game, pointer_cast<Object_088755E4_2>(&local_4));
     const u64 pair = func_08B77BF4(game, key);
@@ -132,7 +134,7 @@ GT_FUNCTION(0x08877354u, set_child_field_of_view_command, Void, (Game &game, Ptr
         const Ptr<Object_08877354_found> found = find_named_child_two(game, factory, text_08CA0074);
         if (found != 0u) func_08AF4458(game, address_of(found->field_of_view), value);
     }
-    release_text_514(game.rt, game.ctx, local_4.f0, frame.at(0u));
+    release_text_514(game, local_4.f0);
 }
 
 } // namespace gt::game

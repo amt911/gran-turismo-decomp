@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B8AA60 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08A5.hpp"
 #include "gt/globals/08C9B.hpp"
 #include "gt/types/0882.hpp"
 #include "gt/types/08B8.hpp"
@@ -20,45 +21,44 @@ using namespace gt::game::structured;
 namespace {
 
 // Copy-constructs at `vector` the vector of 16-bit values {begin, end, capacity end} found at `source`; returns its capacity end.
-static u32 copy_vector_137(Runtime &rt, AllegrexContext &ctx, u32 vector, u32 source, u32 pad) {
-    const u32 bytes = (word(rt, source + 4u) - word(rt, source)) & ~1u;
-    put(rt, vector, 0u);
-    put(rt, vector + 4u, 0u);
-    put(rt, vector + 8u, 0u);
-    const u32 storage = call(rt, ctx, 0x08A5BC20u, {bytes, 4u});
+static u32 copy_vector_137(Game &game, u32 vector, u32 source) {
+    const u32 bytes = (word(game, source + 4u) - word(game, source)) & ~1u;
+    put(game, vector, 0u);
+    put(game, vector + 4u, 0u);
+    put(game, vector + 8u, 0u);
+    const u32 storage = allocate_memory(game, bytes, 4u);
     const u32 capacity_end = storage + bytes;
-    put(rt, vector, storage);
-    put(rt, vector + 4u, storage);
-    const u32 begin = word(rt, source);
-    const u32 end = word(rt, source + 4u);
-    put(rt, vector + 8u, capacity_end);
-    const u32 filled_end = call(rt, ctx, 0x08B8A654u, {begin, end, storage, pad});
-    put(rt, vector + 4u, filled_end);
+    put(game, vector, storage);
+    put(game, vector + 4u, storage);
+    const u32 begin = word(game, source);
+    const u32 end = word(game, source + 4u);
+    put(game, vector + 8u, capacity_end);
+    const u32 filled_end = copy_halfwords(game, begin, end, storage);
+    put(game, vector + 4u, filled_end);
     return capacity_end;
 }
 
 // Destroys the elements of the 16-bit vector at `vector` and frees its storage.
-static void drop_vector_137(Runtime &rt, AllegrexContext &ctx, u32 vector, u32 pad) {
-    call(rt, ctx, 0x08B8A644u, {word(rt, vector), word(rt, vector + 4u), pad});
-    const u32 storage = word(rt, vector);
-    const u32 bytes = static_cast<u32>(signed_of(word(rt, vector + 8u) - storage) >> 1) * 2u;
-    give(ctx, storage);
-    if (storage != 0u) call(rt, ctx, 0x08A5BC54u, {storage, bytes, 4u});
+static void drop_vector_137(Game &game, u32 vector, u32 pad) {
+    call_address(game, 0x08B8A644u, {word(game, vector), word(game, vector + 4u), pad});
+    const u32 storage = word(game, vector);
+    low_word_before(game, storage);
+    if (storage != 0u) free_memory(game, storage);
 }
 
 // Copy-constructs the 16-byte entries {value, block, value, block} of [source, end) at `destination`, retaining both blocks;
 // a null destination cursor skips its entry. Returns the destination cursor after the last one.
-static u32 copy_shared_entries_137(Runtime &rt, AllegrexContext &ctx, u32 source, u32 end, u32 destination) {
+static u32 copy_shared_entries_137(Game &game, u32 source, u32 end, u32 destination) {
     for (; source != end; source += 0x10u, destination += 0x10u) {
         if (destination == 0u) continue;
-        put(rt, destination, word(rt, source));
-        const u32 first_block = word(rt, source + 4u);
-        put(rt, destination + 4u, first_block);
-        retain_block(rt, ctx, first_block);
-        put(rt, destination + 8u, word(rt, source + 8u));
-        const u32 second_block = word(rt, source + 0xCu);
-        put(rt, destination + 0xCu, second_block);
-        retain_block(rt, ctx, second_block);
+        put(game, destination, word(game, source));
+        const u32 first_block = word(game, source + 4u);
+        put(game, destination + 4u, first_block);
+        retain_block(game, first_block);
+        put(game, destination + 8u, word(game, source + 8u));
+        const u32 second_block = word(game, source + 0xCu);
+        put(game, destination + 0xCu, second_block);
+        retain_block(game, second_block);
     }
     return destination;
 }
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08B8AA60u, uninitialized_fill_records, Void, (Game &game, Ptr<Obje
         const u32 high = source->high;
         destination->f0 = low;
         destination->high = high;
-        copy_vector_137(game.rt, game.ctx, destination + 8u, source + 8u, frame.at(0u));
+        copy_vector_137(game, destination + 8u, source + 8u);
     }
 }
 
@@ -97,7 +97,7 @@ GT_FUNCTION(0x08B8AF08u, uninitialized_copy_records, Word, (Game &game, Ptr<Obje
         const u32 low = source->low;
         destination->high = high;
         destination->low = low;
-        copy_vector_137(game.rt, game.ctx, destination + 8u, source + 8u, frame.at(0u));
+        copy_vector_137(game, destination + 8u, source + 8u);
     }
     return destination;
 }
@@ -147,7 +147,7 @@ GT_FUNCTION(0x08B8B4A4u, partition_records, Word, (Game &game, Ptr<Object_08B8B4
         const u32 kept_high = begin->kept_high;
         put(game, frame.at(8u), kept_low);
         put(game, frame.at(0xCu), kept_high);
-        copy_vector_137(game.rt, game.ctx, address_of(local_10), begin + 8u, frame.at(1u));
+        copy_vector_137(game, address_of(local_10), begin + 8u);
         const u32 low = Ptr<Object_08B8B4A4_1>(end)->f0;
         const u32 high = Ptr<Object_08B8B4A4_1>(end)->f4;
         begin->kept_low = low;
@@ -158,7 +158,7 @@ GT_FUNCTION(0x08B8B4A4u, partition_records, Word, (Game &game, Ptr<Object_08B8B4
         Ptr<Object_08B8B4A4_1>(end)->f0 = saved_low;
         Ptr<Object_08B8B4A4_1>(end)->f4 = saved_high;
         if (end + 8u != address_of(local_10)) assign_halfword_vector(game, address_of(Ptr<Object_08B8B4A4_1>(end)->f8), &local_10);
-        drop_vector_137(game.rt, game.ctx, address_of(local_10), frame.at(0u));
+        drop_vector_137(game, address_of(local_10), frame.at(0u));
         ++begin;
     }
     return begin;
@@ -222,8 +222,7 @@ GT_FUNCTION(0x08B8D1C8u, insert_byte_pair, Void, (Game &game, Ptr<Object_08B8D1C
     Ptr<Object_08B8CF98> begin = self->begin;
     u32 count = static_cast<u32>(signed_of(end - begin) >> 1);
     if (count == 0x7FFFFFFFu) {
-        const u64 both = throw_length_error(game, text_08C9BA58);
-        count = static_cast<u32>(both >> 32);
+        throw_length_error(game, text_08C9BA58);
     }
     u32 bytes = 2u;
     if (count != 0u) {
@@ -258,17 +257,17 @@ GT_FUNCTION(0x08B8F680u, destroy_shared_entry_range, Void, (Game &game, Ptr<Obje
 
 // Uninitialized copy of the 16-byte entries (two shared pointers) [first, last) to argument 2; returns the end of the copy.
 GT_FUNCTION(0x08B8F7A0u, uninitialized_copy_shared_entries, Word, (Game &game, u32 a0, u32 last, Ptr<Object_08B8F680> destination)) {
-    return copy_shared_entries_137(game.rt, game.ctx, a0, last, destination);
+    return copy_shared_entries_137(game, a0, last, destination);
 }
 
 // Uninitialized copy of the 16-byte entries (two shared pointers) [first, last) to argument 2; returns the end of the copy.
 GT_FUNCTION(0x08B8FFA8u, uninitialized_copy_shared_entries_2, Void, (Game &game, Ptr<Object_088E884C_1> a0, Ptr<Object_08B8F680> last, u32 destination)) {
-    (void)(copy_shared_entries_137(game.rt, game.ctx, a0, last, destination));
+    (void)(copy_shared_entries_137(game, a0, last, destination));
 }
 
 // Uninitialized copy of the 16-byte entries (two shared pointers) [first, last) to argument 2; returns the end of the copy.
 GT_FUNCTION(0x08B9045Cu, uninitialized_copy_shared_entries_3, Void, (Game &game, u32 a0, u32 last, u32 destination)) {
-    (void)(copy_shared_entries_137(game.rt, game.ctx, a0, last, destination));
+    (void)(copy_shared_entries_137(game, a0, last, destination));
 }
 
 } // namespace gt::game

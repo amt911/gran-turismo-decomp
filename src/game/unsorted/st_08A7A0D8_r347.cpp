@@ -127,7 +127,7 @@ GT_FUNCTION(0x08A7BD0Cu, hModule_enlist_class, Word, (Game &game, u32 selector, 
     u32 target = 0u;
     {
         GT_FRAME(0x10u);
-        const Saved saved(game.rt, game.ctx, frame, {{31u, 0x0u}});
+        const Saved saved(game, frame, {{31u, 0x0u}});
         result = 1u;
         if (selector == 1u) {
             result = 0xFFFFu;

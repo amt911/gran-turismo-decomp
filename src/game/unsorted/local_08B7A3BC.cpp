@@ -8,43 +8,43 @@ using namespace structured;
 
 namespace {
 
-void swap_range(Runtime &rt, u32 swaptype, u32 x, u32 y, u32 bytes) {
+void swap_range(Game &game, u32 swaptype, u32 x, u32 y, u32 bytes) {
     if (swaptype <= 1u) {
         s32 count = static_cast<s32>(bytes / 4u);
         do {
-            const u32 first = word(rt, x);
-            const u32 second = word(rt, y);
-            put(rt, x, second);
-            put(rt, y, first);
+            const u32 first = word(game, x);
+            const u32 second = word(game, y);
+            put(game, x, second);
+            put(game, y, first);
             x += 4u;
             y += 4u;
         } while (--count > 0);
     } else {
         s32 count = static_cast<s32>(bytes);
         do {
-            const u8 first = u8_at(rt, x);
-            const u8 second = u8_at(rt, y);
-            put8(rt, x, second);
-            put8(rt, y, first);
+            const u8 first = u8_at(game, x);
+            const u8 second = u8_at(game, y);
+            put8(game, x, second);
+            put8(game, y, first);
             ++x;
             ++y;
         } while (--count > 0);
     }
 }
 
-void swap_one(Runtime &rt, u32 swaptype, u32 x, u32 y, u32 size) {
+void swap_one(Game &game, u32 swaptype, u32 x, u32 y, u32 size) {
     if (swaptype == 0u) {
-        const u32 first = word(rt, x);
-        const u32 second = word(rt, y);
-        put(rt, x, second);
-        put(rt, y, first);
+        const u32 first = word(game, x);
+        const u32 second = word(game, y);
+        put(game, x, second);
+        put(game, y, first);
         return;
     }
-    swap_range(rt, swaptype, x, y, size);
+    swap_range(game, swaptype, x, y, size);
 }
 
-void vec_swap(Runtime &rt, u32 swaptype, u32 x, u32 y, u32 bytes) {
-    if (bytes != 0u) swap_range(rt, swaptype, x, y, bytes);
+void vec_swap(Game &game, u32 swaptype, u32 x, u32 y, u32 bytes) {
+    if (bytes != 0u) swap_range(game, swaptype, x, y, bytes);
 }
 
 s32 compare(Game &game, u32 function, u32 x, u32 y) {

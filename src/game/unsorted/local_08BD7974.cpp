@@ -25,8 +25,8 @@ using namespace structured;
 
 namespace {
 
-void own_count_up(Runtime &rt, u32 control) {
-    put(rt, control + 4u, word(rt, control + 4u) + 1u);
+void own_count_up(Game &game, u32 control) {
+    put(game, control + 4u, word(game, control + 4u) + 1u);
 }
 
 void release_control(Game &game, u32 control) {

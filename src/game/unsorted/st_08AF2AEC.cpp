@@ -11,52 +11,6 @@ namespace st_08AF2AEC {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// The FPU square root: a negative argument gives the PSP's default NaN, not the host's.
-static float square_root_620(float value) { return value < 0.0f ? float_of(0x7FC00000u) : std::sqrt(value); }
-
-// Copies a vector of three floats (bit for bit).
-static void copy_vector_620(Runtime &rt, u32 to, u32 from) {
-    for (u32 offset = 0u; offset < 12u; offset += 4u) put(rt, to + offset, word(rt, from + offset));
-}
-
-// Copies a column of a 4x4 matrix (three floats, 0x10 apart) into a vector.
-static void copy_column_620(Runtime &rt, u32 to, u32 column) {
-    for (u32 row = 0u; row < 3u; ++row) put(rt, to + row * 4u, word(rt, column + row * 0x10u));
-}
-
-// Builds the view matrix at `destination` (0x08B509EC) from the eye, target and up vectors; up.z goes on the stack.
-static void look_at_620(Runtime &rt, AllegrexContext &ctx, u32 destination, u32 eye, u32 target, u32 up, u32 stack) {
-    const float up_z = float_at(rt, up + 8u);
-    const float eye_x = float_at(rt, eye), eye_y = float_at(rt, eye + 4u), eye_z = float_at(rt, eye + 8u);
-    const float target_x = float_at(rt, target), target_y = float_at(rt, target + 4u), target_z = float_at(rt, target + 8u);
-    const float up_x = float_at(rt, up), up_y = float_at(rt, up + 4u);
-    put_float(rt, stack, up_z);
-    call(rt, ctx, 0x08B509ECu, {destination},
-         {eye_x, eye_y, eye_z, target_x, target_y, target_z, up_x, up_y});
-}
-
-// Widens the two x/-z, y/-z ranges at `extents` (two minima, two maxima) with a projected point, and keeps the points that
-// set them: the minimum points at extents + 0x10 and the maximum points at extents + 0x28, 12 bytes per axis.
-static void keep_extreme_points_620(Runtime &rt, u32 projected, u32 extents) {
-    for (u32 axis = 0u; axis < 2u; ++axis) {
-        const float depth = -float_at(rt, projected + 8u);
-        const float ratio = float_at(rt, projected + axis * 4u) / depth;
-        const u32 minimum = extents + axis * 4u;
-        if (ratio < float_at(rt, minimum)) {
-            put_float(rt, minimum, ratio);
-            copy_vector_620(rt, extents + 0x10u + axis * 12u, projected);
-        }
-        if (float_at(rt, minimum + 8u) < ratio) {
-            put_float(rt, minimum + 8u, ratio);
-            copy_vector_620(rt, extents + 0x28u + axis * 12u, projected);
-        }
-    }
-}
-
-} // namespace
-
 } // namespace st_08AF2AEC
 } // namespace gt::game
 

@@ -36,7 +36,7 @@ float sine_polynomial(float x) {
     return x + f0;
 }
 
-void release_string(Game &game, u32 chars, u32 scratch, u32 skipped_v0) {
+void release_string(Game &game, u32 chars) {
     constexpr u32 kStringEmpty = &g_empty_string_sentinel;
     const u32 rep = chars - 0xCu;
     if (rep == kStringEmpty) return;
@@ -44,8 +44,8 @@ void release_string(Game &game, u32 chars, u32 scratch, u32 skipped_v0) {
     if (static_cast<s32>(count) <= 0) (void)String_free_block(game, rep);
 }
 
-u32 ptmf_function(Runtime &rt, u32 object, u32 pointer, u32 adjust) {
-    return (adjust & 1u) != 0u ? word(rt, word(rt, object) + pointer) : pointer;
+u32 ptmf_function(Game &game, u32 object, u32 pointer, u32 adjust) {
+    return (adjust & 1u) != 0u ? word(game, word(game, object) + pointer) : pointer;
 }
 
 } // namespace
@@ -97,7 +97,6 @@ GT_FUNCTION(0x08C137D4u, Class_08CD0080_get_through_member_chain, Word, (Game &g
 // assign_new_void_object(&h, &s, object[6]), handed over with func_08A61584(object, &h) and released; s loses its reference (as in Class_08CD36C0_destroy_and_free). v0 = the last call's, or 0x08D74FD0 when s is the shared empty string.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a null text pointer (the default string) and the shared empty string.
 GT_FUNCTION(0x08C21118u, Class_08CD3260_push_new_void_object, Void, (Game &game, u32, Ptr<Object_08A61584> object)) {
-    constexpr u32 kStringEmpty = &g_empty_string_sentinel;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(Object_08A61584_1, local_8, 8u);
@@ -107,7 +106,7 @@ GT_FUNCTION(0x08C21118u, Class_08CD3260_push_new_void_object, Void, (Game &game,
     assign_new_void_object(game, &local_8.holder, address_of(local_4), object->tag);
     func_08A61584(game, object, &local_8);
     gt_core_holder_destroy(game, &local_8.holder);
-    release_string(game, local_4, frame.at(0u), kStringEmpty);
+    release_string(game, local_4);
 }
 
 // Class_08CD36C0_destroy_and_free(this): this[0] = vtable; the strings at this[7] and this[6] are released (a representation other than the shared empty one loses a reference, exchange_and_add(data - 4, -1),
@@ -116,8 +115,8 @@ GT_FUNCTION(0x08C21118u, Class_08CD3260_push_new_void_object, Void, (Game &game,
 GT_FUNCTION(0x08C2273Cu, Class_08CD36C0_destroy_and_free, Void, (Game &game, Ptr<Object_08C1F654> self)) {
     GT_FRAME(0x20u);
     self->method_table = methods_08CD36C0;
-    release_string(game, self->f1C, frame.at(1u), methods_08CD36C0);
-    release_string(game, self->string_data, frame.at(0u), self->string_data);
+    release_string(game, self->f1C);
+    release_string(game, self->string_data);
     self->method_table = methods_08CD3680;
     free_memory(game, self);
 }

@@ -82,7 +82,7 @@ void insert_one_element(Game &game, u32 self, u32 position, u32 source, u32 move
 // read, an exhausted cursor asking the slot, -1 ending the run): the loop consumes characters while their bit 8 stays set,
 // and 0x08C55F84's exit (a 0xFF character) keeps two flag bits. The record's word +0x14 goes into the flags (4 when it is
 // set or the flags are not zero) and Ios_clear(record, flags | word +0x14) ends the function; otherwise byte out
-// becomes 1 and the function returns v0 = 1. func_08B5A9FC reports a missing table.
+// becomes 1 and the function returns v0 = 1. throw_bad_cast reports a missing table.
 u32 locale_digit_step(Game &game, u32 out, u32 text, u32 flag_word) {
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x20u);
@@ -114,7 +114,7 @@ u32 locale_digit_step(Game &game, u32 out, u32 text, u32 flag_word) {
                 };
                 u32 character = next_character(false);
                 u32 table = word(game, text + word(game, word(game, text) - 0xCu) + 0x7Cu);
-                if (table == 0u) func_08B5A9FC(game);
+                if (table == 0u) throw_bad_cast(game);
                 if (character + 1u == 0u) {
                     flags = 2u;
                 } else if ((static_cast<u32>(static_cast<s32>(static_cast<s8>((u8_at(game, word(game, table + 0x18u) + (character & 0xFFu)))))) & 8u) == 0u) {

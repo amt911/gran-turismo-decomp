@@ -18,7 +18,7 @@ GT_FUNCTION(0x08B0A1F0u, handle_owner_record, Word, (Game &game, Ptr<Object_08B0
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    const Saved callers(game.rt, game.ctx, frame,
+    const Saved callers(game, frame,
                         {{20u, 0x40u}, {16u, 0x30u}, {31u, 0x48u}, {21u, 0x44u}, {19u, 0x3Cu}, {18u, 0x38u}, {17u, 0x34u}});
     const u32 kind = owner->kind;
     if (kind == 1u) {

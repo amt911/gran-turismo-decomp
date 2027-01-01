@@ -33,7 +33,7 @@ using namespace structured;
 using namespace st_08B81874;
 
 // The object held by `holder` answers through slot 0x4C, and the function in slot 0x88 of `self` finishes with (self, answer, value).
-static u32 forward_answer_429(Game &game, u32 self, u32 holder, u32 value, u32 message) {
+static u32 forward_answer_429(Game &game, u32 self, u32 holder, u32 value) {
     u32 finish;
     u32 answer;
     {
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08B85394u, hAny_reset_member_to_default, Word, (Game &game, Ptr<hA
 
 // Asks the object held by `holder` (a1) through slot 0x4C and passes the answer and `value` (a2) to slot 0x88 of `self` (a0).
 GT_FUNCTION(0x08B85948u, hString_set_item, Word, (Game &game, Ptr<hString> self, u32 holder, u32 value)) {
-    return forward_answer_429(game, self, holder, value, text_08C97BA4);
+    return forward_answer_429(game, self, holder, value);
 }
 
 // Makes a string from the bytes in [begin, end) and returns its characters; an empty range gives the shared empty string.
@@ -128,7 +128,7 @@ GT_FUNCTION(0x08B85E00u, create_chars_from_range, Word, (Game &game, Ptr<u8> beg
     Ptr<Object_0880D054_2> chars = pointer_cast<Object_0880D054_2>(&g_empty_string_table);
     if (begin != end) {
         const u32 length = end - begin;
-        if (begin == 0u && end != 0u) func_08B5AADC(game, text_08C97BAC);
+        if (begin == 0u && end != 0u) throw_logic_error(game, text_08C97BAC);
         const Ptr<Object_08B85E00_block> block = func_08B8543C(game, length, 0u);
         chars = address_of(block->chars);
         if (length == 1u) {
@@ -146,7 +146,7 @@ GT_FUNCTION(0x08B85E00u, create_chars_from_range, Word, (Game &game, Ptr<u8> beg
 
 // The same as 0x08B85948 with another report message for a null object.
 GT_FUNCTION(0x08B89BB0u, hByteData_set_item, Word, (Game &game, Ptr<hByteData> self, u32 holder, u32 value)) {
-    return forward_answer_429(game, self, holder, value, text_08C98D34);
+    return forward_answer_429(game, self, holder, value);
 }
 
 } // namespace gt::game

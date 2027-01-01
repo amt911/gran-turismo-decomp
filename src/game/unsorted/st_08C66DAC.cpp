@@ -12,10 +12,6 @@ namespace st_08C66DAC {
 
 using namespace gt::game::structured;
 
-namespace {
-
-} // namespace
-
 } // namespace st_08C66DAC
 } // namespace gt::game
 

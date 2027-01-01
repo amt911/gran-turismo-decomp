@@ -14,18 +14,6 @@ namespace st_08C49524 {
 
 using namespace gt::game::structured;
 
-// A value below `limit` stays as it is; the others are moved up by `span`.
-static u32 wrapped_r193(u32 value, u32 limit, u32 span) {
-    return value < limit ? value : value + span;
-}
-
-// 0x08B1EF70(source)'s scale times `factor`, truncated as an unsigned integer the way the compiler does it.
-static u32 scaled_to_unsigned_r193(float scale, u32 factor) {
-    const float product = scale * static_cast<float>(factor);
-    if (2147483648.0f <= product) return static_cast<u32>(gt::trunc_word(product - 2147483648.0f)) | 0x80000000u;
-    return static_cast<u32>(gt::trunc_word(product));
-}
-
 } // namespace st_08C49524
 } // namespace gt::game
 

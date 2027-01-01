@@ -33,8 +33,8 @@ using namespace structured;
 
 namespace {
 
-u32 word_unaligned(Runtime &rt, u32 address) {
-    return u8_at(rt, address) | (u8_at(rt, address + 1u) << 8) | (u8_at(rt, address + 2u) << 16) | (u8_at(rt, address + 3u) << 24);
+u32 word_unaligned(Game &game, u32 address) {
+    return u8_at(game, address) | (u8_at(game, address + 1u) << 8) | (u8_at(game, address + 2u) << 16) | (u8_at(game, address + 3u) << 24);
 }
 
 void release_string(Game &game, u32 slot, u32 empty, u32 release, u32 frame_base) {

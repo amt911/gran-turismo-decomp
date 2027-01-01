@@ -63,7 +63,7 @@ GT_FUNCTION(0x08949128u, apply_limiter_with_hysteresis, Float, (Game &game, Ptr<
 // at [a0+8]+0x5F8 (clamped to 1 when 0x0895BBB4(table) is nonzero); a value that is not positive becomes 0.
 GT_FUNCTION(0x0894A0DCu, get_scaled_gear_ratio, Float, (Game &game, Ptr<Car> self)) {
     GT_FRAME(0x20u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}, {52u, 0x10u}});
+    const Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}, {52u, 0x10u}});
     const Ptr<Object_0893EB08> table = address_of(self->record->vehicle_state);
     const float scale = select_value_by_drive_kind(game, self);
     const Ptr<CarState> record = self->state;
@@ -86,7 +86,7 @@ GT_FUNCTION(0x0894BEFCu, set_default_settings, Word, (Game &game, Ptr<u8> self))
 // destroyed, then frees the block with 0x08B61FC0(last - 8) and clears a0+4.
 GT_FUNCTION(0x0894CE2Cu, destroy_element_array_2, Void, (Game &game, Ptr<Object_0894CE2C> self)) {
     GT_FRAME(0x10u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
+    const Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     const Ptr<Object_0894CE2C_array> array = self->f4;
     self->f8 = 0u;
     if (array == 0u) return;
@@ -125,7 +125,7 @@ GT_FUNCTION(0x0894CF1Cu, destroy_element_array_member, Void, (Game &game, Ptr<Wo
 // (0, 1, 3, 2, 4, 4, 4, 4, 2, 3, 2, 3), 2 for any other state.
 GT_FUNCTION(0x0894D934u, classify_entry_type, Word, (Game &game, Ptr<World> self, u32 index)) {
     GT_FRAME(0x10u);
-    const Saved saved(game.rt, game.ctx, frame, {{31u, 0x0u}});
+    const Saved saved(game, frame, {{31u, 0x0u}});
     const Ptr<Object_0894D934_object> object = get_entry_member_0c(game, self, index);
     const u32 state = object->state;
     static constexpr u32 kClass[12] = {0u, 1u, 3u, 2u, 4u, 4u, 4u, 4u, 2u, 3u, 2u, 3u};

@@ -20,16 +20,16 @@ using namespace gt::game::structured;
 
 namespace {
 
-static void put_wide_207(Runtime &rt, u32 address, u64 value) {
-    put(rt, address, static_cast<u32>(value));
-    put(rt, address + 4u, static_cast<u32>(value >> 32));
+static void put_wide_207(Game &game, u32 address, u64 value) {
+    put(game, address, static_cast<u32>(value));
+    put(game, address + 4u, static_cast<u32>(value >> 32));
 }
 
 // The signed conversion 0x08B71CE0, with `bias` (the high word of a power of two, as a double) added through 0x08B71328 when the source is negative.
-static u64 biased_double_207(Runtime &rt, AllegrexContext &ctx, s32 source, u32 bias) {
-    u64 value = call_wide(rt, ctx, 0x08B71CE0u, {static_cast<u32>(source)});
+static u64 biased_double_207(Game &game, s32 source, u32 bias) {
+    u64 value = convert_int_to_double(game, static_cast<u32>(source));
     if (source < 0)
-        value = call_wide(rt, ctx, 0x08B71328u, {static_cast<u32>(value), static_cast<u32>(value >> 32), 0u, bias});
+        value = double_add(game, static_cast<u32>(value), static_cast<u32>(value >> 32), 0u, bias);
     return value;
 }
 
@@ -191,7 +191,7 @@ GT_FUNCTION(0x08C4DF20u, convert_value_to_double, Word, (Game &game, Ptr<Object_
     if (token == get_unsigned_char_type(game)) {
         const Ptr<Object_08C4DF20_payload> payload = descriptor->f4;
         if (payload != 0u) {
-            put_wide_207(game, out, biased_double_207(game.rt, game.ctx, s8_at(game, payload), 0x40700000u));
+            put_wide_207(game, out, biased_double_207(game, s8_at(game, payload), 0x40700000u));
             return 1u;
         }
     }
@@ -207,7 +207,7 @@ GT_FUNCTION(0x08C4DF20u, convert_value_to_double, Word, (Game &game, Ptr<Object_
     if (token == func_08BC444C(game)) {
         const Ptr<Object_08C4DF20_payload> payload = descriptor->f4;
         if (payload != 0u) {
-            put_wide_207(game, out, biased_double_207(game.rt, game.ctx, s16_at(game, payload), 0x40F00000u));
+            put_wide_207(game, out, biased_double_207(game, s16_at(game, payload), 0x40F00000u));
             return 1u;
         }
     }
@@ -223,7 +223,7 @@ GT_FUNCTION(0x08C4DF20u, convert_value_to_double, Word, (Game &game, Ptr<Object_
     if (token == static_cast<u32>(func_08B9E8D4(game))) {
         const Ptr<Object_08C4DF20_payload> payload = descriptor->f4;
         if (payload != 0u) {
-            put_wide_207(game, out, biased_double_207(game.rt, game.ctx, signed_of(bits(payload->low_word)), 0x41F00000u));
+            put_wide_207(game, out, biased_double_207(game, signed_of(bits(payload->low_word)), 0x41F00000u));
             return 1u;
         }
     }
@@ -261,7 +261,7 @@ GT_FUNCTION(0x08C4DF20u, convert_value_to_double, Word, (Game &game, Ptr<Object_
     if (token == static_cast<u32>(get_current_thread_record(game))) {
         const Ptr<Object_08C4DF20_payload> payload = descriptor->f4;
         if (payload != 0u) {
-            put_wide_207(game, out, biased_double_207(game.rt, game.ctx, s8_at(game, payload), 0x40700000u));
+            put_wide_207(game, out, biased_double_207(game, s8_at(game, payload), 0x40700000u));
             return 1u;
         }
     }

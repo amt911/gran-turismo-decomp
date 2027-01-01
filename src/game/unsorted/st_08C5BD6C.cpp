@@ -16,7 +16,7 @@ using namespace structured;
 GT_FUNCTION(0x08C5D538u, MoneypunctInternational_construct_3, Word, (Game &game, Ptr<Object_08B60A94> object, Ptr<Object_08C5905C> value, u32 raw_flag)) {
     const u32 flag = raw_flag != 0u ? 1u : 0u;
     GT_FRAME(0x10u);
-    Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
+    Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
     object->inner = value;
     object->f4 = flag;
     object->method_table = methods_08CDB800;
@@ -27,7 +27,7 @@ GT_FUNCTION(0x08C5D538u, MoneypunctInternational_construct_3, Word, (Game &game,
 GT_FUNCTION(0x08C5D598u, MoneypunctInternational_construct_4, Word, (Game &game, Ptr<Object_08B60A94> object, Ptr<Object_08C5905C> value, u32 raw_flag)) {
     const u32 flag = raw_flag != 0u ? 1u : 0u;
     GT_FRAME(0x10u);
-    Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
+    Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
     object->inner = value;
     object->f4 = flag;
     object->method_table = methods_08CDB800;

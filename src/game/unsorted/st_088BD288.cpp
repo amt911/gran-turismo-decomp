@@ -24,25 +24,19 @@ using namespace gt::game::structured;
 namespace {
 
 // Copies `count` bytes (a multiple of 16) in blocks of four words; byte-wise words when either pointer is unaligned.
-static void copy_blocks_r479(Runtime &rt, u32 destination, u32 source, u32 count) {
+static void copy_blocks_r479(Game &game, u32 destination, u32 source, u32 count) {
     const u32 end = source + count;
     const bool aligned = ((source | destination) & 3u) == 0u;
     while (source != end) {
         u32 block[4];
-        for (u32 i = 0u; i < 4u; ++i) block[i] = aligned ? word(rt, source + 4u * i) : unaligned_word(rt, source + 4u * i);
+        for (u32 i = 0u; i < 4u; ++i) block[i] = aligned ? word(game, source + 4u * i) : unaligned_word(game, source + 4u * i);
         for (u32 i = 0u; i < 4u; ++i) {
-            if (aligned) put(rt, destination + 4u * i, block[i]);
-            else put_unaligned(rt, destination + 4u * i, block[i]);
+            if (aligned) put(game, destination + 4u * i, block[i]);
+            else put_unaligned(game, destination + 4u * i, block[i]);
         }
         source += 16u;
         destination += 16u;
     }
-}
-// add.s with the asm's operand order: a NaN operand comes back quieted, the first one's first.
-static float add_single_r479(float a, float b) {
-    if (std::isnan(a)) return float_of(bits_of(a) | 0x00400000u);
-    if (std::isnan(b)) return float_of(bits_of(b) | 0x00400000u);
-    return a + b;
 }
 
 } // namespace

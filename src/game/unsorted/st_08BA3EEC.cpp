@@ -20,7 +20,7 @@ using namespace structured;
 GT_FUNCTION(0x08BD32F8u, append_weighted_entries, Void, (Game &game, Ptr<Object_08BD32F8> destination, Ptr<u16> first, u32 end, Ptr<Object_08BD32F8_3> record)) {
     GT_FRAME(0x50u);
     put(game, frame.at(0x10u), record->f0);
-    const Saved saved(game.rt, game.ctx, frame, {{30u, 0x40u}, {22u, 0x38u}, {21u, 0x34u}, {19u, 0x2Cu}, {23u, 0x3Cu},
+    const Saved saved(game, frame, {{30u, 0x40u}, {22u, 0x38u}, {21u, 0x34u}, {19u, 0x2Cu}, {23u, 0x3Cu},
                                        {20u, 0x30u}, {18u, 0x28u}, {31u, 0x44u}, {17u, 0x24u}, {16u, 0x20u}});
     const Ptr<Vector4> field_10 = record->f10;
     const Ptr<Object_088853F0_1> table = record->table;
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08BD32F8u, append_weighted_entries, Void, (Game &game, Ptr<Object_
 GT_FUNCTION(0x08BD344Cu, collect_weighted_codes, Void, (Game &game, Ptr<Object_08BD344C> destination, Ptr<u16> first, u32 end, Ptr<Object_08BD344C_3> record)) {
     GT_FRAME(0x50u);
     put(game, frame.at(0x10u), record->f0);
-    const Saved saved(game.rt, game.ctx, frame, {{30u, 0x40u}, {22u, 0x38u}, {21u, 0x34u}, {19u, 0x2Cu}, {23u, 0x3Cu},
+    const Saved saved(game, frame, {{30u, 0x40u}, {22u, 0x38u}, {21u, 0x34u}, {19u, 0x2Cu}, {23u, 0x3Cu},
                                        {20u, 0x30u}, {18u, 0x28u}, {31u, 0x44u}, {17u, 0x24u}, {16u, 0x20u}});
     const Ptr<Vector4> field_10 = record->f10;
     const Ptr<Object_088853F0_1> table = record->table;

@@ -21,46 +21,6 @@ namespace st_08AA0CAC {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// The epilogue of the original loads ra and the s-registers back from the frame, so a callee that writes over those slots changes
-// what the caller gets: this stores them where the prologue does and reads them back when it goes out of scope.
-class FrameRegisters_r2146 {
-public:
-    FrameRegisters_r2146(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame,
-                         std::initializer_list<std::pair<unsigned, u32>> slots)
-        : rt_(rt), ctx_(ctx) {
-        for (const auto &[reg, offset] : slots) {
-            regs_[count_] = reg;
-            addresses_[count_] = frame.at(offset);
-            put(rt, addresses_[count_], ctx.gpr[reg]);
-            ++count_;
-        }
-    }
-    ~FrameRegisters_r2146() {
-        for (unsigned i = 0u; i < count_; ++i) ctx_.gpr[regs_[i]] = word(rt_, addresses_[i]);
-    }
-    FrameRegisters_r2146(const FrameRegisters_r2146 &) = delete;
-    FrameRegisters_r2146 &operator=(const FrameRegisters_r2146 &) = delete;
-
-private:
-    Runtime &rt_;
-    AllegrexContext &ctx_;
-    unsigned regs_[10] = {};
-    u32 addresses_[10] = {};
-    unsigned count_ = 0u;
-};
-
-// Drops one reference to the string whose characters are at `data` (header 0xC bytes before; the shared empty string is
-// never freed). `allocator` is the scratch address the free helper gets.
-static void release_string_r2146(Runtime &rt, AllegrexContext &ctx, u32 data, u32 allocator) {
-    const u32 header = data - 0xCu;
-    if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, allocator});
-}
-
-} // namespace
-
 } // namespace st_08AA0CAC
 } // namespace gt::game
 
@@ -82,7 +42,7 @@ GT_FUNCTION(0x08AAACF4u, dispatch_to_type_handler, Void, (Game &game, Ptr<Object
     u32 handler;
     {
         Frame frame(game, 0x20u);
-        const FrameRegisters_r2146 saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
+        const SavedAndReloaded saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
         const Ptr<Object_0897783C_object> first = *ref;
         const u32 value = call_virtual(game, first, 0xECu, {first}).v0;
         handler = find_named_entry_value(game, self, value);
@@ -102,7 +62,7 @@ GT_FUNCTION(0x08AAACF4u, dispatch_to_type_handler, Void, (Game &game, Ptr<Object
 GT_FUNCTION(0x08ADDD88u, get_active_slot, Word, (Game &game, u32 index, u32 report)) {
     constexpr u32 kPool = &g_settings_pool;
     Frame frame(game, 0x10u);
-    const FrameRegisters_r2146 saved(game.rt, game.ctx, frame, {{31u, 0x0u}});
+    const SavedAndReloaded saved(game, frame, {{31u, 0x0u}});
     if (signed_of(index) >= 0 && signed_of(word(game, kPool + 0x28u) - 1u) >= signed_of(index)) {
         const Ptr<Object_08ADDF88> slot = word(game, kPool + 0x24u) + index * 0x100u;
         if ((slot->flags & 1u) != 0u && (slot->node_flags[0u].f1 & 2u) == 0u) {
@@ -120,7 +80,7 @@ GT_FUNCTION(0x08ADDD88u, get_active_slot, Word, (Game &game, u32 index, u32 repo
 GT_FUNCTION(0x08AE4634u, send_value_message, Void, (Game &game, Ptr<Object_08AE3678> object, u32 value, u32 kind_selector, u32 direct)) {
     const u32 kind = kind_selector == 0u ? 9u : 6u;
     Frame frame(game, 0x50u);
-    const FrameRegisters_r2146 saved(game.rt, game.ctx, frame, {{31u, 0x40u}});
+    const SavedAndReloaded saved(game, frame, {{31u, 0x40u}});
     const u32 block = frame.at(0u);
     put(game, block, kind);
     put(game, block + 4u, value);
@@ -137,7 +97,7 @@ GT_FUNCTION(0x08AE4634u, send_value_message, Void, (Game &game, Ptr<Object_08AE3
 GT_FUNCTION(0x08AE9CD8u, claim_table_entry, Word,
             (Game &game, u32 group, u32 index, u32 column, u32 key, u32 sub_id, u32 extra5, u32 extra6, u32 flag)) {
     Frame frame(game, 0x30u);
-    const FrameRegisters_r2146 saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u},
+    const SavedAndReloaded saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u},
                                        {21u, 0x14u}, {22u, 0x18u}, {23u, 0x1Cu}, {30u, 0x20u}, {31u, 0x24u}});
     const Ptr<Object_08AE9798> header = ((group * 32u) + column) * 16u + data_table_entry_base;
     u32 sub = sub_id;

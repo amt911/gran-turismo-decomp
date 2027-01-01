@@ -16,23 +16,23 @@ using namespace structured;
 
 namespace {
 
-u32 call_method(Game &game, u32 vtable, u32 target, std::initializer_list<u32> arguments) {
+u32 call_method(Game &game, u32 target, std::initializer_list<u32> arguments) {
     return call_pointer(game, target, arguments).v0;
 }
 
-u32 decrement(Runtime &rt, u32 address) {
-    const u32 old = word(rt, address);
-    put(rt, address, old - 1u);
+u32 decrement(Game &game, u32 address) {
+    const u32 old = word(game, address);
+    put(game, address, old - 1u);
     return old;
 }
 
 void release_element(Game &game, u32 element) {
     const u32 vtable = word(game, element);
     if (decrement(game, element + 4u) != 1u) return;
-    call_method(game, vtable, word(game, vtable + 8u), {element});
+    call_method(game, word(game, vtable + 8u), {element});
     const u32 second_vtable = word(game, element);
     if (decrement(game, element + 8u) != 1u) return;
-    call_method(game, second_vtable, word(game, second_vtable + 0xCu), {element});
+    call_method(game, word(game, second_vtable + 0xCu), {element});
 }
 
 void destroy_container(Game &game, u32 container) {
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08ACFCF8u, Class_08CD6B38_destroy, Word, (Game &game, Ptr<Object_0
         while (more) {
             element -= 0xD4u;
             const Ptr<Object_08ACFCF8_vtable> vtable = Ptr<Object_08AFA5C0>(element)->picture[0u].f0;
-            call_method(game, vtable, vtable->f0, {element});
+            call_method(game, vtable->f0, {element});
             more = element != high;
         }
     }
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08ACFCF8u, Class_08CD6B38_destroy, Word, (Game &game, Ptr<Object_0
         while (more) {
             element -= 0xD4u;
             const Ptr<Object_08ACFCF8_vtable_v2> vtable = Ptr<Object_08AFA5C0>(element)->picture[0u].f0;
-            call_method(game, vtable, vtable->f0, {element});
+            call_method(game, vtable->f0, {element});
             more = element != low;
         }
     }

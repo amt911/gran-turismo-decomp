@@ -19,15 +19,15 @@ using namespace structured;
 
 namespace {
 
-void own_set(Runtime &rt, u32 self, u32 offset, float value) {
-    put_float(rt, self + offset, value);
+void own_set(Game &game, u32 self, u32 offset, float value) {
+    put_float(game, self + offset, value);
 }
 
-void next_state(Runtime &rt, u32 self) {
-    put8(rt, self + 0x206u, static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(rt, self + 0x206u))) + 1));
+void next_state(Game &game, u32 self) {
+    put8(game, self + 0x206u, static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, self + 0x206u))) + 1));
 }
 
-void release_handle(Game &game, u32 handle, u32 scratch) {
+void release_handle(Game &game, u32 handle) {
     constexpr u32 kEmptyHandle = &g_empty_string_sentinel;
     const u32 object = handle - 0xCu;
     if (object == kEmptyHandle) return;
@@ -42,14 +42,14 @@ bool count_timer(Game &game, u32 self, u32 context) {
     return timer < 0.0f;
 }
 
-void rest_timers(Runtime &rt, u32 self, float leg, float target) {
-    own_set(rt, self, 0x214u, leg);
-    own_set(rt, self, 0x21Cu + 8u, leg);
-    own_set(rt, self, 0x21Cu + 4u, 0.0f);
-    put(rt, self + 0x21Cu, 0u);
-    own_set(rt, self, 0x228u + 8u, target);
-    own_set(rt, self, 0x228u + 4u, 0.0f);
-    put(rt, self + 0x228u, 0u);
+void rest_timers(Game &game, u32 self, float leg, float target) {
+    own_set(game, self, 0x214u, leg);
+    own_set(game, self, 0x21Cu + 8u, leg);
+    own_set(game, self, 0x21Cu + 4u, 0.0f);
+    put(game, self + 0x21Cu, 0u);
+    own_set(game, self, 0x228u + 8u, target);
+    own_set(game, self, 0x228u + 4u, 0.0f);
+    put(game, self + 0x228u, 0u);
 }
 
 } // namespace
@@ -87,7 +87,7 @@ GT_FUNCTION(0x089823F8u, update_scrolling_text, Word, (Game &game, Ptr<mToolTipF
         }
         own_set(game, self, 0x23Cu, hold);
         next_state(game, self);
-        release_handle(game, word(game, frame.at(4u)), frame.at(1u));
+        release_handle(game, word(game, frame.at(4u)));
         if (count_timer(game, self, context)) {
             put8(game, self + 0x205u, 1u);
             next_state(game, self);
@@ -240,7 +240,7 @@ GT_FUNCTION(0x089823F8u, update_scrolling_text, Word, (Game &game, Ptr<mToolTipF
         own_set(game, self, 0x23Cu, 0.0f);
         put8(game, self + 0x205u, 1u);
         own_set(game, self, 0x228u, 0.0f);
-        release_handle(game, word(game, frame.at(4u)), frame.at(0u));
+        release_handle(game, word(game, frame.at(4u)));
         break;
     }
     default:

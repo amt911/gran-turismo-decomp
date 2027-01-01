@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089B34B0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CA5.hpp"
 #include "gt/globals/08CBB.hpp"
 #include "gt/globals/08CCA.hpp"
@@ -39,10 +40,10 @@ namespace {
 
 // Drops one reference to the shared string whose characters are at `text`; the last one frees its header (at text - 0xC).
 // The empty string is static and left alone. `scratch` is the stack byte handed to the deallocator.
-static void release_string_348(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
+static void release_string_348(Game &game, u32 text) {
     const u32 header = text - 0xCu;
     if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 } // namespace
@@ -72,7 +73,7 @@ GT_FUNCTION(0x089B3BB0u, mProject_register_members, Word, (Game &game, Ptr<Objec
     const u32 method = object->method_table->registration_method;
     String_from_text(game, name, text_08CA567C, frame.at(1u));
     call_address(game, method, {object, name});
-    release_string_348(game.rt, game.ctx, word(game, name), frame.at(0u));
+    release_string_348(game, word(game, name));
     const Ptr<Object_08808D54> child = mComposite_the_class(game);
     if (child != 0u) gt_core_object_retain_weak(game, child);
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
@@ -113,7 +114,7 @@ GT_FUNCTION(0x089B439Cu, load_and_set_held_object, Word, (Game &game, Ptr<Object
     call_virtual(game, record, 8u, {record, reader});
     const u32 text = word(game, frame.at(0x10u));
     put(game, reader, methods_08CCD990);
-    release_string_348(game.rt, game.ctx, text, frame.at(0u));
+    release_string_348(game, text);
     set_and_define_held_object(game, owner, &holder);
     func_08966040(game, pointer_cast<Object_08966040>(owner), 2u);
     const Ptr<Object_089B439C_first> first = holder.held_object;
@@ -143,9 +144,9 @@ GT_FUNCTION(0x089B4614u, build_joined_path, Void, (Game &game, u32 output, Ptr<O
     const Ptr<Object_089B4614_entry> entry = func_089BD5D4(game, container);
     String_copy(game, pointer_cast<Object_08B88F44>(&suffix), address_of(entry->path));
     concatenate_strings(game, output, &prefix, &suffix);
-    release_string_348(game.rt, game.ctx, suffix, frame.at(2u));
-    release_string_348(game.rt, game.ctx, prefix, frame.at(1u));
-    release_string_348(game.rt, game.ctx, converted, frame.at(0u));
+    release_string_348(game, suffix);
+    release_string_348(game, prefix);
+    release_string_348(game, converted);
 }
 
 // (object, argument): when object + 0x124 is set, pairs the result of 0x089AAC8C(argument) with that of
@@ -233,7 +234,7 @@ GT_FUNCTION(0x089B99E4u, mNodeGroup_register_members, Word, (Game &game, Ptr<Obj
     const u32 method = object->method_table->registration_method;
     String_from_text(game, name, text_08CA5B6C, frame.at(1u));
     call_address(game, method, {object, name});
-    release_string_348(game.rt, game.ctx, word(game, name), frame.at(0u));
+    release_string_348(game, word(game, name));
     const Ptr<Object_08808D54> child = mNode_the_class(game);
     if (child != 0u) gt_core_object_retain_weak(game, child);
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);

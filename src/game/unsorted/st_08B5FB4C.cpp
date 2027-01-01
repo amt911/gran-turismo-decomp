@@ -27,7 +27,7 @@ GT_FUNCTION(0x08B5FB4Cu, get_line, Word, (Game &game, Ptr<Object_08B5FB4C> self,
     const u32 delimiter = adjusted & 0xFFu;
     const u32 delimiter_arg = static_cast<u32>(static_cast<s32>(static_cast<s8>(adjusted)));
     GT_FRAME(0x30u);
-    const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu},
+    const Saved callers(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu},
                                                   {20u, 0x20u}, {21u, 0x24u}, {22u, 0x28u}, {31u, 0x2Cu}});
     self->f4 = 0u;
     forward_locale_digit_step(game, frame.at(0u), pointer_cast<Object_08C55FDC_1>(self), 1u);
@@ -274,7 +274,7 @@ GT_FUNCTION(0x08B64CD0u, Ctype_construct, Void, (Game &game, Ptr<Object_08B64CD0
 GT_FUNCTION(0x08B6534Cu, invoke_event_callbacks, Void, (Game &game, Ptr<Object_08B6534C> self, u32 value)) {
     GT_FRAME(0x10u);
     const OnException nothing_leaves([&] { func_08B6459C(game); });
-    const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
+    const Saved callers(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     for (Ptr<Object_08B6534C_node> node = self->callback_list; node != 0u; node = node->next) {
         lose_exceptions(game, [&] { call_pointer(game, node->callback, {value, self, node->callback_data}); });
     }

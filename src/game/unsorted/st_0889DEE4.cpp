@@ -56,7 +56,7 @@ static u32 clear_parts_724(Game &game, u32 self) {
 GT_FUNCTION(0x0889DEE4u, is_point_inside_box, Word, (Game &game, u32 self, Ptr<float> point, Ptr<float> centre)) {
     GT_FRAME(0x60u);
     // The prologue's register saves: a pointer read below may land on these slots.
-    const Saved saved(game.rt, game.ctx, frame,
+    const Saved saved(game, frame,
                       {{31u, 0x58u}, {21u, 0x54u}, {20u, 0x50u}, {19u, 0x4Cu}, {18u, 0x48u}, {17u, 0x44u}, {16u, 0x40u}});
     GT_LOCAL(float, rotation, 0u);
     const u32 box_centre = frame.at(0x0Cu);

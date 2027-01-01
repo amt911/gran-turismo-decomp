@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0898B53C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CBC.hpp"
 #include "gt/globals/08CCE.hpp"
 #include "gt/globals/08CF6.hpp"
@@ -30,21 +31,21 @@ namespace {
 
 // Drops one use of the shared string whose characters are at `data` (its header is 0xC bytes before them); the last use frees it.
 // The empty string at 0x08D74FD0 is never counted. `allocator` is the stack byte handed to the free routine.
-static void release_string_060(Runtime &rt, AllegrexContext &ctx, u32 data, u32 allocator) {
+static void release_string_060(Game &game, u32 data) {
     const u32 header = data - 0xCu;
     if (header == &g_empty_string_sentinel) return;
-    const u32 uses = call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu});
-    if (signed_of(uses) <= 0) call(rt, ctx, 0x08B8542Cu, {header, allocator});
+    const u32 uses = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
+    if (signed_of(uses) <= 0) String_free_block(game, header);
 }
 
 // Empties the word vector at `vector` (begin, end, capacity end) and frees its buffer if it has one.
-static void destroy_word_vector_060(Runtime &rt, AllegrexContext &ctx, u32 vector, u32 allocator) {
-    call(rt, ctx, 0x08BEEA84u, {word(rt, vector), word(rt, vector + 4u), allocator});
-    const u32 capacity_end = word(rt, vector + 8u);
-    const u32 buffer = word(rt, vector);
+static void destroy_word_vector_060(Game &game, u32 vector, u32 allocator) {
+    call_address(game, 0x08BEEA84u, {word(game, vector), word(game, vector + 4u), allocator});
+    const u32 capacity_end = word(game, vector + 8u);
+    const u32 buffer = word(game, vector);
     const u32 capacity = static_cast<u32>(signed_of(capacity_end - buffer) >> 2);
-    give(ctx, capacity);
-    if (buffer != 0u) call(rt, ctx, 0x08A5BC54u, {buffer, capacity * 4u, 4u});
+    low_word_before(game, capacity);
+    if (buffer != 0u) free_memory(game, buffer);
 }
 
 } // namespace
@@ -114,7 +115,7 @@ GT_FUNCTION(0x0898B53Cu, mTextFace_font, Word, (Game &game, u32 destination, u32
     call_virtual(game, source, 0xCu, {address_of(text), source});
     String_assign(game, address_of(object->f120), &text);
     object->f1B4 = mode;
-    release_string_060(game.rt, game.ctx, text, frame.at(0u));
+    release_string_060(game, text);
     return gt_core_holder_destroy(game, &object_holder);
 }
 
@@ -220,12 +221,12 @@ GT_FUNCTION(0x0898D6D8u, mTextFace_destroy, Word, (Game &game, Ptr<Object_08969B
     const u32 title = object->text;
     object->method_table = methods_of_mTextFace;
     object->f38.method_table = pointer_cast<Object_0897D5D0_0>(methods_08CBC26C);
-    release_string_060(game.rt, game.ctx, title, frame.at(3u));
+    release_string_060(game, title);
     gt_core_holder_destroy(game, address_of(object->name_string));
     object->f38.fB8 = float_of(methods_08CCE158);
-    destroy_word_vector_060(game.rt, game.ctx, object + 0x1D4u, frame.at(2u));
-    destroy_word_vector_060(game.rt, game.ctx, object + 0x1BCu, frame.at(1u));
-    release_string_060(game.rt, game.ctx, object->f38.right_vector.end, frame.at(0u));
+    destroy_word_vector_060(game, object + 0x1D4u, frame.at(2u));
+    destroy_word_vector_060(game, object + 0x1BCu, frame.at(1u));
+    release_string_060(game, object->f38.right_vector.end);
     func_0897D548(game, object + 0xF0u);
     return mWidget_destroy_2(game, pointer_cast<mWidget>(object));
 }

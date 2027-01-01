@@ -17,13 +17,13 @@ using namespace structured;
 
 namespace {
 
-void own_put_unaligned(Runtime &rt, u32 address, u32 value) {
+void own_put_unaligned(Game &game, u32 address, u32 value) {
     for (unsigned i = 0u; i < 4u; ++i)
-        put8(rt, address + i, static_cast<u8>(value >> (8u * i)));
+        put8(game, address + i, static_cast<u8>(value >> (8u * i)));
 }
 
-void copy_3c(Runtime &rt, u32 destination, u32 source) {
-    for (u32 offset = 0u; offset != 0x3Cu; offset += 4u) put(rt, destination + offset, word(rt, source + offset));
+void copy_3c(Game &game, u32 destination, u32 source) {
+    for (u32 offset = 0u; offset != 0x3Cu; offset += 4u) put(game, destination + offset, word(game, source + offset));
 }
 
 } // namespace

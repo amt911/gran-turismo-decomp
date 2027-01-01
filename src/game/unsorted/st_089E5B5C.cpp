@@ -21,27 +21,6 @@ namespace st_089E5B5C {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Empties a vector of 4-byte elements: clears its three pointers, destroys the elements (0x08C02614) and frees the block.
-static void clear_word_vector_783(Runtime &rt, AllegrexContext &ctx, u32 vector, u32 tag) {
-    const u32 begin = word(rt, vector);
-    const u32 end = word(rt, vector + 4u);
-    const u32 capacity = word(rt, vector + 8u);
-    put(rt, vector, 0u);
-    put(rt, vector + 4u, 0u);
-    put(rt, vector + 8u, 0u);
-    give(ctx, begin);
-    call(rt, ctx, 0x08C02614u, {begin, end, tag, capacity});
-    const s32 count = signed_of(capacity - begin) >> 2;
-    give(ctx, static_cast<u32>(count));
-    if (begin != 0u) {
-        call(rt, ctx, 0x08A5BC54u, {begin, static_cast<u32>(count) * 4u, 4u});
-    }
-}
-
-} // namespace
-
 } // namespace st_089E5B5C
 } // namespace gt::game
 

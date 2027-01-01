@@ -66,54 +66,54 @@ using namespace structured;
 
 namespace {
 
-u32 word_unaligned(Runtime &rt, u32 address) {
-    return static_cast<u32>(u8_at(rt, address)) | static_cast<u32>(u8_at(rt, address + 1u)) << 8 |
-           static_cast<u32>(u8_at(rt, address + 2u)) << 16 | static_cast<u32>(u8_at(rt, address + 3u)) << 24;
+u32 word_unaligned(Game &game, u32 address) {
+    return static_cast<u32>(u8_at(game, address)) | static_cast<u32>(u8_at(game, address + 1u)) << 8 |
+           static_cast<u32>(u8_at(game, address + 2u)) << 16 | static_cast<u32>(u8_at(game, address + 3u)) << 24;
 }
 
-void own_put_unaligned(Runtime &rt, u32 address, u32 value) {
-    for (unsigned i = 0u; i < 4u; ++i) put8(rt, address + i, static_cast<u8>(value >> (8u * i)));
+void own_put_unaligned(Game &game, u32 address, u32 value) {
+    for (unsigned i = 0u; i < 4u; ++i) put8(game, address + i, static_cast<u8>(value >> (8u * i)));
 }
 
-u32 load_word(Runtime &rt, u32 address) {
-    return (address & 3u) != 0u ? (static_cast<u32>(u8_at(rt, address)) | static_cast<u32>(u8_at(rt, address + 1u)) << 8 |
-           static_cast<u32>(u8_at(rt, address + 2u)) << 16 | static_cast<u32>(u8_at(rt, address + 3u)) << 24) : word(rt, address);
+u32 load_word(Game &game, u32 address) {
+    return (address & 3u) != 0u ? (static_cast<u32>(u8_at(game, address)) | static_cast<u32>(u8_at(game, address + 1u)) << 8 |
+           static_cast<u32>(u8_at(game, address + 2u)) << 16 | static_cast<u32>(u8_at(game, address + 3u)) << 24) : word(game, address);
 }
 
-void store_word(Runtime &rt, u32 address, u32 value) {
-    if ((address & 3u) != 0u) own_put_unaligned(rt, address, value); else put(rt, address, value);
+void store_word(Game &game, u32 address, u32 value) {
+    if ((address & 3u) != 0u) own_put_unaligned(game, address, value); else put(game, address, value);
 }
 
-void copy_blocks(Runtime &rt, u32 dest, u32 source, u32 bytes) {
+void copy_blocks(Game &game, u32 dest, u32 source, u32 bytes) {
     for (u32 offset = 0u; offset != bytes; offset += 16u) {
-        const u32 w0 = load_word(rt, source + offset);
-        const u32 w1 = load_word(rt, source + offset + 4u);
-        const u32 w2 = load_word(rt, source + offset + 8u);
-        const u32 w3 = load_word(rt, source + offset + 12u);
-        store_word(rt, dest + offset, w0);
-        store_word(rt, dest + offset + 4u, w1);
-        store_word(rt, dest + offset + 8u, w2);
-        store_word(rt, dest + offset + 12u, w3);
+        const u32 w0 = load_word(game, source + offset);
+        const u32 w1 = load_word(game, source + offset + 4u);
+        const u32 w2 = load_word(game, source + offset + 8u);
+        const u32 w3 = load_word(game, source + offset + 12u);
+        store_word(game, dest + offset, w0);
+        store_word(game, dest + offset + 4u, w1);
+        store_word(game, dest + offset + 8u, w2);
+        store_word(game, dest + offset + 12u, w3);
     }
 }
 
-void copy_bytes(Runtime &rt, u32 dest, u32 source, u32 bytes) {
-    for (u32 i = 0u; i != bytes; ++i) put8(rt, dest + i, u8_at(rt, source + i));
+void copy_bytes(Game &game, u32 dest, u32 source, u32 bytes) {
+    for (u32 i = 0u; i != bytes; ++i) put8(game, dest + i, u8_at(game, source + i));
 }
 
-void increment_counter(Runtime &rt, u32 address) {
-    put(rt, address, word(rt, address) + 1u);
+void increment_counter(Game &game, u32 address) {
+    put(game, address, word(game, address) + 1u);
 }
 
-void copy16(Runtime &rt, u32 dest, u32 source) {
-    const u32 w0 = word(rt, source);
-    const u32 w1 = word(rt, source + 4u);
-    const u32 w2 = word(rt, source + 8u);
-    const u32 w3 = word(rt, source + 0xCu);
-    put(rt, dest, w0);
-    put(rt, dest + 4u, w1);
-    put(rt, dest + 8u, w2);
-    put(rt, dest + 0xCu, w3);
+void copy16(Game &game, u32 dest, u32 source) {
+    const u32 w0 = word(game, source);
+    const u32 w1 = word(game, source + 4u);
+    const u32 w2 = word(game, source + 8u);
+    const u32 w3 = word(game, source + 0xCu);
+    put(game, dest, w0);
+    put(game, dest + 4u, w1);
+    put(game, dest + 8u, w2);
+    put(game, dest + 0xCu, w3);
 }
 
 struct GrowRow {
@@ -166,7 +166,6 @@ u32 fill_insert_grow(Game &game, const Frame &frame, u32 vector, u32 position, u
     const u32 last = call_address(game, g.copy_block, {position, word(game, vector + 4u), (count << g.shift) + first, frame.at(1u)}).v0;
     call_address(game, g.destroy_range, {word(game, vector), word(game, vector + 4u), frame.at(0u)});
     const u32 old_begin = word(game, vector);
-    const u32 capacity = word(game, vector + 8u);
     if (!g.plain && g.align == 0u) {
         if (old_begin != 0u) (void)free_memory(game, old_begin);
     } else {
@@ -618,7 +617,7 @@ GT_FUNCTION(0x08B32B5Cu, Class_08CDA820_get_packet_with_toggled_kind, Word, (Gam
 // zero byte at +8 of each record (0xB58 also +0xC = 0), self[0xB80..0xB88] = 0. Ends with a tail jump to func_08B4E648(self + 0x8A0, ...) (it stores an
 // identity matrix); v0 = 0x08CC2378 and v1 = 0x08CC2398 stay as the original leaves them.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots
-// included): `if (counted_a != 0u) increment_counter(rt, counted_a + 4u);`; `if (counted_d != 0u) increment_counter(rt, counted_d + 4u);`
+// included): `if (counted_a != 0u) increment_counter(Game{rt, ctx}, counted_a + 4u);`; `if (counted_d != 0u) increment_counter(Game{rt, ctx}, counted_d + 4u);`
 GT_FUNCTION(0x08BACF7Cu, construct_object_from_counted_blocks, Void, (Game &game, Ptr<Object_088737EC> self, Ptr<Object_0889C2C0_2> first, Ptr<Object_0889C2C0_2> second)) {
     GT_FRAME(0x20u);
     self->held_object = first->f0;
@@ -705,7 +704,7 @@ GT_FUNCTION(0x08BACF7Cu, construct_object_from_counted_blocks, Void, (Game &game
 // Class_08CC5488_construct(self, source): a constructor from a counted pointer. self[0] = D_08CC5488 (0x08CC5488); self[4] / self[8] = source[0] / source[4] (a non-zero source[4] gets its counter at +4 incremented), self[0xC] / self[0x10] = source[8] / source[0xC] (counted the same way), self[0x14] / self[0x18] = 0; then the sub-objects of self are built from five-word values made by func_089099F4(&v, 0)
 // (each value copied through a second five-word temporary): Class_08CC54E0_construct(self + 0x1C, 0, -1, sp + 7, &copy, 0), Class_08CC54A8_construct(self + 0x48 / 0x64 / 0x80, 0, -1, sp + 6 / 5 / 4, -1, 0), Class_08CC54E0_construct(self + 0x9C, ..., sp + 3, ...), Class_08CC54A8_construct(self + 0xC8, ..., sp + 2), Class_08CC54E0_construct(self + 0xE4, ..., sp + 1, ...) and Class_08CC54E0_construct(self + 0x110, ..., sp, ...);
 // self[0x158] (byte) and the seven words self[0x13C..0x154] = 0. v0 = the last call's answer.
-// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (counted_a != 0u) increment_counter(rt, counted_a + 4u);`; `if (counted_b != 0u) increment_counter(rt, counted_b + 4u);`
+// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (counted_a != 0u) increment_counter(Game{rt, ctx}, counted_a + 4u);`; `if (counted_b != 0u) increment_counter(Game{rt, ctx}, counted_b + 4u);`
 GT_FUNCTION(0x08BD5870u, Class_08CC5488_construct, Void, (Game &game, Ptr<Object_08BD2D60> self, Ptr<Object_08BD5870_1> source)) {
     GT_FRAME(0xD0u);
     self->method_table = methods_08CC5488;
@@ -847,7 +846,7 @@ GT_FUNCTION(0x08C0E3B8u, fill_insert_elements_2, Void, (Game &game, Ptr<Object_0
 // insert_element_into_vector(self, position, value): the insertion of one 16-byte element (four floats) before `position` in a vector {begin, end, capacity}. With room (end != capacity): a non-null end gets a copy of the last element, the end grows by 0x10, `value` is copied to sp + 4, the elements from `position` up to the old last one are moved up one place from the back
 // (v elements, copy_backward) and position takes the copy (unless position is the temporary itself). v0 = sp + 4. Without room: size = (end - begin) >> 4 (0x0FFFFFFF calls throw_length_error(D_08CA9B68)), bytes = 0x10 for an empty vector, size * 0x20 otherwise (0xFFFFFFF0 when the doubling overflowed), block = allocate_memory(bytes, 4),
 // e = copy_block_range_2(begin, position, block, sp + 2), a non-null e gets the value, last = copy_block_range_2(position, end, e + 0x10, sp + 1), func_08C16074(begin, end, sp) destroys the old elements, a non-null old block is freed with free_memory(begin, ((capacity - begin) >> 4) << 4, 4) and the vector becomes {block, last, block + bytes}; v0 = block + bytes.
-// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (end == word(rt, self + 8u)) {`; `if (size == 0x0FFFFFFFu) (void)call_set(rt, ctx, 0x08B5ADDCu, {0x08CA9B68u});`; `bytes = doubled < size ? 0xFFFFFFF0u : doubled << 4;`; `if (e != 0u) copy16(rt, e, value);`; `if (end != 0u) copy16(rt, end, end - 0x10u);`; `if (signed_of(moved) > 0) {`; `for (u32 done = 0u; done != moved; ++done, source -= 0x10u, dest -= 0x10u) copy16(rt, dest`; `if (position != temp) copy16(rt, position, temp);`
+// Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (end == word(rt, self + 8u)) {`; `if (size == 0x0FFFFFFFu) (void)call_set(rt, ctx, 0x08B5ADDCu, {0x08CA9B68u});`; `bytes = doubled < size ? 0xFFFFFFF0u : doubled << 4;`; `if (e != 0u) copy16(Game{rt, ctx}, e, value);`; `if (end != 0u) copy16(Game{rt, ctx}, end, end - 0x10u);`; `if (signed_of(moved) > 0) {`; `for (u32 done = 0u; done != moved; ++done, source -= 0x10u, dest -= 0x10u) copy16(Game{rt, ctx}, dest`; `if (position != temp) copy16(Game{rt, ctx}, position, temp);`
 GT_FUNCTION(0x08C16984u, insert_element_into_vector, Void, (Game &game, Ptr<Object_08C16984> self, Ptr<Object_08C15F9C> position, Ptr<Vector4> value)) {
     GT_FRAME(0x40u);
     const Ptr<Object_08C15F9C> end = self->end;

@@ -173,21 +173,25 @@ public:
     inline Saved(Game &game, const AnyFrame &frame, std::initializer_list<std::pair<unsigned, u32>> slots);  // typed.hpp
 };
 // As Saved, and the end of the scope reads the registers back from their slots, as the original's epilogue does: a callee that
-// is handed a wild pointer can write over them.
+// is handed a wild pointer can write over them. 32 + n is the floating register n.
 class SavedAndReloaded {
   public:
     template <typename AnyFrame>
     SavedAndReloaded(Runtime &rt, AllegrexContext &ctx, const AnyFrame &frame, std::initializer_list<std::pair<unsigned, u32>> slots)
         : rt_(rt), ctx_(ctx) {
         for (const auto &[reg, offset] : slots) {
-            put(rt, frame.at(offset), ctx.gpr[reg]);
+            put(rt, frame.at(offset), reg < 32u ? ctx.gpr[reg] : std::bit_cast<u32>(ctx.fpr[reg - 32u]));
             slots_[count_++] = {reg, frame.at(offset)};
         }
     }
     template <typename AnyFrame>
     inline SavedAndReloaded(Game &game, const AnyFrame &frame, std::initializer_list<std::pair<unsigned, u32>> slots);  // typed.hpp
     ~SavedAndReloaded() {
-        for (unsigned n = 0u; n < count_; ++n) ctx_.gpr[slots_[n].first] = word(rt_, slots_[n].second);
+        for (unsigned n = 0u; n < count_; ++n) {
+            const auto [reg, slot] = slots_[n];
+            if (reg < 32u) ctx_.gpr[reg] = word(rt_, slot);
+            else ctx_.fpr[reg - 32u] = std::bit_cast<float>(word(rt_, slot));
+        }
     }
     SavedAndReloaded(const SavedAndReloaded &) = delete;
     SavedAndReloaded &operator=(const SavedAndReloaded &) = delete;
@@ -195,7 +199,7 @@ class SavedAndReloaded {
   private:
     Runtime &rt_;
     AllegrexContext &ctx_;
-    std::pair<unsigned, u32> slots_[10];
+    std::pair<unsigned, u32> slots_[12];
     unsigned count_ = 0u;
 };
 // The s-registers of the original where a callee can see them: a few callees keep their caller's s0-s8 in a frame that is read
@@ -207,16 +211,19 @@ class VisibleRegisters {
     }
     inline explicit VisibleRegisters(Game &game);  // typed.hpp
     ~VisibleRegisters() {
+        if (left_by_throw_) return;
         for (unsigned n = 0u; n < 9u; ++n) ctx_.gpr[number(n)] = callers_[n];
     }
     VisibleRegisters(const VisibleRegisters &) = delete;
     VisibleRegisters &operator=(const VisibleRegisters &) = delete;
     void set(unsigned n, u32 value) { ctx_.gpr[number(n)] = value; }
+    void leave_to_throw() { left_by_throw_ = !exceptions_in_cpp; }  // the original's unwinder starts from them
 
   private:
     static unsigned number(unsigned n) { return n < 8u ? 16u + n : 30u; }
     AllegrexContext &ctx_;
     u32 callers_[9];
+    bool left_by_throw_ = false;
 };
 
 // The FPU multiply: infinity times zero is the PSP's NaN.

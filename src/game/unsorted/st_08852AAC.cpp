@@ -26,63 +26,6 @@ namespace st_08852AAC {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// The script accessor of a byte or halfword field of the selected block: with a2 > 0 it stores the integer of the value
-// object *a3 (virtual +0x3C), otherwise it puts a new integer object with the field into the holder a0.
-static void field_accessor_710(Runtime &rt, AllegrexContext &ctx, u32 offset, bool halfword) {
-    const u32 result = argument(ctx, 0);
-    const u32 script = argument(ctx, 1);
-    const s32 count = signed_of(argument(ctx, 2));
-    const u32 value_holder = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x20u);
-    const u32 handle = frame.at(count > 0 ? 8u : 4u);
-    call(rt, ctx, 0x088547C4u, {handle, script});
-    const u32 owner = word(rt, handle);
-    if (owner == 0u) call(rt, ctx, guest::null_object_check, {text_08C9D3BC});
-    const u32 container = call(rt, ctx, 0x08854678u, {owner});
-    call(rt, ctx, guest::holder_destroy, {handle});
-    if (count > 0) {
-        const u32 block = call(rt, ctx, guest::selected_block_address, {container});
-        const u32 subject = word(rt, value_holder);
-        if (subject == 0u) call(rt, ctx, guest::null_object_check, {text_08C9D394});
-        const u32 value = call_virtual(rt, ctx, subject, 0x3Cu, {subject});
-        if (halfword) put16(rt, block + offset, value);
-        else put8(rt, block + offset, value);
-        return;
-    }
-    const u32 block = call(rt, ctx, 0x088A65E8u, {container});
-    const u32 value = halfword ? u16_at(rt, block + offset) : u8_at(rt, block + offset);
-    const u32 made_slot = frame.at(0u);
-    call(rt, ctx, guest::new_integer_object, {made_slot, value});
-    const u32 made = word(rt, made_slot);
-    if (result != made_slot) {
-        call(rt, ctx, guest::holder_reset, {result, made});
-        call(rt, ctx, guest::holder_destroy, {made_slot});
-    } else {
-        call(rt, ctx, guest::holder_destroy, {made_slot, made});
-    }
-}
-
-// Builds the attribute object for the name at name_text and asks `object` for it through the virtual function at +0x9C;
-// the attribute's holder ends up in `out`. The other three addresses are stack slots for the temporaries.
-static void fetch_attribute_710(Runtime &rt, AllegrexContext &ctx, u32 object, u32 name_text, u32 out, u32 name,
-                                u32 node_slot, u32 reference) {
-    const u32 lookup = word(rt, word(rt, object) + 0x9Cu);
-    call(rt, ctx, 0x08A69B3Cu, {name, name_text});
-    const u32 node = call(rt, ctx, 0x08A5BC20u, {0x18u, 4u});
-    call(rt, ctx, 0x08A76ACCu, {node});
-    put(rt, node, methods_of_hSymbol);
-    call(rt, ctx, 0x08A6972Cu, {node + 0x14u, name});
-    put(rt, node_slot, node);
-    call(rt, ctx, 0x08A76AB4u, {reference, node_slot});
-    call(rt, ctx, 0x08A69D68u, {name});
-    call_pointer(rt, ctx, lookup, {out, object, reference});
-    call(rt, ctx, guest::holder_destroy, {reference});
-}
-
-} // namespace
-
 } // namespace st_08852AAC
 } // namespace gt::game
 

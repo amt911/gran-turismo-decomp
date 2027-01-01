@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0899CA9C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CA4.hpp"
 #include "gt/globals/08CBA.hpp"
 #include "gt/globals/08CBC.hpp"
@@ -39,11 +40,11 @@ namespace {
 
 // Releases a reference-counted string whose characters start at `text` (the header is 0xC bytes before them; the empty
 // string is left alone). `sink` is the stack byte that the deallocation takes.
-static void release_string_567(Runtime &rt, AllegrexContext &ctx, u32 text, u32 sink) {
+static void release_string_567(Game &game, u32 text) {
     const u32 header = text - 0xCu;
     if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) > 0) return;
-    call(rt, ctx, 0x08B8542Cu, {header, sink});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, header);
 }
 
 } // namespace
@@ -246,9 +247,9 @@ GT_FUNCTION(0x089A5AB0u, mRootWindow_destroy, Word, (Game &game, Ptr<Object_0896
     if (held != 0u) gt_core_object_release_weak(game, held);
     free_list_nodes(game, address_of(self->focus_list));
       // upper half of the empty string's address
-    release_string_567(game.rt, game.ctx, self->f130, frame.at(2u));
-    release_string_567(game.rt, game.ctx, self->playback_name, frame.at(1u));
-    release_string_567(game.rt, game.ctx, self->string_handle, frame.at(0u));
+    release_string_567(game, self->f130);
+    release_string_567(game, self->playback_name);
+    release_string_567(game, self->string_handle);
     return mSBox_destroy_2(game, pointer_cast<mSBox>(self));
 }
 

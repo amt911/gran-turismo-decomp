@@ -31,7 +31,7 @@ using namespace structured;
 // reads on into the saved registers above the buffer.
 GT_FUNCTION(0x08821A98u, assign_from_utf8, Void, (Game &game, Ptr<Object_088219F8> self, Ptr<s8> text)) {
     GT_FRAME(0x110u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x100u}, {31u, 0x104u}});
+    const Saved saved(game, frame, {{16u, 0x100u}, {31u, 0x104u}});
     GT_LOCAL(Object_088219F8_1, buffer, 0u);
     const s32 first = *text;
     if (first == 0) return;

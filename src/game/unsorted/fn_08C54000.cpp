@@ -173,7 +173,7 @@ GT_FUNCTION(0x08C54CFCu, Ios_clear, Word, (Game &game, Ptr<Object_08C54CFC> obje
     const u32 result = object->mask & value;
     if (result != 0u) {
         GT_FRAME(0x10u);
-        return func_08B5AA30(game, text_08CB57D0);
+        throw_ios_failure(game, text_08CB57D0);
     }
     return result;
 }

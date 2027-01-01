@@ -19,25 +19,19 @@ using namespace gt::game::structured;
 
 namespace {
 
-// Loads the callee-saved registers back from their frame slots, as the epilogue does (the vocabulary has no word for it).
-static void restore_saved_r2164(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame,
-                                const std::pair<unsigned, u32> (&slots)[10]) {
-    for (const auto &[reg, offset] : slots) ctx.gpr[reg] = word(rt, frame.at(offset));
-}
-
 // Unlinks the node from its intrusive list (node+0 prev, +4 next); a node that is its own neighbour (not linked) is left alone.
-static void unlink_node_r2115(Runtime &rt, u32 node) {
-    const u32 prev = word(rt, node);
+static void unlink_node_r2115(Game &game, u32 node) {
+    const u32 prev = word(game, node);
     if (prev == node) return;
-    const u32 next = word(rt, node + 4u);
-    put(rt, prev + 4u, next);
-    put(rt, next, prev);
-    put(rt, node + 4u, node);
-    put(rt, node, node);
+    const u32 next = word(game, node + 4u);
+    put(game, prev + 4u, next);
+    put(game, next, prev);
+    put(game, node + 4u, node);
+    put(game, node, node);
 }
 
 // The list node itself when its +8 word (the block size) is not negative, or 0 (the sentinel that ends a list).
-static u32 live_node_r2115(Runtime &rt, u32 node) { return s32_at(rt, node + 8u) >= 0 ? node : 0u; }
+static u32 live_node_r2115(Game &game, u32 node) { return s32_at(game, node + 8u) >= 0 ? node : 0u; }
 
 } // namespace
 

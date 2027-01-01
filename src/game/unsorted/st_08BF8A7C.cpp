@@ -24,11 +24,11 @@ using namespace gt::game::structured;
 namespace {
 
 // Copies one 8-byte element (both words are read before either is written).
-static void copy_pair_440(Runtime &rt, u32 from, u32 to) {
-    const u32 low = word(rt, from);
-    const u32 high = word(rt, from + 4u);
-    put(rt, to, low);
-    put(rt, to + 4u, high);
+static void copy_pair_440(Game &game, u32 from, u32 to) {
+    const u32 low = word(game, from);
+    const u32 high = word(game, from + 4u);
+    put(game, to, low);
+    put(game, to + 4u, high);
 }
 
 } // namespace

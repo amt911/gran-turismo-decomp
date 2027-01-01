@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089F1550 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08C8C.hpp"
 #include "gt/globals/08C8D.hpp"
 #include "gt/globals/08CA8.hpp"
@@ -31,12 +32,12 @@ using namespace gt::game::structured;
 namespace {
 
 // Drops one use of the reference-counted string whose characters start at `data` (the shared empty string is left alone).
-static void release_string_079(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
+static void release_string_079(Game &game, u32 data) {
     constexpr u32 kEmptyHeader = &g_empty_string_sentinel;
     const u32 header = data - 0xCu;
-    give(ctx, kEmptyHeader);
+    low_word_before(game, kEmptyHeader);
     if (header == kEmptyHeader) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 } // namespace
@@ -162,7 +163,7 @@ GT_FUNCTION(0x089F4360u, mFrameImageFace_register_members, Word, (Game &game, Pt
     const u32 method = object->method_table->registration_method;
     String_from_text(game, text, text_08CA8158, frame.at(1u));
     call_address(game, method, {object, text});
-    release_string_079(game.rt, game.ctx, word(game, text), frame.at(0u));
+    release_string_079(game, word(game, text));
 
     const Ptr<Object_08808D54> handle = mImageFace_the_class(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
@@ -234,7 +235,7 @@ GT_FUNCTION(0x089F7298u, mFadeActor_register_members, Word, (Game &game, Ptr<Obj
     const u32 method = object->method_table->registration_method;
     String_from_text(game, text, text_08CA83EC, frame.at(1u));
     call_address(game, method, {object, text});
-    release_string_079(game.rt, game.ctx, word(game, text), frame.at(0u));
+    release_string_079(game, word(game, text));
 
     const Ptr<Object_08808D54> handle = mActor_the_class(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);

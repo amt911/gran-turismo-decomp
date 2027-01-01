@@ -15,48 +15,6 @@ namespace st_08BBD79C {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Calls the pointer-to-member callback of `object` (flags +0x34, this base +0x28, function or slot +0x30) while holding
-// the shared block at +0x2C, then, if the byte at +0xE is clear, calls 0x08AC05F4 and clears +8.
-static void run_callback_r515(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    u32 dying = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 block = word(rt, object + 0x2Cu);
-        retain_block(rt, ctx, block);
-        const u32 flags = word(rt, object + 0x34u);
-        const u32 base = word(rt, object + 0x28u);
-        const u32 adjusted = base + static_cast<u32>(signed_of(flags) >> 1);
-        u32 function = word(rt, object + 0x30u);
-        if ((flags & 1u) != 0u) {
-            function = word(rt, word(rt, adjusted) + function);
-            give(ctx, adjusted);
-        } else {
-            give(ctx, 0u);
-        }
-        call(rt, ctx, function, {adjusted, flags, base});
-        const u32 keep = u8_at(rt, object + 0xEu);
-        give(ctx, keep);
-        if (keep == 0u) {
-            call(rt, ctx, 0x08AC05F4u, {object});
-            put(rt, object + 8u, 0u);
-        }
-        if (block != 0u && count_down(rt, ctx, block + 4u)) {
-            call_virtual(rt, ctx, block, 8u, {block});
-            if (count_down(rt, ctx, block + 8u)) dying = block;
-        }
-    }
-    if (dying != 0u) {
-        const u32 table = word(rt, dying);
-        give(ctx, table);  // v0 holds the table, not the target, at this jump
-        tail_call(ctx, word(rt, table + 0xCu), {dying});
-    }
-}
-
-} // namespace
-
 } // namespace st_08BBD79C
 } // namespace gt::game
 

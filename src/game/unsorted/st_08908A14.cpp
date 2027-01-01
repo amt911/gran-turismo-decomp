@@ -28,7 +28,7 @@ GT_FUNCTION(0x08909D98u, release_resources_2, Void, (Game &game, Ptr<Object_0890
     u32 target = 0u;
     {
         GT_FRAME(0x10u);
-        const Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {31u, 0x8u}, {16u, 0x0u}});
+        const Saved saved(game, frame, {{17u, 0x4u}, {31u, 0x8u}, {16u, 0x0u}});
         const Ptr<Object_088853F0_1> word_8 = self->f8[0u];
         if (word_8 != 0u) release_loaded_resources(game, word_8);
         block = bits(self->fC);

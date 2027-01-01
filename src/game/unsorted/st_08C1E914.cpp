@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C1E914 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CB0.hpp"
 #include "gt/globals/08CF6.hpp"
 #include "gt/globals/08D74.hpp"
@@ -31,18 +32,18 @@ using namespace gt::game::structured;
 namespace {
 
 // Resolves a pointer to member {function or vtable offset, this offset << 1 | virtual} against base.
-static u32 member_target_202(Runtime &rt, u32 base, u32 function, u32 encoded, u32 &adjusted) {
+static u32 member_target_202(Game &game, u32 base, u32 function, u32 encoded, u32 &adjusted) {
     adjusted = base + static_cast<u32>(signed_of(encoded) >> 1);
     if ((encoded & 1u) == 0u) return function;
-    return word(rt, word(rt, adjusted) + function);
+    return word(game, word(game, adjusted) + function);
 }
 
 // Drops one use of the string whose characters start at data (header 0xC bytes below); the shared empty string is left alone.
-static void release_string_202(Runtime &rt, AllegrexContext &ctx, u32 data, u32 tag) {
+static void release_string_202(Game &game, u32 data) {
     const u32 header = data - 0xCu;
     if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) > 0) return;
-    call(rt, ctx, 0x08B8542Cu, {header, tag});
+    if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, header);
 }
 
 } // namespace
@@ -116,15 +117,15 @@ GT_FUNCTION(0x08C22B54u, Class_08CD2D40_concatenate_element_strings, Void, (Game
                 call_virtual(game, object, 0xCu, {address_of(local_8), object});
                 concatenate_strings(game, address_of(local_C), &local_8, &local_10);
                 String_assign(game, &local_10, &local_C);
-                release_string_202(game.rt, game.ctx, local_C, frame.at(2u));
-                release_string_202(game.rt, game.ctx, local_8, frame.at(1u));
+                release_string_202(game, local_C);
+                release_string_202(game, local_8);
             }
         } while (index < signed_of(self->count.count));
     }
     StringObject_make(game, &local_4.holder, &local_10);
     func_08A61584(game, target, &local_4);
     gt_core_holder_destroy(game, &local_4.holder);
-    release_string_202(game.rt, game.ctx, local_10, frame.at(0u));
+    release_string_202(game, local_10);
 }
 
 // Looks up an object from the key and this + 8, has its virtual +0x1C fill a holder for a default name, and stores that under the key.
@@ -174,7 +175,7 @@ GT_FUNCTION(0x08C25730u, insert_symbol_at, Void, (Game &game, Ptr<Object_08A75ED
     }
 
     u32 size = static_cast<u32>(signed_of(end - vector->begin) >> 2);
-    if (size == 0x3FFFFFFFu) size = static_cast<u32>(throw_length_error(game, text_08CB0DEC));
+    if (size == 0x3FFFFFFFu) throw_length_error(game, text_08CB0DEC);
     const u32 capacity = size == 0u ? 1u : size * 2u;
     const u32 bytes = size != 0u && capacity < size ? 0xFFFFFFFCu : capacity * 4u;
     const Ptr<u32> storage = allocate_memory(game, bytes, 4u);

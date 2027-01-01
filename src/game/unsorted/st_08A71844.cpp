@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A71844 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CB0.hpp"
 #include "gt/globals/08CD3.hpp"
 #include "gt/globals/08D74.hpp"
@@ -30,11 +31,11 @@ namespace {
 
 // Releases the copy-on-write string whose characters are at `characters` (header 0xC bytes before, count at characters - 4)
 // and frees it after the last use. The shared empty string 0x08D74FD0 is left alone.
-static void release_string_374(Runtime &rt, AllegrexContext &ctx, u32 characters, u32 allocator) {
+static void release_string_374(Game &game, u32 characters) {
     const u32 header = characters - 0xCu;
     if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu})) <= 0) {
-        call(rt, ctx, 0x08B8542Cu, {header, allocator});
+    if (signed_of(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu)) <= 0) {
+        String_free_block(game, header);
     }
 }
 
@@ -80,12 +81,12 @@ GT_FUNCTION(0x08A7481Cu, Class_08CD3A18_build_description_text, Word, (Game &gam
     } else {
         call_virtual(game, member, 0xCu, {address_of(holder), member});
         append_text_3(game, address_of(builder), address_of(holder));
-        release_string_374(game.rt, game.ctx, holder, frame.at(1u));
+        release_string_374(game, holder);
     }
     append_c_string_3(game, address_of(builder), table_build_description_builder_text);
     const Ptr<u32> text = func_08AAB540(game, &builder);
     String_copy(game, pointer_cast<Object_08B88F44>(result), text);
-    release_string_374(game.rt, game.ctx, builder, frame.at(0u));
+    release_string_374(game, builder);
     return result;
 }
 
@@ -107,9 +108,9 @@ GT_FUNCTION(0x08A75738u, Class_08CD3AE8_construct_2, Void, (Game &game, Ptr<Obje
     const u32 size = gt_libc_strlen(game, object);
     String_append_text(game, pointer_cast<Object_08BEED1C>(&local_C), object, size);
     set_interned_name(game, self + 0x14u, address_of(local_C));
-    release_string_374(game.rt, game.ctx, local_C, frame.at(2u));
-    release_string_374(game.rt, game.ctx, local_8, frame.at(1u));
-    release_string_374(game.rt, game.ctx, local_4, frame.at(0u));
+    release_string_374(game, local_C);
+    release_string_374(game, local_8);
+    release_string_374(game, local_4);
     Holder_copy_3(game, self + 0x18u, arg);
 }
 

@@ -18,16 +18,6 @@ namespace st_08920064 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// A virtual call that answers with a float: `object->vtable[slot / 4](arguments...)`.
-static float virtual_float_750(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, std::initializer_list<u32> arguments,
-                               std::initializer_list<float> floats = {}) {
-    return call_float(rt, ctx, word(rt, word(rt, object) + slot), arguments, floats);
-}
-
-} // namespace
-
 } // namespace st_08920064
 } // namespace gt::game
 

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089C4DCC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CF4.hpp"
 #include "gt/globals/08D74.hpp"
 #include "gt/types/089C.hpp"
@@ -21,10 +22,10 @@ using namespace gt::game::structured;
 
 // Fills the result string at a0 from the name pointed to by a2 (via 0x08B10204); when the lookup is empty the result is
 // the shared empty string, otherwise it is built with 0x08C00AD4 and 0x08B88F44. Returns the result pointer.
-static void release_text_778(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
+static void release_text_778(Game &game, u32 text) {
     const u32 header = text - 0xCu;
     if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 } // namespace st_089C4DCC
 } // namespace gt::game
@@ -92,11 +93,11 @@ GT_FUNCTION(0x089C8B14u, load_file_as_string, Word, (Game &game, Ptr<Object_089C
         const u32 found = word(game, frame.at(0x30u));
         create_chars_from_bytes(game, pointer_cast<mBlob>(&local_4), found, word(game, frame.at(0x20u)), frame.at(2u));
         String_assign(game, frame.at(8u), &local_4);
-        release_text_778(game.rt, game.ctx, local_4, frame.at(1u));
+        release_text_778(game, local_4);
         gt_libc_free(game, found);
         String_copy(game, pointer_cast<Object_08B88F44>(result), frame.at(8u));
     }
-    release_text_778(game.rt, game.ctx, word(game, frame.at(8u)), frame.at(0u));
+    release_text_778(game, word(game, frame.at(8u)));
     return result;
 }
 

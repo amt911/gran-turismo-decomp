@@ -38,7 +38,7 @@ using namespace st_08890C5C;
 GT_FUNCTION(0x08890C5Cu, get_secondary_entry_data, Word, (Game &game, Ptr<u32> self, u32 index)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Saved saved(game.rt, game.ctx, frame, {{31u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}});
+    const Saved saved(game, frame, {{31u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}});
     const Ptr<Object_08890C5C_first> first = get_secondary_entry_address(game, self, index);
     const Ptr<Object_08890C5C_answer> answer = func_0888F548(game, pointer_cast<Object_0888F53C>(self));
     u32 value = first->f8;
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08891080u, func_08891080, Void, (Game &game, Ptr<Object_08891080> 
 GT_FUNCTION(0x088910E4u, reset_object_and_call_virtual, Void, (Game &game, Ptr<Object_088910E4> object)) {
     {
         GT_FRAME(0x10u);
-        const Saved saved(game.rt, game.ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
+        const Saved saved(game, frame, {{31u, 0x4u}, {16u, 0x0u}});
         func_088DAD00(game, object->f8C, 0u);
     }
     const Ptr<Object_08865F04_2> target = object->f94;
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08891278u, func_08891278, Void, (Game &game, Ptr<Object_08891278> 
 GT_FUNCTION(0x088914B4u, set_values_on_both_members, Void, (Game &game, Ptr<Object_088914B4> self, Ptr<Object_08865F04_2> value1, Ptr<Object_08891080_2> value2, Ptr<Object_08865F04_2> value3, u32 value4, Ptr<Object_0888E77C_4> value5)) {
     {
         GT_FRAME(0x20u);
-        const Saved saved(game.rt, game.ctx, frame,
+        const Saved saved(game, frame,
                           {{31u, 0x18u}, {21u, 0x14u}, {20u, 0x10u}, {19u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
         func_08891080(game, self->member, value1, value2, value3, value4, value5);
     }
@@ -95,7 +95,7 @@ GT_FUNCTION(0x088914B4u, set_values_on_both_members, Void, (Game &game, Ptr<Obje
 // record, whose flags (+0x7C, big-endian) go to self+0x58 with the byte at self+0x6A set. Returns 1 on success, 0 else.
 GT_FUNCTION(0x08891854u, load_replay_entry_into_buffer, Void, (Game &game, Ptr<Object_08891014> self, Ptr<u8> key, u32 count)) {
     GT_FRAME(0x10u);
-    const Saved saved(game.rt, game.ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
+    const Saved saved(game, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
     if (self->sizes[2u] >= count && is_replay_data_valid(game, key) != 0u) {
         gt_libc_memcpy(game, self->buffers[2u], key, count);
         relocate_file_pointers(game, self->entries[2u]);
@@ -113,7 +113,7 @@ GT_FUNCTION(0x08891854u, load_replay_entry_into_buffer, Void, (Game &game, Ptr<O
 // and sets the byte at self+0x6B. Leaves the command in v0 and the indexed slot in v1.
 GT_FUNCTION(0x08891984u, prepare_current_replay_entry, Word, (Game &game, Ptr<Object_08891014> self)) {
     GT_FRAME(0x10u);
-    const Saved saved(game.rt, game.ctx, frame, {{31u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
+    const Saved saved(game, frame, {{31u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
     const Ptr<Object_0889605C> first = func_088984D4(game, self->fC, self->f18);
     self->stream = first;
     const Ptr<Object_0889605C> second = func_088984D4(game, self->fC, self->f1C);
@@ -153,7 +153,7 @@ GT_FUNCTION(0x08892468u, func_08892468, Void, (Game &game, Ptr<Object_08892468> 
 // returns the memset result.
 GT_FUNCTION(0x08892B68u, clear_and_reset, Word, (Game &game, Ptr<Object_08892B68> self)) {
     GT_FRAME(0x10u);
-    const Saved saved(game.rt, game.ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
+    const Saved saved(game, frame, {{31u, 0x4u}, {16u, 0x0u}});
     const u32 result = gt_libc_memset(game, address_of(self->f0), 0u, 0x26D0u);
     self->f22A8 = 0xFFFFFFFFu;
     self->f22AC = 0xFFFFFFFFu;

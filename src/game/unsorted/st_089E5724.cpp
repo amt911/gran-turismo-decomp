@@ -28,9 +28,9 @@ using namespace gt::game::structured;
 namespace {
 
 // The object inside the holder at `holder`; an empty holder is reported (with a class name) before the null is used.
-static u32 held_object_076(Runtime &rt, AllegrexContext &ctx, u32 holder) {
-    const u32 object = word(rt, holder);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {text_08CA7A08});
+static u32 held_object_076(Game &game, u32 holder) {
+    const u32 object = word(game, holder);
+    if (object == 0u) call_address(game, guest::null_object_check, {text_08CA7A08});
     return object;
 }
 
@@ -157,10 +157,10 @@ GT_FUNCTION(0x089E5E90u, replace_attached_object_3, Void, (Game &game, Ptr<mIcon
     }
     if (*source != 0u) {
         func_08969178(game, address_of(incoming), source);
-        const Ptr<Object_08808D54> added = held_object_076(game.rt, game.ctx, address_of(incoming));
+        const Ptr<Object_08808D54> added = held_object_076(game, address_of(incoming));
         set_reference_and_cached_word(game, added, address_of(self->attached_object));
         if (value != 0u) {
-            const u32 bound = held_object_076(game.rt, game.ctx, address_of(incoming));
+            const u32 bound = held_object_076(game, address_of(incoming));
             notify_attached_listener(game, bound, value);
         }
         gt_core_holder_destroy(game, &incoming);
@@ -187,7 +187,7 @@ GT_FUNCTION(0x089E6050u, set_attached_object_from_key, Void, (Game &game, Ptr<mI
         gt_core_holder_destroy(game, &record.f0);
         replace_attached_object_3(game, self, value, &holder);
         copy_member_under_lock_3(game, address_of(current), pointer_cast<Object_089E5D98_1>(self));
-        const u32 object = held_object_076(game.rt, game.ctx, address_of(current));
+        const u32 object = held_object_076(game, address_of(current));
         get_rectangle_by_mode(game, object, 0u, 0u, self + 0x160u, self + 0x164u);
         gt_core_holder_destroy(game, &current);
         gt_core_holder_destroy(game, &holder);
@@ -229,12 +229,12 @@ GT_FUNCTION(0x089E6218u, replace_selection_object, Void, (Game &game, Ptr<mIconB
     }
     if (*source != 0u) {
         func_08969178(game, address_of(incoming), source);
-        const Ptr<Object_08808D54> added = held_object_076(game.rt, game.ctx, address_of(incoming));
+        const Ptr<Object_08808D54> added = held_object_076(game, address_of(incoming));
         set_reference_and_cached_word(game, added, address_of(owner->attached_object));
-        const Ptr<Object_089E6218_flagged> flagged = held_object_076(game.rt, game.ctx, address_of(incoming));
+        const Ptr<Object_089E6218_flagged> flagged = held_object_076(game, address_of(incoming));
         flagged->flags = with_bit_field(flagged->flags, 0u, 14u, 1u);
         if (value != 0u) {
-            const u32 bound = held_object_076(game.rt, game.ctx, address_of(incoming));
+            const u32 bound = held_object_076(game, address_of(incoming));
             notify_attached_listener(game, bound, value);
         }
         gt_core_holder_destroy(game, &incoming);
@@ -280,7 +280,7 @@ GT_FUNCTION(0x089E7AF4u, get_or_create_item_widget, Word, (Game &game, Ptr<u32> 
         GT_LOCAL(Object_0880B184_2, name, 4u);
         GT_LOCAL(u32, made, 8u);
         copy_member_under_lock_3(game, address_of(base), pointer_cast<Object_089E5D98_1>(owner));
-        const u32 object = held_object_076(game.rt, game.ctx, address_of(base));
+        const u32 object = held_object_076(game, address_of(base));
         clone_object(game, pointer_cast<Object_08A77444>(&name), object);
         mWidget_holder_from(game, address_of(made), &name);
         if (self != address_of(made)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(self), made);

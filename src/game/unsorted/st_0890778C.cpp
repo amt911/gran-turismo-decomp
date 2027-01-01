@@ -161,7 +161,7 @@ GT_FUNCTION(0x089128E8u, switch_to_strongest_entry, Void, (Game &game, Ptr<Objec
 GT_FUNCTION(0x08915970u, get_wheel_factors_by_kind, Void, (Game &game, Ptr<Car> first, u32 kind, u32 third, Ptr<float> out_a, Ptr<float> out_b)) {
     {
         GT_FRAME(0x30u);
-        Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u},
+        Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u},
                                      {22u, 0x18u}, {31u, 0x1Cu}});
         const Ptr<Wheel> object = get_indexed_state_member(game, first, third);
         *out_a = 0.0f;

@@ -17,10 +17,10 @@ using namespace gt::game::structured;
 namespace {
 
 // Copies `count` 2-byte elements byte by byte, front to back.
-static void copy_halfwords_147(Runtime &rt, u32 to, u32 from, s32 count) {
+static void copy_halfwords_147(Game &game, u32 to, u32 from, s32 count) {
     for (s32 index = 0; index != count; ++index, from += 2u, to += 2u) {
-        put8(rt, to, u8_at(rt, from));
-        put8(rt, to + 1u, u8_at(rt, from + 1u));
+        put8(game, to, u8_at(game, from));
+        put8(game, to + 1u, u8_at(game, from + 1u));
     }
 }
 

@@ -62,7 +62,7 @@ GT_FUNCTION(0x089C1EACu, approach_value_by_fraction, Void, (Game &game, Ptr<floa
 // As 0x089C3CF0 with the offsets swapped: adds factor * (self[0xC], self[0x10]) to (self[0], self[4]); angle_degrees = factor * y.
 GT_FUNCTION(0x089C3D4Cu, shear_first_axis_by_angle, Void, (Game &game, Ptr<Object_089C3CF0> self, float angle_degrees)) {
     GT_FRAME(0x10u);
-    Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
+    Saved saved(game, frame, {{16u, 0x0u}, {31u, 0x4u}});
     const float scale = compute_tangent(game, mul_ordered_r290(angle_degrees, float_of(0x3C8EFA35u)));
     const float x = self->m10;
     const float y = self->m11;

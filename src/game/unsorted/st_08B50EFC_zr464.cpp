@@ -25,7 +25,7 @@ GT_FUNCTION(0x08B5C7D0u, is_locale_equal, Word, (Game &game, Ptr<Object_08B5C7D0
     GT_FRAME(0x40u);
     u32 equal;
     {
-        Saved saved(game.rt, game.ctx, frame, {{16u, 0x20u}, {17u, 0x24u}, {18u, 0x28u}, {19u, 0x2Cu}, {20u, 0x30u},
+        Saved saved(game, frame, {{16u, 0x20u}, {17u, 0x24u}, {18u, 0x28u}, {19u, 0x2Cu}, {20u, 0x30u},
                                      {21u, 0x34u}, {22u, 0x38u}, {31u, 0x3Cu}});
         const Ptr<Object_08B5C7D0_left_data> left_data = left->f0;
         const Ptr<Object_08B5C7D0_right_data> right_data = right->right_data;
@@ -81,7 +81,7 @@ GT_FUNCTION(0x08B5DDFCu, initialize_global_object, Void, (Game &game)) {
     constexpr u32 kObject = &g_08D726DC;
     {
         GT_FRAME(0x10u);
-        Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
+        Saved saved(game, frame, {{16u, 0x0u}, {31u, 0x4u}});
         construct_global_locale_object(game, kObject, 2u);
         g_global_object_handle = kObject;
         g_global_locale = kObject;

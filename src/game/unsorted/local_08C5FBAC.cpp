@@ -12,7 +12,6 @@
 #include "gt/functions/08C5.hpp"
 #include "gt/game/typed.hpp"
 
-
 namespace gt::game {
 
 using namespace structured;
@@ -247,7 +246,7 @@ GT_FUNCTION(0x08C5FBACu, parse_time_by_format, DoubleWord, (Game &game, u32 self
     const Ptr<Object_08C5FBAC_locale> locale = pointer_cast<Object_08C5FBAC_locale>(io->locale.descriptor);
     if (id < locale->count) state.facet = locale->entries[id];
     if (state.facet == 0u) {
-        func_08B5A9FC(game);  // bad_cast: does not return
+        throw_bad_cast(game);  // bad_cast: does not return
         return pair(word(game, state.begin), word(game, state.begin + 4u));
     }
     state.ctype = get_entry_for_locale_id(game, address_of(io->locale));

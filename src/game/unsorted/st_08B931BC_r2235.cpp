@@ -7,58 +7,38 @@
 #include "gt/functions/08A6.hpp"
 #include "gt/functions/08A7.hpp"
 #include "gt/functions/08A9.hpp"
+#include "gt/functions/08B5.hpp"
 #include "gt/functions/08BF.hpp"
+#include "gt/functions/08C7.hpp"
 #include "gt/game/typed.hpp"
+#include "game_exception.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
 
 namespace gt::game {
-namespace st_08B931BC_r2235 {
 
-using namespace gt::game::structured;
-
-namespace {
-
-// Sets $s0 and returns what it held: the unwinder reads it from a callee's frame on a throw, and the vocabulary has no access to it.
-static u32 exchange_s0_r2235(AllegrexContext &ctx, u32 value) {
-    const u32 before = ctx.gpr[16];
-    ctx.gpr[16] = value;
-    return before;
-}
-
-} // namespace
+using namespace structured;
 
 // String member (a0 = string, a1 = position, a2 = count): cuts count to what is left past position, calls
 // 0x08C74B68(string, position, taken, 0) and returns the string; a position past the length throws
 // (0x08B5AEDC with the text at 0x08CB5908).
-void func_08C75268(Runtime &rt, AllegrexContext &ctx) {
-    const u32 string = argument(ctx, 0);
-    const u32 position = argument(ctx, 1);
-    const u32 count = argument(ctx, 2);
-    const u32 length = word(rt, word(rt, string) - 0xCu);
-    GuestFrame frame(ctx, 0x10u);
-    Saved saved(rt, ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-    const u32 callers_s0 = exchange_s0_r2235(ctx, string);
+GT_FUNCTION(0x08C75268u, func_08C75268, Word, (Game &game, u32 string, u32 position, u32 count)) {
+    const u32 length = word(game, word(game, string) - 0xCu);
+    Frame frame(game, 0x10u);
+    Saved saved(game, frame, {{16u, 0x0u}, {31u, 0x4u}});
+    VisibleRegisters registers(game);
+    registers.set(0u, string);
     if (length < position) {
-        give(ctx, 1u);
-        throw_call(frame, ctx, 0x08B5AEDCu, 0x08C752BCu, {text_08CB5908});  // the out-of-range throw: does not return
-        return;
+        registers.leave_to_throw();
+        leave_through(game, frame, throw_out_of_range_address, 0x08C752BCu, {text_08CB5908});  // the out-of-range throw: does not return
+        return 1u;
     }
     const u32 rest = length - position;
     const u32 taken = count < rest ? count : rest;
-    call(rt, ctx, 0x08C74B68u, {string, position, taken, 0u});
-    exchange_s0_r2235(ctx, callers_s0);
-    give(ctx, string);
+    replace_with_gap(game, string, position, taken, 0u);
+    return string;
 }
-
-} // namespace st_08B931BC_r2235
-} // namespace gt::game
-
-namespace gt::game {
-
-using namespace structured;
-using namespace st_08B931BC_r2235;
 
 // Makes a 0x2C-byte bound-call object (vtable 0x08CCE4F8) holding the three pairs of words `first`, `second` and `third`, wraps
 // it in a counted pointer and hands that to 0x08A7C5C8 for `out`.
@@ -92,5 +72,3 @@ GT_FUNCTION(0x08BF3EA4u, register_three_method_property, Word, (Game &game, u32 
 }
 
 } // namespace gt::game
-
-GT_DECOMP(0x08C75268u, gt::game::st_08B931BC_r2235::func_08C75268, gt::ReturnKind::Word);

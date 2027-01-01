@@ -33,15 +33,15 @@ namespace {
 
 // The one-time set-up of a static holder: when the guard byte is clear and the guard is acquired, the holder gets its
 // vtable and the guard is released. v0 is left as the original leaves it; `refused` is v0 when the guard is not acquired.
-static void init_static_holder_301(Runtime &rt, AllegrexContext &ctx, u32 guard, u32 holder, u32 vtable, u32 refused) {
-    if (s8_at(rt, guard) != 0) {
-        give(ctx, 0x08D70000u);
-    } else if (call(rt, ctx, 0x08B6441Cu, {guard}) != 0u) {
-        put(rt, holder, vtable);
-        give(ctx, vtable);
-        call(rt, ctx, 0x08B64494u, {guard});
+static void init_static_holder_301(Game &game, u32 guard, u32 holder, u32 vtable, u32 refused) {
+    if (s8_at(game, guard) != 0) {
+        low_word_before(game, 0x08D70000u);
+    } else if (call_address(game, 0x08B6441Cu, {guard}).v0 != 0u) {
+        put(game, holder, vtable);
+        low_word_before(game, vtable);
+        cxa_guard_release(game, guard);
     } else {
-        give(ctx, refused);
+        low_word_before(game, refused);
     }
 }
 
@@ -192,7 +192,7 @@ GT_FUNCTION(0x0880FCD8u, mRaceDisplayFace_construct, Void, (Game &game, Ptr<mRac
     state->f2C8 = 0u;
     Holder_make_empty(game, state + 0x2D8u);
     self->state = state;
-    init_static_holder_301(game.rt, game.ctx, &g_race_display_face_is_ready, &g_race_display_face_methods, methods_08CBCFE8, 0u);
+    init_static_holder_301(game, &g_race_display_face_is_ready, &g_race_display_face_methods, methods_08CBCFE8, 0u);
     self->holder = &g_race_display_face_methods;
 }
 

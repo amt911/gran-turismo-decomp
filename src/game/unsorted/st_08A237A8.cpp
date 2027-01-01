@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A237A8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CAB.hpp"
 #include "gt/globals/08CDE.hpp"
 #include "gt/globals/08CF6.hpp"
@@ -30,22 +31,22 @@ namespace {
 
 // Drops one reference to a library string (count at characters-4, record header at characters-0xC); the shared empty
 // string 0x08D74FD0 is left alone. scratch is the stack byte the deallocation call receives.
-static void release_string_360(Runtime &rt, AllegrexContext &ctx, u32 characters, u32 scratch) {
+static void release_string_360(Game &game, u32 characters) {
     const u32 record = characters - 0xCu;
-    give(ctx, &g_empty_string_sentinel);
+    low_word_before(game, &g_empty_string_sentinel);
     if (record == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu})) <= 0) {
-        call(rt, ctx, 0x08B8542Cu, {record, scratch});
+    if (signed_of(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu)) <= 0) {
+        String_free_block(game, record);
     }
 }
 // Destroys and frees the object whose pointer is stored at `field`, if any, then clears the pointer.
-static void delete_pointee_360(Runtime &rt, AllegrexContext &ctx, u32 field) {
-    const u32 pointee = word(rt, field);
-    give(ctx, pointee);
+static void delete_pointee_360(Game &game, u32 field) {
+    const u32 pointee = word(game, field);
+    low_word_before(game, pointee);
     if (pointee == 0u) return;
-    call(rt, ctx, 0x08ABB678u, {pointee});
-    call(rt, ctx, 0x08ABB5F0u, {word(rt, field)});
-    put(rt, field, 0u);
+    stop_started_voice(game, pointee);
+    release_held_voice(game, word(game, field));
+    put(game, field, 0u);
 }
 
 } // namespace
@@ -87,8 +88,8 @@ GT_FUNCTION(0x08A23838u, delete_held_objects, Void, (Game &game, Ptr<Object_08A2
     GT_FRAME(0x10u);
     const Ptr<Object_08ABBB60> field_58 = object->holder;
     if (field_58 == 0u) return;
-    delete_pointee_360(game.rt, game.ctx, object + 0x5Cu);
-    delete_pointee_360(game.rt, game.ctx, object + 0x60u);
+    delete_pointee_360(game, object + 0x5Cu);
+    delete_pointee_360(game, object + 0x60u);
 }
 
 // When argument 2 is positive: 0x08A23C8C builds a holder on the stack, the object at *argument 3 has its virtual +0x3C
@@ -161,7 +162,7 @@ GT_FUNCTION(0x08A26124u, MUnit_GetUnitKeywordOfVelocity, Void, (Game &game, u32 
     StringObject_make(game, &value, &text);
     if (self != address_of(value)) gt_core_holder_reset(game, self, value);
     gt_core_holder_destroy(game, &value);
-    release_string_360(game.rt, game.ctx, text, frame.at(0u));
+    release_string_360(game, text);
 }
 
 // Static constructor/destructor dispatch: with priority (argument 1) 0xFFFF, phase (argument 0) 1 tail-calls 0x08A26D68
@@ -184,7 +185,7 @@ GT_FUNCTION(0x08A28D8Cu, MProductInformation_SetGameProductNumberShort, Void, (G
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0xCu, {frame.at(4u), object});
     set_product_number(game, word(game, frame.at(4u)));
-    release_string_360(game.rt, game.ctx, word(game, frame.at(4u)), frame.at(0u));
+    release_string_360(game, word(game, frame.at(4u)));
 }
 
 // Static constructor/destructor dispatch: with priority (argument 1) 0xFFFF, phase (argument 0) 1 constructs the objects

@@ -22,25 +22,25 @@ using namespace gt::game::structured;
 namespace {
 
 // The slot table of these functions: entry pointers at +0, ids at +0x200, live flags at +0x400, the slot count at +0x480.
-static u32 find_slot_by_id_127(Runtime &rt, u32 table, u32 count, u32 id) {
+static u32 find_slot_by_id_127(Game &game, u32 table, u32 count, u32 id) {
     for (u32 slot = 0u; slot != count; ++slot) {
-        if (u8_at(rt, table + 0x400u + slot) != 0u && word(rt, table + 0x200u + slot * 4u) == id) return slot;
+        if (u8_at(game, table + 0x400u + slot) != 0u && word(game, table + 0x200u + slot * 4u) == id) return slot;
     }
     return count;
 }
 
-static u32 find_first_slot_127(Runtime &rt, u32 table, u32 count) {
+static u32 find_first_slot_127(Game &game, u32 table, u32 count) {
     for (u32 slot = 0u; slot != count; ++slot) {
-        if (u8_at(rt, table + 0x400u + slot) != 0u) return slot;
+        if (u8_at(game, table + 0x400u + slot) != 0u) return slot;
     }
     return count;
 }
 
 // The entry of the first live slot from `first` to the last of the 128 that has one, or 0.
-static u32 next_entry_127(Runtime &rt, u32 table, u32 first, u32 count) {
+static u32 next_entry_127(Game &game, u32 table, u32 first, u32 count) {
     for (u32 slot = first; slot < 0x80u; ++slot) {
-        if (signed_of(slot) >= signed_of(count) || u8_at(rt, table + 0x400u + slot) == 0u) continue;
-        const u32 entry = word(rt, table + slot * 4u);
+        if (signed_of(slot) >= signed_of(count) || u8_at(game, table + 0x400u + slot) == 0u) continue;
+        const u32 entry = word(game, table + slot * 4u);
         if (entry != 0u) return entry;
     }
     return 0u;
@@ -379,14 +379,12 @@ GT_FUNCTION(0x08B41E58u, remove_unflagged_group_entries, Void, (Game &game, Ptr<
     gt_libc_page_heap_heap_lock(game, lock);
     const Ptr<Object_08B4173C_table> table = address_of(object->table);
     const u32 count = table->slot_count;
-    u32 result = 1u;
     const u32 slot = find_first_slot_127(game, table, count);
     if (slot != count) {
         for (Ptr<Object_08B41E58_entry> entry = table->entries[slot]; entry != 0u; entry = entry->next) {
             const Ptr<Object_08B41E58_record> record = entry->f0;
             if (record == 0u || record->group != group || record->is_flagged != 0u) continue;
-            const u32 id = static_cast<u32>(record->f0);
-            if (remove_entry_by_id(game, object, id) == 0u) result = 0u;
+            remove_entry_by_id(game, object, static_cast<u32>(record->f0));
         }
     }
     gt_libc_page_heap_heap_unlock(game, lock);

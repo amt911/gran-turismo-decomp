@@ -17,73 +17,58 @@
 #include <algorithm>
 
 namespace gt::game {
-namespace st_08C6A6C0_r2071 {
 
-using namespace gt::game::structured;
+using namespace structured;
 
 namespace {
 
-static u32 peek_character_r2071(Runtime &rt, AllegrexContext &ctx, u32 node) {
-    const u32 cursor = word(rt, node + 8u);
-    if (cursor < word(rt, node + 0xCu)) return u8_at(rt, cursor);
-    return call_virtual(rt, ctx, node, 0x24u, {node});
+static u32 peek_character_r2071(Game &game, u32 node) {
+    const u32 cursor = word(game, node + 8u);
+    if (cursor < word(game, node + 0xCu)) return u8_at(game, cursor);
+    return call_virtual(game, node, 0x24u, {node}).v0;
 }
 
 } // namespace
 
 // a0 = string rep pointer (length word at -0xC of its characters), a1 = position, a2 = message pointer: returns the
 // position, or throws std::out_of_range (0x08B5AEDC) when the position is past the length.
-void func_08C73530(Runtime &rt, AllegrexContext &ctx) {
-    const u32 data = word(rt, argument(ctx, 0));
-    const u32 position = argument(ctx, 1);
-    const u32 message = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x10u);
-    Saved(rt, ctx, frame, {{31u, 0x0u}});
-    if (word(rt, data - 0xCu) < position) {
-        give(ctx, 1u);
-        call(rt, ctx, 0x08B5AEDCu, {message});
-        call(rt, ctx, 0x08C73564u);  // no epilogue: falls into the next function
-        frame.release();             // and sp stays lowered
-        return;
+GT_FUNCTION(0x08C73530u, func_08C73530, Word, (Game &game, u32 a0, u32 a1, u32 a2)) {
+    const u32 data = word(game, a0);
+    const u32 position = a1;
+    const u32 message = a2;
+    Frame frame(game, 0x10u);
+    Saved saved(game, frame, {{31u, 0x0u}});
+    if (word(game, data - 0xCu) < position) {
+        throw_out_of_range(game, message);  // does not come back
+        return 0u;
     }
-    give(ctx, position);
+    return position;
 }
 
 // Compares a2 characters from position a1 of the string *a0 (length at -0xC) with the string *a3 (lengths at -0xC); throws if a1 is past the end.
-void func_08C73FE0(Runtime &rt, AllegrexContext &ctx) {
-    const u32 position = argument(ctx, 1);
-    const u32 count = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x30u);
-    const Saved callers(rt, ctx, frame, {{16u, 0x20u}, {17u, 0x24u}, {31u, 0x28u}});
-    const u32 data = word(rt, argument(ctx, 0));
-    const u32 length = word(rt, data - 0xCu);
-    put(rt, frame.at(0x10u), count);
+GT_FUNCTION(0x08C73FE0u, func_08C73FE0, Word, (Game &game, u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7)) {
+    const u32 position = a1;
+    const u32 count = a2;
+    Frame frame(game, 0x30u);
+    const Saved callers(game, frame, {{16u, 0x20u}, {17u, 0x24u}, {31u, 0x28u}});
+    const u32 data = word(game, a0);
+    const u32 length = word(game, data - 0xCu);
+    put(game, frame.at(0x10u), count);
     if (length < position) {
-        give(ctx, 1u);
-        call(rt, ctx, 0x08B5AEDCu, {text_08CB5830});  // the out-of-range throw
-        call(rt, ctx, 0x08C74068u);                 // no epilogue: falls into the next function
-        frame.release();                            // and sp stays lowered
-        return;
+        throw_out_of_range(game, text_08CB5830);  // does not come back
+        return 0u;
     }
-    const u32 other = word(rt, argument(ctx, 3));
+    const u32 other = word(game, a3);
     const u32 rest = length - position;
-    const u32 other_length = word(rt, other - 0xCu);
+    const u32 other_length = word(game, other - 0xCu);
     const u32 cut = count < rest ? count : rest;
-    put(rt, frame.at(0x10u), cut);
-    put(rt, frame.at(0u), other_length);
+    put(game, frame.at(0x10u), cut);
+    put(game, frame.at(0u), other_length);
     const u32 shorter = other_length < cut ? other_length : cut;
-    const u32 answer = call(rt, ctx, guest::memcmp, {data + position, other, shorter});
+    const u32 answer = gt_libc_memcmp(game, data + position, other, shorter);
     const u32 difference = cut - other_length;
-    give(ctx, answer == 0u ? difference : answer);
+    return answer == 0u ? difference : answer;
 }
-
-} // namespace st_08C6A6C0_r2071
-} // namespace gt::game
-
-namespace gt::game {
-
-using namespace structured;
-using namespace st_08C6A6C0_r2071;
 
 // Reads a bool from stream A {node, character} (B = end): as 0/1, or with format bit 0 by the item's two names (+0x1C false, +0x14
 // true). *out gets the value, flags gets 4 on failure (name path also 2 at a boundary). Returns A's {node, character}.
@@ -166,7 +151,7 @@ GT_FUNCTION(0x08C6A6C0u, NumGet_do_get_bool, DoubleWord, (Game &game, Ptr<Object
     if (a_node != 0u) {
         node = a_node;
         if (a_value == 0xFFFFFFFFu) {
-            a_value = peek_character_r2071(game.rt, game.ctx, a_node);
+            a_value = peek_character_r2071(game, a_node);
             if (a_value == 0xFFFFFFFFu) node = 0u;
         }
         a_current = a_value;
@@ -176,7 +161,7 @@ GT_FUNCTION(0x08C6A6C0u, NumGet_do_get_bool, DoubleWord, (Game &game, Ptr<Object
     if (b_start != 0u) {
         local_30 = b_start;
         if (b_value == 0xFFFFFFFFu) {
-            b_value = peek_character_r2071(game.rt, game.ctx, b_start);
+            b_value = peek_character_r2071(game, b_start);
             if (b_value == 0xFFFFFFFFu) local_30 = 0u;
         }
         b_current = b_value;
@@ -201,7 +186,7 @@ GT_FUNCTION(0x08C6A6C0u, NumGet_do_get_bool, DoubleWord, (Game &game, Ptr<Object
             u32 character = 0xFFFFFFFFu;
             if (node != 0u) {
                 if (a_value == 0xFFFFFFFFu) {
-                    a_value = peek_character_r2071(game.rt, game.ctx, node);
+                    a_value = peek_character_r2071(game, node);
                     if (a_value == 0xFFFFFFFFu) {
                         node = 0u;
                     } else {
@@ -240,14 +225,14 @@ GT_FUNCTION(0x08C6A6C0u, NumGet_do_get_bool, DoubleWord, (Game &game, Ptr<Object
                 } else {
                     call_virtual(game, node, 0x28u, {node});
                 }
-                next = peek_character_r2071(game.rt, game.ctx, node);
+                next = peek_character_r2071(game, node);
                 a_value = next;
                 if (next == 0xFFFFFFFFu) node = 0u;
             }
             u32 b_next = 0xFFFFFFFFu;
             if (b_node() != 0u) {
                 if (b_value == 0xFFFFFFFFu) {
-                    b_value = peek_character_r2071(game.rt, game.ctx, b_node());
+                    b_value = peek_character_r2071(game, b_node());
                     if (b_value == 0xFFFFFFFFu) local_30 = 0u;
                 }
                 b_next = b_value;
@@ -276,7 +261,7 @@ GT_FUNCTION(0x08C6A6C0u, NumGet_do_get_bool, DoubleWord, (Game &game, Ptr<Object
 // Compares the string *self (length at -0xC) with the C string a1: memcmp of the shorter length, else the difference of the lengths.
 GT_FUNCTION(0x08C73E84u, compare_with_c_string_2, Word, (Game &game, Ptr<Object_08C73E84> self, Ptr<Object_08838DA8_1> text)) {
     GT_FRAME(0x30u);
-    const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {31u, 0x20u}});
+    const Saved callers(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {31u, 0x20u}});
     const Ptr<Object_08838DA8_1> data = self->f0;
     const u32 length = word(game, data - 0xCu);
     put(game, frame.at(0u), length);
@@ -289,6 +274,3 @@ GT_FUNCTION(0x08C73E84u, compare_with_c_string_2, Word, (Game &game, Ptr<Object_
 }
 
 } // namespace gt::game
-
-GT_DECOMP(0x08C73530u, gt::game::st_08C6A6C0_r2071::func_08C73530, gt::ReturnKind::Word);
-GT_DECOMP(0x08C73FE0u, gt::game::st_08C6A6C0_r2071::func_08C73FE0, gt::ReturnKind::Word);

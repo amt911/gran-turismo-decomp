@@ -36,18 +36,18 @@ u32 unsigned_remainder(u32 dividend, u32 divisor) {
 
 enum class Field { Word, SignedHalf, UnsignedHalf, SignedByte, UnsignedByte };
 
-u32 field_at(Runtime &rt, u32 address, Field kind) {
+u32 field_at(Game &game, u32 address, Field kind) {
     switch (kind) {
-    case Field::Word: return word(rt, address);
-    case Field::SignedHalf: return static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(rt, address))));
-    case Field::UnsignedHalf: return u16_at(rt, address);
-    case Field::SignedByte: return static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(rt, address))));
-    case Field::UnsignedByte: return u8_at(rt, address);
+    case Field::Word: return word(game, address);
+    case Field::SignedHalf: return static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, address))));
+    case Field::UnsignedHalf: return u16_at(game, address);
+    case Field::SignedByte: return static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, address))));
+    case Field::UnsignedByte: return u8_at(game, address);
     }
     return 0u;
 }
 
-u32 divide_through(Game &game, u32 self, u32 out, u32 arguments, u32 vtable_offset, u32 guard_text, Field kind, bool is_signed, bool quotient, u32 builder) {
+u32 divide_through(Game &game, u32 self, u32 out, u32 arguments, u32 vtable_offset, Field kind, bool is_signed, bool quotient, u32 builder) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     u32 holder = word(game, arguments);
@@ -73,11 +73,11 @@ u32 divide_through(Game &game, u32 self, u32 out, u32 arguments, u32 vtable_offs
 } // namespace
 
 GT_FUNCTION(0x08A964A0u, divide_by_argument, Word, (Game &game, u32 self, u32 out, u32, u32 arguments)) {
-    return divide_through(game, self, out, arguments, 0x34u, text_08CB21E8, Field::SignedByte, true, true, 0x08A85B1Cu);
+    return divide_through(game, self, out, arguments, 0x34u, Field::SignedByte, true, true, 0x08A85B1Cu);
 }
 
 GT_FUNCTION(0x08AB06CCu, modulo_value_2, Word, (Game &game, u32 self, u32 out, u32, u32 arguments)) {
-    return divide_through(game, self, out, arguments, 0x48u, text_08CB3A78, Field::UnsignedHalf, false, false, 0x08A85B1Cu);
+    return divide_through(game, self, out, arguments, 0x48u, Field::UnsignedHalf, false, false, 0x08A85B1Cu);
 }
 
 } // namespace gt::game

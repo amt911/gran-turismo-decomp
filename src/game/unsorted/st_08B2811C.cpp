@@ -21,33 +21,12 @@ using namespace gt::game::structured;
 
 namespace {
 
-// Sends the first `count` input bytes (at least one) through 0x08B272D4(compressor, byte).
-static void copy_bytes_856(Runtime &rt, AllegrexContext &ctx, u32 compressor, u32 input, s32 count) {
-    s32 index = 0;
-    do {
-        const u32 value = u8_at(rt, input + static_cast<u32>(index));
-        ++index;
-        call(rt, ctx, 0x08B272D4u, {compressor, value});
-    } while (count != index);
-}
-
-// Emits `first` as a literal symbol and copies that byte. v0 = 1, or -1 when the push was refused.
-static void emit_literal_856(Runtime &rt, AllegrexContext &ctx, u32 compressor, u32 input, u32 first) {
-    if (call(rt, ctx, 0x08B273A0u, {compressor, first}) == 0u) {
-        give(ctx, 0xFFFFFFFFu);
-        return;
-    }
-    call(rt, ctx, 0x08B2740Cu, {compressor, u8_at(rt, input)});
-    copy_bytes_856(rt, ctx, compressor, input, 1);
-    give(ctx, 1u);
-}
-
 // True when the 64-bit value hi:lo is below the unsigned 64-bit entry at `offset` of the table at 0x08C93940.
-static bool below_pair_856(Runtime &rt, u32 hi, u32 lo, u32 offset) {
+static bool below_pair_856(Game &game, u32 hi, u32 lo, u32 offset) {
     const u32 entry = data_08C93940 + offset;
-    const u32 high = word(rt, entry + 4u);
+    const u32 high = word(game, entry + 4u);
     if (hi < high) return true;
-    return high == hi && lo < word(rt, entry);
+    return high == hi && lo < word(game, entry);
 }
 
 } // namespace

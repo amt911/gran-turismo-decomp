@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 088A2A64 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0895.hpp"
 #include "gt/globals/08CC2.hpp"
 #include "gt/globals/08D75.hpp"
 #include "gt/types/0883.hpp"
@@ -25,22 +26,22 @@ using namespace gt::game::structured;
 namespace {
 
 // The constructor body 0x088A7310 and 0x088A73E4 share: vtable, the member at +0xC, three 0x180-byte records from +0x38.
-static void construct_car_parameter_319(Runtime &rt, AllegrexContext &ctx, u32 self) {
-    GuestFrame frame(ctx, 0x10u);
-    put(rt, self, methods_08CC2BD0);
-    call(rt, ctx, 0x08958324u, {self + 0xCu});
+static void construct_car_parameter_319(Game &game, u32 self) {
+    Frame frame(game, 0x10u);
+    put(game, self, methods_08CC2BD0);
+    func_08958324(game, self + 0xCu);
     u32 record = self + 0x38u;
     for (s32 i = 0; i < 3; ++i) {
-        call(rt, ctx, 0x0893600Cu, {record});
+        func_0893600C(game, record);
         record += 0x180u;
     }
-    put(rt, self + 4u, 0x65000000u);  // 0x65 byte-swapped
-    call(rt, ctx, 0x088A70CCu, {self});
-    put(rt, self + 0x4D0u, 0u);
-    put(rt, self + 0x4C0u, 0u);
-    put(rt, self + 0x4C4u, 0u);
-    put(rt, self + 0x4C8u, 0u);
-    put8(rt, self + 0x4CCu, 0u);
+    put(game, self + 4u, 0x65000000u);  // 0x65 byte-swapped
+    reset_car_parameter_record(game, self);
+    put(game, self + 0x4D0u, 0u);
+    put(game, self + 0x4C0u, 0u);
+    put(game, self + 0x4C4u, 0u);
+    put(game, self + 0x4C8u, 0u);
+    put8(game, self + 0x4CCu, 0u);
 }
 
 // The bytes of each halfword exchanged (`wsbh`).
@@ -192,12 +193,12 @@ GT_FUNCTION(0x088A6FB4u, refresh_cached_performance_figures, Void, (Game &game, 
 
 // Constructs the car parameter object at `self`: vtable, its three records, version 0x65, and clears the fields from +0x4C0.
 GT_FUNCTION(0x088A7310u, construct_car_parameter, Void, (Game &game, Ptr<Object_088A5450> self)) {
-    construct_car_parameter_319(game.rt, game.ctx, self);
+    construct_car_parameter_319(game, self);
 }
 
 // The same construction as 0x088A7310 (the other copy of the constructor).
 GT_FUNCTION(0x088A73E4u, func_088A73E4, Void, (Game &game, Ptr<Object_088A5450> self)) {
-    construct_car_parameter_319(game.rt, game.ctx, self);
+    construct_car_parameter_319(game, self);
 }
 
 // Makes a new 0x4D8-byte car parameter (`kind` != 0 picks the other allocator and vtable 0x08CC2BE8), stores it in out[0]

@@ -31,8 +31,8 @@ using namespace gt::game::structured;
 namespace {
 
 // The address a bound member pointer designates: with bit 0 of `adjustment` set, `offset` is a slot of the object's table.
-static u32 member_target_201(Runtime &rt, u32 object, u32 adjustment, u32 offset) {
-    return (adjustment & 1u) != 0u ? word(rt, word(rt, object) + offset) : offset;
+static u32 member_target_201(Game &game, u32 object, u32 adjustment, u32 offset) {
+    return (adjustment & 1u) != 0u ? word(game, word(game, object) + offset) : offset;
 }
 
 } // namespace
@@ -211,7 +211,7 @@ GT_FUNCTION(0x08C1ABE0u, insert_holder_into_vector, Word, (Game &game, Ptr<Objec
     }
     u32 count = static_cast<u32>(signed_of(end - vector->begin) >> 2);
     if (count == 0x3FFFFFFFu) {
-        count = static_cast<u32>(throw_length_error(game, text_08CACBB0));
+        throw_length_error(game, text_08CACBB0);
     }
     u32 bytes = 4u;
     if (count != 0u) {

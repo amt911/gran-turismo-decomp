@@ -16,7 +16,7 @@ using namespace structured;
 GT_FUNCTION(0x08B3FE64u, func_08B3FE64, Word, (Game &game, Ptr<u8> self, u32 value)) {
     {
         GT_FRAME(0x10u);
-        const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
+        const Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
         clear_record_words_and_bytes(game, self);
         func_08B3F7B4(game, pointer_cast<Object_08B3F7B4>(self), value);
     }
@@ -29,7 +29,7 @@ GT_FUNCTION(0x08B40080u, register_callbacks, Void, (Game &game, Ptr<Object_08B08
     u32 target;
     {
         GT_FRAME(0x10u);
-        const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
+        const Saved saved(game, frame, {{16u, 0x0u}, {31u, 0x4u}});
         const Ptr<Object_08B46270> first = self->owner;
         call_virtual(game, first, 0x74u, {first, 0x08B41AD0u, self});
         const Ptr<Object_08B46270> second = self->owner;
@@ -45,7 +45,7 @@ GT_FUNCTION(0x08B40080u, register_callbacks, Void, (Game &game, Ptr<Object_08B08
 // and 1 at +0xB8. v0 is the answer (or -1), v1 is 1 after the 1 path.
 GT_FUNCTION(0x08B408B0u, poll_pending_request, Void, (Game &game, Ptr<Object_08B08450> object)) {
     GT_FRAME(0x20u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
+    const Saved saved(game, frame, {{16u, 0x10u}, {31u, 0x14u}});
     const u32 answer = call_virtual(game, object->owner, 0x48u, {object->owner, object->request_id}).v0;
     if (answer == 1u) {
         const u32 scale = object->scale;
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08B408B0u, poll_pending_request, Void, (Game &game, Ptr<Object_08B
 GT_FUNCTION(0x08B40950u, send_to_entry, Word, (Game &game, Ptr<Object_08B08450> self, Ptr<Object_08B40950_1> probe, u32 value2, u32 value3, u32 value4, u32 flag_word)) {
     const u32 byte5 = flag_word & 0xFFu;
     GT_FRAME(0x20u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {22u, 0x18u}, {31u, 0x1Cu}});
+    const Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {22u, 0x18u}, {31u, 0x1Cu}});
     if (call_virtual(game, self, 0xA4u, {self}).v0 == 0u) {
         return 0u;
     }
