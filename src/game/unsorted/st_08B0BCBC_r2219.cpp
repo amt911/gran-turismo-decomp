@@ -20,14 +20,14 @@ using namespace gt::game::structured;
 namespace {
 
 // Copies the 0x3C-byte record at `from` to `to`.
-static void copy_record_r2219(Runtime &rt, u32 to, u32 from) {
+static void copy_record_r2219(Game &game, u32 to, u32 from) {
     for (u32 offset = 0u; offset < 0x30u; offset += 16u) {
         for (u32 word_index = 0u; word_index < 4u; ++word_index)
-            put(rt, to + offset + word_index * 4u, word(rt, from + offset + word_index * 4u));
+            put(game, to + offset + word_index * 4u, word(game, from + offset + word_index * 4u));
     }
-    put(rt, to + 0x30u, word(rt, from + 0x30u));
-    put(rt, to + 0x34u, word(rt, from + 0x34u));
-    put(rt, to + 0x38u, word(rt, from + 0x38u));
+    put(game, to + 0x30u, word(game, from + 0x30u));
+    put(game, to + 0x34u, word(game, from + 0x34u));
+    put(game, to + 0x38u, word(game, from + 0x38u));
 }
 
 } // namespace

@@ -17,9 +17,9 @@ using namespace gt::game::structured;
 namespace {
 
 // Fills `record` with the data of the 64-bit entry (low, high) through 0x08936584; false when it has none.
-static bool read_record_753(Runtime &rt, AllegrexContext &ctx, u32 low, u32 high, u32 record) {
-    const u32 manager = call(rt, ctx, 0x089363FCu, {});
-    return call(rt, ctx, 0x08936584u, {manager, 0u, low, high, record}) != 0u;
+static bool read_record_753(Game &game, u32 low, u32 high, u32 record) {
+    const u32 manager = SpecDB_instance(game);
+    return load_record_by_key(game, manager, 0u, low, high, record) != 0u;
 }
 
 } // namespace
@@ -92,7 +92,7 @@ GT_FUNCTION(0x0892FDA0u, get_entry_field_by_kind, Word, (Game &game, Ptr<Object_
     case 13u:
     case 14u:
         // the only kinds whose field is a whole word
-        if (read_record_753(game.rt, game.ctx, static_cast<u32>(entry), static_cast<u32>(entry >> 32), record)) {
+        if (read_record_753(game, static_cast<u32>(entry), static_cast<u32>(entry >> 32), record)) {
             return word(game, record);
         } else {
             return 0xFFFFFFFFu;
@@ -102,7 +102,7 @@ GT_FUNCTION(0x0892FDA0u, get_entry_field_by_kind, Word, (Game &game, Ptr<Object_
     default:
         return 0xFFFFFFFFu;
     }
-    if (read_record_753(game.rt, game.ctx, static_cast<u32>(entry), static_cast<u32>(entry >> 32), record)) {
+    if (read_record_753(game, static_cast<u32>(entry), static_cast<u32>(entry >> 32), record)) {
         return u16_at(game, record + offset);
     } else {
         return 0xFFFFFFFFu;

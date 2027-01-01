@@ -28,15 +28,10 @@ using namespace gt::game::structured;
 
 namespace {
 
-// Four byte channels packed into one colour word, the first in the low byte (a1, a2, a3, t0).
-static u32 packed_colour_587(const AllegrexContext &ctx) {
-    return (argument(ctx, 1) & 0xFFu) | ((argument(ctx, 2) & 0xFFu) << 8) | ((argument(ctx, 3) & 0xFFu) << 16) | (argument(ctx, 4) << 24);
-}
-
 // The object a smart pointer holds; the empty release-build check runs when it is null.
-static u32 checked_object_587(Runtime &rt, AllegrexContext &ctx, u32 holder) {
-    const u32 object = word(rt, holder);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {text_08CAED38});
+static u32 checked_object_587(Game &game, u32 holder) {
+    const u32 object = word(game, holder);
+    if (object == 0u) call_address(game, guest::null_object_check, {text_08CAED38});
     return object;
 }
 
@@ -55,7 +50,7 @@ using namespace st_08A4AE9C;
 GT_FUNCTION(0x08A4AE9Cu, pdistd_Exist, Void, (Game &game, u32 output, s32 enabled, u32 holder)) {
     GT_FRAME(0xA0u);
     if (enabled <= 0) return;
-    const Ptr<Object_08A4AE9C_source> source = checked_object_587(game.rt, game.ctx, holder);
+    const Ptr<Object_08A4AE9C_source> source = checked_object_587(game, holder);
     call_pointer(game, source->method_table->fC, {frame.at(8u), source});
     get_file_status(game, frame.at(0x50u), word(game, frame.at(8u)));
     for (u32 i = 0u; i < 15u; ++i) put(game, frame.at(0x10u) + i * 4u, word(game, frame.at(0x50u) + i * 4u));
@@ -76,11 +71,11 @@ GT_FUNCTION(0x08A4AE9Cu, pdistd_Exist, Void, (Game &game, u32 output, s32 enable
 GT_FUNCTION(0x08A4C580u, pdistd_CRC32, Void, (Game &game, u32 out, s32 count, u32 holder)) {
     GT_FRAME(0x40u);
     if (count <= 0) return;
-    u32 object = checked_object_587(game.rt, game.ctx, holder);
+    u32 object = checked_object_587(game, holder);
     const u32 first_class = hInt_the_class(game);
     if (gt_game_isInstanceOf(game, object, first_class) != 0u) {
         // A 4-byte value from virtual +0x3C.
-        object = checked_object_587(game.rt, game.ctx, holder);
+        object = checked_object_587(game, holder);
         const u32 value = call_virtual(game, object, 0x3Cu, {object}).v0;
         put(game, frame.at(0xCu), value);
         const u32 hash = gt_game_crc32(game, 0u, frame.at(0xCu), 4u);
@@ -90,11 +85,11 @@ GT_FUNCTION(0x08A4C580u, pdistd_CRC32, Void, (Game &game, u32 out, s32 count, u3
         gt_core_holder_destroy(game, &result);
         return;
     }
-    object = checked_object_587(game.rt, game.ctx, holder);
+    object = checked_object_587(game, holder);
     const u32 second_class = hLong_the_class(game);
     if (gt_game_isInstanceOf(game, object, second_class) != 0u) {
         // An 8-byte value from virtual +0x40.
-        object = checked_object_587(game.rt, game.ctx, holder);
+        object = checked_object_587(game, holder);
         const GuestResult both = call_virtual(game, object, 0x40u, {object});
         const u32 low = both.v0;
         const u32 high = both.v1;
@@ -108,9 +103,9 @@ GT_FUNCTION(0x08A4C580u, pdistd_CRC32, Void, (Game &game, u32 out, s32 count, u3
         return;
     }
     // Anything else: a buffer (virtual +0xDC) and its length (virtual +0xD8).
-    object = checked_object_587(game.rt, game.ctx, holder);
+    object = checked_object_587(game, holder);
     const Ptr<u8> data = call_virtual(game, object, 0xDCu, {object, 0u}).v0;
-    object = checked_object_587(game.rt, game.ctx, holder);
+    object = checked_object_587(game, holder);
     const u32 length = call_virtual(game, object, 0xD8u, {object}).v0;
     const u32 hash = gt_game_crc32(game, 0u, data, length);
     GT_LOCAL(u32, result, 0u);

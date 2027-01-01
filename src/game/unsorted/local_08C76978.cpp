@@ -21,7 +21,7 @@ u32 substring_t1(Game &game, u32 destination, u32 source, u32 position, u32 coun
     const bool past = length < position;
     GT_FRAME(0x10u);
     if (past) {
-        result = static_cast<u32>(func_08B5AEDC(game, message));
+        throw_out_of_range(game, message);
         held_destination = previous_held;
         return result;
     }

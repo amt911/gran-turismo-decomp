@@ -23,25 +23,6 @@ namespace st_089AD2F8 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// The object in a holder slot; a null one is reported first.
-static u32 held_object_r230(Runtime &rt, AllegrexContext &ctx, u32 slot) {
-    const u32 object = word(rt, slot);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {text_08CA59E4});
-    return object;
-}
-
-// Drops one use of a string's characters and frees its block on the last one; the shared empty string is left alone.
-static void release_text_r230(Runtime &rt, AllegrexContext &ctx, u32 characters, u32 scratch) {
-    const u32 block = characters - 0xCu;
-    if (block == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu})) > 0) return;
-    call(rt, ctx, 0x08B8542Cu, {block, scratch});
-}
-
-} // namespace
-
 } // namespace st_089AD2F8
 } // namespace gt::game
 

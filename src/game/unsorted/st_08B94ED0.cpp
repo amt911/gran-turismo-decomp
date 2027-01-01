@@ -36,10 +36,10 @@ namespace {
 static constexpr u32 kEmptyStringRep_139 = data_shared_empty_cell;
 
 // Drops one use of the string whose text is at `data`; the last use frees its body. The empty body is never counted.
-static void release_string_139(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
+static void release_string_139(Game &game, u32 data, u32 scratch) {
     const u32 rep = data - 0xCu;
     if (rep == kEmptyStringRep_139) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B93554u, {rep, scratch});
+    if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) free_memory_3(game, rep);
 }
 
 } // namespace
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08B951FCu, reserve_string_capacity, Void, (Game &game, Ptr<Object_
     if (capacity < length) capacity = length;
     const u32 clone = assign_string_at_offset(game, rep, address_of(local_0), capacity - length);
     const u32 old_data = string->f0;
-    release_string_139(game.rt, game.ctx, old_data, address_of(local_0));
+    release_string_139(game, old_data, address_of(local_0));
     string->f0 = clone;
 }
 
@@ -118,8 +118,8 @@ GT_FUNCTION(0x08B958E8u, Class_08CBF810_destroy_and_free, Void, (Game &game, Ptr
         call_virtual(game, member, 0x2Cu, {member});
         object->f78 = 0u;
     }
-    release_string_139(game.rt, game.ctx, object->second_string, frame.at(1u));
-    release_string_139(game.rt, game.ctx, object->first_string, frame.at(0u));
+    release_string_139(game, object->second_string, frame.at(1u));
+    release_string_139(game, object->first_string, frame.at(0u));
     object->method_table = methods_08CD71E8;
     func_08AF484C(game, address_of(object->method_table));
     Class_08CBF868_destroy(game, object + 0x64u);

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0884100C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08D74.hpp"
 #include "gt/types/0884.hpp"
 #include "gt/types/0885.hpp"
@@ -31,13 +32,13 @@ using namespace gt::game::structured;
 namespace {
 
 // Drops one reference of the string whose characters start at `text` (header 0xC below); the empty string is left alone.
-static void release_string_r147(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
+static void release_string_r147(Game &game, u32 text) {
     const u32 header = text - 0xCu;
     if (header == &g_empty_string_sentinel) {
-        give(ctx, header);
+        low_word_before(game, header);
         return;
     }
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 } // namespace
@@ -56,7 +57,6 @@ GT_FUNCTION(0x0884100Cu, MSpecDB_getMakerCarCodeList, Void, (Game &game, u32 out
     GT_FRAME(0xA0u);
     put(game, frame.at(0x60u), output);
     if (count <= 0) return;
-    const u32 scratch = frame.at(0u);
     GT_LOCAL(u32, filler, 4u);
     GT_LOCAL(u32, item, 8u);
     GT_LOCAL(u32, name, 0xCu);
@@ -110,7 +110,7 @@ GT_FUNCTION(0x0884100Cu, MSpecDB_getMakerCarCodeList, Void, (Game &game, u32 out
     const u32 holder = word(game, frame.at(0x60u));
     if (holder != address_of(list)) gt_core_holder_reset(game, holder, list);
     gt_core_holder_destroy(game, &list);
-    release_string_r147(game.rt, game.ctx, name, scratch);
+    release_string_r147(game, name);
 }
 
 // Calls 0x0885D950 with the 0x188-byte record a1 of the array at word(word(a0)), passing a2 and a3 on.

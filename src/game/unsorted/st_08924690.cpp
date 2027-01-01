@@ -12,26 +12,6 @@ namespace st_08924690 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// The callee-saved registers as the original holds them across its calls (callees store them and later read that stale
-// stack); restored on exit.
-struct KeptRegisters_r18 {
-    AllegrexContext &ctx;
-    u32 before[5];
-    explicit KeptRegisters_r18(AllegrexContext &context) : ctx(context) {
-        for (unsigned i = 0u; i < 5u; ++i) before[i] = ctx.gpr[16u + i];
-    }
-    ~KeptRegisters_r18() {
-        for (unsigned i = 0u; i < 5u; ++i) ctx.gpr[16u + i] = before[i];
-    }
-    KeptRegisters_r18(const KeptRegisters_r18 &) = delete;
-    KeptRegisters_r18 &operator=(const KeptRegisters_r18 &) = delete;
-    void saved(unsigned n, u32 value) { ctx.gpr[16u + n] = value; }  // $s0 + n
-};
-
-} // namespace
-
 } // namespace st_08924690
 } // namespace gt::game
 

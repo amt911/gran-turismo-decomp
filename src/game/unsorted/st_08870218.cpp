@@ -24,9 +24,9 @@ using namespace gt::game::structured;
 namespace {
 
 // Clears the two pairs of words at +8 and +0x10..+0x1C of one part of the object 0x08871908 builds, and its low three flag bits.
-static void reset_part_310(Runtime &rt, u32 part) {
-    for (u32 offset = 8u; offset <= 0x1Cu; offset += 4u) put(rt, part + offset, 0u);
-    put(rt, part + 0x20u, word(rt, part + 0x20u) & ~7u);
+static void reset_part_310(Game &game, u32 part) {
+    for (u32 offset = 8u; offset <= 0x1Cu; offset += 4u) put(game, part + offset, 0u);
+    put(game, part + 0x20u, word(game, part + 0x20u) & ~7u);
 }
 
 } // namespace

@@ -35,25 +35,25 @@ using namespace gt::game::structured;
 namespace {
 
 // Stores the object of the temporary holder into `target` (unless it is the temporary) and destroys the temporary.
-static void assign_and_destroy_362(Runtime &rt, AllegrexContext &ctx, u32 target, u32 temporary) {
-    if (target != temporary) call(rt, ctx, guest::holder_reset, {target, word(rt, temporary)});
-    call(rt, ctx, guest::holder_destroy, {temporary});
+static void assign_and_destroy_362(Game &game, u32 target, u32 temporary) {
+    if (target != temporary) call_address(game, guest::holder_reset, {target, word(game, temporary)});
+    call_address(game, guest::holder_destroy, {temporary});
 }
 
 // Drops one reference of the string whose characters are at `data` (header at data - 0xC); the empty string is left alone.
-static void release_string_362(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
+static void release_string_362(Game &game, u32 data) {
     const u32 header = data - 0xCu;
-    give(ctx, &g_empty_string_sentinel);
+    low_word_before(game, &g_empty_string_sentinel);
     if (header == &g_empty_string_sentinel) return;
-    const s32 count = signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu}));
-    if (count <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    const s32 count = signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+    if (count <= 0) String_free_block(game, header);
 }
 
 // The value of the integer object at arguments[index] (its virtual +0x3C), after the null check.
-static u32 integer_argument_362(Runtime &rt, AllegrexContext &ctx, u32 arguments, u32 index) {
-    const u32 object = word(rt, arguments + index * 4u);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {text_08CAC378});
-    return call_virtual(rt, ctx, object, 0x3Cu, {object});
+static u32 integer_argument_362(Game &game, u32 arguments, u32 index) {
+    const u32 object = word(game, arguments + index * 4u);
+    if (object == 0u) call_address(game, guest::null_object_check, {text_08CAC378});
+    return call_virtual(game, object, 0x3Cu, {object}).v0;
 }
 
 } // namespace
@@ -112,12 +112,12 @@ GT_FUNCTION(0x08A2F8A8u, MPDINetwork_startAdHocMatching, Void, (Game &game, u32 
     put(game, frame.at(0x44u), 0u);
     put(game, frame.at(0x48u), 0u);
 
-    const u32 mode = integer_argument_362(game.rt, game.ctx, arguments, 0u);
+    const u32 mode = integer_argument_362(game, arguments, 0u);
     put(game, frame.at(0xCu), mode);
-    if (count >= 2 && mode == 1u) put(game, frame.at(0x10u), integer_argument_362(game.rt, game.ctx, arguments, 1u));
-    if (count >= 3) put(game, frame.at(0x14u), integer_argument_362(game.rt, game.ctx, arguments, 2u));
-    if (count >= 4) put(game, frame.at(0x1Cu), integer_argument_362(game.rt, game.ctx, arguments, 3u) * 2u);
-    if (count >= 5) put(game, frame.at(0x30u), integer_argument_362(game.rt, game.ctx, arguments, 4u));
+    if (count >= 2 && mode == 1u) put(game, frame.at(0x10u), integer_argument_362(game, arguments, 1u));
+    if (count >= 3) put(game, frame.at(0x14u), integer_argument_362(game, arguments, 2u));
+    if (count >= 4) put(game, frame.at(0x1Cu), integer_argument_362(game, arguments, 3u) * 2u);
+    if (count >= 5) put(game, frame.at(0x30u), integer_argument_362(game, arguments, 4u));
 
     const Ptr<Object_08A2F8A8_jobs> jobs = func_08B09A04(game, g_pdi_network);
     const Ptr<Object_08B0980C> service = g_pdi_network;
@@ -129,12 +129,12 @@ GT_FUNCTION(0x08A2F8A8u, MPDINetwork_startAdHocMatching, Void, (Game &game, u32 
     const u32 final_mode = word(game, frame.at(0xCu));
     if (final_mode != 0u) {
         adhoc_new_bool_object(game, frame.at(0u), started);
-        assign_and_destroy_362(game.rt, game.ctx, result, frame.at(0u));
+        assign_and_destroy_362(game, result, frame.at(0u));
         return;
     }
     if (started == 0u) {
         adhoc_new_bool_object(game, frame.at(8u), 0u);
-        assign_and_destroy_362(game.rt, game.ctx, result, frame.at(8u));
+        assign_and_destroy_362(game, result, frame.at(8u));
         return;
     }
     u32 succeeded = 0u;
@@ -149,7 +149,7 @@ GT_FUNCTION(0x08A2F8A8u, MPDINetwork_startAdHocMatching, Void, (Game &game, u32 
         sleep_microseconds(game, 500u);
     }
     adhoc_new_bool_object(game, frame.at(4u), succeeded);
-    assign_and_destroy_362(game.rt, game.ctx, result, frame.at(4u));
+    assign_and_destroy_362(game, result, frame.at(4u));
 }
 
 // Passes the singleton at 0x08D77154 (built on the first call) to 0x08A76AB4 together with the output argument.
@@ -182,15 +182,15 @@ GT_FUNCTION(0x08A314B0u, MNetworkInterface_getIpAddress, Void, (Game &game, u32 
         GT_LOCAL(u32, holder, 0x10u);
         String_from_text(game, pointer_cast<Object_08B85EB8>(&text), &buffer, frame.at(3u));
         StringObject_make(game, &holder, &text);
-        assign_and_destroy_362(game.rt, game.ctx, self, address_of(holder));
-        release_string_362(game.rt, game.ctx, text, frame.at(1u));
+        assign_and_destroy_362(game, self, address_of(holder));
+        release_string_362(game, text);
     } else {
         GT_LOCAL(u32, text, 4u);
         GT_LOCAL(u32, holder, 8u);
         String_from_text(game, pointer_cast<Object_08B85EB8>(&text), table_network_interface_default_text, frame.at(2u));
         StringObject_make(game, &holder, &text);
-        assign_and_destroy_362(game.rt, game.ctx, self, address_of(holder));
-        release_string_362(game.rt, game.ctx, text, frame.at(0u));
+        assign_and_destroy_362(game, self, address_of(holder));
+        release_string_362(game, text);
     }
 }
 
@@ -220,7 +220,7 @@ GT_FUNCTION(0x08A31B54u, mHttp3_register_members, Word, (Game &game, Ptr<Object_
     const u32 method = table->registration_method;
     String_from_text(game, text, text_08CACA44, frame.at(1u));
     call_address(game, method, {self, text});
-    release_string_362(game.rt, game.ctx, word(game, text), frame.at(0u));
+    release_string_362(game, word(game, text));
 
     const Ptr<Object_08808D54> handle = hObject_the_class(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);

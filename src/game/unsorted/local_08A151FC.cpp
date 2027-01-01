@@ -19,15 +19,15 @@ using namespace structured;
 
 namespace {
 
-void own_put_unaligned(Runtime &rt, u32 address, u32 value) {
+void own_put_unaligned(Game &game, u32 address, u32 value) {
     for (u32 i = 0; i < 4u; ++i) {
-        put8(rt, address + i, (value >> (8u * i)) & 0xFFu);
+        put8(game, address + i, (value >> (8u * i)) & 0xFFu);
     }
 }
 
-void copy_bytes(Runtime &rt, u32 source, u32 destination, u32 count) {
+void copy_bytes(Game &game, u32 source, u32 destination, u32 count) {
     for (u32 i = 0; i < count; ++i) {
-        put8(rt, destination + i, u8_at(rt, source + i));
+        put8(game, destination + i, u8_at(game, source + i));
     }
 }
 

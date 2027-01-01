@@ -20,13 +20,13 @@ using namespace gt::game::structured;
 namespace {
 
 // The sort keys (+0x14 of the string at +4) of two records, with the original's null checks; returns the right string.
-static u32 read_keys_r192(Runtime &rt, AllegrexContext &ctx, u32 left, u32 right, s32 &left_key, s32 &right_key) {
-    const u32 left_text = word(rt, left + 4u);
-    if (left_text == 0u) call(rt, ctx, guest::null_object_check, {text_08CB39CC});
-    const u32 right_text = word(rt, right + 4u);
-    left_key = s32_at(rt, left_text + 0x14u);
-    if (right_text == 0u) call(rt, ctx, guest::null_object_check, {text_08CB39CC});
-    right_key = s32_at(rt, right_text + 0x14u);
+static u32 read_keys_r192(Game &game, u32 left, u32 right, s32 &left_key, s32 &right_key) {
+    const u32 left_text = word(game, left + 4u);
+    if (left_text == 0u) call_address(game, guest::null_object_check, {text_08CB39CC});
+    const u32 right_text = word(game, right + 4u);
+    left_key = s32_at(game, left_text + 0x14u);
+    if (right_text == 0u) call_address(game, guest::null_object_check, {text_08CB39CC});
+    right_key = s32_at(game, right_text + 0x14u);
     return right_text;
 }
 
@@ -112,12 +112,12 @@ GT_FUNCTION(0x08C35920u, insert_record_into_sorted, Void, (Game &game, Ptr<Objec
     bool value_word_read = false;
     for (;;) {
         s32 value_key, previous_key;
-        read_keys_r192(game.rt, game.ctx, value, previous, value_key, previous_key);
+        read_keys_r192(game, value, previous, value_key, previous_key);
         u32 previous_word;
         if (value_key < previous_key) {
             previous_word = word(game, previous);
         } else {
-            read_keys_r192(game.rt, game.ctx, value, previous, value_key, previous_key);
+            read_keys_r192(game, value, previous, value_key, previous_key);
             const Ptr<u8> compared = value->compared;
             if (previous_key < value_key) {
                 value_word = compared;
@@ -151,7 +151,7 @@ GT_FUNCTION(0x08C35C80u, insertion_sort_records, Void, (Game &game, Ptr<Object_0
     const Ptr<Object_08C356C8_1> end = array_end;
     GT_FRAME(0x30u);
     // The caller's s0-s3 and ra, where the prologue stores them: the test sees them in the live stack.
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {31u, 0x20u}});
+    const Saved saved(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {31u, 0x20u}});
     // Exact division by 12: a shift, then the inverse of 3.
     const s32 count = signed_of(static_cast<u32>(signed_of(end - begin) >> 2) * 0xAAAAAAABu);
     if (count < 17) {
@@ -182,12 +182,12 @@ GT_FUNCTION(0x08C35F34u, sift_up_heap_record, Void, (Game &game, Ptr<Object_08C3
         const s32 parent = (hole - 1) / 2;
         const Ptr<Object_08C35F34> parent_record = base + static_cast<u32>(parent) * 0xCu;
         s32 parent_key, value_key;
-        read_keys_r192(game.rt, game.ctx, parent_record, value, parent_key, value_key);
+        read_keys_r192(game, parent_record, value, parent_key, value_key);
         u32 parent_word;
         if (parent_key < value_key) {
             parent_word = parent_record->f0;
         } else {
-            read_keys_r192(game.rt, game.ctx, parent_record, value, parent_key, value_key);
+            read_keys_r192(game, parent_record, value, parent_key, value_key);
             if (value_key < parent_key) break;
             parent_word = parent_record->f0;
             const Ptr<u8> compared = value->f0;
@@ -216,7 +216,7 @@ GT_FUNCTION(0x08C35F34u, sift_up_heap_record, Void, (Game &game, Ptr<Object_08C3
 GT_FUNCTION(0x08C36494u, partial_sort_records, Void, (Game &game, Ptr<Object_08C35F34> first, Ptr<Object_08C356C8_1> middle, Ptr<Object_08C356C8_1> last)) {
     GT_FRAME(0x60u);
     GT_LOCAL(u32, local_30, 0x30u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x30u}});
+    const Saved saved(game, frame, {{16u, 0x30u}});
     // Exact division by 12: a shift, then the inverse of 3.
     const s32 count = signed_of(static_cast<u32>(signed_of(middle - first) >> 2) * 0xAAAAAAABu);
     // The third argument of the final call: whatever the loops looked at last, or else the caller's saved register.
@@ -239,9 +239,9 @@ GT_FUNCTION(0x08C36494u, partial_sort_records, Void, (Game &game, Ptr<Object_08C
     }
     for (u32 element = middle; element < last; element += 12u) {
         s32 element_key, top_key;
-        leftover = read_keys_r192(game.rt, game.ctx, element, first, element_key, top_key);
+        leftover = read_keys_r192(game, element, first, element_key, top_key);
         if (element_key >= top_key) {
-            leftover = read_keys_r192(game.rt, game.ctx, element, first, element_key, top_key);
+            leftover = read_keys_r192(game, element, first, element_key, top_key);
             if (top_key < element_key) continue;
             if (signed_of(gt_libc_strcmp(game, word(game, element), first->f0)) >= 0) continue;
         }

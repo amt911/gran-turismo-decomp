@@ -29,11 +29,11 @@ using namespace gt::game::structured;
 namespace {
 
 // Allocates a part of `size` bytes, constructs it with `constructor` and stores it at `offset` of the object `self` points to.
-static void attach_part_019(Runtime &rt, AllegrexContext &ctx, u32 self, u32 size, u32 constructor, u32 offset) {
-    const u32 object = word(rt, self);
-    const u32 part = call(rt, ctx, 0x08B62344u, {size});
-    call(rt, ctx, constructor, {part});
-    put(rt, object + offset, part);
+static void attach_part_019(Game &game, u32 self, u32 size, u32 constructor, u32 offset) {
+    const u32 object = word(game, self);
+    const u32 part = operator_new(game, size);
+    call_address(game, constructor, {part});
+    put(game, object + offset, part);
 }
 
 } // namespace
@@ -189,10 +189,10 @@ GT_FUNCTION(0x0885C5C0u, construct_race_operator_with_parts, Word, (Game &game, 
         const Ptr<Object_08B0980C> manager = func_08B0979C(game);
         const u32 value = func_08B0980C(game, manager);
         object->f8C = value;
-        attach_part_019(game.rt, game.ctx, self, 8u, 0x088D65DCu, 0x7Cu);
-        attach_part_019(game.rt, game.ctx, self, 8u, 0x08894444u, 0x80u);
-        attach_part_019(game.rt, game.ctx, self, 8u, 0x08893F7Cu, 0x84u);
-        attach_part_019(game.rt, game.ctx, self, 0x88u, 0x088D441Cu, 0x88u);
+        attach_part_019(game, self, 8u, 0x088D65DCu, 0x7Cu);
+        attach_part_019(game, self, 8u, 0x08894444u, 0x80u);
+        attach_part_019(game, self, 8u, 0x08893F7Cu, 0x84u);
+        attach_part_019(game, self, 0x88u, 0x088D441Cu, 0x88u);
         const Ptr<Object_0885C3C8_first_owner> cleared = self->first_owner;
         cleared->f28 = 0xFFFFFFFFu;
         cleared->f2C = 0u;

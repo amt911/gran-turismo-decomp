@@ -213,7 +213,7 @@ GT_FUNCTION(0x08C752BCu, insert_characters, Word, (Game &game, Ptr<Object_08C752
         const u32 length = word(game, data - 0xCu);
         if (length < position) {
             // The reports are not expected to return, but the code falls through into a copy with the a0 and a1 they leave.
-            func_08B5AEDC(game, text_08CB58F0);
+            throw_out_of_range(game, text_08CB58F0);
             throw_length_error(game, later_argument(game, 0u) + 0x18F0u);
             gt_libc_memcpy(game, later_argument(game, 0u), later_argument(game, 1u), count);
             return self;
@@ -486,7 +486,8 @@ GT_FUNCTION(0x08C76B7Cu, terminate_output, Word, (Game &game, Ptr<Object_08C76AF
     }
     const Ptr<Object_08C76B7C_current> host = self->host;
     if (host == 0u) {
-        return static_cast<u32>(func_08B5A9FC(game));
+        throw_bad_cast(game);
+        return 0u;  // never reached
     }
     if (call_pointer(game, host->method_table->f18, {host}).v0 != 0u) {
         return succeeded;
@@ -765,7 +766,8 @@ GT_FUNCTION(0x08C77D1Cu, Filebuf_xsgetn, Word, (Game &game, Ptr<Object_08C5457C>
         const Ptr<Object_08C77D1C_filter> filter = self->filter;
         if (filter == 0u) {
             // The asm's assert: it never returns to this function.
-            return static_cast<u32>(func_08B5A9FC(game));
+            throw_bad_cast(game);
+            return 0u;  // never reached
         }
         const u32 flags_before = self->flags;
         if (call_virtual(game, filter, 0x18u, {filter}).v0 != 0u)
@@ -792,8 +794,8 @@ GT_FUNCTION(0x08C77D1Cu, Filebuf_xsgetn, Word, (Game &game, Ptr<Object_08C5457C>
     for (;;) {
         const u32 got = read_retrying_on_interrupt(game, address_of(self->file_handle), out, static_cast<u32>(length));
         if (got == 0xFFFFFFFFu) {
-            func_08B5AA30(game, text_08CB5D6C);
-            return static_cast<u32>(func_08B5A9FC(game));
+            throw_ios_failure(game, text_08CB5D6C);
+            return 0u;  // never reached
         }
         if (got != 0u) {
             length -= signed_of(got);
@@ -841,7 +843,8 @@ GT_FUNCTION(0x08C77F9Cu, Filebuf_xsputn, Word, (Game &game, Ptr<Object_08C5457C>
     const u32 converting = self->flags & 0x10u;
     const Ptr<Object_08C77D1C_filter> holder = self->filter;
     if (holder == 0u) {
-        return static_cast<u32>(func_08B5A9FC(game));
+        throw_bad_cast(game);
+        return 0u;  // never reached
     }
     const u32 yes = call_pointer(game, holder->method_table->f18, {holder}).v0;
     bool buffered = (yes == 0u) || (converting == 0u);

@@ -26,17 +26,17 @@ using namespace gt::game::structured;
 namespace {
 
 // The record 0x08A57854 finds for `text` (through the holder at `holder`): the node's +0x1C, or else the +0xC of its +0x18.
-static u32 find_record_000(Runtime &rt, AllegrexContext &ctx, u32 holder, u32 text) {
-    call(rt, ctx, 0x08A57854u, {holder, text});
-    const u32 node = word(rt, holder);
-    if (node == 0u) call(rt, ctx, guest::null_object_check, {text_08C97DD8});
-    u32 record = word(rt, node + 0x1Cu);
+static u32 find_record_000(Game &game, u32 holder, u32 text) {
+    call_address(game, 0x08A57854u, {holder, text});
+    const u32 node = word(game, holder);
+    if (node == 0u) call_address(game, guest::null_object_check, {text_08C97DD8});
+    u32 record = word(game, node + 0x1Cu);
     if (record == 0u) {
-        const u32 inner = word(rt, node + 0x18u);
-        if (inner == 0u) call(rt, ctx, guest::null_object_check, {text_08C97DBC});
-        record = word(rt, inner + 0xCu);
+        const u32 inner = word(game, node + 0x18u);
+        if (inner == 0u) call_address(game, guest::null_object_check, {text_08C97DBC});
+        record = word(game, inner + 0xCu);
     }
-    call(rt, ctx, guest::holder_destroy, {holder});
+    call_address(game, guest::holder_destroy, {holder});
     return record;
 }
 
@@ -135,7 +135,7 @@ GT_FUNCTION(0x08806408u, adhoc_init_0021D8_addPoint, Void, (Game &game, u32 out,
     const u32 source = holder->source;
     if (source == 0u) gt_core_null_object_check(game);
     const u32 amount = call_virtual(game, source, 0x3Cu, {source}).v0;
-    const Ptr<Object_08806408_record> record = find_record_000(game.rt, game.ctx, frame.at(0x4u), text);
+    const Ptr<Object_08806408_record> record = find_record_000(game, frame.at(0x4u), text);
     const u32 level = record->level;
     u32 counter = record->counter;
     if (level != 0u) {
@@ -170,7 +170,7 @@ GT_FUNCTION(0x08806730u, adhoc_init_0032F8_setResult, Void, (Game &game, u32 out
     const u32 second = pair->f4;
     if (second == 0u) gt_core_null_object_check(game);
     const s32 rank = signed_of(call_virtual(game, second, 0x3Cu, {second}).v0);
-    const Ptr<Object_08806730_record> record = find_record_000(game.rt, game.ctx, frame.at(0x4u), text);
+    const Ptr<Object_08806730_record> record = find_record_000(game, frame.at(0x4u), text);
     const s32 best = signed_of(record->best);
     const bool new_value = best < 0 || (value >= 0 && value < best);
     if (new_value) record->best = static_cast<u32>(value);

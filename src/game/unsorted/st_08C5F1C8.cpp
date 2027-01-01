@@ -24,22 +24,22 @@ using namespace gt::game::structured;
 namespace {
 
 // The stream state object inside a stream: its offset is stored 0xC bytes before the vtable.
-static u32 ios_of_450(Runtime &rt, u32 stream) { return stream + word(rt, word(rt, stream) - 0xCu); }
+static u32 ios_of_450(Game &game, u32 stream) { return stream + word(game, word(game, stream) - 0xCu); }
 
 // 0x08C54CFC: the stream state gets bit 1 added to its current state.
-static void set_bad_450(Runtime &rt, AllegrexContext &ctx, u32 stream) {
-    const u32 ios = ios_of_450(rt, stream);
-    call(rt, ctx, 0x08C54CFCu, {ios, word(rt, ios + 0x14u) | 1u});
+static void set_bad_450(Game &game, u32 stream) {
+    const u32 ios = ios_of_450(game, stream);
+    Ios_clear(game, ios, word(game, ios + 0x14u) | 1u);
 }
 
 // Builds the code table of `facet`: its virtual +0x1C converts the identity table written at `identity` into facet+0x1D.
 // The flag at +0x1C becomes 1, or 2 when the converted table differs from the identity one.
-static void build_code_table_450(Runtime &rt, AllegrexContext &ctx, u32 facet, u32 identity, u32 end_out) {
-    for (u32 code = 0u; code != 0x100u; ++code) put8(rt, identity + code, code);
+static void build_code_table_450(Game &game, u32 facet, u32 identity, u32 end_out) {
+    for (u32 code = 0u; code != 0x100u; ++code) put8(game, identity + code, code);
     const u32 table = facet + 0x1Du;
-    call_virtual(rt, ctx, facet, 0x1Cu, {facet, identity, end_out, table});
-    put8(rt, facet + 0x1Cu, 1u);
-    if (call(rt, ctx, guest::memcmp, {identity, table, 0x100u}) != 0u) put8(rt, facet + 0x1Cu, 2u);
+    call_virtual(game, facet, 0x1Cu, {facet, identity, end_out, table});
+    put8(game, facet + 0x1Cu, 1u);
+    if (call_address(game, guest::memcmp, {identity, table, 0x100u}).v0 != 0u) put8(game, facet + 0x1Cu, 2u);
 }
 
 } // namespace
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08C5F3E4u, write_padded_number, Word, (Game &game, Ptr<Object_08B6
         const Ptr<Object_08C5F3E4_facet> facet = get_entry_for_locale_id(game, address_of(state->locale));
         // The narrow character `code` in the facet's encoding, building the table first.
         const auto convert = [&](u32 code) -> s32 {
-            build_code_table_450(game.rt, game.ctx, facet, frame.at(0u), frame.at(0x100u));
+            build_code_table_450(game, facet, frame.at(0u), frame.at(0x100u));
             return static_cast<s8>(call_virtual(game, facet, 0x18u, {facet, code}).v0);
         };
         bool sign = false;
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08C70238u, flush_stream, Word, (Game &game, u32 stream)) {
     const u32 buffer = word(game, ios_of_450(game, stream) + 0x78u);
     if (buffer != 0u) {
         return catching(game, [&]() -> u32 {
-            if (call_virtual(game, buffer, 0x18u, {buffer}).v0 == 0xFFFFFFFFu) set_bad_450(game.rt, game.ctx, stream);
+            if (call_virtual(game, buffer, 0x18u, {buffer}).v0 == 0xFFFFFFFFu) set_bad_450(game, stream);
             return stream;
         }, [&](u32 exception) -> u32 {
             mark_stream(game, stream, exception);

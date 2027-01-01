@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08830998 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CF6.hpp"
 #include "gt/globals/08D74.hpp"
 #include "gt/types/0883.hpp"
@@ -36,13 +37,13 @@ using namespace gt::game::structured;
 namespace {
 
 // Drops the reference a string holds (its header is 0xC bytes before the text); the shared empty string has none.
-static void release_string_304(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
+static void release_string_304(Game &game, u32 text) {
     const u32 header = text - 0xCu;
     if (header == &g_empty_string_sentinel) {
-        give(ctx, &g_empty_string_sentinel);
+        low_word_before(game, &g_empty_string_sentinel);
         return;
     }
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 } // namespace
@@ -263,7 +264,6 @@ GT_FUNCTION(0x0883C758u, MSpecDB_canShowCatalogPs, Void, (Game &game, u32 destin
 GT_FUNCTION(0x0883D648u, MSpecDB_getCarModelCode, Void, (Game &game, u32 destination, u32 argc, u32 args)) {
     GT_FRAME(0x1B0u);
     if (signed_of(argc) <= 0) return;
-    const u32 scratch = frame.at(0u);
     GT_LOCAL(u32, text, 4u);
     GT_LOCAL(u32, made_holder, 8u);
     GT_LOCAL(Object_0892C9F0, query, 0x10u);
@@ -275,7 +275,7 @@ GT_FUNCTION(0x0883D648u, MSpecDB_getCarModelCode, Void, (Game &game, u32 destina
     StringObject_make(game, &made_holder, &text);
     if (destination != address_of(made_holder)) gt_core_holder_reset(game, destination, made_holder);
     gt_core_holder_destroy(game, &made_holder);
-    release_string_304(game.rt, game.ctx, text, scratch);
+    release_string_304(game, text);
     func_08932448(game);
 }
 
@@ -319,7 +319,6 @@ GT_FUNCTION(0x0883E9A8u, MSpecDB_getRaceCode, Void, (Game &game, u32 destination
         if (destination != address_of(made_holder)) gt_core_holder_reset(game, destination, made_holder);
         gt_core_holder_destroy(game, &made_holder);
     } else {
-        const u32 scratch = frame.at(0u);
         GT_LOCAL(u32, made_holder, 4u);
         const u32 text = frame.at(0xCu);
         call_virtual(game, object, 0xCu, {text, object});
@@ -327,7 +326,7 @@ GT_FUNCTION(0x0883E9A8u, MSpecDB_getRaceCode, Void, (Game &game, u32 destination
         adhoc_new_long_object(game, &made_holder, 0u, static_cast<u32>(number), static_cast<u32>(number >> 32));
         if (destination != address_of(made_holder)) gt_core_holder_reset(game, destination, made_holder);
         gt_core_holder_destroy(game, &made_holder);
-        release_string_304(game.rt, game.ctx, word(game, text), scratch);
+        release_string_304(game, word(game, text));
     }
 }
 

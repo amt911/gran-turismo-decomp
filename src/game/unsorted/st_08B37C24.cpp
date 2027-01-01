@@ -23,7 +23,7 @@ using namespace structured;
 // target of its edge list (table at argument 0 + 4) whose type is, or converts to, the one at 0x08D694D8.
 GT_FUNCTION(0x08B37C24u, mark_reachable_nodes, Void, (Game &game, Ptr<Object_08B37B34> graph, Ptr<Object_08B37C24_1> visited, s32 index)) {
     GT_FRAME(0x20u);
-    const Saved saved(game.rt, game.ctx, frame, {{20u, 0x10u}, {19u, 0xCu}, {31u, 0x14u}, {18u, 8u}, {17u, 4u}, {16u, 0u}});
+    const Saved saved(game, frame, {{20u, 0x10u}, {19u, 0xCu}, {31u, 0x14u}, {18u, 8u}, {17u, 4u}, {16u, 0u}});
     const Ptr<u8> mark = visited->f0 + static_cast<u32>(index / 8);
     *mark = (1u << (static_cast<u32>(index % 8) & 31u)) | *mark;
     const Ptr<Object_08B37C24_table> table = graph->entries;

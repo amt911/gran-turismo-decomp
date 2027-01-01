@@ -28,10 +28,10 @@ using namespace gt::game::structured;
 namespace {
 
 // Words +4 to +0x1C of a record: all are read before any is written. Returns the word read at +4.
-static u32 copy_record_head_661(Runtime &rt, u32 destination, u32 source) {
+static u32 copy_record_head_661(Game &game, u32 destination, u32 source) {
     u32 fields[7];
-    for (u32 i = 0u; i < 7u; ++i) fields[i] = word(rt, source + 4u + i * 4u);
-    for (u32 i = 0u; i < 7u; ++i) put(rt, destination + 4u + i * 4u, fields[i]);
+    for (u32 i = 0u; i < 7u; ++i) fields[i] = word(game, source + 4u + i * 4u);
+    for (u32 i = 0u; i < 7u; ++i) put(game, destination + 4u + i * 4u, fields[i]);
     return fields[0];
 }
 

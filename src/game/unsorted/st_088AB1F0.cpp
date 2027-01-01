@@ -39,7 +39,7 @@ using namespace st_088AB1F0;
 // byte +0x2DC to 0. v0 ends as -1.
 GT_FUNCTION(0x088AB1F0u, reset_object_with_light_mutex, Void, (Game &game, Ptr<Object_088AB1F0> object)) {
     GT_FRAME(0x10u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
+    const Saved saved(game, frame, {{16u, 0x0u}, {31u, 0x4u}});
     object->f0 = 0u;
     for (u32 offset = 0x4u; offset <= 0x1Cu; offset += 4u) put(game, object + offset, 0u);
     LightMutex_create(game, address_of(object->light_mutex));
@@ -53,7 +53,7 @@ GT_FUNCTION(0x088AB1F0u, reset_object_with_light_mutex, Void, (Game &game, Ptr<O
 // v1.
 GT_FUNCTION(0x088AFB3Cu, find_first_unlinked_node, Word, (Game &game, Ptr<Object_08869D10_1> object)) {
     GT_FRAME(0x10u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
+    const Saved saved(game, frame, {{16u, 0x0u}, {31u, 0x4u}});
     const Ptr<Object_08B5F174> sentinel = address_of(object->list_sentinel);
     Ptr<Object_08B5F174> node = object->list_sentinel.leftmost.leftmost;
     Ptr<Object_08B5F174> result = sentinel;
@@ -80,7 +80,7 @@ GT_FUNCTION(0x088AFB3Cu, find_first_unlinked_node, Word, (Game &game, Ptr<Object
 // +0x5C/+0x50/+0x54 cleared; v0 = 0x08D752A4.
 GT_FUNCTION(0x088B0418u, Class_08CC2FC0_construct, Void, (Game &game, Ptr<Object_088B0418> self, Ptr<Object_088B0418_1> first, Ptr<Object_088B0418_2> second)) {
     GT_FRAME(0x10u);
-    const Saved saved(game.rt, game.ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
+    const Saved saved(game, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
     Class_08CC3000_construct_2(game, pointer_cast<Object_08AC0640>(self));
     self->f30 = 0x088B0C18u;
     self->method_table = pointer_cast<Object_08B97770_answer>(methods_08CC2FC0);
@@ -108,7 +108,7 @@ GT_FUNCTION(0x088B0418u, Class_08CC2FC0_construct, Void, (Game &game, Ptr<Object
 GT_FUNCTION(0x088B0754u, clear_tree_under_lock, Void, (Game &game, Ptr<Object_088B0754> self)) {
     {
         GT_FRAME(0x10u);
-        const Saved saved(game.rt, game.ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
+        const Saved saved(game, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
         const Ptr<Object_08B9355C> base = address_of(self->base);
         RecursiveLock_acquire(game, address_of(self->lock));
         erase_tree_releasing_shared_holders(game, base, base->node);
@@ -125,7 +125,7 @@ GT_FUNCTION(0x088B0754u, clear_tree_under_lock, Void, (Game &game, Ptr<Object_08
 // trailing '/' and ' ' with 0x08B99E48 until the last character is neither; returns the object in v0.
 GT_FUNCTION(0x088B0AA0u, construct_normalized_path, Void, (Game &game, Ptr<Object_088B0AA0> self, u32 source)) {
     GT_FRAME(0x20u);
-    const Saved saved(game.rt, game.ctx, frame, {{18u, 0x18u}, {17u, 0x14u}, {31u, 0x1Cu}, {16u, 0x10u}});
+    const Saved saved(game, frame, {{18u, 0x18u}, {17u, 0x14u}, {31u, 0x1Cu}, {16u, 0x10u}});
     constexpr u32 kEmptyText = data_shared_empty_cell;
     self->f0 = kEmptyText + 0xCu;
     if (source == 0u) {
@@ -191,7 +191,7 @@ GT_FUNCTION(0x088B1658u, send_kind_six_message, Word, (Game &game, Ptr<Object_08
 GT_FUNCTION(0x088B1938u, Class_08CC30D0_destroy_and_free, Void, (Game &game, Ptr<Object_088984E4> self)) {
     {
         GT_FRAME(0x10u);
-        const Saved saved(game.rt, game.ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
+        const Saved saved(game, frame, {{31u, 0x4u}, {16u, 0x0u}});
         self->method_table = pointer_cast<Object_08898570_vtable>(methods_08CC30D0);
         const Ptr<Object_088B16E0> member = self->member;
         if (member != 0u) call_virtual(game, member, 4u, {member});

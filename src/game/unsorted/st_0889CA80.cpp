@@ -15,21 +15,6 @@ namespace st_0889CA80 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Writes a {object, control} pair of the shared pointer `out` at frame + at, retains the control block, and returns the
-// object address. Shared by the sub-task registrations of 0x0889CA80.
-static u32 hold_pointer_525(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame, u32 out, u32 at) {
-    const u32 object = word(rt, out);
-    const u32 control = word(rt, out + 4u);
-    put(rt, frame.at(at), object);
-    put(rt, frame.at(at + 4u), control);
-    retain_block(rt, ctx, control);
-    return object;
-}
-
-} // namespace
-
 } // namespace st_0889CA80
 } // namespace gt::game
 

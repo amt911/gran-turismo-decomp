@@ -28,13 +28,13 @@ struct Method_r517 {
     u32 slot;
     u32 target;
 };
-static Method_r517 bind_method_r517(Runtime &rt, u32 descriptor, u32 base) {
-    const u32 code = word(rt, descriptor);
-    const u32 adjust = word(rt, descriptor + 4u);
+static Method_r517 bind_method_r517(Game &game, u32 descriptor, u32 base) {
+    const u32 code = word(game, descriptor);
+    const u32 adjust = word(game, descriptor + 4u);
     const u32 object = base + static_cast<u32>(signed_of(adjust) >> 1);
     if ((adjust & 1u) == 0u) return {object, code, adjust, 0u, code};
-    const u32 slot = word(rt, object) + code;
-    return {object, code, adjust, slot, word(rt, slot)};
+    const u32 slot = word(game, object) + code;
+    return {object, code, adjust, slot, word(game, slot)};
 }
 
 } // namespace

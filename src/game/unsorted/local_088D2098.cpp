@@ -9,12 +9,12 @@ using namespace structured;
 
 namespace {
 
-void copy_bytes(Runtime &rt, u32 destination, u32 source, u32 bytes) {
+void copy_bytes(Game &game, u32 destination, u32 source, u32 bytes) {
     u8 buffer[16];
     for (u32 done = 0u; done < bytes;) {
         const u32 chunk = bytes - done < 16u ? bytes - done : 16u;
-        for (u32 i = 0u; i < chunk; ++i) buffer[i] = u8_at(rt, source + done + i);
-        for (u32 i = 0u; i < chunk; ++i) put8(rt, destination + done + i, buffer[i]);
+        for (u32 i = 0u; i < chunk; ++i) buffer[i] = u8_at(game, source + done + i);
+        for (u32 i = 0u; i < chunk; ++i) put8(game, destination + done + i, buffer[i]);
         done += chunk;
     }
 }

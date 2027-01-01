@@ -29,7 +29,7 @@ using namespace st_08AD15FC;
 // at a1 (+0, +4, +8). f2, f0, f1 end as the result's x, y, z (the registers the asm reloads last).
 GT_FUNCTION(0x08AD15FCu, transform_direction_by_matrix, Void, (Game &game, Ptr<Object_08AD1518> m, Ptr<Vector3> out, Ptr<Vector3> source)) {
     GT_FRAME(0x30u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x20u}, {31u, 0x24u}});
+    const Saved saved(game, frame, {{16u, 0x20u}, {31u, 0x24u}});
     const float x = source->x;
     const float y = source->y;
     const float z = source->z;
@@ -50,7 +50,7 @@ GT_FUNCTION(0x08AD15FCu, transform_direction_by_matrix, Void, (Game &game, Ptr<O
 GT_FUNCTION(0x08AD1700u, reset_matrices_2, Void, (Game &game, Ptr<Object_08AD1528> object)) {
     {
         GT_FRAME(0x10u);
-        const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
+        const Saved saved(game, frame, {{16u, 0x0u}, {31u, 0x4u}});
         object->entry_index = 0u;  // the call's delay slot
         reset_base_matrix(game, object);
     }
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08AD1700u, reset_matrices_2, Void, (Game &game, Ptr<Object_08AD152
 GT_FUNCTION(0x08AD22D4u, release_item_and_pool_node, Void, (Game &game, Ptr<Object_08AD1518> self, Ptr<Object_08AD1BE4> value)) {
     {
         GT_FRAME(0x10u);
-        const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
+        const Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
         release_slot_item_between_hooks(game, self, value);
     }
     release_pool_node(game, address_of(self->pool), value);
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08AD384Cu, release_owned_memory, Void, (Game &game, Ptr<Object_08A
     Ptr<u32> member = 0u;
     {
         GT_FRAME(0x10u);
-        const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
+        const Saved saved(game, frame, {{16u, 0x0u}, {31u, 0x4u}});
         release_owned_pointers(game, self);
         member = address_of(self->record_list.begin->f0[0u]);
     }
@@ -113,7 +113,7 @@ GT_FUNCTION(0x08AD3FE4u, func_08AD3FE4, Word, (Game &game, Ptr<Object_08AD3FE4> 
 // flag and the two words beside it.
 GT_FUNCTION(0x08AD5394u, release_record_and_free_buffer, Void, (Game &game, Ptr<Object_08AD5358> self)) {
     GT_FRAME(0x10u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
+    const Saved saved(game, frame, {{16u, 0x0u}, {31u, 0x4u}});
     release_held_record(game, self);
     const u32 owned = self->is_owned;
     if (owned != 0u) {
@@ -133,7 +133,7 @@ GT_FUNCTION(0x08AD5AC4u, Class_08CD6EA0_start_slot_sound, Word, (Game &game, Ptr
     if (signed_of(handle) < 0) return self + index * 16u;
     {
         GT_FRAME(0x10u);
-        const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
+        const Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
         record->request_result = post_slot_descriptor_request(game, handle, 0u, 1u);
     }
     return call_slot(game, self, 0x20u, {self, index}).v0;

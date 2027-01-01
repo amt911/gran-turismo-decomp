@@ -30,10 +30,10 @@ namespace {
 
 // Drops a string by the address of its text (its header is 0xC below): the shared empty one is left alone, any other loses
 // a use through 0x08B60804 and is freed by 0x08B93554 (with a scratch byte) when that answers zero or less.
-static void release_string_025(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
+static void release_string_025(Game &game, u32 text) {
     const u32 header = text - 0xCu;
     if (header == data_shared_empty_cell) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B93554u, {header, scratch});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) free_memory_3(game, header);
 }
 
 } // namespace
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08878C78u, set_clamped_value_command, Void, (Game &game, Ptr<Objec
         }
         func_0886B0EC(game, self->f0, value);
     }
-    release_string_025(game.rt, game.ctx, word(game, reader), frame.at(0u));
+    release_string_025(game, word(game, reader));
 }
 
 // Script command on self (a0) with the argument list a1: with arguments present, builds a new 0x78-byte object from the
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08878EECu, replace_object_command, Void, (Game &game, Ptr<Object_0
         apply_member_parts(game, pointer_cast<Object_0886ADEC>(object), 1u);
         func_0886B2E8(game, self->f0, object);
     }
-    release_string_025(game.rt, game.ctx, word(game, reader), frame.at(0u));
+    release_string_025(game, word(game, reader));
 }
 
 // Script command on self (a0) with the argument list a1: looks an object up by the second argument, converts it and, when
@@ -103,7 +103,7 @@ GT_FUNCTION(0x08878FF8u, pass_argument_to_named_part_one, Void, (Game &game, Ptr
             if (target != 0u) func_0886F844(game);
         }
     }
-    release_string_025(game.rt, game.ctx, word(game, reader), frame.at(0u));
+    release_string_025(game, word(game, reader));
 }
 
 // Script command on self (a0) with the argument list a1: the first argument is an index, the second names an object; the
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08879410u, set_optional_index_from_command, Void, (Game &game, Ptr
             if (part != 0u) set_optional_index(game, part, index);
         }
     }
-    release_string_025(game.rt, game.ctx, word(game, reader), frame.at(0u));
+    release_string_025(game, word(game, reader));
 }
 
 // For a non-empty C string a1: 0x0886C798 builds a string from it for self (a0), 0x08876850 uses it and it is dropped.
@@ -134,7 +134,7 @@ GT_FUNCTION(0x08879D98u, set_source_from_string, Void, (Game &game, Ptr<Object_0
     GT_LOCAL(Object_0886C798, text, 4u);
     build_source_text_string(game, &text, self->f0, source);
     set_slot_source_from_spec(game, self, text.text);
-    release_string_025(game.rt, game.ctx, text.text, frame.at(0u));
+    release_string_025(game, text.text);
 }
 
 // Script command on self (a0) with the argument list a1: finds an object by the second argument and calls 0x0887F7E8 on it
@@ -151,12 +151,12 @@ GT_FUNCTION(0x0887A400u, run_add_entry_command, Void, (Game &game, Ptr<Object_08
             GT_LOCAL(Object_0886C798, text, 4u);
             build_source_text_string(game, &text, self->owner, first);
             add_entry_to_list(game, object, text.text, 0u);
-            release_string_025(game.rt, game.ctx, text.text, frame.at(1u));
-            release_string_025(game.rt, game.ctx, word(game, reader), frame.at(0u));
+            release_string_025(game, text.text);
+            release_string_025(game, word(game, reader));
             return;
         }
     }
-    release_string_025(game.rt, game.ctx, word(game, reader), frame.at(0u));
+    release_string_025(game, word(game, reader));
 }
 
 // Script command on self (a0) with the argument list a1: makes a string from the first argument and passes it to
@@ -170,9 +170,9 @@ GT_FUNCTION(0x0887A518u, run_fill_record_command, Void, (Game &game, Ptr<Object_
         GT_LOCAL(Object_0886C798, text, 4u);
         build_source_text_string(game, &text, self->source, key);
         fill_record_from_text(game, self->source, text.text);
-        release_string_025(game.rt, game.ctx, text.text, frame.at(1u));
+        release_string_025(game, text.text);
     }
-    release_string_025(game.rt, game.ctx, word(game, reader), frame.at(0u));
+    release_string_025(game, word(game, reader));
 }
 
 // Script command on self (a0) with the argument list a1: finds an object by the second argument (null if it is empty) and
@@ -189,9 +189,9 @@ GT_FUNCTION(0x0887A600u, run_attach_child_command, Void, (Game &game, Ptr<Object
         GT_LOCAL(Object_0886C798, text, 4u);
         build_source_text_string(game, &text, self->owner, first);
         attach_child_or_remove(game, object, text.text, 0u);
-        release_string_025(game.rt, game.ctx, text.text, frame.at(1u));
+        release_string_025(game, text.text);
     }
-    release_string_025(game.rt, game.ctx, reader.f0, frame.at(0u));
+    release_string_025(game, reader.f0);
 }
 
 // Script command on self (a0) with the argument list a1: finds the object named by 0x08CA0084 / 0x08CA0074 and calls
@@ -207,10 +207,10 @@ GT_FUNCTION(0x0887A70Cu, apply_string_to_named_object, Void, (Game &game, Ptr<Ob
             GT_LOCAL(Object_0886C798, text, 4u);
             build_source_text_string(game, &text, self->owner, key);
             forward_text_to_active_part(game, object, text.text, 0u);
-            release_string_025(game.rt, game.ctx, text.text, frame.at(1u));
+            release_string_025(game, text.text);
         }
     }
-    release_string_025(game.rt, game.ctx, word(game, reader), frame.at(0u));
+    release_string_025(game, word(game, reader));
 }
 
 // Script command on self (a0) with the argument list a1: finds the object named by 0x08CA0070 / 0x08CA0074 and calls
@@ -226,10 +226,10 @@ GT_FUNCTION(0x0887A950u, apply_string_to_named_child_five, Void, (Game &game, Pt
             GT_LOCAL(Object_0886C798, text, 4u);
             build_source_text_string(game, &text, self->owner, key);
             set_child_five_pair(game, object, text.text, 0u);
-            release_string_025(game.rt, game.ctx, text.text, frame.at(1u));
+            release_string_025(game, text.text);
         }
     }
-    release_string_025(game.rt, game.ctx, word(game, reader), frame.at(0u));
+    release_string_025(game, word(game, reader));
 }
 
 // Constructor of the holder a0: a new 0x368-byte table (word 0 = a1, two runs of 12-byte slots, two halfwords) goes to

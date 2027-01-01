@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A32A14 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CAC.hpp"
 #include "gt/globals/08CAD.hpp"
 #include "gt/globals/08CCE.hpp"
@@ -29,23 +30,23 @@ namespace {
 
 // Releases the string held at text_slot: the header is 0xC bytes before the characters, and unless it is the shared empty one
 // its count (data - 4) drops by one; with none left, the header is freed.
-static void release_text_363(Runtime &rt, AllegrexContext &ctx, u32 text_slot, u32 scratch) {
-    const u32 data = word(rt, text_slot);
+static void release_text_363(Game &game, u32 text_slot) {
+    const u32 data = word(game, text_slot);
     const u32 header = data - 0xCu;
-    give(ctx, &g_empty_string_sentinel);
+    low_word_before(game, &g_empty_string_sentinel);
     if (header == &g_empty_string_sentinel) return;
-    const u32 count = call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu});
-    if (signed_of(count) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    const u32 count = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
+    if (signed_of(count) <= 0) String_free_block(game, header);
 }
 
 // Replaces the weakly counted handle at object + 0x38 with a new one from 0x08A76A94, retaining the new and releasing the old.
-static void install_handle_363(Runtime &rt, AllegrexContext &ctx, u32 object) {
-    const u32 handle = call(rt, ctx, 0x08A76A94u);
-    if (handle != 0u) call(rt, ctx, guest::object_retain_weak, {handle});
-    const u32 previous = word(rt, object + 0x38u);
-    give(ctx, previous);
-    if (previous != 0u) call(rt, ctx, guest::object_release_weak, {previous});
-    put(rt, object + 0x38u, handle);
+static void install_handle_363(Game &game, u32 object) {
+    const u32 handle = hObject_the_class(game);
+    if (handle != 0u) call_address(game, guest::object_retain_weak, {handle});
+    const u32 previous = word(game, object + 0x38u);
+    low_word_before(game, previous);
+    if (previous != 0u) call_address(game, guest::object_release_weak, {previous});
+    put(game, object + 0x38u, handle);
 }
 
 } // namespace
@@ -125,8 +126,8 @@ GT_FUNCTION(0x08A34BACu, mThread_register_members, Word, (Game &game, Ptr<Object
     const u32 set_text = table->registration_method;
     String_from_text(game, &text, text_08CACE80, frame.at(1u));
     call_address(game, set_text, {object, address_of(text)});
-    release_text_363(game.rt, game.ctx, address_of(text), frame.at(0u));
-    install_handle_363(game.rt, game.ctx, object);
+    release_text_363(game, address_of(text));
+    install_handle_363(game, object);
     register_method_by_symbol(game, object, &g_method_symbol, 0x08A34788u);
     register_value_member_with_pair(game, object, table_member_registrations, 0x08A3449Cu);
     register_native_method(game, object, text_08CACE88, 0x08A34450u);
@@ -200,8 +201,8 @@ GT_FUNCTION(0x08A37258u, mRText_register_members, Word, (Game &game, Ptr<Object_
     const u32 set_text = table->registration_method;
     String_from_text(game, &text, text_08CAD0CC, frame.at(1u));
     call_address(game, set_text, {object, address_of(text)});
-    release_text_363(game.rt, game.ctx, address_of(text), frame.at(0u));
-    install_handle_363(game.rt, game.ctx, object);
+    release_text_363(game, address_of(text));
+    install_handle_363(game, object);
     register_method_by_symbol(game, object, &g_method_symbol, 0x08A370FCu);
     register_value_member_with_pair(game, object, table_member_registrations, 0x08A36DD8u);
     register_native_method(game, object, text_08CAD100, 0x08A37510u);

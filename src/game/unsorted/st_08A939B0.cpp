@@ -26,7 +26,7 @@ using namespace structured;
 // at self+0x1C to other's pointer with 0x08A5BAD8 when it differs, marks +0x14 = 0 and +0x18 = 1.
 GT_FUNCTION(0x08A93CC8u, attach_source, Word, (Game &game, Ptr<hByteStream> self, Ptr<Object_08A93CC8_1> other)) {
     GT_FRAME(0x10u);
-    Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
+    Saved saved(game, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
     call_slot(game, self, 0x11Cu, {self, other});
     const Ptr<u32> member = address_of(self->holder);
     if (member != other) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(member), other->f0);
@@ -39,7 +39,7 @@ GT_FUNCTION(0x08A93CC8u, attach_source, Word, (Game &game, Ptr<hByteStream> self
 // self+0x14, sets the vtable at self to 0x08CD21A8; returns the vtable address.
 GT_FUNCTION(0x08A95A6Cu, hByte_construct_2, Word, (Game &game, Ptr<hByte> self, u32 value)) {
     GT_FRAME(0x10u);
-    Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
+    Saved saved(game, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f14 = value;
     self->method_table = pointer_cast<Object_08A95A6C_0>(methods_of_hByte);
@@ -52,7 +52,7 @@ GT_FUNCTION(0x08A95A6Cu, hByte_construct_2, Word, (Game &game, Ptr<hByte> self, 
 GT_FUNCTION(0x08A96B50u, increment_signed_byte_postfix, Word, (Game &game, Ptr<Object_08A96B50> self, u32 out)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
+    Saved saved(game, frame, {{16u, 0x10u}, {31u, 0x14u}});
     const u32 count = static_cast<u32>(self->f14);
     self->f14 = count + 1u;
     adhoc_new_integer_object(game, address_of(local_0), count);
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08A97260u, Class_08CD4658_invoke_callback_with_three_args, Void, (
 // self+0x14, sets the vtable at self to 0x08CBCC00; returns the vtable address.
 GT_FUNCTION(0x08A9737Cu, hBool_construct, Word, (Game &game, Ptr<hBool> self, u32 value)) {
     GT_FRAME(0x10u);
-    Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
+    Saved saved(game, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->f14 = value;
     self->method_table = pointer_cast<Object_08A9737C_0>(methods_of_hBool);
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08A9737Cu, hBool_construct, Word, (Game &game, Ptr<hBool> self, u3
 // Calls 0x08A5D5A0(self, a1), then sets the vtable at self to 0x08CD4730; returns the vtable address.
 GT_FUNCTION(0x08A98250u, Class_08CD4730_construct_2, Word, (Game &game, Ptr<u32> self, u32 a1)) {
     GT_FRAME(0x10u);
-    Saved saved(game.rt, game.ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
+    Saved saved(game, frame, {{31u, 0x4u}, {16u, 0x0u}});
     Class_08CD2578_construct(game, pointer_cast<Object_08A5D544>(self), a1);
     *self = methods_08CD4730;
     return methods_08CD4730;
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08A983F0u, pop_back_3, Void, (Game &game, u32 self, Ptr<Object_08A
     const Ptr<Object_08A983F0_range> range = address_of(object->f14);
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    Saved saved(game.rt, game.ctx, frame, {{17u, 0x14u}, {16u, 0x10u}, {31u, 0x18u}});
+    Saved saved(game, frame, {{17u, 0x14u}, {16u, 0x10u}, {31u, 0x18u}});
     if (range->f0 == range->f4) {
         Holder_make_empty(game, self);
     } else {
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08A983F0u, pop_back_3, Void, (Game &game, u32 self, Ptr<Object_08A
 GT_FUNCTION(0x08A984F8u, hArray_pack, Word, (Game &game, u32 self, u32 value, Ptr<Object_08A984F8_2> last)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {31u, 0x1Cu}});
+    Saved saved(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {31u, 0x1Cu}});
     GT_LOCAL(Object_08AA7464_2, slot, 4u);
     local_0 = value;
     Holder_copy_2(game, address_of(slot), address_of(local_0));
@@ -130,7 +130,7 @@ GT_FUNCTION(0x08A984F8u, hArray_pack, Word, (Game &game, u32 self, u32 value, Pt
 // releases its buffer with 0x08A5BC54(base, byte size, 4) when the base is nonzero, then 0x08A780B0(self).
 GT_FUNCTION(0x08A9893Cu, hArray_destroy, Word, (Game &game, Ptr<hArray> self)) {
     GT_FRAME(0x20u);
-    Saved saved(game.rt, game.ctx, frame, {{17u, 0x14u}, {16u, 0x10u}, {31u, 0x18u}});
+    Saved saved(game, frame, {{17u, 0x14u}, {16u, 0x10u}, {31u, 0x18u}});
     const Ptr<Object_089E8408_current> range = address_of(self->elements);
     self->method_table = pointer_cast<Object_08A9997C_inner>(methods_of_hArray);
     destroy_holder_range(game, range->f0[0u], range->f0[1u], frame.at(0u));
@@ -143,7 +143,7 @@ GT_FUNCTION(0x08A9893Cu, hArray_destroy, Word, (Game &game, Ptr<hArray> self)) {
 // releases its buffer with 0x08A5BC54(base, byte size, 4) when the base is nonzero, then 0x08A780B0(self).
 GT_FUNCTION(0x08A989B4u, hArray_destroy_2, Word, (Game &game, Ptr<hArray> self)) {
     GT_FRAME(0x20u);
-    Saved saved(game.rt, game.ctx, frame, {{17u, 0x14u}, {16u, 0x10u}, {31u, 0x18u}});
+    Saved saved(game, frame, {{17u, 0x14u}, {16u, 0x10u}, {31u, 0x18u}});
     const Ptr<Object_089E8408_current> range = address_of(self->elements);
     self->method_table = pointer_cast<Object_08A9997C_inner>(methods_of_hArray);
     destroy_holder_range(game, range->f0[0u], range->f0[1u], frame.at(0u));

@@ -40,22 +40,22 @@ static float mul_fs_ft_r393(float fs, float ft) { return std::isnan(fs) ? fs + 0
 
 // Empties a vector of 4-byte elements: moves its three pointers to the stack at `spill`, destroys the elements (0x08C02614)
 // and frees the block.
-static void clear_word_vector_r393(Runtime &rt, AllegrexContext &ctx, u32 vector, u32 spill, u32 tag) {
-    const u32 old_begin = word(rt, vector);
-    const u32 old_end = word(rt, vector + 4u);
-    const u32 old_capacity = word(rt, vector + 8u);
-    put(rt, vector, 0u);
-    put(rt, vector + 4u, 0u);
-    put(rt, vector + 8u, 0u);
-    put(rt, spill, old_begin);
-    put(rt, spill + 8u, old_capacity);
-    put(rt, spill + 4u, old_end);
-    give(ctx, old_begin);
-    call(rt, ctx, 0x08C02614u, {old_begin, old_end, tag, old_capacity});
-    const u32 begin = word(rt, spill);
-    const s32 count = signed_of(word(rt, spill + 8u) - begin) >> 2;
-    give(ctx, static_cast<u32>(count));
-    if (begin != 0u) call(rt, ctx, 0x08A5BC54u, {begin, static_cast<u32>(count) * 4u, 4u});
+static void clear_word_vector_r393(Game &game, u32 vector, u32 spill, u32 tag) {
+    const u32 old_begin = word(game, vector);
+    const u32 old_end = word(game, vector + 4u);
+    const u32 old_capacity = word(game, vector + 8u);
+    put(game, vector, 0u);
+    put(game, vector + 4u, 0u);
+    put(game, vector + 8u, 0u);
+    put(game, spill, old_begin);
+    put(game, spill + 8u, old_capacity);
+    put(game, spill + 4u, old_end);
+    low_word_before(game, old_begin);
+    destroy_listbox_vector_holders(game, old_begin, old_end, tag);
+    const u32 begin = word(game, spill);
+    const s32 count = signed_of(word(game, spill + 8u) - begin) >> 2;
+    low_word_before(game, static_cast<u32>(count));
+    if (begin != 0u) free_memory(game, begin);
 }
 
 } // namespace
@@ -172,8 +172,8 @@ GT_FUNCTION(0x089E9F90u, mIconBox_reset_contents, Void, (Game &game, Ptr<mIconBo
     const u32 field_19C = word(game, object + 0x19Cu);
     put(game, object + 0x1A8u, field_19C);
     resize_item_grid(game, object, extra, 0u, 0u);
-    clear_word_vector_r393(game.rt, game.ctx, object + 0x168u, frame.at(0x28u), frame.at(2u));
-    clear_word_vector_r393(game.rt, game.ctx, object + 0x174u, frame.at(0x1Cu), frame.at(1u));
+    clear_word_vector_r393(game, object + 0x168u, frame.at(0x28u), frame.at(2u));
+    clear_word_vector_r393(game, object + 0x174u, frame.at(0x1Cu), frame.at(1u));
 
     GT_LOCAL(u32, first, 0x18u);
     func_08969188(game, &first, source_text);

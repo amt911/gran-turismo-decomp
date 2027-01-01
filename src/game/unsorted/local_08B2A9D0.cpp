@@ -19,9 +19,9 @@ using namespace structured;
 
 namespace {
 
-bool decrement_reaches_zero(Runtime &rt, u32 address) {
-    const u32 old = word(rt, address);
-    put(rt, address, old - 1u);
+bool decrement_reaches_zero(Game &game, u32 address) {
+    const u32 old = word(game, address);
+    put(game, address, old - 1u);
     return old == 1u;
 }
 
@@ -39,7 +39,7 @@ u32 copy_vector(Game &game, u32 out, u32 source) {
     put(game, out + 0xCu, 0u);
     const u32 count = static_cast<u32>(static_cast<s32>(end - begin) >> 2);
     if (0x3FFFFFFFu < count) {
-        func_08B5A9C8(game);
+        throw_bad_alloc(game);
     }
     const u32 bytes = count << 2;
     const u32 block = static_cast<u32>(operator_new(game, bytes));
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08B2A9D0u, copy_bit_set, Word, (Game &game, Ptr<Object_08B2A9D0> o
     out->fC = 0u;
     const u32 count = static_cast<u32>(static_cast<s32>(end - begin) >> 2);
     if (0x3FFFFFFFu < count) {
-        func_08B5A9C8(game);
+        throw_bad_alloc(game);
     }
     const u32 bytes = count << 2;
     const Ptr<u32> block = static_cast<u32>(operator_new(game, bytes));

@@ -22,13 +22,6 @@ namespace st_08BEBF8C {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// The byte size of a vector's storage from its begin and end, in whole words (`subu`, `sra 2`, `sll 2`).
-static u32 storage_bytes_439(u32 begin, u32 end) { return static_cast<u32>(signed_of(end - begin) >> 2) << 2; }
-
-} // namespace
-
 } // namespace st_08BEBF8C
 } // namespace gt::game
 
@@ -169,7 +162,7 @@ GT_FUNCTION(0x08BF15D4u, insert_float_pair, Void, (Game &game, Ptr<Object_08BF15
         return;
     }
     u32 count = static_cast<u32>(signed_of(end - vector->begin) >> 3);
-    if (count == 0x1FFFFFFFu) count = static_cast<u32>(throw_length_error(game, text_08CA43E0));
+    if (count == 0x1FFFFFFFu) throw_length_error(game, text_08CA43E0);
     u32 bytes = 8u;
     if (count != 0u) {
         const u32 doubled = count << 1;

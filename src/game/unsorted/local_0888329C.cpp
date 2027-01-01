@@ -33,8 +33,8 @@ using namespace structured;
 
 namespace {
 
-void copy4(Runtime &rt, u32 to, u32 from) {
-    for (u32 i = 0u; i < 4u; ++i) put(rt, to + 4u * i, word(rt, from + 4u * i));
+void copy4(Game &game, u32 to, u32 from) {
+    for (u32 i = 0u; i < 4u; ++i) put(game, to + 4u * i, word(game, from + 4u * i));
 }
 
 u32 insert_bits(u32 target, u32 value, unsigned position, unsigned size) {
@@ -61,31 +61,31 @@ void fill_halfwords(Game &game, u32 object, u32 fields, u32 table, u32 slot) {
     }
 }
 
-bool key_less(Runtime &rt, u32 left, u32 right) {
-    const u32 left_flag = u8_at(rt, left);
-    const u32 right_flag = u8_at(rt, right);
+bool key_less(Game &game, u32 left, u32 right) {
+    const u32 left_flag = u8_at(game, left);
+    const u32 right_flag = u8_at(game, right);
     if (left_flag == 0u && right_flag != 0u) return true;
     if (left_flag != 0u && right_flag == 0u) return false;
-    const s32 left_length = static_cast<s32>(word(rt, left + 8u));
-    const s32 right_length = static_cast<s32>(word(rt, right + 8u));
+    const s32 left_length = static_cast<s32>(word(game, left + 8u));
+    const s32 right_length = static_cast<s32>(word(game, right + 8u));
     if (left_length != right_length) return left_length < right_length;
     if (left_length <= 0) return false;
-    const u32 left_data = word(rt, left + 4u);
-    const u32 right_data = word(rt, right + 4u);
+    const u32 left_data = word(game, left + 4u);
+    const u32 right_data = word(game, right + 4u);
     for (s32 i = 0; i < left_length; ++i) {
-        const u32 a = u8_at(rt, left_data + static_cast<u32>(i));
-        const u32 b = u8_at(rt, right_data + static_cast<u32>(i));
+        const u32 a = u8_at(game, left_data + static_cast<u32>(i));
+        const u32 b = u8_at(game, right_data + static_cast<u32>(i));
         if (a < b) return true;
         if (b < a) return false;
     }
     return false;
 }
 
-void copy_words(Runtime &rt, u32 to, u32 from, u32 bytes) {
-    for (u32 offset = 0u; offset < bytes; offset += 4u) put(rt, to + offset, word(rt, from + offset));
+void copy_words(Game &game, u32 to, u32 from, u32 bytes) {
+    for (u32 offset = 0u; offset < bytes; offset += 4u) put(game, to + offset, word(game, from + offset));
 }
 
-u32 copy_comparator(Game &game, u32 to, u32 from, u32 tag) {
+u32 copy_comparator(Game &game, u32 to, u32 from) {
     u32 result = 0u;
     put(game, to, word(game, from));
     for (u32 offset = 0x04u; offset <= 0x0Cu; offset += 4u) put(game, to + offset, word(game, from + offset));
@@ -106,7 +106,7 @@ u32 copy_comparator(Game &game, u32 to, u32 from, u32 tag) {
     return result;
 }
 
-void destroy_comparator(Game &game, u32 object, u32 tag) {
+void destroy_comparator(Game &game, u32 object) {
     func_08BF5B28(game, word(game, object + 0x3Cu), word(game, object + 0x40u));
     const u32 begin = word(game, object + 0x3Cu);
     if (begin == 0u) return;
@@ -124,12 +124,12 @@ u32 pool_row(Game &game, u32 key_slot, u32 size) {
     return row;
 }
 
-u32 pool_push(Runtime &rt, u32 row, u32 item) {
-    const u32 count = word(rt, row + 0x1Cu);
-    const u32 head = word(rt, row + 0xCu);
-    put(rt, row + 0x1Cu, count - 1u);
-    put(rt, item, head);
-    put(rt, row + 0xCu, item);
+u32 pool_push(Game &game, u32 row, u32 item) {
+    const u32 count = word(game, row + 0x1Cu);
+    const u32 head = word(game, row + 0xCu);
+    put(game, row + 0x1Cu, count - 1u);
+    put(game, item, head);
+    put(game, row + 0xCu, item);
     return count - 1u;
 }
 
@@ -165,12 +165,12 @@ void pool_setup(Game &game) {
     libc_atexit(game, 0x088B8234u);
 }
 
-void pool_release(Runtime &rt, u32 block) {
+void pool_release(Game &game, u32 block) {
     constexpr u32 state = &g_pool_state;
-    u32 at = word(rt, state + 0x14u);
+    u32 at = word(game, state + 0x14u);
     for (;;) {
         const bool below = at < block;
-        const u32 next = word(rt, at);
+        const u32 next = word(game, at);
         if (below && block < next) break;
         if (at < next) {
             at = next;
@@ -179,23 +179,23 @@ void pool_release(Runtime &rt, u32 block) {
         if (below || block < next) break;
         at = next;
     }
-    put(rt, state + 0x20u, word(rt, state + 0x20u) - word(rt, block + 4u));
-    const u32 size = word(rt, block + 4u);
-    const u32 after = word(rt, at);
+    put(game, state + 0x20u, word(game, state + 0x20u) - word(game, block + 4u));
+    const u32 size = word(game, block + 4u);
+    const u32 after = word(game, at);
     if (block + (size << 3u) != after) {
-        put(rt, block, after);
+        put(game, block, after);
     } else {
-        put(rt, block + 4u, size + word(rt, after + 4u));
-        put(rt, block, word(rt, after));
+        put(game, block + 4u, size + word(game, after + 4u));
+        put(game, block, word(game, after));
     }
-    const u32 at_size = word(rt, at + 4u);
+    const u32 at_size = word(game, at + 4u);
     if (block != at + (at_size << 3u)) {
-        put(rt, at, block);
+        put(game, at, block);
     } else {
-        put(rt, at + 4u, at_size + word(rt, block + 4u));
-        put(rt, at, word(rt, block));
+        put(game, at + 4u, at_size + word(game, block + 4u));
+        put(game, at, word(game, block));
     }
-    put(rt, state + 0x14u, at);
+    put(game, state + 0x14u, at);
 }
 
 } // namespace
@@ -415,7 +415,7 @@ GT_FUNCTION(0x08BB43C8u, insert_counted_pointer, Void, (Game &game, Ptr<Object_0
     u32 result = vector->capacity;
     if (end == result) {
         u32 size = static_cast<u32>(static_cast<s32>(end - vector->begin) >> 2);
-        if (size == 0x3FFFFFFFu) size = static_cast<u32>(throw_length_error(game, text_08CA0A48));
+        if (size == 0x3FFFFFFFu) throw_length_error(game, text_08CA0A48);
         u32 bytes;
         if (size == 0u) {
             bytes = 4u;
@@ -506,32 +506,32 @@ GT_FUNCTION(0x08C17E04u, partial_sort_entries, Void, (Game &game, Ptr<Object_08A
     // (per element of [middle, last)) and sp + 0x64 (its working copy); the elements' values at sp + 0x38 and sp + 0xC.
     // The byte addresses sp + 0..sp + 9 are the allocator tags the original hands to each copy and destroy call.
     const s32 length = static_cast<s32>(static_cast<u32>(static_cast<s32>(middle - first) >> 2) * 0xBA2E8BA3u);
-    copy_comparator(game, frame.at(0x194u), compare, frame.at(9u));
+    copy_comparator(game, frame.at(0x194u), compare);
     if (length >= 2) {
         const s32 top = (length - 2) / 2;
         for (s32 step = 0; step <= top; ++step) {
             const u32 parent = static_cast<u32>(top - step);
             copy_words(game, frame.at(0x38u), first + parent * 0x2Cu, 0x2Cu);
-            copy_comparator(game, address_of(local_B0), frame.at(0x194u), frame.at(8u));
+            copy_comparator(game, address_of(local_B0), frame.at(0x194u));
             sift_heap_entry(game, first, parent, static_cast<u32>(length), frame.at(0x38u), &local_B0);
-            destroy_comparator(game, address_of(local_B0), frame.at(7u));
+            destroy_comparator(game, address_of(local_B0));
         }
     }
-    destroy_comparator(game, frame.at(0x194u), frame.at(6u));
+    destroy_comparator(game, frame.at(0x194u));
     for (Ptr<Object_08A15800_1> element = middle; element < last; ++element) {
         if (compare_entries_by_mode(game, compare, element, first) == 0u) continue;
         // The element's old value is saved first: the top moves into its place, then the value sifts down from 0.
         copy_words(game, frame.at(0xCu), element, 0x2Cu);
-        copy_comparator(game, frame.at(0x148u), compare, frame.at(5u));
+        copy_comparator(game, frame.at(0x148u), compare);
         copy_words(game, element, first, 0x2Cu);
-        copy_comparator(game, address_of(local_64), frame.at(0x148u), frame.at(4u));
+        copy_comparator(game, address_of(local_64), frame.at(0x148u));
         sift_heap_entry(game, first, 0u, static_cast<u32>(length), frame.at(0xCu), &local_64);
-        destroy_comparator(game, address_of(local_64), frame.at(3u));
-        destroy_comparator(game, frame.at(0x148u), frame.at(2u));
+        destroy_comparator(game, address_of(local_64));
+        destroy_comparator(game, frame.at(0x148u));
     }
-    copy_comparator(game, address_of(local_FC), compare, frame.at(1u));
+    copy_comparator(game, address_of(local_FC), compare);
     sort_heap_entries(game, first, middle, &local_FC);
-    destroy_comparator(game, address_of(local_FC), frame.at(0u));
+    destroy_comparator(game, address_of(local_FC));
 }
 
 // 0x08C518D4 (a0 = tree, a1 = hint, a2 = value): libstdc++'s _Rb_tree::_M_insert_unique_(hint, value) for the tree whose

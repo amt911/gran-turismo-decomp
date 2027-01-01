@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AAE250 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CB3.hpp"
 #include "gt/globals/08CB4.hpp"
 #include "gt/globals/08CD5.hpp"
@@ -33,11 +34,11 @@ namespace {
 
 // Drops one use of the string whose characters start at `text` (header 0xC below, count at text - 4); the static empty
 // string 0x08D74FD0 is left alone.
-static void release_string_r23(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
+static void release_string_r23(Game &game, u32 text) {
     const u32 header = text - 0xCu;
-    give(ctx, &g_empty_string_sentinel);
+    low_word_before(game, &g_empty_string_sentinel);
     if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 } // namespace
@@ -69,7 +70,7 @@ GT_FUNCTION(0x08AB3034u, hTextReader_register_members, Word, (Game &game, Ptr<Ob
     const u32 method = table->registration_method;  // read before the formatting call
     String_from_text(game, text, text_08CB3BD8, frame.at(1u));
     call_address(game, method, {self, text});
-    release_string_r23(game.rt, game.ctx, word(game, text), frame.at(0u));
+    release_string_r23(game, word(game, text));
     const Ptr<Object_08808D54> handle = hStreamReader_the_class(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);

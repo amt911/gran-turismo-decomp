@@ -16,25 +16,6 @@ namespace st_0894FE10 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// The gain curve shared by the two saturating blocks of 0x0894FE10: below the table's `limit` offset the result is 1;
-// above it a ramp between the two table bounds, subtracted from 1 when the mode word is non-zero (clamped at 0) or
-// added to 1 and capped at 2 otherwise. The curve lives in the float table at 0x08CF2F54.
-static float gain_curve_559(Runtime &rt, float extent, u32 limit_offset, u32 mode_offset, u32 high_offset) {
-    const float limit = float_at(rt, &g_yaw_ratio_target + limit_offset);
-    if (!(limit < extent)) return 1.0f;
-    const float high = float_at(rt, &g_yaw_ratio_target + high_offset);
-    if (word(rt, &g_yaw_ratio_target + mode_offset) != 0u) {
-        const float ramp = 1.0f - (extent - limit) / (high - limit);
-        return ramp < 0.0f ? 0.0f : ramp;
-    }
-    const float ramp = (extent - limit) / (high - limit) + 1.0f;
-    return 2.0f < ramp ? 2.0f : ramp;
-}
-
-} // namespace
-
 } // namespace st_0894FE10
 } // namespace gt::game
 

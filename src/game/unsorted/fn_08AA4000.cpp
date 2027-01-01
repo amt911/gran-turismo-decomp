@@ -76,7 +76,7 @@ GT_FUNCTION(0x08AA462Cu, get_file_extension, Word, (Game &game, u32 result, Ptr<
             u32 destination = result;
             if (offset2 < r) {
                 destination = pointer_cast<u32>(text_08CB2D84);
-                func_08B5AEDC(game, text_08CB2D84);
+                throw_out_of_range(game, text_08CB2D84);
             }
             construct_substring(game, destination, pointer_cast<Object_08B8D8B4_1>(text), r, 0xFFFFFFFFu);
         }
@@ -293,13 +293,11 @@ GT_FUNCTION(0x08AA4C64u, normalize_path, Void, (Game &game, Ptr<Object_08AA4C64>
     release_string_range_2(game, word(game, vec_b), word(game, vec_b + 4u));
     {
         const u32 begin = word(game, vec_b);
-        const u32 words = static_cast<u32>(static_cast<s32>(word(game, vec_b + 8u) - begin) >> 2);
         if (begin != 0u) free_memory(game, begin);
     }
     release_string_range_2(game, word(game, vec_a), word(game, vec_a + 4u));
     {
         const u32 begin = word(game, vec_a);
-        const u32 words = static_cast<u32>(static_cast<s32>(word(game, vec_a + 8u) - begin) >> 2);
         if (begin != 0u) free_memory(game, begin);
     }
 }

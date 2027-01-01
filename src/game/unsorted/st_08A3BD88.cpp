@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A3BD88 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CAD.hpp"
 #include "gt/globals/08CF6.hpp"
 #include "gt/globals/08D69.hpp"
@@ -29,12 +30,12 @@ namespace {
 
 // Drops the reference that the string cell at `slot` holds: the text's count sits 4 bytes before the characters and its
 // block 0xC before them. The shared empty string is left alone.
-static void release_text_090(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 flag) {
-    const u32 text = word(rt, slot);
+static void release_text_090(Game &game, u32 slot) {
+    const u32 text = word(game, slot);
     const u32 block = text - 0xCu;
     if (block == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
-        call(rt, ctx, 0x08B8542Cu, {block, flag});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
+        String_free_block(game, block);
     }
 }
 
@@ -66,7 +67,7 @@ GT_FUNCTION(0x08A3BD88u, MMusic_load, Word, (Game &game, u32, u32 context, s32 a
         object = holder;
         if (object == 0u) gt_core_null_object_check(game);
         replace_source(game, object, word(game, text), 0u);
-        release_text_090(game.rt, game.ctx, text, frame.at(0u));
+        release_text_090(game, text);
     }
     return gt_core_holder_destroy(game, &holder);
 }
@@ -123,13 +124,13 @@ GT_FUNCTION(0x08A3C6B8u, MMusic_playex, Void, (Game &game, u32, u32 context, u32
         GT_LOCAL(u32, text, 4u);
         call_virtual(game, member, 0xCu, {address_of(text), member});
         String_assign(game, &name, &text);
-        release_text_090(game.rt, game.ctx, address_of(text), frame.at(1u));
+        release_text_090(game, address_of(text));
         const Ptr<mMusic> target = holder;
         if (target == 0u) gt_core_null_object_check(game);
         start_playback_with_params(game, target, name, kind, byte_value, value);
     }
     gt_core_holder_destroy(game, &holder);
-    release_text_090(game.rt, game.ctx, address_of(name), frame.at(0u));
+    release_text_090(game, address_of(name));
 }
 
 // Stores in the holder `out` (a0) an object made from a string that 0x08B496C0 looks up; with `argc` (a1) of 2 or more
@@ -149,7 +150,7 @@ GT_FUNCTION(0x08A3D494u, MLocale_getOrdinalSuffix, Void, (Game &game, u32 out, s
     StringObject_make(game, &result, pointer_cast<u32>(&text));
     if (out != address_of(result)) gt_core_holder_reset(game, out, result);
     gt_core_holder_destroy(game, &result);
-    release_text_090(game.rt, game.ctx, address_of(text), frame.at(0u));
+    release_text_090(game, address_of(text));
 }
 
 // With `argc` (a2) above 0: turns the string of the script argument at `args` (a3) into an object through 0x08A3D8B0
@@ -171,7 +172,7 @@ GT_FUNCTION(0x08A3E250u, MGpb_get, Void, (Game &game, u32 out, u32 context, s32 
     if (out != address_of(result)) gt_core_holder_reset(game, out, result);
     gt_core_holder_destroy(game, &result);
     gt_core_holder_destroy(game, &holder);
-    release_text_090(game.rt, game.ctx, text, frame.at(0u));
+    release_text_090(game, text);
 }
 
 // Looks up the resource of the record that `record_slot` (a1) points to, keeps it at object+0x14 (a0) and sets the
@@ -189,7 +190,7 @@ GT_FUNCTION(0x08A4094Cu, set_resource_from_record, Void, (Game &game, Ptr<Object
         GT_LOCAL(u32, text, 4u);
         call_virtual(game, record, 0xCu, {address_of(text), record});
         String_assign(game, address_of(object->string), &text);
-        release_text_090(game.rt, game.ctx, address_of(text), frame.at(0u));
+        release_text_090(game, address_of(text));
     } else {
         String_assign(game, address_of(object->string), &g_gameport_string);
     }
@@ -214,7 +215,7 @@ GT_FUNCTION(0x08A41BA8u, MDomNode_hasAttribute, Void, (Game &game, u32 out, u32 
     adhoc_new_integer_object(game, address_of(result), number);
     if (out != address_of(result)) gt_core_holder_reset(game, out, result);
     gt_core_holder_destroy(game, &result);
-    release_text_090(game.rt, game.ctx, address_of(text), frame.at(0u));
+    release_text_090(game, address_of(text));
     gt_core_holder_destroy(game, &current);
 }
 
@@ -231,7 +232,7 @@ GT_FUNCTION(0x08A41F4Cu, mDomNode_value, Word, (Game &game, u32 out, u32 source)
     StringObject_make(game, &result, pointer_cast<u32>(&text));
     if (out != address_of(result)) gt_core_holder_reset(game, out, result);
     gt_core_holder_destroy(game, &result);
-    release_text_090(game.rt, game.ctx, address_of(text), frame.at(0u));
+    release_text_090(game, address_of(text));
     return gt_core_holder_destroy(game, &current);
 }
 
@@ -255,8 +256,8 @@ GT_FUNCTION(0x08A42E10u, MDomNode_dump, Void, (Game &game, u32 out, u32 source, 
     if (out != address_of(result)) gt_core_holder_reset(game, out, result);
     gt_core_holder_destroy(game, &result);
       // the upper half of the empty string's address
-    release_text_090(game.rt, game.ctx, address_of(text), frame.at(1u));
-    release_text_090(game.rt, game.ctx, address_of(key), frame.at(0u));
+    release_text_090(game, address_of(text));
+    release_text_090(game, address_of(key));
     gt_core_holder_destroy(game, &current);
 }
 

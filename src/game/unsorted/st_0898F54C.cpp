@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0898F54C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CA3.hpp"
 #include "gt/globals/08CA4.hpp"
 #include "gt/globals/08CC8.hpp"
@@ -30,30 +31,30 @@ using namespace gt::game::structured;
 namespace {
 
 // Builds a temporary string from `name` in the caller's frame, passes it to the object's virtual +0x108 and releases it.
-static void apply_string_344(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame, u32 object, u32 name) {
+static void apply_string_344(Game &game, const GuestFrame &frame, u32 object, u32 name) {
     const u32 text = frame.at(4u);
-    const u32 vtable = word(rt, object);
-    const u32 method = word(rt, vtable + 0x108u);
-    give(ctx, vtable);
-    call(rt, ctx, 0x08B85EB8u, {text, name, frame.at(1u)});
-    call(rt, ctx, method, {object, text});
-    const u32 characters = word(rt, text);
+    const u32 vtable = word(game, object);
+    const u32 method = word(game, vtable + 0x108u);
+    low_word_before(game, vtable);
+    String_from_text(game, text, name, frame.at(1u));
+    call_address(game, method, {object, text});
+    const u32 characters = word(game, text);
     const u32 header = characters - 0xCu;
     constexpr u32 empty_header = &g_empty_string_sentinel;
-    give(ctx, empty_header);
+    low_word_before(game, empty_header);
     if (header != empty_header) {
-        const s32 uses = signed_of(call(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu}));
-        if (uses <= 0) call(rt, ctx, 0x08B8542Cu, {header, frame.at(0u)});
+        const s32 uses = signed_of(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu));
+        if (uses <= 0) String_free_block(game, header);
     }
 }
 
 // Takes a weak reference on `created` and puts it in the object's field +0x38, dropping the one held there.
-static void replace_weak_member_344(Runtime &rt, AllegrexContext &ctx, u32 object, u32 created) {
-    if (created != 0u) call(rt, ctx, guest::object_retain_weak, {created});
-    const u32 previous = word(rt, object + 0x38u);
-    give(ctx, previous);
-    if (previous != 0u) call(rt, ctx, guest::object_release_weak, {previous});
-    put(rt, object + 0x38u, created);
+static void replace_weak_member_344(Game &game, u32 object, u32 created) {
+    if (created != 0u) call_address(game, guest::object_retain_weak, {created});
+    const u32 previous = word(game, object + 0x38u);
+    low_word_before(game, previous);
+    if (previous != 0u) call_address(game, guest::object_release_weak, {previous});
+    put(game, object + 0x38u, created);
 }
 
 } // namespace
@@ -68,7 +69,7 @@ using namespace st_0898F54C;
 
 // The float-property accessor shared by the slot writers: mode 0 wraps the resolved object's float field in a new float
 // object and stores it in `out`; mode 1 sets the field from the argument object's virtual +0x54; other modes do nothing.
-static u32 float_property_344(Game &game, u32 out, u32 receiver, u32 mode, u32 source, u32 resolver, u32 holder_name, u32 source_name, u32 field) {
+static u32 float_property_344(Game &game, u32 out, u32 receiver, u32 mode, u32 source, u32 resolver, u32 field) {
     GT_FRAME(0x20u);
     if (mode == 0u) {
         GT_LOCAL(u32, handle, 4u);
@@ -131,12 +132,12 @@ GT_FUNCTION(0x0898F54Cu, mTextBoxFace_scale_y, Word, (Game &game, u32 out, u32 r
 
 // Get (a2 == 0, result in *a0) or set (a2 == 1, from the object at *a3) the float property at +0x178.
 GT_FUNCTION(0x0898F644u, mTextBoxFace_shadow_value, Word, (Game &game, u32 out, u32 receiver, u32 mode, Ptr<Object_0898F644_3> source)) {
-    return float_property_344(game, out, receiver, mode, source, 0x0898E170u, text_08CA3CB8, text_08CA3C7C, 0x178u);
+    return float_property_344(game, out, receiver, mode, source, 0x0898E170u, 0x178u);
 }
 
 // Get (a2 == 0, result in *a0) or set (a2 == 1, from the object at *a3) the float property at +0x1A0.
 GT_FUNCTION(0x0898F95Cu, mTextBoxFace_outline_value, Word, (Game &game, u32 out, u32 receiver, u32 mode, Ptr<Object_0898F644_3> source)) {
-    return float_property_344(game, out, receiver, mode, source, 0x0898E170u, text_08CA3CB8, text_08CA3C7C, 0x1A0u);
+    return float_property_344(game, out, receiver, mode, source, 0x0898E170u, 0x1A0u);
 }
 
 // Calls virtual +0x1A0 on each node of the object's list (+0x84, next at +0x54), then virtual +0x1A4 on the object picks
@@ -172,9 +173,9 @@ GT_FUNCTION(0x08993F6Cu, mScrollbar_destroy_and_free, Void, (Game &game, Ptr<mSc
 // object from 0x08A0CF80 and registers the handler 0x08993CAC.
 GT_FUNCTION(0x08993FCCu, mScrollbar_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x20u);
-    apply_string_344(game.rt, game.ctx, frame, object, text_08CA4160);
+    apply_string_344(game, frame, object, text_08CA4160);
     const u32 created = mBox_the_class(game);
-    replace_weak_member_344(game.rt, game.ctx, object, created);
+    replace_weak_member_344(game, object, created);
     return register_attribute(game, object, text_08CA416C, 0x08993CACu, 0x08993CACu);
 }
 
@@ -195,9 +196,9 @@ GT_FUNCTION(0x08994D78u, mScrollable_destroy_2, Word, (Game &game, Ptr<mScrollab
 // object from 0x08A003B4 and registers three handlers.
 GT_FUNCTION(0x08994E6Cu, mScrollable_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x20u);
-    apply_string_344(game.rt, game.ctx, frame, object, text_08CA41DC);
+    apply_string_344(game, frame, object, text_08CA41DC);
     const u32 created = mComposite_the_class(game);
-    replace_weak_member_344(game.rt, game.ctx, object, created);
+    replace_weak_member_344(game, object, created);
     register_method_by_symbol(game, object, &g_method_symbol, 0x08994B2Cu);
     register_attribute(game, object, text_08CA41E8, 0x08994C80u, 0x08994C80u);
     return register_attribute(game, object, text_08CA41F8, 0x08994994u, 0x08994994u);
@@ -205,7 +206,7 @@ GT_FUNCTION(0x08994E6Cu, mScrollable_register_members, Word, (Game &game, Ptr<Ob
 
 // Get (a2 == 0, result in *a0) or set (a2 == 1, from the object at *a3) the float property at +0x128.
 GT_FUNCTION(0x089954A0u, mScrollRange_spacing, Word, (Game &game, u32 out, u32 receiver, u32 mode, Ptr<Object_0898F644_3> source)) {
-    return float_property_344(game, out, receiver, mode, source, 0x08995460u, text_08CA4294, text_08CA4208, 0x128u);
+    return float_property_344(game, out, receiver, mode, source, 0x08995460u, 0x128u);
 }
 
 // Returns the float at +0x178 of the object, read while holding the lock at 0x08CF4598.

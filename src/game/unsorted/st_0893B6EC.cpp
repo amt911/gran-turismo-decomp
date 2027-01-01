@@ -18,24 +18,6 @@ namespace st_0893B6EC {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// The FPU's add / subtract / divide with the PSP's default NaN for the infinities that meet.
-static float psp_add_557(float a, float b) {
-    if (std::isinf(a) && std::isinf(b) && std::signbit(a) != std::signbit(b)) return float_of(0x7FC00000u);
-    return a + b;
-}
-static float psp_sub_557(float a, float b) {
-    if (std::isinf(a) && std::isinf(b) && std::signbit(a) == std::signbit(b)) return float_of(0x7FC00000u);
-    return a - b;
-}
-static float psp_div_557(float a, float b) {
-    if ((a == 0.0f && b == 0.0f) || (std::isinf(a) && std::isinf(b))) return float_of(0x7FC00000u);
-    return a / b;
-}
-
-} // namespace
-
 } // namespace st_0893B6EC
 } // namespace gt::game
 
@@ -49,7 +31,7 @@ using namespace st_0893B6EC;
 GT_FUNCTION(0x0893C6A8u, blend_two_angles, Float, (Game &game, Ptr<float> first_weight, Ptr<float> first_source, Ptr<float> second_weight, Ptr<float> second_source)) {
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_0, 0u);
-    Saved saved(game.rt, game.ctx, frame, {{18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}, {31u, 0x1Cu}, {52u, 0x20u}});
+    Saved saved(game, frame, {{18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}, {31u, 0x1Cu}, {52u, 0x20u}});
     float first = normalize_angle_2(game, first_source);
     float second = normalize_angle_2(game, second_source);
     const float difference = first - second;
@@ -66,7 +48,7 @@ GT_FUNCTION(0x0893C6A8u, blend_two_angles, Float, (Game &game, Ptr<float> first_
 // [word(self + 0xC) + 0x282] is 3 fills the global tables once (n = min(halfword +0x170 + 1, 12) entries from +0x17C).
 GT_FUNCTION(0x0893EEC4u, reset_and_build_power_table, Void, (Game &game, Ptr<Car> self)) {
     GT_FRAME(0x10u);
-    Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
+    Saved saved(game, frame, {{16u, 0x0u}, {31u, 0x4u}});
     if (forward_to_embedded_object(game, self) == 0u) return;
     const Ptr<Object_0893EEC4_record> record = self->state + 0x778u;
     record->f0 = 0u;

@@ -22,7 +22,7 @@ u32 extract_number(Game &game, const Places &frame, u32 places, u32 copy, u32 st
         const u32 state = stream_state(game, stream);
         const u32 facet = word(game, state + kFacet);
         high_word_before(game, kNothingYet);
-        if (facet == 0u) return void(func_08B5A9FC(game));  // throws std::bad_cast
+        if (facet == 0u) return void(throw_bad_cast(game));  // throws std::bad_cast
         const u32 buffer = word(game, state + kBuffer), methods = word(game, facet);
         put(game, begin, buffer);
         put(game, end + 4u, kNothingYet);

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A1FA54 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CAB.hpp"
 #include "gt/globals/08CAD.hpp"
 #include "gt/globals/08CF6.hpp"
@@ -32,12 +33,12 @@ using namespace gt::game::structured;
 namespace {
 
 // Drops the script string whose characters start at `text` (header at text - 0xC); the shared empty string is left alone.
-static void release_text_r344(Runtime &rt, AllegrexContext &ctx, u32 text, u32 allocator) {
+static void release_text_r344(Game &game, u32 text) {
     const u32 block = text - 0xCu;
-    give(ctx, &g_empty_string_sentinel);
+    low_word_before(game, &g_empty_string_sentinel);
     if (block == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) > 0) return;
-    call(rt, ctx, 0x08B8542Cu, {block, allocator});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, block);
 }
 
 } // namespace
@@ -79,7 +80,7 @@ GT_FUNCTION(0x08A1FA54u, MAX_LAPTIME1000_GetDateTimeStringShort, Void, (Game &ga
     StringObject_make(game, &local_8, &local_4);
     if (result != address_of(local_8)) gt_core_holder_reset(game, result, local_8);
     gt_core_holder_destroy(game, &local_8);
-    release_text_r344(game.rt, game.ctx, local_4, frame.at(0u));
+    release_text_r344(game, local_4);
 }
 
 // Script native (result, argc, argv): stores into `result` the float of argv[0] (virtual +0x54), passed through 0x08B48F54
@@ -119,7 +120,7 @@ GT_FUNCTION(0x08A265F8u, MUnit_GetVelocityString, Void, (Game &game, u32 destina
     StringObject_make(game, &holder, &converted);
     if (destination != address_of(holder)) gt_core_holder_reset(game, destination, holder);
     gt_core_holder_destroy(game, &holder);
-    release_text_r344(game.rt, game.ctx, converted, frame.at(0u));
+    release_text_r344(game, converted);
 }
 
 // Tail call to 0x08A3A4CC with the member at +0x1C of `self` and a float of 0, after checking the member is not null.
@@ -154,7 +155,7 @@ GT_FUNCTION(0x08A3676Cu, MSound_load, Word, (Game &game, u32, u32 name, s32 coun
         }
         load_music_source(game, found, text);
         gt_core_holder_destroy(game, &local_8);
-        release_text_r344(game.rt, game.ctx, word(game, frame.at(0x10u)), frame.at(0u));
+        release_text_r344(game, word(game, frame.at(0x10u)));
     } else {
         mSound_holder_from_2(game, &local_4, name);
         const Ptr<mSound> found = local_4;

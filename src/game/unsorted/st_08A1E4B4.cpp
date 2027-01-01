@@ -27,30 +27,17 @@ using namespace gt::game::structured;
 
 namespace {
 
-// Releases a reference-counted string (`data` points at its characters, the header is 0xC bytes before them). The shared empty
-// string is left alone, with its address as v0, which the destructor that may follow can hand back.
-static void release_string_581(Runtime &rt, AllegrexContext &ctx, u32 data, u32 allocator) {
-    const u32 header = data - 0xCu;
-    if (header == &g_empty_string_sentinel) {
-        give(ctx, &g_empty_string_sentinel);
-        return;
-    }
-    if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) {
-        call(rt, ctx, 0x08B8542Cu, {header, allocator});
-    }
-}
-
 // Common start of the destructors: sets the vtable, runs 0x08A23A2C and releases the helper at +0x18 (given the word at +0x14)
 // through its first virtual function.
-static void release_helper_581(Runtime &rt, AllegrexContext &ctx, u32 self) {
-    put(rt, self, methods_of_mEngineSound);
-    give(ctx, methods_of_mEngineSound);
-    call(rt, ctx, 0x08A23A2Cu, {self});
-    const u32 helper = word(rt, self + 0x18u);
+static void release_helper_581(Game &game, u32 self) {
+    put(game, self, methods_of_mEngineSound);
+    low_word_before(game, methods_of_mEngineSound);
+    func_08A23A2C(game, self);
+    const u32 helper = word(game, self + 0x18u);
     if (helper != 0u) {
-        call_virtual(rt, ctx, helper, 0u, {helper, word(rt, self + 0x14u)});
-        put(rt, self + 0x18u, 0u);
-        put(rt, self + 0x14u, 0u);
+        call_virtual(game, helper, 0u, {helper, word(game, self + 0x14u)});
+        put(game, self + 0x18u, 0u);
+        put(game, self + 0x14u, 0u);
     }
 }
 
@@ -179,7 +166,7 @@ GT_FUNCTION(0x08A21EE4u, mSoundContext_enlist_class, Void, (Game &game, u32 mode
 GT_FUNCTION(0x08A23E9Cu, release_helper_and_destroy, Word, (Game &game, Ptr<Object_0881C378> self)) {
     {
         GT_FRAME(0x10u);
-        release_helper_581(game.rt, game.ctx, self);
+        release_helper_581(game, self);
     }
     return SlotObject_destroy(game, self);
 }
@@ -188,7 +175,7 @@ GT_FUNCTION(0x08A23E9Cu, release_helper_and_destroy, Word, (Game &game, Ptr<Obje
 GT_FUNCTION(0x08A23F00u, mEngineSound_destroy, Word, (Game &game, Ptr<mEngineSound> self)) {
     {
         GT_FRAME(0x10u);
-        release_helper_581(game.rt, game.ctx, self);
+        release_helper_581(game, self);
     }
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
 }
@@ -197,7 +184,7 @@ GT_FUNCTION(0x08A23F00u, mEngineSound_destroy, Word, (Game &game, Ptr<mEngineSou
 GT_FUNCTION(0x08A23F64u, mEngineSound_destroy_and_free, Void, (Game &game, Ptr<mEngineSound> self)) {
     {
         GT_FRAME(0x10u);
-        release_helper_581(game.rt, game.ctx, self);
+        release_helper_581(game, self);
         SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
     }
     free_memory(game, self);

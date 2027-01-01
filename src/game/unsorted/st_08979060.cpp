@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08979060 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CA2.hpp"
 #include "gt/globals/08CA3.hpp"
 #include "gt/globals/08CB8.hpp"
@@ -33,21 +34,21 @@ using namespace gt::game::structured;
 namespace {
 
 // The object in `*entry` (a null one is reported) is asked for its value through virtual +0x3C.
-static u32 entry_value_342(Runtime &rt, AllegrexContext &ctx, u32 entry) {
-    const u32 object = word(rt, entry);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {text_08CA2F84});
-    return call_virtual(rt, ctx, object, 0x3Cu, {object});
+static u32 entry_value_342(Game &game, u32 entry) {
+    const u32 object = word(game, entry);
+    if (object == 0u) call_address(game, guest::null_object_check, {text_08CA2F84});
+    return call_virtual(game, object, 0x3Cu, {object}).v0;
 }
 
 // Releases the string whose data pointer is in `*text` (the shared empty string is left alone); `scratch` is a stack byte
 // slot for the deallocation.
-static void release_text_342(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
-    const u32 data = word(rt, text);
+static void release_text_342(Game &game, u32 text) {
+    const u32 data = word(game, text);
     const u32 header = data - 0xCu;
-    give(ctx, &g_empty_string_sentinel);
+    low_word_before(game, &g_empty_string_sentinel);
     if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) {
-        call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
+        String_free_block(game, header);
     }
 }
 
@@ -73,8 +74,8 @@ static u32 combine_entries_342(Game &game, u32 value, u32 source, u32 argument_c
     mUpdateContext_holder_from(game, &holder, source);
     const u32 self = holder;
     if (self == 0u) gt_core_null_object_check(game);
-    const u32 first = entry_value_342(game.rt, game.ctx, entries);
-    const u32 second = entry_value_342(game.rt, game.ctx, entries + 4u);
+    const u32 first = entry_value_342(game, entries);
+    const u32 second = entry_value_342(game, entries + 4u);
     const float result = call_address(game, combine, {self, first, second}).f0;
     adhoc_new_float_object(game, address_of(created), result);
     if (out != address_of(created)) gt_core_holder_reset(game, out, created);
@@ -101,7 +102,7 @@ GT_FUNCTION(0x08979060u, mUpdateContext_repeat_speed, Word, (Game &game, u32 out
     mUpdateContext_holder_from(game, &holder, source);
     const Ptr<Object_08979060_self_v2> self = holder;
     if (self == 0u) gt_core_null_object_check(game);
-    const u32 value = entry_value_342(game.rt, game.ctx, entries);
+    const u32 value = entry_value_342(game, entries);
     self->f176 = value;
     return gt_core_holder_destroy(game, &holder);
 }
@@ -124,7 +125,7 @@ GT_FUNCTION(0x08979910u, MUpdateContext_removeTickCallback, Void, (Game &game, u
     mUpdateContext_holder_from(game, &holder, source);
     const u32 self = holder;
     if (self == 0u) gt_core_null_object_check(game);
-    const u32 value = entry_value_342(game.rt, game.ctx, entries);
+    const u32 value = entry_value_342(game, entries);
     clear_tick_callback_slot(game, self, value);
     gt_core_holder_destroy(game, &holder);
 }
@@ -192,7 +193,7 @@ GT_FUNCTION(0x0897E0ACu, mTransform_register_members, Word, (Game &game, Ptr<Obj
     const u32 set_text = table->registration_method;
     String_from_text(game, &text, text_08CA334C, frame.at(1u));
     call_address(game, set_text, {object, address_of(text)});
-    release_text_342(game.rt, game.ctx, address_of(text), frame.at(0u));
+    release_text_342(game, address_of(text));
     const Ptr<Object_08808D54> handle = hObject_the_class(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
     const Ptr<Object_08808D54> old = word(game, object + 0x38u);
@@ -230,7 +231,7 @@ GT_FUNCTION(0x0897FDE0u, mToolTipFace_value, Word, (Game &game, u32 out, u32 sou
     StringObject_make(game, &created, &text);
     if (out != address_of(created)) gt_core_holder_reset(game, out, created);
     gt_core_holder_destroy(game, &created);
-    release_text_342(game.rt, game.ctx, address_of(text), frame.at(0u));
+    release_text_342(game, address_of(text));
     return gt_core_holder_destroy(game, &holder);
 }
 

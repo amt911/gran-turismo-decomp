@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08835E1C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08C88.hpp"
 #include "gt/globals/08CE2.hpp"
 #include "gt/globals/08D74.hpp"
@@ -28,10 +29,10 @@ using namespace gt::game::structured;
 namespace {
 
 // Releases the string whose characters start at `characters` (header 0xC bytes before them), except the static empty one.
-static void release_string_011(Runtime &rt, AllegrexContext &ctx, u32 characters, u32 scratch) {
+static void release_string_011(Game &game, u32 characters) {
     const u32 header = characters - 0xCu;
     if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 } // namespace
@@ -122,7 +123,7 @@ GT_FUNCTION(0x08836FD4u, access_value_by_name, Void, (Game &game, u32 out, u32, 
         const u32 parsed = get_value_or_default(game, pointer_cast<Object_08B209C4>(&g_racesound_value_map), word(game, text), 0xFFFFFFFFu);
         const u32 characters = word(game, text);
         number->parsed_value = parsed;
-        release_string_011(game.rt, game.ctx, characters, frame.at(1u));
+        release_string_011(game, characters);
         return;
     }
     const u32 formatted = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&g_racesound_value_map), number->parsed_value);
@@ -133,7 +134,7 @@ GT_FUNCTION(0x08836FD4u, access_value_by_name, Void, (Game &game, u32 out, u32, 
     if (out != address_of(holder)) gt_core_holder_reset(game, out, holder);
     gt_core_holder_destroy(game, &holder);
     const u32 characters = text;
-    release_string_011(game.rt, game.ctx, characters, frame.at(0u));
+    release_string_011(game, characters);
 }
 
 // With at least three arguments: looks up the numbers of the first two strings and hands them, with the float of the third
@@ -162,8 +163,8 @@ GT_FUNCTION(0x0883728Cu, mRaceSound_setCameraSEVolume, Void, (Game &game, u32, s
 
     const u32 second_characters = word(game, second_text);
       // the upper half of the empty string's address
-    release_string_011(game.rt, game.ctx, second_characters, frame.at(1u));
-    release_string_011(game.rt, game.ctx, first_text, frame.at(0u));
+    release_string_011(game, second_characters);
+    release_string_011(game, first_text);
 }
 
 // Passes the array made from args, and the flag the second argument gives (0 without one), to 0x08837DB0 on the object found
@@ -274,7 +275,7 @@ GT_FUNCTION(0x0883B6D4u, get_byte_pair_by_value, Void, (Game &game, s32 count, P
     call_virtual(game, object, 0xCu, {text, object});
     get_car_record_byte_pair_2(game, word(game, text), second, third);
     const u32 characters = word(game, text);
-    release_string_011(game.rt, game.ctx, characters, frame.at(0u));
+    release_string_011(game, characters);
 }
 
 // With count > 0, has 0x0893119C write into a name buffer for the number the object at *slot gives (virtual +0x4C) and puts it
@@ -310,7 +311,7 @@ GT_FUNCTION(0x0883BD4Cu, MSpecDB_getCarLabelByIndex, Void, (Game &game, u32 valu
     if (out != address_of(holder)) gt_core_holder_reset(game, out, holder);
     gt_core_holder_destroy(game, &holder);
     const u32 characters = text;
-    release_string_011(game.rt, game.ctx, characters, frame.at(0u));
+    release_string_011(game, characters);
 }
 
 // Puts in `out` an array with one integer object per car label; an entry whose name 0x0893119C cannot give is left as made.

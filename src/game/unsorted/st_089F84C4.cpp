@@ -23,21 +23,6 @@ namespace st_089F84C4 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Copies the 8-byte constant at `constant` to `copy` and hands it to `function` with the object, its name and its parent.
-static void register_constant_080(Runtime &rt, AllegrexContext &ctx, u32 function, u32 object, u32 name, u32 copy, u32 parent,
-                                  u32 constant) {
-    const u32 low = word(rt, constant);
-    const u32 high = word(rt, constant + 4u);
-    put(rt, copy, low);
-    put(rt, copy + 4u, high);
-    give(ctx, constant);
-    call(rt, ctx, function, {object, name, copy, parent, low, high});
-}
-
-} // namespace
-
 } // namespace st_089F84C4
 } // namespace gt::game
 

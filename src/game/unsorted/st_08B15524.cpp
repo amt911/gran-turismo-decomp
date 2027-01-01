@@ -66,7 +66,7 @@ GT_FUNCTION(0x08B16C5Cu, store_converted_value, Word, (Game &game, u32 object, P
     u32 created;
     {
         GT_FRAME(0x10u);
-        const Saved saved(game.rt, game.ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
+        const Saved saved(game, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
         created = call_virtual(game, object, 0xA0u, {object}).v0;
         const u32 converted = func_08B17A98(game, created);
         target->fA8 = call_virtual(game, object, 0xB0u, {object, converted}).v0;
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08B16C5Cu, store_converted_value, Word, (Game &game, u32 object, P
 GT_FUNCTION(0x08B171D8u, Class_08CD91A0_destroy_and_free, Void, (Game &game, Ptr<Object_08B17118> object)) {
     {
         GT_FRAME(0x10u);
-        const Saved saved(game.rt, game.ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
+        const Saved saved(game, frame, {{31u, 0x4u}, {16u, 0x0u}});
         object->method_table = methods_08CD91A0;
         func_08B28BE0(game);
         func_08B28BE0(game);

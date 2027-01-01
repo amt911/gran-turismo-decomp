@@ -13,10 +13,10 @@ using namespace structured;
 
 namespace {
 
-void swap_floats(Runtime &rt, u32 first, u32 second) {
-    const float value = float_at(rt, first);
-    put_float(rt, first, float_at(rt, second));
-    put_float(rt, second, value);
+void swap_floats(Game &game, u32 first, u32 second) {
+    const float value = float_at(game, first);
+    put_float(game, first, float_at(game, second));
+    put_float(game, second, value);
 }
 
 bool fpu_nan_operand(float a, float b, float &out) {

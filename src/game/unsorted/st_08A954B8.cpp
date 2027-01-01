@@ -28,18 +28,10 @@ using namespace gt::game::structured;
 namespace {
 
 // The object held at `operand`, asked through its virtual +0x3C; a null one is reported first.
-static u32 operand_value_101(Runtime &rt, AllegrexContext &ctx, u32 operand) {
-    const u32 object = word(rt, operand);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {text_08CB2328});
-    return call_virtual(rt, ctx, object, 0x3Cu, {object});
-}
-
-// Copies an 8-byte value to `to`, leaving its two words in `low` and `high`.
-static void copy_pair_101(Runtime &rt, u32 from, u32 to, u32 &low, u32 &high) {
-    low = word(rt, from);
-    high = word(rt, from + 4u);
-    put(rt, to, low);
-    put(rt, to + 4u, high);
+static u32 operand_value_101(Game &game, u32 operand) {
+    const u32 object = word(game, operand);
+    if (object == 0u) call_address(game, guest::null_object_check, {text_08CB2328});
+    return call_virtual(game, object, 0x3Cu, {object}).v0;
 }
 
 } // namespace
@@ -145,7 +137,7 @@ GT_FUNCTION(0x08A99E1Cu, Array_indexOf, Word, (Game &game, u32 destination, Ptr<
         hArray_holder_from(game, &source, array);
         const Ptr<Object_08A99CB0> target = source;
         if (target == 0u) gt_core_null_object_check(game);
-        const u32 first = operand_value_101(game.rt, game.ctx, args + 4u);
+        const u32 first = operand_value_101(game, args + 4u);
         value = find_matching_index_2(game, target, args, first, 0xFFFFFFFFu);
         gt_core_holder_destroy(game, &source);
     } else if (mode == 3u) {
@@ -153,8 +145,8 @@ GT_FUNCTION(0x08A99E1Cu, Array_indexOf, Word, (Game &game, u32 destination, Ptr<
         hArray_holder_from(game, &source, array);
         const Ptr<Object_08A99CB0> target = source;
         if (target == 0u) gt_core_null_object_check(game);
-        const u32 first = operand_value_101(game.rt, game.ctx, args + 4u);
-        const u32 second = operand_value_101(game.rt, game.ctx, args + 8u);
+        const u32 first = operand_value_101(game, args + 4u);
+        const u32 second = operand_value_101(game, args + 8u);
         value = find_matching_index_2(game, target, args, first, second);
         gt_core_holder_destroy(game, &source);
     } else if (mode == 1u) {

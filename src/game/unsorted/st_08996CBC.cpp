@@ -33,20 +33,14 @@ using namespace gt::game::structured;
 
 namespace {
 
-// The FPU's square root: a negative operand gives the PSP's default NaN.
-static float psp_sqrt_345(float value) {
-    if (value < 0.0f) return float_of(0x7FC00000u);
-    return std::sqrt(value);
-}
-
 // Releases a string of the frame: unless it is the shared empty one, its count drops and the last use frees it (scratch is for the free).
-static void release_string_345(Runtime &rt, AllegrexContext &ctx, u32 string, u32 scratch) {
-    const u32 data = word(rt, string);
+static void release_string_345(Game &game, u32 string) {
+    const u32 data = word(game, string);
     const u32 header = data - 0xCu;
-    give(ctx, &g_empty_string_sentinel);
+    low_word_before(game, &g_empty_string_sentinel);
     if (header != &g_empty_string_sentinel) {
-        const s32 count = signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu}));
-        if (count <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
+        const s32 count = signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+        if (count <= 0) String_free_block(game, header);
     }
 }
 
@@ -69,7 +63,7 @@ GT_FUNCTION(0x0899B224u, mScrollArea_register_members, Word, (Game &game, Ptr<Ob
     const u32 method = table->method;
     String_from_text(game, &text, text_08CA46AC, frame.at(1u));
     call_address(game, method, {object, address_of(text)});
-    release_string_345(game.rt, game.ctx, address_of(text), frame.at(0u));
+    release_string_345(game, address_of(text));
     const u32 handle = mScrollable_the_class(game);
     u32 result = handle;
     if (handle != 0u) result = gt_core_object_retain_weak(game, handle);
@@ -114,7 +108,7 @@ GT_FUNCTION(0x0899C0C4u, mScriptWatcher_register_members, Word, (Game &game, Ptr
     const u32 method = table->registration_method;
     String_from_text(game, &text, text_08CA4750, frame.at(1u));
     call_address(game, method, {object, address_of(text)});
-    release_string_345(game.rt, game.ctx, address_of(text), frame.at(0u));
+    release_string_345(game, address_of(text));
     const Ptr<Object_08808D54> handle = mWatcher_the_class(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
     const Ptr<Object_08808D54> old = word(game, object + 0x38u);
@@ -147,7 +141,7 @@ GT_FUNCTION(0x0899CD50u, create_script_event_3, Void, (Game &game, u32 out)) {
     if (out != address_of(result)) gt_core_holder_reset(game, out, result);
     gt_core_holder_destroy(game, &result);
     gt_core_holder_destroy(game, &name);
-    release_string_345(game.rt, game.ctx, address_of(text), frame.at(0u));
+    release_string_345(game, address_of(text));
 }
 
 // When 0x0899D3D8 or else 0x0899D48C accepts the item at event + 0x28, runs 0x0899D108 with the float at self + 0x120.

@@ -16,7 +16,6 @@
 #include "gt/functions/08C7.hpp"
 #include "gt/game/typed.hpp"
 
-
 namespace gt::game {
 
 using namespace structured;
@@ -105,7 +104,7 @@ GT_FUNCTION(0x08C75C94u, append_substring, Word, (Game &game, Ptr<Object_08C75C9
             put(game, scratch.at(0u), 0x08C75D90u);
         }
         low_word_before(game, 1u);
-        func_08B5AEDC(game, text_08CB591C);
+        throw_out_of_range(game, text_08CB591C);
         // No epilogue: falls into the next function, with the argument registers as the call left them.
         return append_string_object(game, later_argument(game, 0u), later_argument(game, 1u));
     }

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0880CD18 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08D74.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0881.hpp"
@@ -21,13 +23,13 @@ namespace {
 
 // Drops one reference on the reference-counted text at `text` (its header is 0xC bytes before it); the shared empty string is
 // never counted. v0 is the empty string's header address when nothing was called.
-static void release_text_002(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
+static void release_text_002(Game &game, u32 text) {
     constexpr u32 kEmptyString = &g_empty_string_sentinel;
     const u32 header = text - 0xCu;
-    give(ctx, kEmptyString);
+    low_word_before(game, kEmptyString);
     if (header == kEmptyString) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
-        call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
+        String_free_block(game, header);
     }
 }
 
@@ -57,7 +59,7 @@ static u32 text_query_native_002(Game &game, u32 out, u32 source, s32 count, u32
         GT_LOCAL(u32, text, 8u);
         call_virtual(game, value, 0xCu, {address_of(text), value});
         const u32 found = call_address(game, lookup, {member, address_of(text)}).v0;
-        release_text_002(game.rt, game.ctx, text, frame.at(0u));
+        release_text_002(game, text);
         gt_core_holder_destroy(game, &object_holder);
         flag = found != 0u ? 1u : 0u;
     }

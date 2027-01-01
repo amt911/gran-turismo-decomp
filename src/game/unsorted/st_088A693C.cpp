@@ -18,23 +18,23 @@ using namespace gt::game::structured;
 namespace {
 
 // Copies `bytes` (a multiple of 16) in 16-byte chunks: four words are read, then the four are written.
-static void copy_chunks_r273(Runtime &rt, u32 to, u32 from, u32 bytes) {
+static void copy_chunks_r273(Game &game, u32 to, u32 from, u32 bytes) {
     const bool unaligned = ((to | from) & 3u) != 0u;
     for (u32 offset = 0u; offset < bytes; offset += 16u) {
-        const u32 first = word(rt, from + offset);
-        const u32 second = word(rt, from + offset + 4u);
-        const u32 third = word(rt, from + offset + 8u);
-        const u32 fourth = word(rt, from + offset + 12u);
+        const u32 first = word(game, from + offset);
+        const u32 second = word(game, from + offset + 4u);
+        const u32 third = word(game, from + offset + 8u);
+        const u32 fourth = word(game, from + offset + 12u);
         if (unaligned) {
-            put_unaligned(rt, to + offset, first);
-            put_unaligned(rt, to + offset + 4u, second);
-            put_unaligned(rt, to + offset + 8u, third);
-            put_unaligned(rt, to + offset + 12u, fourth);
+            put_unaligned(game, to + offset, first);
+            put_unaligned(game, to + offset + 4u, second);
+            put_unaligned(game, to + offset + 8u, third);
+            put_unaligned(game, to + offset + 12u, fourth);
         } else {
-            put(rt, to + offset, first);
-            put(rt, to + offset + 4u, second);
-            put(rt, to + offset + 8u, third);
-            put(rt, to + offset + 12u, fourth);
+            put(game, to + offset, first);
+            put(game, to + offset + 4u, second);
+            put(game, to + offset + 8u, third);
+            put(game, to + offset + 12u, fourth);
         }
     }
 }
@@ -53,7 +53,7 @@ using namespace st_088A693C;
 // 0x30 bytes of record+4 and the 0x180-byte block record+0x38+384*(s8)(record+8) after it; returns buffer+size.
 GT_FUNCTION(0x088A693Cu, serialize_selected_block, Word, (Game &game, Ptr<Object_088A693C> record, Ptr<u8> buffer)) {
     GT_FRAME(0x10u);
-    const Saved saved(game.rt, game.ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
+    const Saved saved(game, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
     const u32 size = func_088A5740(game);
     gt_libc_memset(game, buffer, 0u, size);
     copy_chunks_r273(game, buffer, record + 4u, 0x30u);

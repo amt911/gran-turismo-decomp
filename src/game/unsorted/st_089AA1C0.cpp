@@ -28,7 +28,6 @@ namespace {
 
 // add.s / mul.s with the first operand's NaN winning (quieted), as the original: the host compiler may swap the operands of + and *.
 static float add_ordered_r490(float a, float b) { return std::isnan(a) ? float_of(bits_of(a) | 0x00400000u) : a + b; }
-static float mul_ordered_r490(float a, float b) { return std::isnan(a) ? float_of(bits_of(a) | 0x00400000u) : psp_mul(a, b); }
 
 } // namespace
 

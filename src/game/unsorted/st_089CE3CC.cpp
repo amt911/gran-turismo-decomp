@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 089CE3CC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CF5.hpp"
 #include "gt/globals/08CF6.hpp"
 #include "gt/globals/08D74.hpp"
@@ -28,13 +30,13 @@ namespace {
 
 // Drops one reference to the counted string whose characters are at `text` (header 0xC before them), except the shared empty
 // one; `marker` is the stack byte handed to the free routine.
-static void release_string_072(Runtime &rt, AllegrexContext &ctx, u32 text, u32 marker) {
+static void release_string_072(Game &game, u32 text) {
     constexpr u32 empty_block = &g_empty_string_sentinel;
     const u32 block = text - 0xCu;
-    give(ctx, empty_block);
+    low_word_before(game, empty_block);
     if (block == empty_block) return;
-    const u32 remaining = call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu});
-    if (signed_of(remaining) <= 0) call(rt, ctx, 0x08B8542Cu, {block, marker});
+    const u32 remaining = exchange_and_add(game, text - 4u, 0xFFFFFFFFu);
+    if (signed_of(remaining) <= 0) String_free_block(game, block);
 }
 
 } // namespace
@@ -160,7 +162,7 @@ GT_FUNCTION(0x089D0BE0u, mListBox_magnify_type_name, Word, (Game &game, u32 out,
         StringObject_make(game, &text, &string);
         if (out != address_of(text)) gt_core_holder_reset(game, out, text);
         gt_core_holder_destroy(game, &text);
-        release_string_072(game.rt, game.ctx, string, frame.at(0x1u));
+        release_string_072(game, string);
     } else if (kind == 1u) {
         const u32 object = holder;
         if (object == 0u) gt_core_null_object_check(game);
@@ -169,7 +171,7 @@ GT_FUNCTION(0x089D0BE0u, mListBox_magnify_type_name, Word, (Game &game, u32 out,
         GT_LOCAL(u32, string, 4u);
         call_virtual(game, writer, 0xCu, {address_of(string), writer});
         set_magnify_type_from_name(game, object, address_of(string));
-        release_string_072(game.rt, game.ctx, string, frame.at(0x0u));
+        release_string_072(game, string);
     }
     return gt_core_holder_destroy(game, &holder);
 }

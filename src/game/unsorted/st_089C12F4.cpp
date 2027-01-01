@@ -36,7 +36,7 @@ GT_FUNCTION(0x089C12F4u, set_movie_name, Void, (Game &game, Ptr<Object_089C12F4>
     const u32 mutex = self + 0x2B0u;
     const u32 member = self + 0x22Cu;
     GT_FRAME(0x10u);
-    Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
+    Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     gt_libc_page_heap_heap_lock(game, mutex);
     String_assign(game, address_of(self->movie_name), value);
     const u32 object = self->f264;
@@ -54,7 +54,7 @@ GT_FUNCTION(0x089C172Cu, set_object_and_get_rectangle, Void, (Game &game, Ptr<mM
 // Initializes the object at a0 with the class name 0x08CF6ED8 (0x08A0FD20) and tail-calls the cast/init 0x089C218C(a0, a1).
 GT_FUNCTION(0x089C2238u, mMoveActor_holder_from, Void, (Game &game, u32 out, u32 source)) {
     GT_FRAME(0x10u);
-    Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
+    Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
     func_08A0FD20(game, out, &g_empty_holder);
     frame.close();
     mMoveActor_take_or_empty(game, out, source);
@@ -65,7 +65,7 @@ GT_FUNCTION(0x089C2238u, mMoveActor_holder_from, Void, (Game &game, u32 out, u32
 // pointed to by 0x08CF68E8. Leaves v0/v1 as the address high half / loaded target.
 GT_FUNCTION(0x089C5000u, mRenderContextPSP_construct_2, Word, (Game &game, Ptr<Object_08809BB0_1> self, u32 a1)) {
     GT_FRAME(0x10u);
-    Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
+    Saved saved(game, frame, {{16u, 0x0u}, {31u, 0x4u}});
     mRenderContext_construct(game, pointer_cast<Object_089A8CA8>(self), a1);
     self->method_table = pointer_cast<Object_08988F44_answer>(methods_of_mRenderContextPSP);
     self->colour_state.f8 = 0xFFFFFFFFu;

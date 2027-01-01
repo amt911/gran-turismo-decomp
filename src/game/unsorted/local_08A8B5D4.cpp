@@ -60,11 +60,11 @@ u32 map_erase(Game &game, u32 tree, u32 holder, u32 find, u32 release) {
 
 enum class KeyKind { UnsignedHalf, UnsignedByte, SignedHalf };
 
-u32 shape_key(Runtime &rt, u32 at, KeyKind kind) {
+u32 shape_key(Game &game, u32 at, KeyKind kind) {
     switch (kind) {
-    case KeyKind::UnsignedHalf: return u16_at(rt, at);
-    case KeyKind::UnsignedByte: return u8_at(rt, at);
-    case KeyKind::SignedHalf: return static_cast<u32>(s16_at(rt, at));
+    case KeyKind::UnsignedHalf: return u16_at(game, at);
+    case KeyKind::UnsignedByte: return u8_at(game, at);
+    case KeyKind::SignedHalf: return static_cast<u32>(s16_at(game, at));
     }
     return 0u;
 }

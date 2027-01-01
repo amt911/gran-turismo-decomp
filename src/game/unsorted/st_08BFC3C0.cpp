@@ -22,8 +22,8 @@ namespace {
 
 // The code of a pointer to member function {function, adjustment} on `object`: an odd adjustment means `function` is an
 // offset into the object's virtual table.
-static u32 member_code_152(Runtime &rt, u32 object, u32 function, s32 adjustment) {
-    return (adjustment & 1) != 0 ? word(rt, word(rt, object) + function) : function;
+static u32 member_code_152(Game &game, u32 object, u32 function, s32 adjustment) {
+    return (adjustment & 1) != 0 ? word(game, word(game, object) + function) : function;
 }
 
 } // namespace

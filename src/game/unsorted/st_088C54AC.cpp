@@ -26,7 +26,7 @@ using namespace structured;
 // once the table was reached.
 GT_FUNCTION(0x088C54ACu, get_row_value_by_key, Word, (Game &game, Ptr<Object_088C541C> self, u32 key, Ptr<float> out)) {
     GT_FRAME(0x10u);
-    const Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
+    const Saved saved(game, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
     const Ptr<Object_088C54AC_entry> entry = get_array_element(game, self, 4u);
     if (entry == 0u) {
         return 0u;
@@ -64,7 +64,7 @@ GT_FUNCTION(0x088C54ACu, get_row_value_by_key, Word, (Game &game, Ptr<Object_088
 // entry is in range, else 0.0.
 GT_FUNCTION(0x088C55FCu, get_extra_row_value, Float, (Game &game, Ptr<Object_088C541C> self, u32 index)) {
     GT_FRAME(0x10u);
-    const Saved saved(game.rt, game.ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
+    const Saved saved(game, frame, {{31u, 0x4u}, {16u, 0x0u}});
     const Ptr<Object_088C55FC_table> table = get_array_element(game, self, 4u);
     if (table != 0u) {
         const Ptr<Object_088C55FC_rows> rows = address_of(table->rows);
@@ -83,7 +83,7 @@ GT_FUNCTION(0x088C55FCu, get_extra_row_value, Float, (Game &game, Ptr<Object_088
 // four zero words and a zero byte at +0x14, stored at word(a0 + 4); v0 = the block.
 GT_FUNCTION(0x088C6454u, construct_object_with_block, Word, (Game &game, Ptr<Object_0889867C_1> self)) {
     GT_FRAME(0x10u);
-    const Saved saved(game.rt, game.ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
+    const Saved saved(game, frame, {{31u, 0x4u}, {16u, 0x0u}});
     self->method_table = pointer_cast<Object_0889867C_1_0>(methods_08CC3348);
     const Ptr<Object_088C541C> block = static_cast<u32>(operator_new(game, 0x18u));
     block->method_table = methods_08CC3420;
@@ -104,7 +104,7 @@ GT_FUNCTION(0x088C6454u, construct_object_with_block, Word, (Game &game, Ptr<Obj
 // graphics-library call's result.
 GT_FUNCTION(0x088C7D50u, draw_fading_mesh_strip, Void, (Game &game, Ptr<Object_088C7948> state, u32 passed, float ratio)) {
     GT_FRAME(0x60u);
-    const Saved saved(game.rt, game.ctx, frame,
+    const Saved saved(game, frame,
                       {{31u, 0x44u}, {30u, 0x40u}, {23u, 0x3Cu}, {22u, 0x38u}, {21u, 0x34u}, {20u, 0x30u},
                        {19u, 0x2Cu}, {18u, 0x28u}, {17u, 0x24u}, {16u, 0x20u}});
     const u32 sp = frame.at(0u);
@@ -166,7 +166,7 @@ GT_FUNCTION(0x088C896Cu, offset_point_above_course_floor, Void, (Game &game, Ptr
     GT_FRAME(0xA0u);
     GT_LOCAL(Vector3, local_18, 0x18u);
     GT_LOCAL(Object_088D2D10_1, local_30, 0x30u);
-    const Saved saved(game.rt, game.ctx, frame,
+    const Saved saved(game, frame,
                       {{19u, 0x7Cu}, {18u, 0x78u}, {16u, 0x70u}, {52u, 0x90u}, {31u, 0x80u}, {17u, 0x74u}});
     GT_LOCAL(Vector3, direction, 0x24u);
     const u32 scaled = frame.at(0xCu);

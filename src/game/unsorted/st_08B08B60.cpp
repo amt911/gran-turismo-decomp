@@ -11,16 +11,6 @@ namespace st_08B08B60 {
 
 using namespace gt::game::structured;
 
-static void copy_record_627_r2090(Runtime &rt, u32 destination, u32 source) {
-    for (u32 offset = 0u; offset < 0x30u; offset += 0x10u) {
-        for (u32 part = 0u; part < 4u; ++part)
-            put(rt, destination + offset + part * 4u, word(rt, source + offset + part * 4u));
-    }
-    put(rt, destination + 0x30u, word(rt, source + 0x30u));
-    put(rt, destination + 0x34u, word(rt, source + 0x34u));
-    put(rt, destination + 0x38u, word(rt, source + 0x38u));
-}
-
 } // namespace st_08B08B60
 } // namespace gt::game
 

@@ -18,7 +18,7 @@ using namespace structured;
 // made (0x08B797F0) if missing, line/unbuffered streams flush the others (0x08B794F4) and the read hook (+0x20) fills it.
 GT_FUNCTION(0x08B7B0CCu, refill_read_buffer, Word, (Game &game, Ptr<Object_08B6197C_1> fp)) {
     GT_FRAME(0x10u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
+    const Saved saved(game, frame, {{16u, 0x0u}, {31u, 0x4u}});
     const Ptr<Object_08B7B0CC_reent> reent = libc_reent(game);
     if (reent->f38 == 0u) {
         const Ptr<Object_08B35E30> again = libc_reent(game);

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08970508 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08C8B.hpp"
 #include "gt/globals/08CA2.hpp"
 #include "gt/globals/08CCD.hpp"
@@ -32,22 +34,22 @@ namespace {
 
 // Builds the descriptor a stream's virtual +8 reads through: its type, a name (the static empty string), no limit and
 // where the value goes.
-static void make_reader_055(Runtime &rt, u32 reader, u32 type, u32 destination) {
-    put(rt, reader + 4u, &g_empty_string_table);
-    put(rt, reader + 8u, 0xFFFFFFFFu);
-    put(rt, reader + 0xCu, destination);
-    put(rt, reader, type);
+static void make_reader_055(Game &game, u32 reader, u32 type, u32 destination) {
+    put(game, reader + 4u, &g_empty_string_table);
+    put(game, reader + 8u, 0xFFFFFFFFu);
+    put(game, reader + 0xCu, destination);
+    put(game, reader, type);
 }
 
 // Destroys such a descriptor: drops its reference to the name, freeing it unless it is the static empty string.
-static void destroy_reader_055(Runtime &rt, AllegrexContext &ctx, u32 reader, u32 scratch) {
-    const u32 name = word(rt, reader + 4u);
+static void destroy_reader_055(Game &game, u32 reader) {
+    const u32 name = word(game, reader + 4u);
     const u32 header = name - 0xCu;
-    put(rt, reader, methods_08CCD990);
-    give(ctx, methods_08CCD990);
+    put(game, reader, methods_08CCD990);
+    low_word_before(game, methods_08CCD990);
     if (header == &g_empty_string_sentinel) return;
-    const s32 uses = signed_of(call(rt, ctx, 0x08B60804u, {name - 4u, 0xFFFFFFFFu}));
-    if (uses <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    const s32 uses = signed_of(exchange_and_add(game, name - 4u, 0xFFFFFFFFu));
+    if (uses <= 0) String_free_block(game, header);
 }
 
 } // namespace
@@ -137,7 +139,7 @@ GT_FUNCTION(0x08971294u, mWidget_load_pack_type_y, Word, (Game &game, Ptr<Object
     const u32 reader = frame.at(0x8u);
     make_reader_055(game, reader, methods_08CCD978, address_of(local_4));
     call_pointer(game, table->callback, {stream, reader, table});
-    destroy_reader_055(game.rt, game.ctx, reader, frame.at(0u));
+    destroy_reader_055(game, reader);
     return apply_vertical_scale_preset(game, self, local_4);
 }
 
@@ -148,7 +150,7 @@ GT_FUNCTION(0x08971F10u, mWidget_load_pack_end, Word, (Game &game, Ptr<Object_08
     const u32 reader = frame.at(0x4u);
     make_reader_055(game, reader, methods_08CCD9C0, frame.at(0x1u));
     call_pointer(game, table->callback, {stream, reader, table});
-    destroy_reader_055(game.rt, game.ctx, reader, frame.at(0u));
+    destroy_reader_055(game, reader);
     const u32 enabled = u8_at(game, frame.at(0x1u));
     return mWidget_set_pack_side(game, self, enabled != 0u ? 3u : 0u);
 }
@@ -160,7 +162,7 @@ GT_FUNCTION(0x08972E2Cu, mWidget_load_minimum_width, Word, (Game &game, Ptr<Obje
     const u32 reader = frame.at(0x8u);
     make_reader_055(game, reader, methods_08CCD9F0, address_of(text));
     call_virtual(game, stream, 8u, {stream, reader});
-    destroy_reader_055(game.rt, game.ctx, reader, frame.at(0u));
+    destroy_reader_055(game, reader);
     return set_size_2(game, self, &text, 0u);
 }
 
@@ -171,7 +173,7 @@ GT_FUNCTION(0x08972EF0u, mWidget_load_minimum_height, Word, (Game &game, Ptr<Obj
     const u32 reader = frame.at(0x8u);
     make_reader_055(game, reader, methods_08CCD9F0, address_of(text));
     call_virtual(game, stream, 8u, {stream, reader});
-    destroy_reader_055(game.rt, game.ctx, reader, frame.at(0u));
+    destroy_reader_055(game, reader);
     return set_size_2(game, self, 0u, &text);
 }
 

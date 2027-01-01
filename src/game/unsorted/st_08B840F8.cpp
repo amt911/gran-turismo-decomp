@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B840F8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08A5.hpp"
 #include "gt/globals/08D74.hpp"
 #include "gt/types/0882.hpp"
 #include "gt/types/08B8.hpp"
@@ -18,31 +19,30 @@ using namespace gt::game::structured;
 namespace {
 
 // Copy-constructs the 16-bit vector {begin, end, capacity end} at `vector` from `source`; returns its capacity end.
-static u32 copy_vector_r309(Runtime &rt, AllegrexContext &ctx, u32 vector, u32 source, u32 pad) {
-    const u32 first_end = word(rt, source + 4u);
-    const u32 bytes = (first_end - word(rt, source)) & ~1u;
-    put(rt, vector, 0u);
-    put(rt, vector + 4u, 0u);
-    put(rt, vector + 8u, 0u);
-    const u32 storage = call(rt, ctx, 0x08A5BC20u, {bytes, 4u});
+static u32 copy_vector_r309(Game &game, u32 vector, u32 source) {
+    const u32 first_end = word(game, source + 4u);
+    const u32 bytes = (first_end - word(game, source)) & ~1u;
+    put(game, vector, 0u);
+    put(game, vector + 4u, 0u);
+    put(game, vector + 8u, 0u);
+    const u32 storage = allocate_memory(game, bytes, 4u);
     const u32 capacity_end = storage + bytes;
-    put(rt, vector, storage);
-    put(rt, vector + 4u, storage);
-    const u32 begin = word(rt, source);
-    const u32 end = word(rt, source + 4u);
-    put(rt, vector + 8u, capacity_end);
-    const u32 filled_end = call(rt, ctx, 0x08B8A654u, {begin, end, storage, pad});
-    put(rt, vector + 4u, filled_end);
+    put(game, vector, storage);
+    put(game, vector + 4u, storage);
+    const u32 begin = word(game, source);
+    const u32 end = word(game, source + 4u);
+    put(game, vector + 8u, capacity_end);
+    const u32 filled_end = copy_halfwords(game, begin, end, storage);
+    put(game, vector + 4u, filled_end);
     return capacity_end;
 }
 
 // Destroys the elements of the 16-bit vector at `vector` and frees its storage.
-static void drop_vector_r309(Runtime &rt, AllegrexContext &ctx, u32 vector, u32 pad) {
-    call(rt, ctx, 0x08B8A644u, {word(rt, vector), word(rt, vector + 4u), pad});
-    const u32 storage = word(rt, vector);
-    const u32 bytes = static_cast<u32>(signed_of(word(rt, vector + 8u) - storage) >> 1) * 2u;
-    give(ctx, storage);
-    if (storage != 0u) call(rt, ctx, 0x08A5BC54u, {storage, bytes, 4u});
+static void drop_vector_r309(Game &game, u32 vector, u32 pad) {
+    call_address(game, 0x08B8A644u, {word(game, vector), word(game, vector + 4u), pad});
+    const u32 storage = word(game, vector);
+    low_word_before(game, storage);
+    if (storage != 0u) free_memory(game, storage);
 }
 
 } // namespace
@@ -64,8 +64,7 @@ GT_FUNCTION(0x08B8BC08u, partial_sort_records_2, Void, (Game &game, Ptr<Object_0
     const s32 count = signed_of(static_cast<u32>(signed_of(middle - first) >> 3) * 0xAAAAAAABu);
     // The third argument of the final call: the capacity end of the last temporary made. With no temporary it is still
     // the caller's s0, read back from the slot where the prologue saves it.
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x60u}});
-    u32 last_capacity = local_60;
+    const Saved saved(game, frame, {{16u, 0x60u}});
     put(game, frame.at(0x50u), middle);
     put(game, frame.at(0x54u), last);
     if (count >= 2) {
@@ -76,9 +75,9 @@ GT_FUNCTION(0x08B8BC08u, partial_sort_records_2, Void, (Game &game, Ptr<Object_0
             const u32 low = record->low_value;
             put(game, frame.at(0x24u), high);
             put(game, frame.at(0x20u), low);
-            last_capacity = copy_vector_r309(game.rt, game.ctx, frame.at(0x28u), record + 8u, frame.at(5u));
+            copy_vector_r309(game, frame.at(0x28u), record + 8u);
             adjust_heap_by_halfword_vector(game, pointer_cast<Object_08B8B630>(first), static_cast<u32>(index), static_cast<u32>(count), frame.at(0x20u));
-            drop_vector_r309(game.rt, game.ctx, frame.at(0x28u), frame.at(4u));
+            drop_vector_r309(game, frame.at(0x28u), frame.at(4u));
             if (index == 0) break;
         }
     }
@@ -92,7 +91,7 @@ GT_FUNCTION(0x08B8BC08u, partial_sort_records_2, Void, (Game &game, Ptr<Object_0
         const u32 low = record->f0;
         put(game, frame.at(0x3Cu), high);
         put(game, frame.at(0x38u), low);
-        copy_vector_r309(game.rt, game.ctx, frame.at(0x40u), record + 8u, frame.at(3u));
+        copy_vector_r309(game, frame.at(0x40u), record + 8u);
         const u32 top_low = first->low_value;
         const u32 top_high = first->high_value;
         record->f0 = top_low;
@@ -102,10 +101,10 @@ GT_FUNCTION(0x08B8BC08u, partial_sort_records_2, Void, (Game &game, Ptr<Object_0
         const u32 kept_low = word(game, frame.at(0x38u));
         put(game, frame.at(0xCu), kept_high);
         put(game, frame.at(8u), kept_low);
-        last_capacity = copy_vector_r309(game.rt, game.ctx, frame.at(0x10u), frame.at(0x40u), frame.at(2u));
+        copy_vector_r309(game, frame.at(0x10u), frame.at(0x40u));
         adjust_heap_by_halfword_vector(game, pointer_cast<Object_08B8B630>(first), 0u, static_cast<u32>(count), frame.at(8u));
-        drop_vector_r309(game.rt, game.ctx, frame.at(0x10u), frame.at(1u));
-        drop_vector_r309(game.rt, game.ctx, frame.at(0x40u), frame.at(0u));
+        drop_vector_r309(game, frame.at(0x10u), frame.at(1u));
+        drop_vector_r309(game, frame.at(0x40u), frame.at(0u));
     }
       // the failed `record < last` test
     sort_heap_by_halfword_vector(game, first, word(game, frame.at(0x50u)));

@@ -30,8 +30,8 @@ GuestResult own_call_virtual(Game &game, u32 object, u32 offset, std::initialize
     return call_address(game, function, arguments);
 }
 
-void copy_block(Runtime &rt, u32 to, u32 from) {
-    for (u32 i = 0; i < 0xEDu; ++i) put8(rt, to + i, static_cast<u8>(u8_at(rt, from + i)));
+void copy_block(Game &game, u32 to, u32 from) {
+    for (u32 i = 0; i < 0xEDu; ++i) put8(game, to + i, static_cast<u8>(u8_at(game, from + i)));
 }
 
 void release_member(Game &game, u32 member) {

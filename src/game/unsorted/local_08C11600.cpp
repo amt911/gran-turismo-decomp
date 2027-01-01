@@ -19,14 +19,14 @@ using namespace structured;
 
 namespace {
 
-void copy_element_head(Runtime &rt, u32 target, u32 source) {
-    const u32 first = word(rt, source + 4u);
-    const u32 second = word(rt, source + 8u);
+void copy_element_head(Game &game, u32 target, u32 source) {
+    const u32 first = word(game, source + 4u);
+    const u32 second = word(game, source + 8u);
     float values[5];
-    for (u32 index = 0u; index < 5u; ++index) values[index] = float_at(rt, source + 0xCu + 4u * index);
-    put(rt, target + 4u, first);
-    put(rt, target + 8u, second);
-    for (u32 index = 0u; index < 5u; ++index) put_float(rt, target + 0xCu + 4u * index, values[index]);
+    for (u32 index = 0u; index < 5u; ++index) values[index] = float_at(game, source + 0xCu + 4u * index);
+    put(game, target + 4u, first);
+    put(game, target + 8u, second);
+    for (u32 index = 0u; index < 5u; ++index) put_float(game, target + 0xCu + 4u * index, values[index]);
 }
 
 } // namespace

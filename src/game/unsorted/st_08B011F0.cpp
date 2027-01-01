@@ -18,14 +18,14 @@ using namespace gt::game::structured;
 namespace {
 
 // The element of the 84-byte table at `table` selected by the signed halfword `selector`, or null when it is negative.
-static u32 element_at_624(Runtime &rt, u32 table, s32 selector) {
+static u32 element_at_624(Game &game, u32 table, s32 selector) {
     if (selector < 0) return 0u;
-    return word(rt, table) + static_cast<u32>(selector) * 84u;
+    return word(game, table) + static_cast<u32>(selector) * 84u;
 }
 
 // Copies `count` words from `from` to `to`, a word at a time.
-static void copy_words_624(Runtime &rt, u32 to, u32 from, u32 count = 0x15u) {
-    for (u32 index = 0u; index < count; ++index) put(rt, to + index * 4u, word(rt, from + index * 4u));
+static void copy_words_624(Game &game, u32 to, u32 from, u32 count = 0x15u) {
+    for (u32 index = 0u; index < count; ++index) put(game, to + index * 4u, word(game, from + index * 4u));
 }
 
 } // namespace

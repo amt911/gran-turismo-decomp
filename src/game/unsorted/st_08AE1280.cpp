@@ -21,9 +21,9 @@ using namespace gt::game::structured;
 namespace {
 
 // A list node, or 0 when its key at +8 is negative (the end of the list). v0 is left at that test's result.
-static u32 live_node_111(Runtime &rt, AllegrexContext &ctx, u32 node) {
-    const bool ended = s32_at(rt, node + 8u) < 0;
-    give(ctx, ended ? 1u : 0u);
+static u32 live_node_111(Game &game, u32 node) {
+    const bool ended = s32_at(game, node + 8u) < 0;
+    low_word_before(game, ended ? 1u : 0u);
     return ended ? 0u : node;
 }
 
@@ -184,13 +184,13 @@ GT_FUNCTION(0x08AE430Cu, mark_matching_voices, Void, (Game &game, Ptr<Object_08A
     GT_LOCAL(Object_08AE4568_1, local_0, 0u);
     const u32 head = g_voice_list;
     const Ptr<s16> info = object->id_pointer;
-    Ptr<Object_08AE430C_group> group = live_node_111(game.rt, game.ctx, head);
+    Ptr<Object_08AE430C_group> group = live_node_111(game, head);
     const s32 id = *info;
     while (group != 0u) {
         const Ptr<Object_08AE430C_header> header = group->header;
         const bool group_matches = header != 0u && header->id == id && header->first_key == first_key &&
                                    header->second_key == second_key;
-        Ptr<Object_08AE430C_voice> voice = live_node_111(game.rt, game.ctx, group->first_voice);
+        Ptr<Object_08AE430C_voice> voice = live_node_111(game, group->first_voice);
         while (voice != 0u) {
             if (group_matches || (voice->id == id && static_cast<u32>(voice->first_key) == first_key &&
                                   static_cast<u32>(voice->second_key) == second_key)) {
@@ -200,9 +200,9 @@ GT_FUNCTION(0x08AE430Cu, mark_matching_voices, Void, (Game &game, Ptr<Object_08A
                 }
                 voice->f55 = 1u;
             }
-            voice = live_node_111(game.rt, game.ctx, voice->next);
+            voice = live_node_111(game, voice->next);
         }
-        group = live_node_111(game.rt, game.ctx, group->next);
+        group = live_node_111(game, group->next);
     }
 }
 
@@ -212,18 +212,18 @@ GT_FUNCTION(0x08AE4568u, send_to_same_id_voices, Void, (Game &game, Ptr<Object_0
     GT_FRAME(0x20u);
     const u32 head = g_voice_list;
     const Ptr<Object_08AE3708_current_entry> parent = object->current_entry;
-    Ptr<Object_08AE4568_group> group = live_node_111(game.rt, game.ctx, head);
+    Ptr<Object_08AE4568_group> group = live_node_111(game, head);
     const Ptr<Object_08AE3708_slots> header = parent->slots;
     const s32 id = header->id;
     while (group != 0u) {
         if (group->f10->f12 == id) {
-            Ptr<Object_08AE4568_voice> voice = live_node_111(game.rt, game.ctx, group->first_voice);
+            Ptr<Object_08AE4568_voice> voice = live_node_111(game, group->first_voice);
             while (voice != 0u) {
                 dispatch_record_message(game, static_cast<u32>(voice->record_id), message);
-                voice = live_node_111(game.rt, game.ctx, voice->next);
+                voice = live_node_111(game, voice->next);
             }
         }
-        group = live_node_111(game.rt, game.ctx, group->next);
+        group = live_node_111(game, group->next);
     }
 }
 

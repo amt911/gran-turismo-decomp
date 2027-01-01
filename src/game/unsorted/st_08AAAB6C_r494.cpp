@@ -12,24 +12,6 @@ namespace st_08AAAB6C_r494 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Restores the callee-saved float register f20 (which 08AD56AC saves in its frame and uses for the scale).
-struct SavedFloat_r494 {
-    SavedFloat_r494(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame) : ctx_(ctx), saved_(ctx.fpr[20]) {
-        put_float(rt, frame.at(0x10u), saved_);
-    }
-    ~SavedFloat_r494() { ctx_.fpr[20] = saved_; }
-    SavedFloat_r494(const SavedFloat_r494 &) = delete;
-    SavedFloat_r494 &operator=(const SavedFloat_r494 &) = delete;
-
-private:
-    AllegrexContext &ctx_;
-    float saved_;
-};
-
-} // namespace
-
 } // namespace st_08AAAB6C_r494
 } // namespace gt::game
 

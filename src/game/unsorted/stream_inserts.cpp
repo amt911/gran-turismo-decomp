@@ -35,7 +35,7 @@ u32 insert_number(Game &game, u32 stream, u32 method, std::initializer_list<u32>
         catching(game, [&] {
             const Ptr<Object_08C71D00_ios> state = stream_state(game, stream);
             const u32 facet = state->facet;
-            if (facet == 0u) return void(func_08B5A9FC(game));  // throws std::bad_cast
+            if (facet == 0u) return void(throw_bad_cast(game));  // throws std::bad_cast
             const u32 buffer = state->position;
             if (state->f75 == 0u) {
                 state->fill_char = func_08C5477C(game, state, ' ');

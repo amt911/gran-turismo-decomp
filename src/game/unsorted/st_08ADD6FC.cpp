@@ -17,15 +17,6 @@ namespace st_08ADD6FC {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Stack bytes for one pointer per entry slot (the count at 0x08D4069C), rounded up to 16.
-static u32 entry_list_bytes_110(Runtime &rt) {
-    return (word(rt, &g_entry_capacity) * 4u + 0xFu) & ~0xFu;
-}
-
-} // namespace
-
 } // namespace st_08ADD6FC
 } // namespace gt::game
 

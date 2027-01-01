@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08825C00 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08D74.hpp"
 #include "gt/types/0883.hpp"
 #include "gt/types/08B8.hpp"
@@ -25,10 +26,10 @@ namespace {
 
 // Drops one reference on the reference-counted text at `text`; the shared empty string is never counted.
 // v0 is left to the caller: the original's copies of this differ in what they put there.
-static void release_text_r2001(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
+static void release_text_r2001(Game &game, u32 text) {
     const u32 header = text - 0xCu;
     if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 } // namespace
@@ -122,7 +123,6 @@ GT_FUNCTION(0x0883FD7Cu, MSpecDB_findCarCodeByEngineSoundID, Void, (Game &game, 
     GT_FRAME(0x250u);
     if (argument_count <= 0) return;
     put(game, frame.at(0x210u), target);
-    const u32 scratch = frame.at(0u);
     const u32 allocator = frame.at(1u);
     GT_LOCAL(u32, name, 4u);
     GT_LOCAL(u32, item, 8u);
@@ -157,7 +157,7 @@ GT_FUNCTION(0x0883FD7Cu, MSpecDB_findCarCodeByEngineSoundID, Void, (Game &game, 
         gt_core_holder_destroy(game, &item);
         const u32 characters = name;
           // the shared empty string's header
-        release_text_r2001(game.rt, game.ctx, characters, scratch);
+        release_text_r2001(game, characters);
     }
     const u32 destination = word(game, frame.at(0x210u));
     if (destination != address_of(list)) gt_core_holder_reset(game, destination, list);

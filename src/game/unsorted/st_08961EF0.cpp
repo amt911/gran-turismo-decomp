@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08961EF0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CA2.hpp"
 #include "gt/globals/08CCD.hpp"
 #include "gt/globals/08CF3.hpp"
@@ -31,53 +32,11 @@ namespace {
 
 // Drops one reference on the string whose characters are at `text` (header 0xC bytes before them, count at text-4); the
 // shared empty string is left alone. `scratch` is the byte the deallocation is given.
-static void release_string_340(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
+static void release_string_340(Game &game, u32 text) {
     const u32 header = text - 0xCu;
     if (header == &g_empty_string_sentinel) return;
-    const s32 count = signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu}));
-    if (count <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
-}
-
-// Takes one more reference on the owner (count at +0x2C) under its lock.
-static void add_owner_reference_340(Runtime &rt, AllegrexContext &ctx, u32 owner) {
-    call(rt, ctx, 0x08B34888u, {owner});
-    put(rt, owner + 0x2Cu, word(rt, owner + 0x2Cu) + 1u);
-    call(rt, ctx, 0x08B34B24u, {owner});
-}
-
-// Drops one reference on the owner under its lock. With no reference left to drop it is torn down at once; when the
-// last one goes, the object held at +0x34 is taken out, disposed of and handed to its deleter (+0x38).
-static void drop_owner_reference_340(Runtime &rt, AllegrexContext &ctx, u32 owner) {
-    call(rt, ctx, 0x08B34888u, {owner});
-    if (word(rt, owner + 0x2Cu) == 0u) {
-        call(rt, ctx, 0x08B34B24u, {owner});
-        const u32 slot = owner + 0x34u;
-        const u32 deleter = word(rt, slot + 4u);
-        if (deleter != 0u) {
-            call_virtual(rt, ctx, deleter, 0u, {deleter, word(rt, owner + 0x34u)});
-            put(rt, slot + 4u, 0u);
-            put(rt, owner + 0x34u, 0u);
-        }
-        call(rt, ctx, 0x08B28BE0u, {owner});
-        call(rt, ctx, 0x08B64654u, {owner});
-        return;
-    }
-    u32 deleter = 0u;
-    u32 object = 0u;
-    put(rt, owner + 0x2Cu, word(rt, owner + 0x2Cu) - 1u);
-    if (word(rt, owner + 0x2Cu) == 0u) {
-        const u32 held = word(rt, owner + 0x34u);
-        if (held != 0u) {
-            deleter = word(rt, owner + 0x38u);
-            object = held;
-            put(rt, owner + 0x34u, 0u);
-            put(rt, owner + 0x38u, 0u);
-        }
-        if (u8_at(rt, owner + 0x30u) != 0u) call(rt, ctx, 0x08B34C1Cu, {owner});
-    }
-    call(rt, ctx, 0x08B34B24u, {owner});
-    if (object != 0u) call_virtual(rt, ctx, object, 8u, {object});
-    if (deleter != 0u) call_virtual(rt, ctx, deleter, 0u, {deleter, object});
+    const s32 count = signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
+    if (count <= 0) String_free_block(game, header);
 }
 
 } // namespace
@@ -155,7 +114,7 @@ GT_FUNCTION(0x089655B4u, mWidgetEvent_register_members, Word, (Game &game, Ptr<O
     const u32 method = object->method_table->registration_method;
     String_from_text(game, frame.at(4u), text_08CA2498, frame.at(1u));
     call_pointer(game, method, {object, frame.at(4u)});
-    release_string_340(game.rt, game.ctx, word(game, frame.at(4u)), frame.at(0u));
+    release_string_340(game, word(game, frame.at(4u)));
     const Ptr<Object_08808D54> current = mNodeEvent_the_class(game);
     if (current != 0u) gt_core_object_retain_weak(game, current);
     const Ptr<Object_08808D54> previous = word(game, object + 0x38u);
@@ -231,7 +190,7 @@ GT_FUNCTION(0x08970A94u, mWidget_load_cond_active, Word, (Game &game, Ptr<mWidge
     call_pointer(game, table->f8, {reader, record, table, empty_text});
     const u32 record_text = word(game, record + 4u);
     put(game, record, methods_08CCD990);
-    release_string_340(game.rt, game.ctx, record_text, frame.at(0u));
+    release_string_340(game, record_text);
     edit_two_flag_fields(game, object, 1u, text);
     const u32 flags = object->control_flags | 0x20u;
     object->control_flags = flags;

@@ -1,46 +1,41 @@
 // Structured rewrites of functions from 08805078 on, in address order (each was a register-style body before; same address, same behaviour).
 #include "gt/functions/0880.hpp"
+#include "gt/functions/08AB.hpp"
+#include "gt/functions/08AD.hpp"
+#include "gt/functions/08B0.hpp"
+#include "gt/functions/08B1.hpp"
+#include "gt/functions/08B2.hpp"
+#include "gt/functions/08B3.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
 
 namespace gt::game {
-namespace st_08805078 {
-
-using namespace gt::game::structured;
-
-// Start-up sequence: 0x08B2DBF0(0x14D), FPU control register 31 cleared, eleven init calls, then a tail call to 0x08B1F178.
-// The later calls set no argument, so a0 is passed on as it stands.
-void func_08805C70(Runtime &rt, AllegrexContext &ctx) {
-    u32 inherited = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        call(rt, ctx, 0x08B2DBF0u, {0x14Du});
-        ctx.fcr31 = 0u;
-        inherited = argument(ctx, 0);
-        call(rt, ctx, 0x08AD0974u, {inherited});
-        call(rt, ctx, 0x08AD0900u, {inherited});
-        call(rt, ctx, 0x08B33218u, {inherited});
-        call(rt, ctx, 0x08AD08A4u, {inherited});
-        call(rt, ctx, 0x08AD0820u, {inherited});
-        call(rt, ctx, 0x08B2DD2Cu, {inherited});
-        call(rt, ctx, 0x08B33688u, {inherited});
-        call(rt, ctx, 0x08B34060u, {inherited});
-        call(rt, ctx, 0x08AD083Cu, {inherited});
-        call(rt, ctx, 0x08B0EBF0u, {inherited});
-        call(rt, ctx, 0x08AB9B04u, {inherited});
-    }
-    tail_call(ctx, 0x08B1F178u, {inherited});
-}
-
-} // namespace st_08805078
-} // namespace gt::game
-
-namespace gt::game {
 
 using namespace structured;
-using namespace st_08805078;
+
+// Start-up sequence: 0x08B2DBF0(0x14D), FPU control register 31 cleared, eleven init calls, then a tail call to 0x08B1F178.
+// The later calls take no arguments.
+GT_FUNCTION(0x08805C70u, func_08805C70, Void, (Game &game)) {
+    {
+        Frame frame(game, 0x10u);
+        set_clock_frequency(game, 0x14Du);
+        game.ctx.fcr31 = 0u;
+        func_08AD0974(game);
+        install_exit_callback(game);
+        start_controller_sampling_thread(game);
+        create_thread_and_notify_instance(game);
+        func_08AD0820(game);
+        register_power_callback_once(game);
+        register_umd_callback_once(game);
+        register_memory_stick_callback_once(game);
+        pass_product_number_to_network(game);
+        initialize_threads_and_poll_entries(game);
+        initialize_modules_in_order(game);
+    }
+    return call_listed_objects_slot_8(game);
+}
 
 // Takes no arguments: forwards to 0x08805034 with (1, 0xFFFF) and returns its result.
 GT_FUNCTION(0x08805078u, func_08805078, Word, (Game &game)) {
@@ -98,5 +93,3 @@ GT_FUNCTION(0x0880556Cu, func_0880556C, Word, (Game &game)) {
 }
 
 } // namespace gt::game
-
-GT_DECOMP(0x08805C70u, gt::game::st_08805078::func_08805C70, gt::ReturnKind::Word);

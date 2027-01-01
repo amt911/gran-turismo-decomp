@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08AB7260 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CB4.hpp"
 #include "gt/globals/08D74.hpp"
 #include "gt/types/08AB.hpp"
@@ -24,11 +26,11 @@ using namespace gt::game::structured;
 namespace {
 
 // Drops one reference of the string whose characters are at `text`; frees it on the last one (the empty string is kept).
-static void release_string_r169(Runtime &rt, AllegrexContext &ctx, u32 text, u32 allocator) {
+static void release_string_r169(Game &game, u32 text) {
     const u32 header = text - 0xCu;
     if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {header + 8u, 0xFFFFFFFFu})) > 0) return;
-    call(rt, ctx, 0x08B8542Cu, {header, allocator});
+    if (signed_of(exchange_and_add(game, header + 8u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, header);
 }
 
 } // namespace
@@ -58,16 +60,16 @@ GT_FUNCTION(0x08AB7260u, Class_08CD5E58_print_member_comparison, Void, (Game &ga
     u32 difference = current_length - other_length;
     const u32 compared = gt_libc_memcmp(game, current, other, shorter);
     if (compared != 0u) difference = compared;
-    release_string_r169(game.rt, game.ctx, other, frame.at(2u));
+    release_string_r169(game, other);
     if (difference != 0u) {
         get_member_qualified_identifier(game, address_of(local_8), self);
         const Ptr<Object_08838DA8_1> value = self->text;
         print_indented_format(game, output, text_08CB428C, static_cast<u32>(local_8), value);
-        release_string_r169(game.rt, game.ctx, local_8, frame.at(1u));
+        release_string_r169(game, local_8);
     } else {
         get_member_qualified_identifier(game, address_of(local_4), self);
         print_indented_format(game, output, text_08CB42A0, static_cast<u32>(local_4));
-        release_string_r169(game.rt, game.ctx, local_4, frame.at(0u));
+        release_string_r169(game, local_4);
     }
 }
 

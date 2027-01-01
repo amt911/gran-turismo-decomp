@@ -16,16 +16,6 @@ namespace st_08B904D8_r548 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// A move of `bytes` bytes: a single byte inline, else through 0x08B79A88.
-static void move_bytes_r548(Runtime &rt, AllegrexContext &ctx, u32 to, u32 from, u32 bytes) {
-    if (bytes == 1u) put8(rt, to, u8_at(rt, from));
-    else call(rt, ctx, 0x08B79A88u, {to, from, bytes});
-}
-
-} // namespace
-
 } // namespace st_08B904D8_r548
 } // namespace gt::game
 

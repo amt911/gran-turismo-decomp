@@ -14,8 +14,8 @@ using namespace structured;
 
 namespace {
 
-void copy_words(Runtime &rt, u32 destination, u32 source, u32 bytes) {
-    for (u32 offset = 0; offset < bytes; offset += 4u) put(rt, destination + offset, word(rt, source + offset));
+void copy_words(Game &game, u32 destination, u32 source, u32 bytes) {
+    for (u32 offset = 0; offset < bytes; offset += 4u) put(game, destination + offset, word(game, source + offset));
 }
 
 } // namespace

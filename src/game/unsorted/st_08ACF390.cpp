@@ -27,7 +27,7 @@ GT_FUNCTION(0x08ACF390u, Class_08CD6B38_refresh_timer_and_report_seconds, Word, 
     u32 token;
     {
         GT_FRAME(0x20u);
-        const Saved callers(game.rt, game.ctx, frame, {{31u, 0x14u}});
+        const Saved callers(game, frame, {{31u, 0x14u}});
         func_08AF4F24(game, tracker, object->lock.channel.owner_thread);
         token = platform::get_thread_current_priority(game);
         platform::change_thread_priority(game, 0, 0x10);

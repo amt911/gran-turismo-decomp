@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08BEF114 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B8.hpp"
 #include "gt/globals/08CCE.hpp"
 #include "gt/globals/08D74.hpp"
 #include "gt/types/08A0.hpp"
@@ -26,20 +27,19 @@ namespace {
 
 // Drops one reference on a shared string (its count sits 4 bytes before the text); the 0xC-byte header goes back when no
 // reference is left. The shared empty string at 0x08D74FD0 is not counted.
-static void release_string_886(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
+static void release_string_886(Game &game, u32 text) {
     const u32 header = text - 0xCu;
     if (header == &g_empty_string_sentinel) return;
-    const s32 remaining = signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu}));
-    if (remaining <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    const s32 remaining = signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
+    if (remaining <= 0) String_free_block(game, header);
 }
 
 // Frees the storage of a vector of words (begin at +0, end of capacity at +8), if it has any.
-static void free_storage_886(Runtime &rt, AllegrexContext &ctx, u32 vector) {
-    const u32 begin = word(rt, vector);
-    const u32 capacity = word(rt, vector + 8u);
-    const u32 bytes = static_cast<u32>(signed_of(capacity - begin) >> 2) * 4u;
-    give(ctx, begin);
-    if (begin != 0u) call(rt, ctx, 0x08A5BC54u, {begin, bytes, 4u});
+static void free_storage_886(Game &game, u32 vector) {
+    const u32 begin = word(game, vector);
+    const u32 capacity = word(game, vector + 8u);
+    low_word_before(game, begin);
+    if (begin != 0u) free_memory(game, begin);
 }
 
 } // namespace
@@ -75,11 +75,11 @@ GT_FUNCTION(0x08BEF228u, Class_08CCE158_destroy_and_free, Void, (Game &game, Ptr
     GT_FRAME(0x20u);
     object->method_table = pointer_cast<Object_0897D5D0_0>(methods_08CCE158);
     func_08BEEA84(game, object->right_vector.begin, object->right_vector.end);
-    free_storage_886(game.rt, game.ctx, object + 0xE4u);
+    free_storage_886(game, object + 0xE4u);
     func_08BEEA84(game, object->left_vector.begin, object->left_vector.end);
-    free_storage_886(game.rt, game.ctx, object + 0xCCu);
+    free_storage_886(game, object + 0xCCu);
     const u32 text = object->style;
-    release_string_886(game.rt, game.ctx, text, frame.at(0u));
+    release_string_886(game, text);
     func_0897D548(game, pointer_cast<u32>(object));
     operator_delete(game, object);
 }
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08BF738Cu, destroy_weak_ref_tree, Void, (Game &game, Ptr<Object_08
         const Ptr<Object_08BF738C_1> next = node->next;
         if (holder != 0u) gt_core_object_release_weak(game, holder);
         const u32 text = node->text;
-        release_string_886(game.rt, game.ctx, text, frame.at(0u));
+        release_string_886(game, text);
         free_memory(game, node);
         node = next;
     }

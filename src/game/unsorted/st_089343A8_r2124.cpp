@@ -18,7 +18,7 @@ using namespace structured;
 // kind is 20 and the copy's words +0xB8/+0xBC are both -1, else 0.
 GT_FUNCTION(0x089343A8u, is_kind_20_record_unset, Word, (Game &game, Ptr<Object_089343A8> self, u32 kind)) {
     GT_FRAME(0x100u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0xF0u}, {31u, 0xF8u}, {17u, 0xF4u}});
+    const Saved saved(game, frame, {{16u, 0xF0u}, {31u, 0xF8u}, {17u, 0xF4u}});
     const Ptr<Object_089364AC> manager = SpecDB_instance(game);
     load_record_by_key(game, manager, kind, self->key_low, self->key_high, frame.at(0u));
     if (word(game, frame.at(0u)) == 0xFFFFFFFFu && word(game, frame.at(4u)) == 0xFFFFFFFFu) {
@@ -42,7 +42,7 @@ GT_FUNCTION(0x089343A8u, is_kind_20_record_unset, Word, (Game &game, Ptr<Object_
 GT_FUNCTION(0x089344D8u, is_changed_from_linked_record, Word, (Game &game, Ptr<Object_089344D8> record)) {
     GT_FRAME(0x100u);
     GT_LOCAL(Object_0880D054_2, local_20, 0x20u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0xF0u}, {31u, 0xF4u}});
+    const Saved saved(game, frame, {{16u, 0xF0u}, {31u, 0xF4u}});
 
     const Ptr<Object_089364AC> reader = SpecDB_instance(game);
     load_record_by_key(game, reader, 0u, record->key_low, record->key_high, frame.at(0u));
@@ -89,7 +89,7 @@ GT_FUNCTION(0x089344D8u, is_changed_from_linked_record, Word, (Game &game, Ptr<O
 // Fills a 12-byte transform from 0x0893C780(self, 0): the record's +0x10, +0x18 + 0.5 and -(+0x14) (record = word(self + 8)).
 GT_FUNCTION(0x0893E0A4u, set_vector_from_position, Void, (Game &game, Ptr<Car> self)) {
     GT_FRAME(0x10u);
-    Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}});
+    Saved saved(game, frame, {{16u, 0x0u}});
     const Ptr<CarState> record = self->state;
     const Ptr<Vector3> buffer = func_0893C780(game, self, 0u);
     const float x = record->position[0u];

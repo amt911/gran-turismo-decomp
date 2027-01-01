@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0890A78C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B2.hpp"
 #include "gt/globals/08CC5.hpp"
 #include "gt/types/0889.hpp"
 #include "gt/types/0890.hpp"
@@ -24,40 +25,40 @@ namespace {
 
 // With the block locked: drops one extra count (+0x2C) and unlocks. The last one also detaches and destroys the child
 // (+0x34) and its owner (+0x38); with no extra count left to drop, the block itself is torn down.
-static void drop_extra_r2171(Runtime &rt, AllegrexContext &ctx, u32 block) {
-    const u32 held = word(rt, block + 0x2Cu);
-    give(ctx, held);
+static void drop_extra_r2171(Game &game, u32 block) {
+    const u32 held = word(game, block + 0x2Cu);
+    low_word_before(game, held);
     if (held != 0u) {
-        put(rt, block + 0x2Cu, held - 1u);
-        give(ctx, held - 1u);
+        put(game, block + 0x2Cu, held - 1u);
+        low_word_before(game, held - 1u);
         u32 child = 0u;
         u32 owner = 0u;
-        if (word(rt, block + 0x2Cu) == 0u) {
-            child = word(rt, block + 0x34u);
-            give(ctx, child);
+        if (word(game, block + 0x2Cu) == 0u) {
+            child = word(game, block + 0x34u);
+            low_word_before(game, child);
             if (child != 0u) {
-                owner = word(rt, block + 0x38u);
-                put(rt, block + 0x34u, 0u);
-                put(rt, block + 0x38u, 0u);
+                owner = word(game, block + 0x38u);
+                put(game, block + 0x34u, 0u);
+                put(game, block + 0x38u, 0u);
             }
-            const u32 signalled = u8_at(rt, block + 0x30u);
-            give(ctx, signalled);
-            if (signalled != 0u) call(rt, ctx, 0x08B34C1Cu, {block});
+            const u32 signalled = u8_at(game, block + 0x30u);
+            low_word_before(game, signalled);
+            if (signalled != 0u) pulse_first_waiter(game, block);
         }
-        call(rt, ctx, 0x08B34B24u, {block});
-        if (child != 0u) call_virtual(rt, ctx, child, 8u, {child});
-        if (owner != 0u) call_virtual(rt, ctx, owner, 0u, {owner, child});
+        RecursiveLock_release(game, block);
+        if (child != 0u) call_virtual(game, child, 8u, {child});
+        if (owner != 0u) call_virtual(game, owner, 0u, {owner, child});
     } else {
-        call(rt, ctx, 0x08B34B24u, {block});
+        RecursiveLock_release(game, block);
         const u32 slot = block + 0x34u;
-        const u32 owner = word(rt, slot + 4u);
+        const u32 owner = word(game, slot + 4u);
         if (owner != 0u) {
-            call_virtual(rt, ctx, owner, 0u, {owner, word(rt, slot)});
-            put(rt, slot + 4u, 0u);
-            put(rt, slot, 0u);
+            call_virtual(game, owner, 0u, {owner, word(game, slot)});
+            put(game, slot + 4u, 0u);
+            put(game, slot, 0u);
         }
-        call(rt, ctx, 0x08B28BE0u, {block});
-        call(rt, ctx, 0x08B64654u, {block});
+        func_08B28BE0(game);
+        operator_delete(game, block);
     }
 }
 
@@ -79,7 +80,7 @@ GT_FUNCTION(0x0890A78Cu, start_resource_load, Void, (Game &game, u32 at_40, Ptr<
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_8, 8u);
-    Saved saved(game.rt, game.ctx, frame, {{19u, 0x1Cu}, {23u, 0x2Cu}, {22u, 0x28u}, {21u, 0x24u}, {20u, 0x20u},
+    Saved saved(game, frame, {{19u, 0x1Cu}, {23u, 0x2Cu}, {22u, 0x28u}, {21u, 0x24u}, {20u, 0x20u},
                                  {17u, 0x14u}, {16u, 0x10u}, {31u, 0x30u}, {18u, 0x18u}});
 
     const u32 body = pair->body;
@@ -145,18 +146,18 @@ GT_FUNCTION(0x0890A78Cu, start_resource_load, Void, (Game &game, u32 at_40, Ptr<
     RecursiveLock_acquire(game, address_of(block->lock));
 
     // Three times the block's extra count is released and the block unlocked.
-    drop_extra_r2171(game.rt, game.ctx, block);
+    drop_extra_r2171(game, block);
     if (local_8 == 0u) call_virtual(game, object, 4u, {object});
 
     RecursiveLock_acquire(game, address_of(block->lock));
-    drop_extra_r2171(game.rt, game.ctx, block);
+    drop_extra_r2171(game, block);
 
     assign_weak_pointer_2(game, address_of(local_8), object + 0x20u, object);
     step_resource_load(game, word(game, frame.at(4u)));
     release_block(game, local_8);
 
     RecursiveLock_acquire(game, address_of(block->lock));
-    drop_extra_r2171(game.rt, game.ctx, block);
+    drop_extra_r2171(game, block);
 
     release_block(game, body);
 }

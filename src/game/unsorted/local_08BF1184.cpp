@@ -10,9 +10,9 @@ using namespace structured;
 
 namespace {
 
-u32 member_function(Runtime &rt, u32 &object, u32 function, u32 adjustment) {
+u32 member_function(Game &game, u32 &object, u32 function, u32 adjustment) {
     object += static_cast<u32>(signed_of(adjustment) >> 1);
-    if ((adjustment & 1u) != 0u) return word(rt, word(rt, object) + function);
+    if ((adjustment & 1u) != 0u) return word(game, word(game, object) + function);
     return function;
 }
 

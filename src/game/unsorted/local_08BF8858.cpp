@@ -10,9 +10,9 @@ using namespace structured;
 
 namespace {
 
-void resolve_member(Runtime &rt, u32 base, u32 adjust, u32 pointer, u32 &object, u32 &target) {
+void resolve_member(Game &game, u32 base, u32 adjust, u32 pointer, u32 &object, u32 &target) {
     object = base + static_cast<u32>(static_cast<s32>(adjust) >> 1);
-    target = (adjust & 1u) != 0u ? word(rt, word(rt, object) + pointer) : pointer;
+    target = (adjust & 1u) != 0u ? word(game, word(game, object) + pointer) : pointer;
 }
 
 } // namespace

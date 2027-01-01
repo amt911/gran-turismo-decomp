@@ -13,17 +13,6 @@ namespace st_089DD648 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Consumes a one-shot flag word: if it is 1 it is cleared to 0; returns the old value.
-static u32 take_flag_r123(Runtime &rt, u32 address) {
-    const u32 old = word(rt, address);
-    if (old == 1u) put(rt, address, 0u);
-    return old;
-}
-
-} // namespace
-
 } // namespace st_089DD648
 } // namespace gt::game
 

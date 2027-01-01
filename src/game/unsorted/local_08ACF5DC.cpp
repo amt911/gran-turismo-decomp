@@ -18,9 +18,9 @@ using namespace structured;
 
 namespace {
 
-u32 decrement(Runtime &rt, u32 address) {
-    const u32 before = word(rt, address);
-    put(rt, address, before - 1u);
+u32 decrement(Game &game, u32 address) {
+    const u32 before = word(game, address);
+    put(game, address, before - 1u);
     return before;
 }
 

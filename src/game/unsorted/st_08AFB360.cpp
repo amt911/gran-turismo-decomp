@@ -12,13 +12,6 @@ namespace st_08AFB360 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// v1 as the last call left it.
-static u32 high_result(const AllegrexContext &ctx) { return given_high(ctx); }
-
-} // namespace
-
 } // namespace st_08AFB360
 } // namespace gt::game
 

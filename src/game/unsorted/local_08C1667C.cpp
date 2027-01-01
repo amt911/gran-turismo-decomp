@@ -10,8 +10,8 @@ using namespace structured;
 
 namespace {
 
-void copy_record_2C(Runtime &rt, u32 to, u32 from) {
-    for (u32 offset = 0u; offset < 0x2Cu; offset += 4u) put(rt, to + offset, word(rt, from + offset));
+void copy_record_2C(Game &game, u32 to, u32 from) {
+    for (u32 offset = 0u; offset < 0x2Cu; offset += 4u) put(game, to + offset, word(game, from + offset));
 }
 
 } // namespace

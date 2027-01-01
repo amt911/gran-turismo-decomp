@@ -27,14 +27,6 @@ namespace {
     return std::bit_cast<float>(std::bit_cast<u32>(value) ^ 0x80000000u);
 }
 
-// Runs virtual slot `slot` of `self` as a tail call with (self, argument): the target is read after the load of the
-// table, which stays in v0 when the callee returns.
-static void tail_virtual_578(Runtime &rt, AllegrexContext &ctx, u32 self, u32 slot, u32 argument) {
-    const u32 table = word(rt, self);
-    give(ctx, table);
-    tail_call(ctx, word(rt, table + slot), {self, argument});
-}
-
 } // namespace
 
 } // namespace st_08A0F0BC

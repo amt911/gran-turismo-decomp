@@ -19,7 +19,7 @@ GT_FUNCTION(0x08C5C160u, parse_bounded_decimal_field, DoubleWord,
             (Game &game, u32, Ptr<Object_08C5C160_1> begin, Ptr<Object_08C5C160_2> end, u32 result, u32 minimum, s32 maximum, u32 digits, Ptr<Object_08C5C160_7> stream)) {
     constexpr u32 kEnd = 0xFFFFFFFFu;
     Frame frame(game, 0x60u);
-    Saved saved(game.rt, game.ctx, frame, {{16u, 0x30u}, {17u, 0x34u}, {18u, 0x38u}, {19u, 0x3Cu}, {20u, 0x40u}, {21u, 0x44u},
+    Saved saved(game, frame, {{16u, 0x30u}, {17u, 0x34u}, {18u, 0x38u}, {19u, 0x3Cu}, {20u, 0x40u}, {21u, 0x44u},
                                  {22u, 0x48u}, {23u, 0x4Cu}, {30u, 0x50u}, {31u, 0x54u}});
     put(game, frame.at(0x24u), result);
     put(game, frame.at(0x28u), static_cast<u32>(maximum));

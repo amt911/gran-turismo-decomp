@@ -17,16 +17,6 @@ namespace st_08A87BD4 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Calls the virtual method `object->vtable[slot](object)` that returns its float result in f0.
-static float call_virtual_float_377(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot) {
-    call_virtual(rt, ctx, object, slot, {object});
-    return ctx.fpr[0];
-}
-
-} // namespace
-
 } // namespace st_08A87BD4
 } // namespace gt::game
 

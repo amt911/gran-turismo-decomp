@@ -27,13 +27,14 @@ using namespace gt::game::structured;
 namespace {
 
 // The float that virtual `slot` of the object pointed to by `holder` returns.
-static float member_value_081(Runtime &rt, AllegrexContext &ctx, u32 holder, u32 slot) {
-    const u32 object = word(rt, holder);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {text_08CA8B0C});
-    const u32 table = word(rt, object);
-    const u32 method = word(rt, table + slot);
-    give_pair(ctx, method, table);
-    return call_float(rt, ctx, method, {object});
+static float member_value_081(Game &game, u32 holder, u32 slot) {
+    const u32 object = word(game, holder);
+    if (object == 0u) call_address(game, guest::null_object_check, {text_08CA8B0C});
+    const u32 table = word(game, object);
+    const u32 method = word(game, table + slot);
+    low_word_before(game, method);
+    high_word_before(game, table);
+    return call_address(game, method, {object}).f0;
 }
 
 } // namespace
@@ -48,7 +49,7 @@ using namespace st_089FF69C;
 
 // Converts the script values at a3 (two or three of them, a2 says how many) into holders, calls virtual `slot` of the target that
 // `make_target` builds from a1, then destroys the holders. `class_name` goes to the null check of the target.
-static u32 call_setter_081(Game &game, u32 script, u32 count, u32 values, u32 make_target, u32 convert, u32 slot, u32 class_name) {
+static u32 call_setter_081(Game &game, u32 script, u32 count, u32 values, u32 make_target, u32 convert, u32 slot) {
     GT_FRAME(0x30u);
     if (count == 2u) {
         GT_LOCAL(u32, target, 8u);
@@ -98,8 +99,8 @@ static void apply_three_values_081(Game &game, u32 script, s32 count, u32 values
     u32 object = word(game, values);
     if (object == 0u) gt_core_null_object_check(game);
     const u32 first = call_virtual(game, object, 0x3Cu, {object}).v0;
-    const float second = member_value_081(game.rt, game.ctx, values + 4u, 0x54u);
-    const float third = member_value_081(game.rt, game.ctx, values + 8u, 0x54u);
+    const float second = member_value_081(game, values + 4u, 0x54u);
+    const float third = member_value_081(game, values + 8u, 0x54u);
     mComposite_holder_from(game, address_of(local_0), script);
     object = local_0;
     if (object == 0u) gt_core_null_object_check(game);
@@ -109,7 +110,7 @@ static void apply_three_values_081(Game &game, u32 script, s32 count, u32 values
 
 // Script binding: sets two or three values (a3, count a2) on the object of script a1 through virtual slot 0x1D0.
 GT_FUNCTION(0x089FF69Cu, MCompositeActor_replaceChild, Word, (Game &game, u32, u32 script, u32 count, u32 values)) {
-    return call_setter_081(game, script, count, values, 0x089FF65Cu, 0x08A0FD80u, 0x1D0u, text_08CA8A30);
+    return call_setter_081(game, script, count, values, 0x089FF65Cu, 0x08A0FD80u, 0x1D0u);
 }
 
 // Script binding: sets one or two values (a3, count a2) on the object of script a1 through virtual slot 0x1CC.
@@ -143,7 +144,7 @@ GT_FUNCTION(0x089FF904u, MCompositeActor_appendChild, Word, (Game &game, u32, u3
 
 // Script binding: sets two or three values (a3, count a2) on the object of script a1 through virtual slot 0x1C4.
 GT_FUNCTION(0x089FFA1Cu, MCompositeActor_insertChild, Word, (Game &game, u32, u32 script, u32 count, u32 values)) {
-    return call_setter_081(game, script, count, values, 0x089FF65Cu, 0x08A0FD80u, 0x1C4u, text_08CA8A30);
+    return call_setter_081(game, script, count, values, 0x089FF65Cu, 0x08A0FD80u, 0x1C4u);
 }
 
 // Script binding: when a2 > 0, passes the value at a3 to 0x08A003F8 on the object of script a1.
@@ -163,7 +164,7 @@ GT_FUNCTION(0x08A014DCu, MComposite_movetoLast, Void, (Game &game, u32, u32 scri
 
 // Script binding: sets two or three values (a3, count a2) on the object of script a1 through virtual slot 0x230.
 GT_FUNCTION(0x08A01780u, MComposite_insertChild, Word, (Game &game, u32, u32 script, u32 count, u32 values)) {
-    return call_setter_081(game, script, count, values, 0x08A01338u, 0x08969244u, 0x230u, text_08CA8B14);
+    return call_setter_081(game, script, count, values, 0x08A01338u, 0x08969244u, 0x230u);
 }
 
 // Script binding: with three or more values (a3, count a2) calls 0x08A01C8C with flag 0 on the object of script a1.

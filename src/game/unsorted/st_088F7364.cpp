@@ -25,69 +25,6 @@ namespace st_088F7364 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// The s16 sprite extents scale by 0x3F22E8BA (0.6363636) before the object's +0x20 / +0x24 factors.
-static constexpr float kTexelScale_r2194 = 0.6363636f;
-
-// The twelve callee-saved floats ($f20-$f31) that 0x08A4E6F4 saves at entry and puts back on its one return.
-struct SavedFloats_r2194 {
-    AllegrexContext &ctx;
-    float saved[12];
-    explicit SavedFloats_r2194(AllegrexContext &c) : ctx(c) {
-        for (unsigned i = 0; i < 12u; ++i) saved[i] = c.fpr[20u + i];
-    }
-    ~SavedFloats_r2194() {
-        for (unsigned i = 0; i < 12u; ++i) ctx.fpr[20u + i] = saved[i];
-    }
-    SavedFloats_r2194(const SavedFloats_r2194 &) = delete;
-    SavedFloats_r2194 &operator=(const SavedFloats_r2194 &) = delete;
-};
-
-// 0x08A50AB8(self, colour): the graphics library's colour setter.
-static void set_colour_r2194(Runtime &rt, AllegrexContext &ctx, u32 self, u32 colour) {
-    (void)call(rt, ctx, 0x08A50AB8u, {self, colour});
-}
-// 0x08A50CF4(self, x0, y0, x1, y1, u0, v0, u1, v1): a textured quad, the floats in $f12-$f19. The coordinates are read
-// from the caller's stack (`uv` points at v1, u1, v0, u0) at every call.
-static void textured_quad_r2194(Runtime &rt, AllegrexContext &ctx, u32 self, float x0, float y0, float x1, float y1, u32 uv) {
-    (void)call(rt, ctx, 0x08A50CF4u, {self},
-               {x0, y0, x1, y1, float_at(rt, uv + 0xCu), float_at(rt, uv + 8u), float_at(rt, uv + 4u), float_at(rt, uv)});
-}
-// 0x08A50EA8(self, x0, y0, x1, y1): the same quad without a texture.
-static void flat_quad_r2194(Runtime &rt, AllegrexContext &ctx, u32 self, float x0, float y0, float x1, float y1) {
-    (void)call(rt, ctx, 0x08A50EA8u, {self}, {x0, y0, x1, y1});
-}
-// The four border quads around the box in the colour at +0x44, then the sprite itself in the colour at +0x3C. A nonzero
-// `uv` picks the textured callee. `slots` is the top of four stack words that keep the left, right and bottom edges.
-static void draw_outlined_sprite_r2194(Runtime &rt, AllegrexContext &ctx, u32 self, u32 uv, u32 slots, float x0, float y0,
-                                       float x1, float y1, float half_x, float half_y) {
-    const auto quad = [&](float left, float top, float right, float bottom) {
-        if (uv != 0u) {
-            textured_quad_r2194(rt, ctx, self, left, top, right, bottom, uv);
-        } else {
-            flat_quad_r2194(rt, ctx, self, left, top, right, bottom);
-        }
-    };
-    put_float(rt, slots, x0 - half_x);
-    put_float(rt, slots - 4u, x1 - half_x);
-    put_float(rt, slots - 8u, x1 + half_x);
-    const float top0 = y0 - half_y;
-    const float bottom0 = y1 - half_y;
-    const float left1 = x0 + half_x;
-    set_colour_r2194(rt, ctx, self, word(rt, self + 0x44u));
-    put_float(rt, slots - 0xCu, y1 + half_y);
-    const float top1 = y0 + half_y;
-    quad(float_at(rt, slots), top0, float_at(rt, slots - 4u), bottom0);
-    quad(left1, top0, float_at(rt, slots - 8u), bottom0);
-    quad(left1, top1, float_at(rt, slots - 8u), float_at(rt, slots - 0xCu));
-    quad(float_at(rt, slots), top1, float_at(rt, slots - 4u), float_at(rt, slots - 0xCu));
-    set_colour_r2194(rt, ctx, self, word(rt, self + 0x3Cu));
-    quad(x0, y0, x1, y1);
-}
-
-} // namespace
-
 } // namespace st_088F7364
 } // namespace gt::game
 

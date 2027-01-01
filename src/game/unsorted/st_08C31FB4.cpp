@@ -30,11 +30,11 @@ namespace {
 
 // Resolves a { entry, adjust } member function pointer on `object` (already adjusted): an odd adjust means `entry` is a
 // vtable offset. The virtual case leaves the slot address in v0, as the original does.
-static u32 member_function_669(Runtime &rt, AllegrexContext &ctx, u32 object, u32 adjust, u32 entry) {
+static u32 member_function_669(Game &game, u32 object, u32 adjust, u32 entry) {
     if ((adjust & 1u) == 0u) return entry;
-    const u32 slot = word(rt, object) + entry;
-    give(ctx, slot);
-    return word(rt, slot);
+    const u32 slot = word(game, object) + entry;
+    low_word_before(game, slot);
+    return word(game, slot);
 }
 
 } // namespace
@@ -80,11 +80,11 @@ GT_FUNCTION(0x08C37320u, Class_08CD5648_call_string_getter_chain, Void, (Game &g
     const u32 base = holder->base;
     const u32 entry = self->entry;
     const u32 object = base + static_cast<u32>(signed_of(adjust) >> 1);
-    const u32 getter = member_function_669(game.rt, game.ctx, object, adjust, entry);
+    const u32 getter = member_function_669(game, object, adjust, entry);
     const u32 answer = call_pointer(game, getter, {object, entry, base}).v0;
     const u32 next_adjust = self->next_adjust;
     const u32 next_object = answer + static_cast<u32>(signed_of(next_adjust) >> 1);
-    const u32 next = member_function_669(game.rt, game.ctx, next_object, next_adjust, self->f1C);
+    const u32 next = member_function_669(game, next_object, next_adjust, self->f1C);
     low_word_before(game, (next_adjust & 1u) != 0u ? next_object : 0u);
     call_address(game, next, {address_of(local_4), next_object, answer});
     assign_string_value(game, address_of(local_8), &local_4);
@@ -113,11 +113,11 @@ GT_FUNCTION(0x08C38048u, Class_08CD5A88_call_chained_setter_with_pair, Word, (Ga
         const u32 base = holder->f0;
         const u32 entry = self->entry;
         const u32 object = base + static_cast<u32>(signed_of(adjust) >> 1);
-        const u32 getter = member_function_669(game.rt, game.ctx, object, adjust, entry);
+        const u32 getter = member_function_669(game, object, adjust, entry);
         result = call_address(game, getter, {object, adjust, entry, getter}).v0;
         const u32 next_adjust = self->f20;
         next_object = result + static_cast<u32>(signed_of(next_adjust) >> 1);
-        next = member_function_669(game.rt, game.ctx, next_object, next_adjust, self->member_function);
+        next = member_function_669(game, next_object, next_adjust, self->member_function);
     }
     return call_address(game, next, {next_object, result, static_cast<u32>(pair), static_cast<u32>(pair >> 32)}).v0;
 }
@@ -136,11 +136,11 @@ GT_FUNCTION(0x08C38110u, Class_08CD5A40_call_chained_setter_with_float, Word, (G
         const u32 base = holder->base;
         const u32 entry = self->entry;
         const u32 object = base + static_cast<u32>(signed_of(adjust) >> 1);
-        const u32 getter = member_function_669(game.rt, game.ctx, object, adjust, entry);
+        const u32 getter = member_function_669(game, object, adjust, entry);
         result = call_address(game, getter, {object, adjust, entry, getter}).v0;
         const u32 next_adjust = self->next_adjust;
         next_object = result + static_cast<u32>(signed_of(next_adjust) >> 1);
-        next = member_function_669(game.rt, game.ctx, next_object, next_adjust, self->second_low);
+        next = member_function_669(game, next_object, next_adjust, self->second_low);
     }
     return call_address(game, next, {next_object, result}, {value}).v0;
 }
@@ -159,11 +159,11 @@ GT_FUNCTION(0x08C381C8u, Class_08CD59F8_call_chained_setter_with_long, Word, (Ga
         const u32 base = holder->base;
         const u32 entry = self->entry;
         const u32 object = base + static_cast<u32>(signed_of(adjust) >> 1);
-        const u32 getter = member_function_669(game.rt, game.ctx, object, adjust, entry);
+        const u32 getter = member_function_669(game, object, adjust, entry);
         result = call_address(game, getter, {object, adjust, entry, getter}).v0;
         const u32 next_adjust = self->next_adjust;
         next_object = result + static_cast<u32>(signed_of(next_adjust) >> 1);
-        next = member_function_669(game.rt, game.ctx, next_object, next_adjust, self->member_function);
+        next = member_function_669(game, next_object, next_adjust, self->member_function);
         // v0 at the tail call: the slot of a virtual member function, else the tested bit (0).
         if ((next_adjust & 1u) == 0u) low_word_before(game, 0u);
     }
@@ -184,11 +184,11 @@ GT_FUNCTION(0x08C384B8u, Class_08CD58D8_call_chained_setter_with_pair, Word, (Ga
         const u32 base = holder->base;
         const u32 entry = self->entry;
         const u32 object = base + static_cast<u32>(signed_of(adjust) >> 1);
-        const u32 getter = member_function_669(game.rt, game.ctx, object, adjust, entry);
+        const u32 getter = member_function_669(game, object, adjust, entry);
         result = call_address(game, getter, {object, adjust, entry, getter}).v0;
         const u32 next_adjust = self->f20;
         next_object = result + static_cast<u32>(signed_of(next_adjust) >> 1);
-        next = member_function_669(game.rt, game.ctx, next_object, next_adjust, self->f1C);
+        next = member_function_669(game, next_object, next_adjust, self->f1C);
         // v0 at the tail call: the slot of a virtual member function, else the tested bit (0).
         if ((next_adjust & 1u) == 0u) low_word_before(game, 0u);
     }

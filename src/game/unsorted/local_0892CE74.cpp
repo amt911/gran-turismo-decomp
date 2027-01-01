@@ -21,16 +21,16 @@ u32 signed_permille(u32 product) {
            static_cast<u32>(signed_of(product) >> 31);
 }
 
-void scale_limits(Runtime &rt, u32 out, u32 buffer, u32 first) {
-    put16(rt, out + 0x10Au, signed_percent(u16_at(rt, out + 0x10Au) * u16_at(rt, buffer + first)));
-    put16(rt, out + 0x10Cu, signed_percent(u16_at(rt, out + 0x10Cu) * u16_at(rt, buffer + first + 2u)));
+void scale_limits(Game &game, u32 out, u32 buffer, u32 first) {
+    put16(game, out + 0x10Au, signed_percent(u16_at(game, out + 0x10Au) * u16_at(game, buffer + first)));
+    put16(game, out + 0x10Cu, signed_percent(u16_at(game, out + 0x10Cu) * u16_at(game, buffer + first + 2u)));
 }
 
-void scale_handling(Runtime &rt, u32 out, u32 buffer) {
-    put16(rt, out + 0xBAu, (static_cast<u32>((static_cast<s64>(signed_of(((u16_at(rt, out + 0xBAu) * u8_at(rt, buffer + 4u))))) * signed_of(0x51EB851Fu)) >> 32) >> 5));
-    put16(rt, out + 0xB8u, (static_cast<u32>((static_cast<s64>(signed_of(((u16_at(rt, out + 0xB8u) * u8_at(rt, buffer + 3u))))) * signed_of(0x51EB851Fu)) >> 32) >> 5));
-    put16(rt, out + 0x174u, signed_percent(static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(rt, out + 0x174u)))) * u8_at(rt, buffer + 5u)));
-    put16(rt, out + 0x176u, signed_percent(static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(rt, out + 0x176u)))) * u8_at(rt, buffer + 6u)));
+void scale_handling(Game &game, u32 out, u32 buffer) {
+    put16(game, out + 0xBAu, (static_cast<u32>((static_cast<s64>(signed_of(((u16_at(game, out + 0xBAu) * u8_at(game, buffer + 4u))))) * signed_of(0x51EB851Fu)) >> 32) >> 5));
+    put16(game, out + 0xB8u, (static_cast<u32>((static_cast<s64>(signed_of(((u16_at(game, out + 0xB8u) * u8_at(game, buffer + 3u))))) * signed_of(0x51EB851Fu)) >> 32) >> 5));
+    put16(game, out + 0x174u, signed_percent(static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, out + 0x174u)))) * u8_at(game, buffer + 5u)));
+    put16(game, out + 0x176u, signed_percent(static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, out + 0x176u)))) * u8_at(game, buffer + 6u)));
 }
 
 } // namespace

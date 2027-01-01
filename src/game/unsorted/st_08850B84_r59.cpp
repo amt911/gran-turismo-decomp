@@ -20,7 +20,7 @@ GT_FUNCTION(0x08850B84u, adhoc_init_04B808_buildGearRatioData, Word, (Game &game
     GT_FRAME(0x430u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_8, 8u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x410u}, {17u, 0x414u}, {18u, 0x418u}, {19u, 0x41Cu}, {31u, 0x420u}});
+    const Saved saved(game, frame, {{16u, 0x410u}, {17u, 0x414u}, {18u, 0x418u}, {19u, 0x41Cu}, {31u, 0x420u}});
     GT_LOCAL(u32, holder_slot, 4u);
     const Ptr<Object_08850B84_buffer> buffer = allocate_with_retry(game, 0x804u);
     mCarParameter_holder_from(game, &holder_slot, source);

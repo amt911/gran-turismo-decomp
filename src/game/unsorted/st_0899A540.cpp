@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0899A540 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CA4.hpp"
 #include "gt/globals/08CBC.hpp"
 #include "gt/globals/08CCD.hpp"
@@ -30,10 +31,10 @@ using namespace gt::game::structured;
 namespace {
 
 // Drops one use of the string whose characters start at `data` (count at data-4); the shared empty string is left alone.
-static void release_string_063(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
+static void release_string_063(Game &game, u32 data) {
     const u32 header = data - 0xCu;
     if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 } // namespace
@@ -120,7 +121,7 @@ GT_FUNCTION(0x0899A540u, mScrollBox_register_members, Word, (Game &game, Ptr<Obj
     String_from_text(game, frame.at(4u), text_08CA4598, frame.at(1u));
     call_address(game, method, {self, frame.at(4u)});
     const u32 name = word(game, frame.at(4u));
-    release_string_063(game.rt, game.ctx, name, frame.at(0u));
+    release_string_063(game, name);
     const Ptr<Object_08808D54> made = mFBox_the_class(game);
     if (made != 0u) gt_core_object_retain_weak(game, made);
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
@@ -142,7 +143,7 @@ GT_FUNCTION(0x0899B7F8u, mScrollArea_load_inner_pad_bottom, Word, (Game &game, P
     call_pointer(game, table->method, {item, frame.at(8u), table});
     const u32 name = word(game, frame.at(0xCu));
     put(game, frame.at(8u), methods_08CCD990);
-    release_string_063(game.rt, game.ctx, name, frame.at(0u));
+    release_string_063(game, name);
     const u32 result = static_cast<u32>(s16_at(game, frame.at(4u)));
     self->inner_pad_bottom = result;
     return result;
@@ -168,7 +169,7 @@ GT_FUNCTION(0x0899C558u, mScriptEvent_register_members, Word, (Game &game, Ptr<O
     String_from_text(game, frame.at(4u), text_08CA482C, frame.at(1u));
     call_address(game, method, {self, frame.at(4u)});
     const u32 name = word(game, frame.at(4u));
-    release_string_063(game.rt, game.ctx, name, frame.at(0u));
+    release_string_063(game, name);
     const Ptr<Object_08808D54> made = mNodeEvent_the_class(game);
     if (made != 0u) gt_core_object_retain_weak(game, made);
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
@@ -228,7 +229,7 @@ GT_FUNCTION(0x0899CE20u, set_unit_from_script_args, Word, (Game &game, u32, u32 
     call_virtual(game, source, 0xCu, {address_of(local_8), source});
     fetch_named_value_from_target(game, target, address_of(local_8));
     const u32 name = local_8;
-    release_string_063(game.rt, game.ctx, name, frame.at(0u));
+    release_string_063(game, name);
 
     const u32 last = local_C;
     if (count >= 4) {

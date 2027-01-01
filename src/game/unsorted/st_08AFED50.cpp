@@ -38,9 +38,9 @@ static float multiply_r10(float a, float b) {
     return nan_result_r10(a, b, result) ? result : psp_mul(a, b);
 }
 // out = a * b for two quaternions stored x, y, z, w; terms are multiplied and summed in the asm's order.
-static void quaternion_product_r10(Runtime &rt, u32 out, u32 a, u32 b) {
-    const float ax = float_at(rt, a), ay = float_at(rt, a + 4u), az = float_at(rt, a + 8u), aw = float_at(rt, a + 0xCu);
-    const float bx = float_at(rt, b), by = float_at(rt, b + 4u), bz = float_at(rt, b + 8u), bw = float_at(rt, b + 0xCu);
+static void quaternion_product_r10(Game &game, u32 out, u32 a, u32 b) {
+    const float ax = float_at(game, a), ay = float_at(game, a + 4u), az = float_at(game, a + 8u), aw = float_at(game, a + 0xCu);
+    const float bx = float_at(game, b), by = float_at(game, b + 4u), bz = float_at(game, b + 8u), bw = float_at(game, b + 0xCu);
     float x = subtract_r10(multiply_r10(ay, bz), multiply_r10(az, by));
     x = add_r10(add_r10(x, multiply_r10(ax, bw)), multiply_r10(aw, bx));
     float y = subtract_r10(multiply_r10(az, bx), multiply_r10(ax, bz));
@@ -49,10 +49,10 @@ static void quaternion_product_r10(Runtime &rt, u32 out, u32 a, u32 b) {
     z = add_r10(add_r10(z, multiply_r10(az, bw)), multiply_r10(aw, bz));
     float w = subtract_r10(multiply_r10(aw, bw), multiply_r10(ax, bx));
     w = subtract_r10(subtract_r10(w, multiply_r10(ay, by)), multiply_r10(az, bz));
-    put_float(rt, out + 0xCu, w);
-    put_float(rt, out, x);
-    put_float(rt, out + 4u, y);
-    put_float(rt, out + 8u, z);
+    put_float(game, out + 0xCu, w);
+    put_float(game, out, x);
+    put_float(game, out + 4u, y);
+    put_float(game, out + 8u, z);
 }
 
 } // namespace

@@ -17,39 +17,6 @@ namespace st_08ADDD88 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// A list node, or 0 when its key at +8 is negative (the end of the list). v0 is left at that test's result.
-static u32 live_node_615(Runtime &rt, AllegrexContext &ctx, u32 node) {
-    const bool ended = s32_at(rt, node + 8u) < 0;
-    give(ctx, ended ? 1u : 0u);
-    return ended ? 0u : node;
-}
-
-// Takes `node` out of the ring it links itself into (a node that links to itself is alone).
-static void unlink_node_615(Runtime &rt, u32 node) {
-    const u32 first = word(rt, node);
-    if (first == node) return;
-    const u32 next = word(rt, node + 4u);
-    put(rt, first + 4u, next);
-    const u32 previous = word(rt, node + 4u);
-    put(rt, node + 4u, node);
-    put(rt, previous, first);
-    put(rt, node, node);
-}
-
-// Links the (already unlinked) `node` in before the sentinel `ring`.
-static void link_front_615(Runtime &rt, u32 ring, u32 node) {
-    const u32 head = word(rt, ring);
-    put(rt, node + 4u, ring);
-    put(rt, head + 4u, node);
-    const u32 back = word(rt, node + 4u);
-    put(rt, node, head);
-    put(rt, back, node);
-}
-
-} // namespace
-
 } // namespace st_08ADDD88
 } // namespace gt::game
 

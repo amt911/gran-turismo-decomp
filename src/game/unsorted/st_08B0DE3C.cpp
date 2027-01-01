@@ -31,7 +31,7 @@ GT_FUNCTION(0x08B0E31Cu, clear_flag_locked, Void, (Game &game, Ptr<Object_08AC02
     const Ptr<Object_08ACD404_1> member = address_of(self->lock);
     {
         GT_FRAME(0x10u);
-        const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
+        const Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
         RecursiveLock_acquire(game, member);
         put8(game, self + 0xE8u, 0u);
     }
@@ -42,7 +42,7 @@ GT_FUNCTION(0x08B0E31Cu, clear_flag_locked, Void, (Game &game, Ptr<Object_08AC02
 GT_FUNCTION(0x08B0E8DCu, destroy_08cd6500_base, Void, (Game &game, Ptr<Object_08B0E85C> self)) {
     {
         GT_FRAME(0x10u);
-        const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
+        const Saved saved(game, frame, {{16u, 0x0u}, {31u, 0x4u}});
         self->method_table = methods_08CD7C68;
         self->fF8.method_table = methods_08CD7C98;
         func_08B1FD74(game, address_of(self->fF8));
@@ -54,7 +54,7 @@ GT_FUNCTION(0x08B0E8DCu, destroy_08cd6500_base, Void, (Game &game, Ptr<Object_08
 GT_FUNCTION(0x08B0E920u, Class_08CD7C68_destroy, Void, (Game &game, Ptr<Object_08B0E85C> self)) {
     {
         GT_FRAME(0x10u);
-        const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
+        const Saved saved(game, frame, {{16u, 0x0u}, {31u, 0x4u}});
         self->method_table = methods_08CD7C68;
         self->fF8.method_table = methods_08CD7C98;
         func_08B1FD74(game, address_of(self->fF8));
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08B0E920u, Class_08CD7C68_destroy, Void, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x08B0EE34u, run_file_request_kind_nine, Void, (Game &game, Ptr<Object_08B0EE34> record, u32 source, Ptr<Object_08B0EE34_2> pair)) {
     GT_FRAME(0x140u);
     GT_LOCAL(Object_08B0DC34, local_0, 0u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x130u}, {17u, 0x134u}, {18u, 0x138u}, {31u, 0x13Cu}});
+    const Saved saved(game, frame, {{16u, 0x130u}, {17u, 0x134u}, {18u, 0x138u}, {31u, 0x13Cu}});
     reset_fields_and_records(game, pointer_cast<Object_08B0CE58>(record));
     Class_08CD7C08_construct_2(game, &local_0);
     const Ptr<Object_08AC0248_1> object = func_08B0EA48(game, address_of(local_0), source);
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08B0EE34u, run_file_request_kind_nine, Void, (Game &game, Ptr<Obje
 GT_FUNCTION(0x08B0F608u, run_file_request_kind_five, Void, (Game &game, Ptr<Object_08B0F608> record, u32 source, Ptr<Object_08B0F608_2> pair)) {
     GT_FRAME(0x140u);
     GT_LOCAL(Object_08B0DC34, local_0, 0u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x130u}, {17u, 0x134u}, {18u, 0x138u}, {31u, 0x13Cu}});
+    const Saved saved(game, frame, {{16u, 0x130u}, {17u, 0x134u}, {18u, 0x138u}, {31u, 0x13Cu}});
     reset_fields_and_records(game, pointer_cast<Object_08B0CE58>(record));
     Class_08CD7C08_construct_2(game, &local_0);
     const Ptr<Object_08AC0248_1> object = func_08B0EA48(game, address_of(local_0), source);
@@ -123,7 +123,7 @@ GT_FUNCTION(0x08B0F608u, run_file_request_kind_five, Void, (Game &game, Ptr<Obje
 GT_FUNCTION(0x08B0F840u, create_and_setup_record, Word, (Game &game, u32 first, u32 second, Ptr<Object_08B0F840_2> value, Ptr<Object_08B0F840_3> ranges, u32 mode_word)) {
     const u32 mode = mode_word & 0xFFu;
     GT_FRAME(0x20u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
+    const Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
     const Ptr<Object_08AC0248_1> record = func_08B0EA48(game, first, second);
     if (record != 0u) {
         const Ptr<Object_08C3C65C> owner = word(game, record + 0x54u);

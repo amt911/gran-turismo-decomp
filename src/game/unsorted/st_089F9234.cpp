@@ -20,7 +20,7 @@ using namespace structured;
 // hands the temporary to 0x089F7C44 for `object` and then to 0x089F9B74. Arguments: object, source.
 GT_FUNCTION(0x089F9234u, set_end_values_from_object, Void, (Game &game, Ptr<Object_089F7C44> object, Ptr<Object_089F9234_1> source)) {
     GT_FRAME(0x50u);
-    const Saved callers(game.rt, game.ctx, frame, {{18u, 0x38u}, {16u, 0x30u}, {19u, 0x3Cu}, {31u, 0x40u}, {17u, 0x34u}});
+    const Saved callers(game, frame, {{18u, 0x38u}, {16u, 0x30u}, {19u, 0x3Cu}, {31u, 0x40u}, {17u, 0x34u}});
     GT_LOCAL(Object_089F7BD4_1, temporary, 4u);
     const u32 record = frame.at(0x14u);
     const u32 empty_header = &g_empty_string_sentinel;

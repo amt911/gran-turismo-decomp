@@ -29,20 +29,20 @@ static float wrap_shift_760(float angle) {
 }
 
 // Wraps the angle stored at `address` by one turn when needed, adding the same turn to the float at `accumulator`.
-static void wrap_stored_760(Runtime &rt, u32 address, u32 accumulator) {
-    const float angle = float_at(rt, address);
+static void wrap_stored_760(Game &game, u32 address, u32 accumulator) {
+    const float angle = float_at(game, address);
     const float shift = wrap_shift_760(angle);
     if (shift == 0.0f) return;
-    put_float(rt, address, angle + shift);
-    put_float(rt, accumulator, float_at(rt, accumulator) + shift);
+    put_float(game, address, angle + shift);
+    put_float(game, accumulator, float_at(game, accumulator) + shift);
 }
 
 // value, plus value * gain * -0.0167 when (target - current) * value is positive (both fields of the block at object + 8).
-static float eased_760(Runtime &rt, u32 object, u32 target_offset, u32 current_offset, u32 gain_address, float value) {
-    const u32 state = word(rt, object + 8u);
-    const float current = float_at(rt, state + current_offset);
-    if (0.0f < psp_mul(float_at(rt, state + target_offset) - current, value)) {
-        const float change = psp_mul(psp_mul(value, float_at(rt, gain_address)), float_of(0xBC88AB7Cu));
+static float eased_760(Game &game, u32 object, u32 target_offset, u32 current_offset, u32 gain_address, float value) {
+    const u32 state = word(game, object + 8u);
+    const float current = float_at(game, state + current_offset);
+    if (0.0f < psp_mul(float_at(game, state + target_offset) - current, value)) {
+        const float change = psp_mul(psp_mul(value, float_at(game, gain_address)), float_of(0xBC88AB7Cu));
         value = value + change;
     }
     return value;

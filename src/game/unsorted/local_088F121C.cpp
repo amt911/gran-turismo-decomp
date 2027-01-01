@@ -116,7 +116,7 @@ GT_FUNCTION(0x08B8D96Cu, construct_substring, Void, (Game &game, Ptr<Object_08B8
     const u32 data = string->f0;
     const u32 length = word(game, data - 0xCu);
     if (length < position) {
-        func_08B5AEDC(game, text_08C9C3CC);
+        throw_out_of_range(game, text_08C9C3CC);
         // It does not return. The original would go on with whatever registers it left, so no argument is passed.
         out->string_data = construct_narrow_string_from_range(game, text_08C9C3CC, string);
         return;

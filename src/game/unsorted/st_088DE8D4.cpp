@@ -26,13 +26,13 @@ using namespace gt::game::structured;
 namespace {
 
 // Allocates and constructs the 0x5C0-byte object for a kind (0x10 or 0x100); any other kind gives null.
-static u32 make_of_kind_039(Runtime &rt, AllegrexContext &ctx, u32 kind) {
+static u32 make_of_kind_039(Game &game, u32 kind) {
     if (kind != 0x10u && kind != 0x100u) return 0u;
-    const u32 object = call(rt, ctx, 0x08B62344u, {0x5C0u});
+    const u32 object = operator_new(game, 0x5C0u);
     if (kind == 0x10u) {
-        call(rt, ctx, 0x088EB088u, {object, 1u});
+        func_088EB088(game, object, 1u);
     } else {
-        call(rt, ctx, 0x088EAA7Cu, {object});
+        Class_08CC3800_construct_2(game, object);
     }
     return object;
 }
@@ -87,7 +87,6 @@ GT_FUNCTION(0x088DF220u, query_idle_entries, Void, (Game &game, Ptr<Object_08865
     if (room < signed_of(func_088DAA8C(game, object))) {
         return;
     }
-    u32 found = 0u;
     u32 offset = 0u;
     for (s32 index = 0; index < signed_of(func_088D9F80(game, object)); ++index, offset += 0x2F8u) {
         const Ptr<Object_088E7E94> entry = object->slot_table + offset;
@@ -97,7 +96,7 @@ GT_FUNCTION(0x088DF220u, query_idle_entries, Void, (Game &game, Ptr<Object_08865
             const u32 key = func_088E7F14(game, entry);
             if (key != 0xFFFFFFFFu) {
                 const Ptr<Object_088E884C_1> slot = list->f0 + key * 16u;
-                if (query_object_and_keep_result(game, entry, slot, key, list + 0xCu) != 0u) found = 1u;
+                query_object_and_keep_result(game, entry, slot, key, list + 0xCu);
             }
         }
     }
@@ -200,8 +199,8 @@ GT_FUNCTION(0x088E3FB8u, create_object_pair_wrapper, Word, (Game &game)) {
         fell_back = true;
         secondary_kind = 0u;
     }
-    const Ptr<Object_088E4114_1> primary = make_of_kind_039(game.rt, game.ctx, primary_kind);
-    const Ptr<Object_088E4114_2> secondary = make_of_kind_039(game.rt, game.ctx, secondary_kind);
+    const Ptr<Object_088E4114_1> primary = make_of_kind_039(game, primary_kind);
+    const Ptr<Object_088E4114_2> secondary = make_of_kind_039(game, secondary_kind);
     if (primary != 0u && fell_back) primary->is_fallback = 1u;
     if (secondary != 0u) secondary->f534 = 2u;
     Ptr<Object_088E4114> wrapper = 0u;

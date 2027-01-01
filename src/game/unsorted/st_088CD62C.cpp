@@ -23,15 +23,6 @@ namespace st_088CD62C {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Stores the result of a flag getter into the bit field [position, position + size) of the word at +0x34.
-static void set_setting_bits_037(Runtime &rt, u32 settings, u32 value, unsigned position, unsigned size) {
-    put(rt, settings + 0x34u, with_bit_field(word(rt, settings + 0x34u), value, position, size));
-}
-
-} // namespace
-
 } // namespace st_088CD62C
 } // namespace gt::game
 

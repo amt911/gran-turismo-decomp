@@ -12,18 +12,6 @@ namespace st_08B3141C {
 
 using namespace gt::game::structured;
 
-// Swaps the shared-pointer handle at `slot` with the held handle at `held_at`: releases the old held handle, takes the
-// new one over and retains it, then releases the temporary handle at `slot`.
-static void swap_handle_r182(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 held_at) {
-    release_block(rt, ctx, word(rt, held_at));
-    const u32 next = word(rt, slot);
-    if (next != 0u) {
-        put(rt, held_at, next);
-        count_up(rt, ctx, next + 4u);
-    }
-    release_block(rt, ctx, slot);
-}
-
 } // namespace st_08B3141C
 } // namespace gt::game
 

@@ -34,10 +34,10 @@ using namespace gt::game::structured;
 namespace {
 
 // The function a member pointer (`adjust`, `function`) names on `object`: virtual when the low bit of adjust is set.
-static u32 member_function_r312(Runtime &rt, u32 object, u32 adjust, u32 function) {
+static u32 member_function_r312(Game &game, u32 object, u32 adjust, u32 function) {
     if ((adjust & 1u) == 0u) return function;
     const u32 target = object + static_cast<u32>(signed_of(adjust) >> 1);
-    return word(rt, word(rt, target) + function);
+    return word(game, word(game, target) + function);
 }
 
 } // namespace

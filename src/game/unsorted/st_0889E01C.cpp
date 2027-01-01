@@ -12,27 +12,6 @@ namespace st_0889E01C {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Holds the callee-saved registers the original keeps across its calls: callees spill them, and later stale stack reads carry those
-// values into memory. The caller's values come back at the end of the scope.
-struct HeldRegisters_zr442 {
-    AllegrexContext &context;
-    u32 saved[8];
-    u32 frame_pointer;
-    explicit HeldRegisters_zr442(AllegrexContext &ctx) : context(ctx), saved{}, frame_pointer(ctx.gpr[30]) {
-        for (unsigned i = 0u; i < 8u; ++i) saved[i] = ctx.gpr[16u + i];
-    }
-    ~HeldRegisters_zr442() {
-        for (unsigned i = 0u; i < 8u; ++i) context.gpr[16u + i] = saved[i];
-        context.gpr[30] = frame_pointer;
-    }
-    void s(unsigned n, u32 value) { context.gpr[16u + n] = value; }
-    void fp(u32 value) { context.gpr[30] = value; }
-};
-
-} // namespace
-
 } // namespace st_0889E01C
 } // namespace gt::game
 

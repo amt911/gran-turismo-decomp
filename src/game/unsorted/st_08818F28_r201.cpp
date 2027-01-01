@@ -11,18 +11,6 @@ namespace st_08818F28_r201 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// `object->vtable[slot / 4](object, second)` that also gives back $a1 as the method leaves it (v0 the method, v1 the table at the call).
-static auto method_call_r201(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, u32 second) {
-    const u32 table = word(rt, object);
-    const u32 method = word(rt, table + slot);
-    give_pair(ctx, method, table);
-    return call_full(rt, ctx, method, {object, second});
-}
-
-} // namespace
-
 } // namespace st_08818F28_r201
 } // namespace gt::game
 

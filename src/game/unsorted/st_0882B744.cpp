@@ -30,24 +30,24 @@ using namespace gt::game::structured;
 namespace {
 
 // The object, or the (empty) release-build null check for `class_name` first.
-static u32 checked_object_009(Runtime &rt, AllegrexContext &ctx, u32 object, u32 class_name) {
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {class_name});
+static u32 checked_object_009(Game &game, u32 object, u32 class_name) {
+    if (object == 0u) call_address(game, guest::null_object_check, {class_name});
     return object;
 }
 // Fills the smart pointer at `holder` from the context and returns what 0x088294D0 makes of its object.
-static u32 context_value_009(Runtime &rt, AllegrexContext &ctx, u32 holder, u32 context) {
-    call(rt, ctx, 0x088297A8u, {holder, context});
-    return call(rt, ctx, 0x088294D0u, {checked_object_009(rt, ctx, word(rt, holder), text_08C9A2F8)});
+static u32 context_value_009(Game &game, u32 holder, u32 context) {
+    call_address(game, 0x088297A8u, {holder, context});
+    return func_088294D0(game, checked_object_009(game, word(game, holder), text_08C9A2F8));
 }
 // Fills the smart pointer at `holder` from `source` and returns what 0x08854678 makes of its object.
-static u32 source_value_009(Runtime &rt, AllegrexContext &ctx, u32 holder, u32 source) {
-    call(rt, ctx, 0x088547C4u, {holder, source});
-    return call(rt, ctx, 0x08854678u, {checked_object_009(rt, ctx, word(rt, holder), text_08C9A340)});
+static u32 source_value_009(Game &game, u32 holder, u32 source) {
+    call_address(game, 0x088547C4u, {holder, source});
+    return func_08854678(game, checked_object_009(game, word(game, holder), text_08C9A340));
 }
 // The virtual `slot` of the object that `pointer` holds.
-static u32 ask_object_009(Runtime &rt, AllegrexContext &ctx, u32 pointer, u32 slot) {
-    const u32 object = checked_object_009(rt, ctx, word(rt, pointer), text_08C9A2B4);
-    return call_virtual(rt, ctx, object, slot, {object});
+static u32 ask_object_009(Game &game, u32 pointer, u32 slot) {
+    const u32 object = checked_object_009(game, word(game, pointer), text_08C9A2B4);
+    return call_virtual(game, object, slot, {object}).v0;
 }
 } // namespace
 
@@ -66,9 +66,9 @@ static void assign_looked_up_string_009(Game &game, u32 value, u32 script_contex
     const u32 args = script_args;
     GT_FRAME(0x40u);
     if (argc <= 0) return;
-    const u32 key = ask_object_009(game.rt, game.ctx, args, 0x3Cu);
+    const u32 key = ask_object_009(game, args, 0x3Cu);
     GT_LOCAL(u32, holder, 0x10u);
-    const u32 owner = context_value_009(game.rt, game.ctx, address_of(holder), context);
+    const u32 owner = context_value_009(game, address_of(holder), context);
     const u32 characters = call_address(game, lookup, {owner, key}).v0;
     gt_core_holder_destroy(game, &holder);
     if (characters == 0u) {
@@ -101,11 +101,11 @@ GT_FUNCTION(0x0882B744u, MOrganizer_setChangeableCarParameterAtBeginningOfSessio
     GT_FRAME(0x30u);
     if (argc < 2) return;
     GT_LOCAL(u32, holder, 4u);
-    const Ptr<Object_0885E4D0> target = context_value_009(game.rt, game.ctx, address_of(holder), context);
+    const Ptr<Object_0885E4D0> target = context_value_009(game, address_of(holder), context);
     gt_core_holder_destroy(game, &holder);
-    const u32 first = ask_object_009(game.rt, game.ctx, args, 0x3Cu);
+    const u32 first = ask_object_009(game, args, 0x3Cu);
     GT_LOCAL(u32, second_holder, 0u);
-    const Ptr<Object_0881AFA0_1> second = source_value_009(game.rt, game.ctx, address_of(second_holder), args + 4u);
+    const Ptr<Object_0881AFA0_1> second = source_value_009(game, address_of(second_holder), args + 4u);
     gt_core_holder_destroy(game, &second_holder);
     func_0885EC80(game, target, first, second);
 }
@@ -117,11 +117,11 @@ GT_FUNCTION(0x0882B834u, MOrganizer_setChangeableCarParameterAtPitWork, Void, (G
     GT_FRAME(0x30u);
     if (argc < 2) return;
     GT_LOCAL(u32, holder, 4u);
-    const Ptr<Object_0885E4D0> target = context_value_009(game.rt, game.ctx, address_of(holder), context);
+    const Ptr<Object_0885E4D0> target = context_value_009(game, address_of(holder), context);
     gt_core_holder_destroy(game, &holder);
-    const u32 first = ask_object_009(game.rt, game.ctx, args, 0x3Cu);
+    const u32 first = ask_object_009(game, args, 0x3Cu);
     GT_LOCAL(u32, second_holder, 0u);
-    const Ptr<Object_0881AFA0_1> second = source_value_009(game.rt, game.ctx, address_of(second_holder), args + 4u);
+    const Ptr<Object_0881AFA0_1> second = source_value_009(game, address_of(second_holder), args + 4u);
     gt_core_holder_destroy(game, &second_holder);
     func_0885EC8C(game, target, first, second);
 }
@@ -133,9 +133,9 @@ GT_FUNCTION(0x0882BD10u, MOrganizer_setSceneQualityInRaceNoCrowd, Void, (Game &g
     GT_FRAME(0x20u);
     if (argc <= 0) return;
     GT_LOCAL(u32, holder, 0u);
-    const Ptr<Object_0882BD10_owner> owner = func_0885EDF8(game, context_value_009(game.rt, game.ctx, address_of(holder), context));
+    const Ptr<Object_0882BD10_owner> owner = func_0885EDF8(game, context_value_009(game, address_of(holder), context));
     gt_core_holder_destroy(game, &holder);
-    const u32 value = ask_object_009(game.rt, game.ctx, args, 0x3Cu);
+    const u32 value = ask_object_009(game, args, 0x3Cu);
     owner->scene_quality_bits = with_bit_field(owner->scene_quality_bits, value, 1u, 1u);
 }
 
@@ -147,9 +147,9 @@ GT_FUNCTION(0x0882DF7Cu, MOrganizer_getRemainMSecToStart, Void, (Game &game, u32
     GT_FRAME(0x30u);
     if (argc <= 0) return;
     GT_LOCAL(u32, holder, 4u);
-    const Ptr<Object_0885E65C> owner = context_value_009(game.rt, game.ctx, address_of(holder), context);
+    const Ptr<Object_0885E65C> owner = context_value_009(game, address_of(holder), context);
     gt_core_holder_destroy(game, &holder);
-    const u32 value = ask_object_009(game.rt, game.ctx, args, 0x3Cu);
+    const u32 value = ask_object_009(game, args, 0x3Cu);
     const u32 answer = func_0885E65C(game, owner, value);
     GT_LOCAL(u32, result, 0u);
     adhoc_new_integer_object(game, address_of(result), answer);
@@ -165,15 +165,15 @@ GT_FUNCTION(0x0882E134u, MOrganizer_entryRace, Void, (Game &game, u32 value, u32
     GT_FRAME(0x30u);
     if (argc <= 0) return;
     GT_LOCAL(u32, holder, 8u);
-    const Ptr<Object_08860FD8> owner = context_value_009(game.rt, game.ctx, address_of(holder), context);
+    const Ptr<Object_08860FD8> owner = context_value_009(game, address_of(holder), context);
     gt_core_holder_destroy(game, &holder);
     Ptr<Object_0881AFA0_1> second = 0u;
     if (argc >= 2) {
         GT_LOCAL(u32, second_holder, 4u);
-        second = source_value_009(game.rt, game.ctx, address_of(second_holder), args + 4u);
+        second = source_value_009(game, address_of(second_holder), args + 4u);
         gt_core_holder_destroy(game, &second_holder);
     }
-    const u32 first = ask_object_009(game.rt, game.ctx, args, 0x3Cu);
+    const u32 first = ask_object_009(game, args, 0x3Cu);
     const u32 answer = build_entry_car_without_partner(game, owner, first, second);
     GT_LOCAL(u32, result, 0u);
     adhoc_new_bool_object(game, address_of(result), answer);
@@ -189,15 +189,15 @@ GT_FUNCTION(0x0882EC60u, MOrganizer_race_display_window_num, Void, (Game &game, 
     GT_FRAME(0x20u);
     if (argc > 0) {
         GT_LOCAL(u32, holder, 8u);
-        const u32 owner = context_value_009(game.rt, game.ctx, address_of(holder), context);
+        const u32 owner = context_value_009(game, address_of(holder), context);
         gt_core_holder_destroy(game, &holder);
         const Ptr<Object_0889367C> member = func_0885EE58(game, owner);
-        const u32 value = ask_object_009(game.rt, game.ctx, args, 0x3Cu);
+        const u32 value = ask_object_009(game, args, 0x3Cu);
         func_0889367C(game, member, value);
         return;
     }
     GT_LOCAL(u32, holder, 4u);
-    const Ptr<Object_0885EE4C> owner = context_value_009(game.rt, game.ctx, address_of(holder), context);
+    const Ptr<Object_0885EE4C> owner = context_value_009(game, address_of(holder), context);
     gt_core_holder_destroy(game, &holder);
     const u32 member = func_0885EE4C(game, owner);
     const u32 value = func_08893674(game, member);
@@ -213,7 +213,7 @@ GT_FUNCTION(0x0882EE14u, MOrganizer_getCameraSubjectPosition, Word, (Game &game,
     const u32 context = script_context;
     GT_FRAME(0x40u);
     GT_LOCAL(u32, holder, 4u);
-    const Ptr<Object_0885E710> owner = context_value_009(game.rt, game.ctx, address_of(holder), context);
+    const Ptr<Object_0885E710> owner = context_value_009(game, address_of(holder), context);
     gt_core_holder_destroy(game, &holder);
     const Ptr<Object_08917F78_1> source = func_0885E710(game, owner);
     const u32 values = frame.at(0xCu);
@@ -250,9 +250,9 @@ GT_FUNCTION(0x08830268u, MOrganizer_checkAcceptRaceRequest, Void, (Game &game, u
     const u32 args = arguments;
     GT_FRAME(0x30u);
     if (argc <= 0) return;
-    const u32 key = ask_object_009(game.rt, game.ctx, args, 0x3Cu);
+    const u32 key = ask_object_009(game, args, 0x3Cu);
     GT_LOCAL(u32, holder, 4u);
-    const Ptr<Object_08865F04_2> owner = func_0885EDF8(game, context_value_009(game.rt, game.ctx, address_of(holder), context));
+    const Ptr<Object_08865F04_2> owner = func_0885EDF8(game, context_value_009(game, address_of(holder), context));
     gt_core_holder_destroy(game, &holder);
     const u32 answer = is_entry_set_or_count_reached(game, owner, key);
     GT_LOCAL(u32, result, 0u);

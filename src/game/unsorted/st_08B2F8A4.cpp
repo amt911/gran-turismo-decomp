@@ -16,10 +16,6 @@ namespace st_08B2F8A4 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-} // namespace
-
 } // namespace st_08B2F8A4
 } // namespace gt::game
 

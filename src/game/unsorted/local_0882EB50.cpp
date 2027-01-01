@@ -26,8 +26,8 @@ using namespace structured;
 
 namespace {
 
-u32 member_function(Runtime &rt, u32 target, u32 function_field, u32 tagged) {
-    return (tagged & 1u) != 0u ? word(rt, word(rt, target) + function_field) : function_field;
+u32 member_function(Game &game, u32 target, u32 function_field, u32 tagged) {
+    return (tagged & 1u) != 0u ? word(game, word(game, target) + function_field) : function_field;
 }
 
 struct TargetSetting {
@@ -48,7 +48,6 @@ void target_setting_void(Game &game, u32 out, u32 source, u32 n, u32 holder, con
     (void)call_address(game, s.make, {made, source, n, holder});
     const u32 object = word(game, made);
     {
-        u32 message = s.target_message;
         if (object == 0u) (void)gt_core_null_object_check(game);
     }
     const u32 target = call_address(game, s.convert, {object}).v0;
@@ -56,7 +55,6 @@ void target_setting_void(Game &game, u32 out, u32 source, u32 n, u32 holder, con
     if (assign) {
         const u32 held = word(game, holder);
         {
-            u32 message = s.held_message;
             if (held == 0u) (void)gt_core_null_object_check(game);
         }
         const u32 value = call_address(game, word(game, word(game, held) + 60u), {held}).v0;

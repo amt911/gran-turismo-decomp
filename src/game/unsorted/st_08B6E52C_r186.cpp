@@ -9,9 +9,8 @@
 #include <algorithm>
 
 namespace gt::game {
-namespace st_08B6E52C_r186 {
 
-using namespace gt::game::structured;
+using namespace structured;
 
 namespace {
 
@@ -19,46 +18,35 @@ static u32 low_word_r186(u64 pair) { return static_cast<u32>(pair); }
 static u32 high_word_r186(u64 pair) { return static_cast<u32>(pair >> 32); }
 // (value + bias) - bias through the soft-float add (0x08B71328) and subtract (0x08B712B0), with the bias picked by the sign.
 // The sum passes through the caller's frame at +0 / +4.
-static u64 round_by_bias_r186(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame, u32 sign, u32 low, u32 high) {
+static u64 round_by_bias_r186(Game &game, const Frame &frame, u32 sign, u32 low, u32 high) {
     const u32 bias = data_08C966A0 + sign * 8u;
-    const u32 bias_low = word(rt, bias), bias_high = word(rt, bias + 4u);
-    const u64 sum = call_wide(rt, ctx, 0x08B71328u, {bias_low, bias_high, low, high});
-    put(rt, frame.at(0u), low_word_r186(sum));
-    put(rt, frame.at(4u), high_word_r186(sum));
-    return call_wide(rt, ctx, 0x08B712B0u, {low_word_r186(sum), high_word_r186(sum), bias_low, bias_high});
+    const u32 bias_low = word(game, bias), bias_high = word(game, bias + 4u);
+    const u64 sum = double_add(game, bias_low, bias_high, low, high);
+    put(game, frame.at(0u), low_word_r186(sum));
+    put(game, frame.at(4u), high_word_r186(sum));
+    return subtract_doubles(game, low_word_r186(sum), high_word_r186(sum), bias_low, bias_high);
 }
 
 } // namespace
 
 // Stores `value` through the pointer in table[index] when index is below 0x133 and its kind byte at 0x08D72BB4 is 4;
 // anything else goes to 0x08B77B04 and then runs on into 0x08B72A14.
-void func_08B729C4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 table = argument(ctx, 0);
-    const s32 index = signed_of(argument(ctx, 1));
-    const u32 value = argument(ctx, 2);
-    GuestFrame frame(ctx, 0x10u);
+GT_FUNCTION(0x08B729C4u, func_08B729C4, Void, (Game &game, u32 table, u32 index_arg, u32 value)) {
+    const s32 index = signed_of(index_arg);
+    Frame frame(game, 0x10u);
     u32 first = table;
     if (index < 0x133) {
-        first = u8_at(rt, table_bytecode_kinds + static_cast<u32>(index));
-        const u32 slot = word(rt, table + static_cast<u32>(index) * 4u);
+        first = u8_at(game, table_bytecode_kinds + static_cast<u32>(index));
+        const u32 slot = word(game, table + static_cast<u32>(index) * 4u);
         if (first == 4u) {
-            put(rt, slot, value);
-            give(ctx, 4u);
+            put(game, slot, value);
             return;
         }
     }
-    call(rt, ctx, 0x08B77B04u, {first, static_cast<u32>(index), value, table});
-    call(rt, ctx, 0x08B72A14u);
+    func_08B77B04(game);
+    call_address(game, 0x08B72A14u, {});
     frame.release();  // no epilogue on this path: sp stays lowered
 }
-
-} // namespace st_08B6E52C_r186
-} // namespace gt::game
-
-namespace gt::game {
-
-using namespace structured;
-using namespace st_08B6E52C_r186;
 
 // Rounds the double in a0 (low) / a1 (high) to an integral value, halves going to even (rint), and returns it in v0 / v1.
 // An exponent of 0x400 (infinity or NaN) returns the value added to itself.
@@ -84,7 +72,7 @@ GT_FUNCTION(0x08B6E52Cu, round_double_half_even, DoubleWord, (Game &game, u32 lo
         mask >>= 1;
         u32 kept_low = low;
         if ((low & mask) != 0u) kept_low = (low & ~mask) | static_cast<u32>(0x40000000 >> (shift & 31u));
-        const u64 rounded = round_by_bias_r186(game.rt, game.ctx, frame, sign, kept_low, high);
+        const u64 rounded = round_by_bias_r186(game, frame, sign, kept_low, high);
         return pair(low_word_r186(rounded), high_word_r186(rounded));
     }
     if (exponent < 0) {
@@ -94,7 +82,7 @@ GT_FUNCTION(0x08B6E52Cu, round_double_half_even, DoubleWord, (Game &game, u32 lo
         u32 fraction = low | with_bit_field(high, 0u, 20u, 12u);
         fraction |= 0u - fraction;
         const u32 marked_high = ((fraction >> 12) & 0x80000u) | with_bit_field(high, 0u, 0u, 17u);
-        const u64 rounded = round_by_bias_r186(game.rt, game.ctx, frame, sign, low, marked_high);
+        const u64 rounded = round_by_bias_r186(game, frame, sign, low, marked_high);
         return pair(low_word_r186(rounded), with_bit_field(high_word_r186(rounded), 0u, 31u, 1u) | (sign << 31));
     }
     u32 mask = static_cast<u32>(0xFFFFF >> (exponent & 31));
@@ -111,10 +99,8 @@ GT_FUNCTION(0x08B6E52Cu, round_double_half_even, DoubleWord, (Game &game, u32 lo
             kept_high = (high & ~mask) | static_cast<u32>(0x20000 >> (exponent & 31));
         }
     }
-    const u64 rounded = round_by_bias_r186(game.rt, game.ctx, frame, sign, kept_low, kept_high);
+    const u64 rounded = round_by_bias_r186(game, frame, sign, kept_low, kept_high);
     return pair(low_word_r186(rounded), high_word_r186(rounded));
 }
 
 } // namespace gt::game
-
-GT_DECOMP(0x08B729C4u, gt::game::st_08B6E52C_r186::func_08B729C4, gt::ReturnKind::Word);

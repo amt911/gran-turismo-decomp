@@ -1,4 +1,7 @@
 // Structured rewrites of functions from 08BB515C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B7.hpp"
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B2.hpp"
 #include "gt/globals/08D75.hpp"
 #include "gt/types/08BB.hpp"
 #include "gt/functions/08BB.hpp"
@@ -15,159 +18,159 @@ using namespace gt::game::structured;
 namespace {
 
 // The next free chunk of a pool (free list head at +0xC), counted in the live count (+0x1C) and its peak (+0x20).
-static u32 pool_pop_zr914(Runtime &rt, u32 pool) {
-    const u32 chunk = word(rt, pool + 0xCu);
-    if (chunk != 0u) put(rt, pool + 0xCu, word(rt, chunk));
-    const u32 live = word(rt, pool + 0x1Cu) + 1u;
-    const u32 peak = word(rt, pool + 0x20u);
-    put(rt, pool + 0x1Cu, live);
-    if (peak < live) put(rt, pool + 0x20u, live);
+static u32 pool_pop_zr914(Game &game, u32 pool) {
+    const u32 chunk = word(game, pool + 0xCu);
+    if (chunk != 0u) put(game, pool + 0xCu, word(game, chunk));
+    const u32 live = word(game, pool + 0x1Cu) + 1u;
+    const u32 peak = word(game, pool + 0x20u);
+    put(game, pool + 0x1Cu, live);
+    if (peak < live) put(game, pool + 0x20u, live);
     return chunk;
 }
 
 // The size of a slab request: a register in the original, except for the holder's own pool, which keeps it in the stack
 // frame (`slot`, else 0) and reads it again after calls.
-static u32 slab_bytes_zr914(Runtime &rt, u32 bytes, u32 slot) { return slot != 0u ? word(rt, slot) : bytes; }
+static u32 slab_bytes_zr914(Game &game, u32 bytes, u32 slot) { return slot != 0u ? word(game, slot) : bytes; }
 
 // First-fit allocation of `bytes` from the shared heap at 0x08D75F5C (a circular free list of 8-byte units, built on first
 // use). When nothing fits it takes another block from the system, noted through `block_slot`. Returns 0 when that fails.
-static u32 heap_allocate_zr914(Runtime &rt, AllegrexContext &ctx, u32 bytes, u32 bytes_slot, u32 block_slot) {
+static u32 heap_allocate_zr914(Game &game, u32 bytes, u32 bytes_slot, u32 block_slot) {
     constexpr u32 guard = &g_pool_state_is_ready;
     constexpr u32 heap = &g_pool_state;
     constexpr u32 base = &g_pool_list_sentinel;
-    if (s8_at(rt, guard) == 0 && call(rt, ctx, 0x08B6441Cu, {guard}) != 0u) {
-        put(rt, heap + 0x18u, 0x1001u);
-        put(rt, heap + 0xCu, base);
-        put(rt, heap + 0x10u, 0u);
-        put(rt, heap + 0x4u, 0u);
-        put(rt, heap + 0x8u, 0u);
-        put(rt, heap + 0x14u, base);
-        put(rt, heap + 0x1Cu, 0u);
-        put(rt, heap + 0x20u, 0u);
-        put(rt, heap + 0x24u, 0u);
-        put(rt, heap, 0u);
-        call(rt, ctx, 0x08B64494u, {guard});
-        call(rt, ctx, 0x08B77B1Cu, {0x088B8234u});
+    if (s8_at(game, guard) == 0 && call_address(game, 0x08B6441Cu, {guard}).v0 != 0u) {
+        put(game, heap + 0x18u, 0x1001u);
+        put(game, heap + 0xCu, base);
+        put(game, heap + 0x10u, 0u);
+        put(game, heap + 0x4u, 0u);
+        put(game, heap + 0x8u, 0u);
+        put(game, heap + 0x14u, base);
+        put(game, heap + 0x1Cu, 0u);
+        put(game, heap + 0x20u, 0u);
+        put(game, heap + 0x24u, 0u);
+        put(game, heap, 0u);
+        cxa_guard_release(game, guard);
+        libc_atexit(game, 0x088B8234u);
     }
-    u32 previous = word(rt, heap + 0x14u);
-    const u32 units = ((slab_bytes_zr914(rt, bytes, bytes_slot) + 7u) >> 3) + 1u;
+    u32 previous = word(game, heap + 0x14u);
+    const u32 units = ((slab_bytes_zr914(game, bytes, bytes_slot) + 7u) >> 3) + 1u;
     while (true) {
-        u32 chunk = word(rt, previous);
-        const u32 size = word(rt, chunk + 4u);
+        u32 chunk = word(game, previous);
+        const u32 size = word(game, chunk + 4u);
         if (size >= units) {
             if (size == units) {
-                put(rt, previous, word(rt, chunk));
+                put(game, previous, word(game, chunk));
             } else {
                 const u32 rest = size - units;
-                put(rt, chunk + 4u, rest);
+                put(game, chunk + 4u, rest);
                 chunk += rest * 8u;
-                put(rt, chunk + 4u, units);
+                put(game, chunk + 4u, units);
             }
-            const u32 used = word(rt, heap + 0x20u);
-            const u32 peak = word(rt, heap + 0x24u);
-            put(rt, heap + 0x14u, previous);
-            put(rt, heap + 0x20u, used + units);
-            if (peak < used + units) put(rt, heap + 0x24u, used + units);
+            const u32 used = word(game, heap + 0x20u);
+            const u32 peak = word(game, heap + 0x24u);
+            put(game, heap + 0x14u, previous);
+            put(game, heap + 0x20u, used + units);
+            if (peak < used + units) put(game, heap + 0x24u, used + units);
             return chunk + 8u;
         }
-        if (chunk != word(rt, heap + 0x14u)) {
+        if (chunk != word(game, heap + 0x14u)) {
             previous = chunk;
             continue;
         }
-        u32 grown = word(rt, heap + 0x18u);
+        u32 grown = word(game, heap + 0x18u);
         if (units >= grown) grown = units;
-        const u32 block = call(rt, ctx, 0x08B2B4D8u, {0x10u, grown * 8u});
-        put(rt, block_slot, block);
+        const u32 block = allocate_aligned_with_retry(game, 0x10u, grown * 8u);
+        put(game, block_slot, block);
         if (block == 0u) return 0u;
-        const u32 step = word(rt, heap + 0x18u);
-        u32 end = word(rt, heap + 0x4u);
-        const u32 capacity = word(rt, heap + 0x8u);
-        put(rt, heap + 0x18u, step + (step >> 1));
+        const u32 step = word(game, heap + 0x18u);
+        u32 end = word(game, heap + 0x4u);
+        const u32 capacity = word(game, heap + 0x8u);
+        put(game, heap + 0x18u, step + (step >> 1));
         if (end != capacity) {
             if (end != 0u) {
-                put(rt, end, block);
-                end = word(rt, heap + 0x4u);
+                put(game, end, block);
+                end = word(game, heap + 0x4u);
             }
-            put(rt, heap + 0x4u, end + 4u);
+            put(game, heap + 0x4u, end + 4u);
         } else {
-            call(rt, ctx, 0x08BB13D4u, {heap, end, block_slot});
+            insert_word_with_malloc_growth(game, heap, end, block_slot);
         }
-        put(rt, heap + 0x1Cu, grown + word(rt, heap + 0x1Cu));
-        const u32 header = word(rt, block_slot);
-        put(rt, header + 4u, grown);
-        const u32 total = grown + word(rt, heap + 0x20u);
-        put(rt, heap + 0x20u, total);
+        put(game, heap + 0x1Cu, grown + word(game, heap + 0x1Cu));
+        const u32 header = word(game, block_slot);
+        put(game, header + 4u, grown);
+        const u32 total = grown + word(game, heap + 0x20u);
+        put(game, heap + 0x20u, total);
         if (header + 8u != 0u) {
             // Put the new block on the free list, merging it with its neighbours.
-            u32 spot = word(rt, heap + 0x14u);
-            u32 next = word(rt, spot);
+            u32 spot = word(game, heap + 0x14u);
+            u32 next = word(game, spot);
             while (!(spot < header && header < next)) {
                 if (spot >= next && (spot < header || header < next)) break;
                 spot = next;
-                next = word(rt, spot);
+                next = word(game, spot);
             }
-            put(rt, heap + 0x20u, total - word(rt, header + 4u));
-            const u32 length = word(rt, header + 4u);
-            const u32 after = word(rt, spot);
+            put(game, heap + 0x20u, total - word(game, header + 4u));
+            const u32 length = word(game, header + 4u);
+            const u32 after = word(game, spot);
             if (header + length * 8u == after) {
-                put(rt, header + 4u, length + word(rt, after + 4u));
-                put(rt, header, word(rt, after));
+                put(game, header + 4u, length + word(game, after + 4u));
+                put(game, header, word(game, after));
             } else {
-                put(rt, header, after);
+                put(game, header, after);
             }
-            const u32 before = word(rt, spot + 4u);
+            const u32 before = word(game, spot + 4u);
             if (header == spot + before * 8u) {
-                const u32 joined = before + word(rt, header + 4u);
-                const u32 link = word(rt, header);
-                put(rt, spot + 4u, joined);
-                put(rt, spot, link);
+                const u32 joined = before + word(game, header + 4u);
+                const u32 link = word(game, header);
+                put(game, spot + 4u, joined);
+                put(game, spot, link);
             } else {
-                put(rt, spot, header);
+                put(game, spot, header);
             }
-            put(rt, heap + 0x14u, spot);
+            put(game, heap + 0x14u, spot);
         }
-        previous = word(rt, heap + 0x14u);
+        previous = word(game, heap + 0x14u);
         if (previous == 0u) return 0u;
-        chunk = word(rt, previous);
-        if (word(rt, chunk + 4u) >= units) continue;
-        if (chunk != word(rt, heap + 0x14u)) previous = chunk;
+        chunk = word(game, previous);
+        if (word(game, chunk + 4u) >= units) continue;
+        if (chunk != word(game, heap + 0x14u)) previous = chunk;
     }
 }
 
 // Gives a pool a new slab of `bytes` from the heap, notes it in the pool's slab list and chains its `unit` byte chunks.
-static void pool_grow_zr914(Runtime &rt, AllegrexContext &ctx, u32 pool, u32 unit, u32 bytes, u32 bytes_slot, u32 block_slot,
+static void pool_grow_zr914(Game &game, u32 pool, u32 unit, u32 bytes, u32 bytes_slot, u32 block_slot,
                             u32 slab_slot) {
-    const u32 slab = heap_allocate_zr914(rt, ctx, bytes, bytes_slot, block_slot);
-    put(rt, slab_slot, slab);
+    const u32 slab = heap_allocate_zr914(game, bytes, bytes_slot, block_slot);
+    put(game, slab_slot, slab);
     if (slab == 0u) return;
-    u32 end = word(rt, pool + 0x4u);
-    if (end != word(rt, pool + 0x8u)) {
+    u32 end = word(game, pool + 0x4u);
+    if (end != word(game, pool + 0x8u)) {
         if (end != 0u) {
-            put(rt, end, slab);
-            end = word(rt, pool + 0x4u);
+            put(game, end, slab);
+            end = word(game, pool + 0x4u);
         }
-        put(rt, pool + 0x4u, end + 4u);
+        put(game, pool + 0x4u, end + 4u);
     } else {
-        call(rt, ctx, 0x08BB3B64u, {pool, end, slab_slot});
+        insert_word_into_pool_vector(game, pool, end, slab_slot);
     }
-    const u32 size = slab_bytes_zr914(rt, bytes, bytes_slot);
-    const u32 count = word(rt, pool + 0x14u);
-    const u32 total = word(rt, pool + 0x18u);
-    const u32 head = word(rt, slab_slot);
-    put(rt, pool + 0xCu, head);
-    put(rt, pool + 0x18u, total + count);
-    put(rt, pool + 0x14u, count + (count >> 1));
-    u32 chunk = word(rt, slab_slot) + (unit != 0u ? unit * ((size - unit) / unit) : 0u);
-    put(rt, chunk, 0u);
-    if (chunk == word(rt, slab_slot)) return;
+    const u32 size = slab_bytes_zr914(game, bytes, bytes_slot);
+    const u32 count = word(game, pool + 0x14u);
+    const u32 total = word(game, pool + 0x18u);
+    const u32 head = word(game, slab_slot);
+    put(game, pool + 0xCu, head);
+    put(game, pool + 0x18u, total + count);
+    put(game, pool + 0x14u, count + (count >> 1));
+    u32 chunk = word(game, slab_slot) + (unit != 0u ? unit * ((size - unit) / unit) : 0u);
+    put(game, chunk, 0u);
+    if (chunk == word(game, slab_slot)) return;
     u32 next = chunk;
     chunk -= unit;
-    while (chunk != word(rt, slab_slot)) {
-        put(rt, chunk, next);
+    while (chunk != word(game, slab_slot)) {
+        put(game, chunk, next);
         next = chunk;
         chunk -= unit;
     }
-    put(rt, chunk, next);
+    put(game, chunk, next);
 }
 
 } // namespace
@@ -192,7 +195,7 @@ GT_FUNCTION(0x08BB515Cu, create_pooled_counted_record, Void, (Game &game, Ptr<Ob
     if (pool != 0u && pool->f10 == 0x14u) {
         if (pool->record_copy == 0u) {
             const u32 bytes = pool->element_size * 0x14u;
-            pool_grow_zr914(game.rt, game.ctx, pool, 0x14u, bytes, 0u, frame.at(0x4u), frame.at(0xCu));
+            pool_grow_zr914(game, pool, 0x14u, bytes, 0u, frame.at(0x4u), frame.at(0xCu));
         }
         record = pool_pop_zr914(game, pool);
     } else {
@@ -212,7 +215,7 @@ GT_FUNCTION(0x08BB515Cu, create_pooled_counted_record, Void, (Game &game, Ptr<Ob
                 const u32 unit = ((holder->f10 - 1u) & ~3u) + 4u;
                 const u32 bytes = unit * holder->element_size;
                 put(game, frame.at(0x10u), bytes);
-                pool_grow_zr914(game.rt, game.ctx, holder, unit, bytes, frame.at(0x10u), frame.at(0x8u), frame.at(0xCu));
+                pool_grow_zr914(game, holder, unit, bytes, frame.at(0x10u), frame.at(0x8u), frame.at(0xCu));
             }
             const Ptr<Object_08BB515C_created> created = pool_pop_zr914(game, holder);
             put(game, frame.at(0x4u), created);
@@ -237,7 +240,7 @@ GT_FUNCTION(0x08BB515Cu, create_pooled_counted_record, Void, (Game &game, Ptr<Ob
             if (pool->record_copy == 0u) {
                 const u32 unit = ((pool->f10 - 1u) & ~3u) + 4u;
                 const u32 bytes = unit * pool->element_size;
-                pool_grow_zr914(game.rt, game.ctx, pool, unit, bytes, 0u, frame.at(0xCu), frame.at(0x8u));
+                pool_grow_zr914(game, pool, unit, bytes, 0u, frame.at(0xCu), frame.at(0x8u));
             }
             record = pool_pop_zr914(game, pool);
         }

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089B86C4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08C8C.hpp"
 #include "gt/globals/08CA5.hpp"
 #include "gt/globals/08CCD.hpp"
@@ -38,23 +39,23 @@ using namespace gt::game::structured;
 namespace {
 
 // Releases a reference-counted string given its characters; the shared empty string at 0x08D74FD0 is never freed.
-static void release_string_069(Runtime &rt, AllegrexContext &ctx, u32 data, u32 allocator) {
+static void release_string_069(Game &game, u32 data) {
     const u32 header = data - 0xCu;
     if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, allocator});
+    if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 // Reads one byte from `stream` through its virtual +8, with a temporary string in the caller's frame.
-static u32 read_byte_069(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame, u32 stream) {
-    const u32 table = word(rt, stream);
-    put(rt, frame.at(8u), &g_empty_string_table);
-    put(rt, frame.at(0xCu), 0xFFFFFFFFu);
-    put(rt, frame.at(0x10u), frame.at(1u));
-    put(rt, frame.at(4u), methods_08CCD9C0);
-    call_virtual(rt, ctx, stream, 8u, {stream, frame.at(4u), table});
-    const u32 data = word(rt, frame.at(8u));
-    put(rt, frame.at(4u), methods_08CCD990);
-    release_string_069(rt, ctx, data, frame.at(0u));
-    return u8_at(rt, frame.at(1u));
+static u32 read_byte_069(Game &game, const GuestFrame &frame, u32 stream) {
+    const u32 table = word(game, stream);
+    put(game, frame.at(8u), &g_empty_string_table);
+    put(game, frame.at(0xCu), 0xFFFFFFFFu);
+    put(game, frame.at(0x10u), frame.at(1u));
+    put(game, frame.at(4u), methods_08CCD9C0);
+    call_virtual(game, stream, 8u, {stream, frame.at(4u), table});
+    const u32 data = word(game, frame.at(8u));
+    put(game, frame.at(4u), methods_08CCD990);
+    release_string_069(game, data);
+    return u8_at(game, frame.at(1u));
 }
 
 } // namespace
@@ -70,7 +71,7 @@ using namespace st_089B86C4;
 // Reads a byte from the stream (argument 1) and stores it at +0x144 of the object (argument 0).
 GT_FUNCTION(0x089B86C4u, mOptionMenu_load_repeat, Word, (Game &game, Ptr<mOptionMenu> self, u32 stream)) {
     Frame frame(game, 0x30u);
-    const u32 value = read_byte_069(game.rt, game.ctx, frame, stream);
+    const u32 value = read_byte_069(game, frame, stream);
     self->repeat = value;
     return value;
 }
@@ -208,8 +209,8 @@ GT_FUNCTION(0x089BCE20u, build_node_path, Void, (Game &game, Ptr<u32> out, Ptr<O
         const u32 separator_length = gt_libc_strlen(game, separator);
         String_append_text(game, pointer_cast<Object_08BEED1C>(&joined), separator, separator_length);
         String_assign(game, out, &joined);
-        release_string_069(game.rt, game.ctx, joined, frame.at(1u));
-        release_string_069(game.rt, game.ctx, prefix, frame.at(0u));
+        release_string_069(game, joined);
+        release_string_069(game, prefix);
     }
     const Ptr<u8> name = func_08A7BDB0(game, pointer_cast<Object_08A7BDB0>(node));
     const u32 length = gt_libc_strlen(game, name);
@@ -236,7 +237,7 @@ GT_FUNCTION(0x089BDF0Cu, mNode_root_window, Word, (Game &game, u32 destination, 
 // Reads a byte from the stream (argument 1); when it is not zero runs 0x089BCF5C on the object (argument 0).
 GT_FUNCTION(0x089BE26Cu, mNode_load_has_alias, Void, (Game &game, Ptr<Object_08808D54> self, u32 stream)) {
     Frame frame(game, 0x30u);
-    const u32 value = read_byte_069(game.rt, game.ctx, frame, stream);
+    const u32 value = read_byte_069(game, frame, stream);
     if (value != 0u) lookup_by_ancestor_path(game, self);
 }
 

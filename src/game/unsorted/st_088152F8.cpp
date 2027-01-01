@@ -18,7 +18,7 @@ using namespace structured;
 GT_FUNCTION(0x088152F8u, mRaceDisplayFace_beginN, Word, (Game &game, u32, u32 source, u32 first, Ptr<Object_08813284_2> second)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_0880F0C0, local_0, 0u);
-    const Saved callers(game.rt, game.ctx, frame, {{18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}, {31u, 0x1Cu}});
+    const Saved callers(game, frame, {{18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}, {31u, 0x1Cu}});
     mRaceDisplayFace_holder_from_2(game, &local_0, source);
     const Ptr<Object_088152F8_object> object = local_0.f0;
     if (object == 0u) gt_core_null_object_check(game);

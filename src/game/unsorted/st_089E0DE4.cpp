@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 089E0DE4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CCD.hpp"
 #include "gt/globals/08CF5.hpp"
 #include "gt/globals/08D74.hpp"
@@ -29,10 +31,10 @@ namespace {
 
 // Drops one use of the text of a guest string (count at text-4, header at text-0xC) unless it is the shared empty one; the
 // last use frees the header. `scratch` is the stack byte the deallocator takes.
-static void release_string_075(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
+static void release_string_075(Game &game, u32 text) {
     const u32 header = text - 0xCu;
     if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 } // namespace
@@ -57,7 +59,7 @@ static void read_float_into_1E4_075(Game &game, u32 self, u32 source) {
     call_pointer(game, word(game, table + 8u), {source, frame.at(8u), table});
     const u32 text = word(game, frame.at(0xCu));
     put(game, frame.at(8u), methods_08CCD990);
-    release_string_075(game.rt, game.ctx, text, frame.at(0u));
+    release_string_075(game, text);
     put(game, self + 0x1E4u, local_4);
 }
 
@@ -132,7 +134,7 @@ GT_FUNCTION(0x089E30BCu, mImageFace_emission_path, Word, (Game &game, u32 object
         GT_LOCAL(u32, text_slot, 4u);
         call_pointer(game, table->path_method, {address_of(text_slot), entry});
         set_emission_path(game, instance, address_of(text_slot));
-        release_string_075(game.rt, game.ctx, text_slot, frame.at(0u));
+        release_string_075(game, text_slot);
     }
     return gt_core_holder_destroy(game, &holder);
 }
@@ -161,7 +163,7 @@ GT_FUNCTION(0x089E35ACu, mImageFace_shadow_path, Word, (Game &game, u32 object, 
         GT_LOCAL(u32, text_slot, 4u);
         call_pointer(game, table->path_method, {address_of(text_slot), entry});
         set_shadow_path(game, instance, address_of(text_slot));
-        release_string_075(game.rt, game.ctx, text_slot, frame.at(0u));
+        release_string_075(game, text_slot);
     }
     return gt_core_holder_destroy(game, &holder);
 }

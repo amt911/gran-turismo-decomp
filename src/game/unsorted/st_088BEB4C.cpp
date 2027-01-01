@@ -20,40 +20,6 @@ namespace {
 struct BoxExtents_532 {
     float hi_x, lo_x, hi_z, lo_z;
 };
-static float larger_532(float a, float b) { return a < b ? b : a; }
-static float smaller_532(float a, float b) { return a < b ? a : b; }
-static BoxExtents_532 box_extents_532(Runtime &rt, u32 matrix, float origin_x, float origin_z) {
-    const float m38 = -float_at(rt, matrix + 0x38u);
-    const float m24 = float_at(rt, matrix + 0x24u);
-    const float m0c = float_at(rt, matrix + 0x0Cu);
-    const float m2c = float_at(rt, matrix + 0x2Cu);
-    const float m18 = float_at(rt, matrix + 0x18u);
-    const float m30 = -float_at(rt, matrix + 0x30u);
-    const float m14 = float_at(rt, matrix + 0x14u);
-    const float m20 = float_at(rt, matrix + 0x20u);
-    const float p24_0c = m24 * m0c;
-    const float p18_38 = m18 * m38;
-    const float p2c_18 = m2c * m18;
-    const float sum_b = p24_0c + p18_38;
-    const float sum_a = p24_0c + p2c_18;
-    const float p14_30 = m14 * m30;
-    const float p0c_30 = m0c * m30;
-    const float p2c_20 = m2c * m20;
-    const float p24_14 = m24 * m14;
-    const float p20_38 = m20 * m38;
-    const float sum_h = p2c_20 + p14_30;
-    const float sum_d = p2c_18 + p0c_30;
-    const float sum_e = p24_14 + p20_38;
-    const float sum_c = p18_38 + p0c_30;
-    const float sum_g = p20_38 + p14_30;
-    const float sum_f = p24_14 + p2c_20;
-    BoxExtents_532 out;
-    out.hi_x = larger_532(larger_532(sum_a, sum_b), larger_532(sum_c, sum_d)) + origin_x;
-    out.lo_x = smaller_532(smaller_532(sum_a, sum_b), smaller_532(sum_c, sum_d)) + origin_x;
-    out.hi_z = larger_532(larger_532(sum_f, sum_e), larger_532(sum_g, sum_h)) + origin_z;
-    out.lo_z = smaller_532(smaller_532(sum_f, sum_e), smaller_532(sum_g, sum_h)) + origin_z;
-    return out;
-}
 
 } // namespace
 
@@ -71,7 +37,7 @@ using namespace st_088BEB4C;
 GT_FUNCTION(0x088BEB4Cu, apply_random_variation, Float, (Game &game, Ptr<Object_088BBA00_1> self, float scale)) {
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_0, 0u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
+    const Saved saved(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     const Ptr<Object_088BB4B8_1> inner = self->settings;
     const u32 flag = get_lap_based_factor(game, self, &local_0);
     if (flag == 0u) {
@@ -92,7 +58,7 @@ GT_FUNCTION(0x088BEB4Cu, apply_random_variation, Float, (Game &game, Ptr<Object_
 // 0.01 times byte 0 of the 4-byte table entry (v0 from 0x088C49F0(self) + 4 * byte at record->0x96, record = self->0x18).
 GT_FUNCTION(0x088C4A40u, get_first_table_fraction, Float, (Game &game, Ptr<Object_088BBA00_1> self)) {
     GT_FRAME(0x10u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
+    const Saved saved(game, frame, {{16u, 0x0u}, {31u, 0x4u}});
     const Ptr<u8> base = func_088C49F0(game);
     const Ptr<Object_088BB664_1> record = self->point;
     const u32 value = u8_at(game, base + record->table_index * 4u);
@@ -102,7 +68,7 @@ GT_FUNCTION(0x088C4A40u, get_first_table_fraction, Float, (Game &game, Ptr<Objec
 // 0.01 times byte 1 of the 4-byte table entry (v0 from 0x088C49F0(self) + 4 * byte at record->0x96, record = self->0x18).
 GT_FUNCTION(0x088C4A90u, get_second_table_fraction, Float, (Game &game, Ptr<Object_088BBA00_1> self)) {
     GT_FRAME(0x10u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
+    const Saved saved(game, frame, {{16u, 0x0u}, {31u, 0x4u}});
     const Ptr<Object_088C4A90_base> base = func_088C49F0(game);
     const Ptr<Object_088BB664_1> record = self->point;
     const u32 value = base[record->table_index].f1;
@@ -112,7 +78,7 @@ GT_FUNCTION(0x088C4A90u, get_second_table_fraction, Float, (Game &game, Ptr<Obje
 // 0.01 times byte 2 of the 4-byte table entry (v0 from 0x088C49F0(self) + 4 * byte at record->0x96, record = self->0x18).
 GT_FUNCTION(0x088C4AE0u, get_third_table_fraction, Float, (Game &game, Ptr<Object_088BBA00_1> self)) {
     GT_FRAME(0x10u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
+    const Saved saved(game, frame, {{16u, 0x0u}, {31u, 0x4u}});
     const Ptr<Object_088C4AE0_base> base = func_088C49F0(game);
     const Ptr<Object_088BB664_1> record = self->point;
     const u32 value = base[record->table_index].f2;

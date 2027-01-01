@@ -16,23 +16,23 @@ using namespace gt::game::structured;
 
 namespace {
 
-static void copy_vector_r2147(Runtime &rt, u32 to, u32 from) {
-    for (u32 offset = 0u; offset < 12u; offset += 4u) put(rt, to + offset, word(rt, from + offset));
+static void copy_vector_r2147(Game &game, u32 to, u32 from) {
+    for (u32 offset = 0u; offset < 12u; offset += 4u) put(game, to + offset, word(game, from + offset));
 }
 
 // A column of a 4x4 matrix (three floats, 0x10 apart) into a vector.
-static void copy_column_r2147(Runtime &rt, u32 to, u32 column) {
-    for (u32 row = 0u; row < 3u; ++row) put(rt, to + row * 4u, word(rt, column + row * 0x10u));
+static void copy_column_r2147(Game &game, u32 to, u32 column) {
+    for (u32 row = 0u; row < 3u; ++row) put(game, to + row * 4u, word(game, column + row * 0x10u));
 }
 
 // 0x08B509EC (look-at matrix into view): eye, centre and up.x / up.y in f12-f19, up.z on the stack.
-static void look_at_r2147(Runtime &rt, AllegrexContext &ctx, u32 view, u32 eye, u32 centre, u32 up, u32 stack) {
-    const float up_z = float_at(rt, up + 8u);
-    const float eye_x = float_at(rt, eye), eye_y = float_at(rt, eye + 4u), eye_z = float_at(rt, eye + 8u);
-    const float centre_x = float_at(rt, centre), centre_y = float_at(rt, centre + 4u), centre_z = float_at(rt, centre + 8u);
-    const float up_x = float_at(rt, up), up_y = float_at(rt, up + 4u);
-    put_float(rt, stack, up_z);
-    call(rt, ctx, 0x08B509ECu, {view}, {eye_x, eye_y, eye_z, centre_x, centre_y, centre_z, up_x, up_y});
+static void look_at_r2147(Game &game, u32 view, u32 eye, u32 centre, u32 up, u32 stack) {
+    const float up_z = float_at(game, up + 8u);
+    const float eye_x = float_at(game, eye), eye_y = float_at(game, eye + 4u), eye_z = float_at(game, eye + 8u);
+    const float centre_x = float_at(game, centre), centre_y = float_at(game, centre + 4u), centre_z = float_at(game, centre + 8u);
+    const float up_x = float_at(game, up), up_y = float_at(game, up + 4u);
+    put_float(game, stack, up_z);
+    build_look_at_matrix(game, view, eye_x, eye_y, eye_z, centre_x, centre_y, centre_z, up_x, up_y);
 }
 
 } // namespace
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08AF3870u, fit_view_and_projection_to_points, Void, (Game &game, P
 
     for (u32 pass = 0u; pass < 4u; ++pass) {
           // left by the two delay loops below
-        look_at_r2147(game.rt, game.ctx, view, eye, address_of(centre), address_of(up[0]), stack);
+        look_at_r2147(game, view, eye, address_of(centre), address_of(up[0]), stack);
         func_08B4E9CC(game, view_transform, view, word(game, transform_slot));
 
         put(game, extents + 4u, 0x7F7FFFFFu);
@@ -215,7 +215,7 @@ GT_FUNCTION(0x08AF3870u, fit_view_and_projection_to_points, Void, (Game &game, P
     }
 
       // the delay slot of the pass loop's branch
-    look_at_r2147(game.rt, game.ctx, self + 0x60u, eye, address_of(centre), address_of(up[0]), stack);
+    look_at_r2147(game, self + 0x60u, eye, address_of(centre), address_of(up[0]), stack);
     copy_matrix4(game, self + 0x20u, address_of(projection));
 }
 

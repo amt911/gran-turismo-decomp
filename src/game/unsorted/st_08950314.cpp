@@ -26,28 +26,19 @@ static float ordered_mul_r524(float a, float b) {
     return std::isnan(a) ? a + a : psp_mul(a, b);
 }
 // Copies `words` words as the compiler's block copy does: four loads then four stores, the remainder one by one.
-static void copy_words_r524(Runtime &rt, u32 to, u32 from, u32 words) {
+static void copy_words_r524(Game &game, u32 to, u32 from, u32 words) {
     u32 i = 0u;
     for (; i + 4u <= words; i += 4u) {
-        const u32 first = word(rt, from + i * 4u);
-        const u32 second = word(rt, from + i * 4u + 4u);
-        const u32 third = word(rt, from + i * 4u + 8u);
-        const u32 fourth = word(rt, from + i * 4u + 12u);
-        put(rt, to + i * 4u, first);
-        put(rt, to + i * 4u + 4u, second);
-        put(rt, to + i * 4u + 8u, third);
-        put(rt, to + i * 4u + 12u, fourth);
+        const u32 first = word(game, from + i * 4u);
+        const u32 second = word(game, from + i * 4u + 4u);
+        const u32 third = word(game, from + i * 4u + 8u);
+        const u32 fourth = word(game, from + i * 4u + 12u);
+        put(game, to + i * 4u, first);
+        put(game, to + i * 4u + 4u, second);
+        put(game, to + i * 4u + 8u, third);
+        put(game, to + i * 4u + 12u, fourth);
     }
-    for (; i < words; ++i) put(rt, to + i * 4u, word(rt, from + i * 4u));
-}
-// Tail call with float arguments (tail_call passes only the integer argument registers; a tail callee reads its floats from f12+).
-static void tail_call_float_r524(AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments,
-                                 std::initializer_list<float> floats) {
-    unsigned reg = 12u;
-    for (const float value : floats) {
-        if (reg <= 19u) ctx.fpr[reg++] = value;
-    }
-    tail_call(ctx, address, arguments);
+    for (; i < words; ++i) put(game, to + i * 4u, word(game, from + i * 4u));
 }
 
 } // namespace

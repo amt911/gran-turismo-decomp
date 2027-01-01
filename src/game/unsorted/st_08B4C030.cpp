@@ -20,12 +20,12 @@ using namespace gt::game::structured;
 namespace {
 
 // Copies the three words of a vector, one after the other.
-static void copy_vector_643(Runtime &rt, u32 to, u32 from) {
-    for (u32 offset = 0u; offset < 0xCu; offset += 4u) put(rt, to + offset, word(rt, from + offset));
+static void copy_vector_643(Game &game, u32 to, u32 from) {
+    for (u32 offset = 0u; offset < 0xCu; offset += 4u) put(game, to + offset, word(game, from + offset));
 }
 // Copies the four words of a quaternion, one after the other.
-static void copy_quad_643(Runtime &rt, u32 to, u32 from) {
-    for (u32 offset = 0u; offset < 0x10u; offset += 4u) put(rt, to + offset, word(rt, from + offset));
+static void copy_quad_643(Game &game, u32 to, u32 from) {
+    for (u32 offset = 0u; offset < 0x10u; offset += 4u) put(game, to + offset, word(game, from + offset));
 }
 
 } // namespace

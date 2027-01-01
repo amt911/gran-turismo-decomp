@@ -363,7 +363,8 @@ GT_FUNCTION(0x08A9D2D8u, require_script_file, Word, (Game &game, Ptr<Object_08A9
     }
     construct_substring(game, pointer_cast<Object_08B8D96C>(&stem_path), &path, 0u, start);
     if (word(game, path.f0 - 0xCu) < start) {
-        return static_cast<u32>(func_08B5AEDC(game, text_08CB2680));  // std::__throw_out_of_range: does not return
+        throw_out_of_range(game, text_08CB2680);  // std::__throw_out_of_range: does not return
+        return 0u;
     }
 
     // The first '.' of the base name splits it from the extension.
@@ -377,7 +378,8 @@ GT_FUNCTION(0x08A9D2D8u, require_script_file, Word, (Game &game, Ptr<Object_08A9
         append_byte_string_in_place(game, &stem_path, pointer_cast<Object_08B89054_1>(&stem));
         release_temp(&stem);
         if (word(game, base_name.f0 - 0xCu) < dot) {
-            return static_cast<u32>(func_08B5AEDC(game, text_08CB2680));  // does not return
+            throw_out_of_range(game, text_08CB2680);  // does not return
+            return 0u;
         }
         construct_substring(game, pointer_cast<Object_08B8D96C>(&dot_suffix), &base_name, dot, 0xFFFFFFFFu);
         String_assign(game, &extension.f0, &dot_suffix.f0);

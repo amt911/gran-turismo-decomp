@@ -20,18 +20,6 @@ namespace st_08825C00_r2052 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Drops one reference on the reference-counted text at `text`; the shared empty string is never counted.
-// v0 is left to the caller: the original's copies of this differ in what they put there.
-static void release_text_r2052(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
-    const u32 header = text - 0xCu;
-    if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
-}
-
-} // namespace
-
 } // namespace st_08825C00_r2052
 } // namespace gt::game
 
@@ -71,7 +59,7 @@ GT_FUNCTION(0x0887051Cu, set_rotation_from_angles, Void, (Game &game, Ptr<Object
 // string; at the end releases the owner's current slot item and drops self's counter at +0x82C (v0 = counter - 1).
 GT_FUNCTION(0x08875DB0u, run_script_stream, Void, (Game &game, Ptr<Object_08875974> self, Ptr<Object_08875DB0_1> holder)) {
     GT_FRAME(0x10u);
-    const Saved saved(game.rt, game.ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
+    const Saved saved(game, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
     func_0886B30C(game, self->f0, holder->f0->f30);
     for (;;) {
         if (func_0886BAEC(game, pointer_cast<Object_0886B120>(self->f0)) != 0u) return;

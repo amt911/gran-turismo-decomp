@@ -62,7 +62,7 @@ GT_FUNCTION(0x08B0A6E0u, call_flagged_object_handler, Word, (Game &game, Ptr<Obj
 }
 
 // Looks up `value` (index LocaleId_index_of(value)) in the table at *(state + 4), bounded by the count at state + 8, and ends in
-// install_facet(out, value, entry). A zero or out-of-range entry is reported (func_08B5AFDC); if that returns, the original
+// install_facet(out, value, entry). A zero or out-of-range entry is reported (throw_runtime_error); if that returns, the original
 // runs on into install_listed_facets with its frame still open.
 GT_FUNCTION(0x08B5D6B0u, install_facet_by_id, Void, (Game &game, Ptr<Object_08B5D3DC> out, Ptr<Object_08B5D6B0_1> state, u32 value)) {
     GT_FRAME(0x10u);
@@ -72,7 +72,7 @@ GT_FUNCTION(0x08B5D6B0u, install_facet_by_id, Void, (Game &game, Ptr<Object_08B5
     u32 entry = 0u;
     if (index <= last) entry = state->entries[index];
     if (entry == 0u) {
-        func_08B5AFDC(game, text_08CB57AC);
+        throw_runtime_error(game, text_08CB57AC);
         const Ptr<Object_08B5D3DC> first = later_argument(game, 0u);
         const Ptr<Object_08B5D6B0_1> second = later_argument(game, 1u);
         const Ptr<Object_08B5D72C_2> third = later_argument(game, 2u);

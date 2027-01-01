@@ -31,7 +31,7 @@ using namespace st_08AADB10;
 // previous, clearing head + 8 and the tail word. a0 = self.
 GT_FUNCTION(0x08AAE288u, Class_08CD5618_clear_tree, Void, (Game &game, Ptr<Object_08AAE288> self)) {
     GT_FRAME(0x10u);
-    Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
+    Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
     const Ptr<Object_08C2AE10> head = address_of(self->tree);
     const u32 tail = self + 0x28u;
     destroy_class_list_subtree(game, head, head->subtree);
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08AB315Cu, hTextReader_fill_class, Word, (Game &game)) {
 // appended byte is followed by the terminator byte at 0x08CB7430. Returns the string.
 GT_FUNCTION(0x08AB3258u, read_all_into_string, Word, (Game &game, Ptr<Object_08AB3258> string, Ptr<Object_08A70D40> source)) {
     GT_FRAME(0x20u);
-    Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {31u, 0x18u}});
+    Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {31u, 0x18u}});
     string->string_data = pointer_cast<u8>(&g_empty_string_table);
     for (;;) {
         const u32 character = read_char_counting_lines(game, source);

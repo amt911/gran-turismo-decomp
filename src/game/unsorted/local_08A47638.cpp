@@ -29,7 +29,6 @@ constexpr u32 kEmptyStringChars = &g_empty_string_table;    // its characters (r
 constexpr u32 kSnprintf = 0x08B3767Cu;
 
 // The Adhoc value helpers.
-constexpr u32 kToStringSlot = 0x0Cu;              // std::string toString(this) (into *out)
 constexpr u32 kToFloatSlot = 0x54u;               
 // The text and unit helpers.
 constexpr u32 kUnitSettings = &g_unit_system;        
@@ -616,7 +615,7 @@ GT_FUNCTION(0x08A47638u, adhoc_init_243388_TextConv, Void, (Game &game, u32 resu
         if (less == kNpos || greater == kNpos) {
             // No tag: the rest of the text, then the result is built.
             const u32 rest_length = word(game, word(game, input) - 0xCu);
-            if (rest_length < position) func_08B5AEDC(game, kTextSubstrWhat);
+            if (rest_length < position) throw_out_of_range(game, kTextSubstrWhat);
             const u32 rest = frame.at(0x228u);
             construct_substring(game, rest, input, position, rest_length - position);
             append_byte_string_in_place(game, output, rest);
@@ -625,7 +624,7 @@ GT_FUNCTION(0x08A47638u, adhoc_init_243388_TextConv, Void, (Game &game, u32 resu
         }
         // The text before '<'.
         const u32 before_length = word(game, word(game, input) - 0xCu);
-        if (before_length < position) func_08B5AEDC(game, kTextSubstrWhat);
+        if (before_length < position) throw_out_of_range(game, kTextSubstrWhat);
         const u32 before = frame.at(0x224u);
         construct_substring(game, before, input, position, less - position);
         append_byte_string_in_place(game, output, before);
@@ -633,7 +632,7 @@ GT_FUNCTION(0x08A47638u, adhoc_init_243388_TextConv, Void, (Game &game, u32 resu
         // The tag body inside the brackets.
         const u32 after_less = less + 1u;
         const u32 inner_length = word(game, word(game, input) - 0xCu);
-        if (inner_length < after_less) func_08B5AEDC(game, kTextSubstrWhat);
+        if (inner_length < after_less) throw_out_of_range(game, kTextSubstrWhat);
         const u32 inner = frame.at(0x220u);
         construct_substring(game, inner, input, after_less, greater - less - 1u);
         make_c_string(game, frame, frame.at(kTagSlot), word(game, inner), 0x82u);
