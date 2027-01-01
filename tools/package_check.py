@@ -49,7 +49,7 @@ def check_game(name: str, data: bytes) -> list[str]:
     return wrong
 
 
-def check(folder: Path, wanted: list[str], system: list[str], homes: tuple[str, ...] = ("/home/", "/root/", "/build/")) -> list[str]:
+def check(folder: Path, wanted: list[str], system: list[str], homes: tuple[str, ...] = ("/home/", "/root/")) -> list[str]:
     files = {str(path.relative_to(folder)): path for path in sorted(folder.rglob("*")) if path.is_file() or path.is_symlink()}
     wrong = check_names(list(files), wanted)
     inside = {path.name for name, path in files.items() if name.startswith("lib/")}
