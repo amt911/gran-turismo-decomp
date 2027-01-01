@@ -339,17 +339,17 @@ GT_FUNCTION(0x089996ACu, mScrollBox_forget_class, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08999708u, mScrollBox_call_member, Word, (Game &game, Ptr<mScrollBox> self, Ptr<Object_08999708_1> pointer, u32 argument_value)) {
-    const u32 packed = pointer->f8;
+    const u32 packed = pointer->packed;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_08999708_object> object = self + adjustment;
     u32 method = 0u;
     if ((packed & 1u) != 0u) {
-        const u32 offset = pointer->f4;
-        const Ptr<Object_08999708_slot> slot = object->f0 + offset;
-        method = slot->f0;
+        const u32 offset = pointer->offset;
+        const Ptr<Object_08999708_slot> slot = object->method_table + offset;
+        method = slot->method;
         low_word_before(game, slot);
     } else {
-        method = pointer->f4;
+        method = pointer->offset;
         low_word_before(game, adjustment);
     }
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
@@ -360,7 +360,7 @@ GT_FUNCTION(0x08999744u, mScrollBox_copy_from, Void, (Game &game, Ptr<mScrollBox
     GT_FRAME(0x10u);
     mBox_copy_from(game, self, source);
     if (source != 0u) {
-        const u32 answer = source->style.f30;
+        const u32 answer = source->style.style;
         self->kind = answer;
     }
 }
@@ -395,9 +395,9 @@ GT_FUNCTION(0x08999898u, set_weak_held_object, Void, (Game &game, Ptr<mScrollBox
             Ptr<Object_08999898_slot> slot = address_of(self->weak_slot);
             gt_libc_page_heap_heap_lock(game, &g_scroll_box_object_mutex);
             if (value != 0u) gt_core_object_retain_weak(game, value);
-            const u32 old = slot->f0;
+            const u32 old = slot->held_object;
             if (old != 0u) gt_core_object_release_weak(game, old);
-            slot->f0 = value;
+            slot->held_object = value;
         }
     }
     gt_libc_page_heap_heap_unlock(game, &g_scroll_box_object_mutex);
@@ -506,12 +506,12 @@ GT_FUNCTION(0x0899A048u, mScrollBox_layout_children, Void, (Game &game, Ptr<mScr
     if (holder == 0u) { finish(); return; }
     const Ptr<Object_0899A048_record> record = get_oriented_adjustment(game, holder);
     if (record == 0u) { finish(); return; }
-    if (self->first_widget != 0u) mWidget_set_active(game, self->first_widget, record->f1D);
+    if (self->first_widget != 0u) mWidget_set_active(game, self->first_widget, record->first_widget_active);
     if (self->second_widget != 0u) mWidget_set_active(game, self->second_widget, record->f1C);
     holder = self->holder;
     Ptr<Object_08808D54> second = self->second_child;
-    const float high = record->f18;
-    const float low = record->f14;
+    const float high = record->high;
+    const float low = record->low;
     const u32 mode = holder->layout_mode;
     float base = 0.0f;
     float scale;
@@ -597,7 +597,7 @@ GT_FUNCTION(0x0899A3F0u, mScrollBox_new_object_2, Word, (Game &game, u32 out)) {
 // Constructor-shaped: the vtable 0x08CCBBA8 is stored at *this, the child at +0x138 (if any) is released through
 // 0x08A5B930, the vtable 0x08CCBE00 goes to +0x38, and the work is tail-called to 0x089FC750 with this.
 GT_FUNCTION(0x0899A440u, mScrollBox_destroy_2, Word, (Game &game, Ptr<mScrollBox> self)) {
-    const u32 child = self->weak_slot.f0;
+    const u32 child = self->weak_slot.held_object;
     {
         GT_FRAME(0x10u);
         self->method_table = methods_of_mScrollBox;
@@ -611,7 +611,7 @@ GT_FUNCTION(0x0899A440u, mScrollBox_destroy_2, Word, (Game &game, Ptr<mScrollBox
 // set, mFBox_destroy_2(this), then free_memory(this, 320, 4) (tail call).
 GT_FUNCTION(0x0899A4E0u, mScrollBox_destroy_and_free, Void, (Game &game, Ptr<mScrollBox> self)) {
     self->method_table = methods_of_mScrollBox;
-    const u32 member = self->weak_slot.f0;
+    const u32 member = self->weak_slot.held_object;
     self->second_method_table = methods_08CCBE00;
     {
         GT_FRAME(0x10u);
@@ -632,7 +632,7 @@ GT_FUNCTION(0x0899A7D4u, func_0899A7D4, Word, (Game &game)) {
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
     list->string_tree.rightmost.f0 = address_of(list->string_tree);
     list->string_tree.entry.f0 = 0u;
-    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.leftmost.leftmost = address_of(list->string_tree);
     list->string_tree.parent.root = 0u;
     return list + 4u;
 }
@@ -683,17 +683,17 @@ GT_FUNCTION(0x0899A9D8u, func_0899A9D8, Word, (Game &game, u32 target)) {
 }
 
 GT_FUNCTION(0x0899AA2Cu, mScrollArea_call_member, Word, (Game &game, Ptr<mScrollArea> self, Ptr<Object_0899AA2C_1> pointer, u32 argument_value)) {
-    const u32 packed = pointer->f8;
+    const u32 packed = pointer->packed;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_0899AA2C_object> object = self + adjustment;
     u32 method = 0u;
     if ((packed & 1u) != 0u) {
-        const u32 offset = pointer->f4;
+        const u32 offset = pointer->offset;
         const Ptr<Object_0899AA2C_slot> slot = object->f0 + offset;
         method = slot->f0;
         low_word_before(game, slot);
     } else {
-        method = pointer->f4;
+        method = pointer->offset;
         low_word_before(game, adjustment);
     }
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
@@ -798,7 +798,7 @@ GT_FUNCTION(0x0899B1C0u, func_0899B1C0, Word, (Game &game)) {
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
     list->string_tree.rightmost.f0 = address_of(list->string_tree);
     list->string_tree.entry.f0 = 0u;
-    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.leftmost.leftmost = address_of(list->string_tree);
     list->string_tree.parent.root = 0u;
     return list + 4u;
 }
@@ -815,12 +815,12 @@ GT_FUNCTION(0x0899B204u, func_0899B204, Void, (Game &game)) {
 // Passes a member to the visitor through a temporary field descriptor, then releases its name string.
 GT_FUNCTION(0x0899B49Cu, visit_member_with_temp_descriptor, Void, (Game &game, u32 self, Ptr<Object_0899B49C_1> visitor)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_0899B49C_table> table = visitor->f0;
+    const Ptr<Object_0899B49C_table> table = visitor->method_table;
     put(game, frame.at(0x8u), &g_empty_string_table);
     put(game, frame.at(0xCu), 0xFFFFFFFFu);
     put(game, frame.at(0x4u), methods_08CCE498);
     put(game, frame.at(0x10u), self + 0x12Au);
-    call_pointer(game, table->f8, {visitor, frame.at(0x4u), self + 0x12Au, table});
+    call_pointer(game, table->method, {visitor, frame.at(0x4u), self + 0x12Au, table});
     const u32 text = word(game, frame.at(0x8u));
     const u32 header = text - 0xCu;
     put(game, frame.at(0x4u), methods_08CCD990);

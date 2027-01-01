@@ -598,7 +598,7 @@ GT_FUNCTION(0x08B32B5Cu, Class_08CDA820_get_packet_with_toggled_kind, Word, (Gam
         build_packet(game, pointer_cast<Object_08B215B8>(dest), 0u, 0u, 0u, 0u);
     } else {
         const u32 buffer = frame.at(0x1E0u);
-        call_pointer(game, inner->f0->f8, {buffer, inner});
+        call_pointer(game, inner->method_table->f8, {buffer, inner});
         copy_bytes(game, address_of(local_EE), buffer, 0xEDu);
         build_remapped_packet(game, frame.at(0x2D0u), &local_EE, object->f8);
         copy_bytes(game, dest, frame.at(0x2D0u), 0xEDu);
@@ -714,7 +714,7 @@ GT_FUNCTION(0x08BD5870u, Class_08CC5488_construct, Void, (Game &game, Ptr<Object
     self->shared_a = counted_a;
     if (counted_a != 0u) increment_counter(game, counted_a + 4u);
     self->fC = source->f8;
-    const Ptr<Object_08BD5600_shared> counted_b = source->fC;
+    const Ptr<Object_08BD5600_shared> counted_b = source->counted_b;
     self->shared_b = counted_b;
     if (counted_b != 0u) increment_counter(game, counted_b + 4u);
     self->f14 = 0u;
@@ -863,7 +863,7 @@ GT_FUNCTION(0x08C16984u, insert_element_into_vector, Void, (Game &game, Ptr<Obje
         const Ptr<Object_08C15F9C> block = allocate_memory(game, bytes, 4u);
         const Ptr<Object_08C16984_e> e = copy_block_range_2(game, self->begin, position, block);
         if (e != 0u) copy16(game, e, value);
-        const Ptr<Object_08C15F9C> last = copy_block_range_2(game, position, self->end, address_of(e->f10));
+        const Ptr<Object_08C15F9C> last = copy_block_range_2(game, position, self->end, address_of(e->block));
         func_08C16074(game, self->begin, self->end);
         const Ptr<Object_08C15F9C> old_begin = self->begin;
         if (old_begin != 0u) (void)free_memory(game, old_begin);
@@ -904,7 +904,7 @@ GT_FUNCTION(0x08C4BB10u, insert_four_byte_copies, Void, (Game &game, Ptr<Object_
         return;
     }
     const u32 temp = frame.at(8u);
-    put(game, temp, (static_cast<u32>(value->f0) | static_cast<u32>(value->f1) << 8 |
+    put(game, temp, (static_cast<u32>(value->low_byte) | static_cast<u32>(value->f1) << 8 |
            static_cast<u32>(value->f2) << 16 | static_cast<u32>(value->f3) << 24));  // the delay slot of the beqz
     const u32 tail = static_cast<u32>(signed_of(end - position) >> 2);
     if (count < tail) {

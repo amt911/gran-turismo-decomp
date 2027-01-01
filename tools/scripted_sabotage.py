@@ -22,9 +22,9 @@ from pathlib import Path
 from tools import decomp_gate as gate
 from tools.equiv.__main__ import locate
 
-WAIT_A = "    platform::wait_semaphore(game, queue->f4F4, 1, 0u);\n"
-WAIT_B = "    platform::wait_semaphore(game, queue->f4F8, 1, 0u);\n"
-SIGNAL_B = "    platform::signal_semaphore(game, queue->f4F0, 1);\n"
+WAIT_A = "    platform::wait_semaphore(game, queue->wait_semaphore_1, 1, 0u);\n"
+WAIT_B = "    platform::wait_semaphore(game, queue->wait_semaphore_2, 1, 0u);\n"
+SIGNAL_B = "    platform::signal_semaphore(game, queue->signal_semaphore, 1);\n"
 TAIL = "        delay_briefly(game);\n"
 
 

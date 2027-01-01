@@ -28,9 +28,9 @@ GT_FUNCTION(0x08AABDA4u, stUShort_set_value, Void, (Game &game, Ptr<stUShort>, P
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
     Ptr<u16> dest = container->f1C;
     if (dest == 0u) {
-        const Ptr<Object_08AABDA4_owner> owner = container->f18;
+        const Ptr<Object_08AABDA4_owner> owner = container->owner;
         if (owner == 0u) gt_core_null_object_check(game);
-        dest = owner->fC;
+        dest = owner->destination;
     }
     const u32 object = pointer->f0;
     if (object != 0u) {

@@ -40,12 +40,12 @@ GT_FUNCTION(0x08C07B50u, Class_08CCF658_get_bound_string, Void, (Game &game, Ptr
     const u32 adjust = self->f14;
     const u32 member = self->f18;
     const Ptr<Object_08C07B50_target> target = object + static_cast<u32>(signed_of(member) >> 1);
-    const u32 function = (member & 1u) != 0u ? word(game, target->f0 + adjust) : adjust;
+    const u32 function = (member & 1u) != 0u ? word(game, target->method_table + adjust) : adjust;
     const u32 answer = call_pointer(game, function, {target, adjust, object}).v0;
-    const u32 second_member = self->f20;
-    const u32 second_plain = self->f1C;
+    const u32 second_member = self->second_member;
+    const u32 second_plain = self->second_plain;
     const Ptr<Object_08C07B50_second_target> second_target = answer + static_cast<u32>(signed_of(second_member) >> 1);
-    const u32 second_function = (second_member & 1u) != 0u ? word(game, second_target->f0 + second_plain) : second_plain;
+    const u32 second_function = (second_member & 1u) != 0u ? word(game, second_target->method_table + second_plain) : second_plain;
     const Ptr<u32> answer_2 = call_pointer(game, second_function, {second_target, second_member, answer}).v0;
     String_copy(game, pointer_cast<Object_08B88F44>(&local_4), answer_2);
     assign_string_value(game, address_of(local_8), &local_4);
@@ -67,17 +67,17 @@ GT_FUNCTION(0x08C08C6Cu, Class_08CCF7D8_get_bound_color, Word, (Game &game, Ptr<
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08BEFE64_1, local_10, 0x10u);
     const u32 member = self->f18;
-    const u32 adjust = self->f14;
+    const u32 adjust = self->adjust;
     const Ptr<Object_08C08C6C_target> target = base + static_cast<u32>(signed_of(member) >> 1);
-    const u32 function = (member & 1u) != 0u ? word(game, target->f0 + adjust) : adjust;
+    const u32 function = (member & 1u) != 0u ? word(game, target->method_table + adjust) : adjust;
     const u32 answer = call_pointer(game, function, {target, adjust, base, member}).v0;
-    const u32 second_member = self->f20;
-    const u32 second_plain = self->f1C;
+    const u32 second_member = self->second_member;
+    const u32 second_plain = self->second_plain;
     const Ptr<Object_08C08C6C_second_target> second_target = answer + static_cast<u32>(signed_of(second_member) >> 1);
-    const u32 second_function = (second_member & 1u) != 0u ? word(game, second_target->f0 + second_plain) : second_plain;
+    const u32 second_function = (second_member & 1u) != 0u ? word(game, second_target->method_table + second_plain) : second_plain;
     const Ptr<Object_08C08C6C_selected> selected = call_pointer(game, second_function, {second_target, answer}).v0;
     copy_vec4_over_default_2(game, address_of(local_10), selected);
-    local_10.color = selected->f10;
+    local_10.color = selected->color;
     make_color_object(game, address_of(local_0), &local_10);
     if (destination != address_of(local_0)) gt_core_holder_reset(game, destination, local_0);
     return gt_core_holder_destroy(game, &local_0);
@@ -120,17 +120,17 @@ GT_FUNCTION(0x08C10B60u, Class_08CD0020_pass_color_to_indexed_target, Word, (Gam
     GT_FRAME(0x40u);
     GT_LOCAL(float, local_0, 0u);
     const u32 made = get_held_integer(game, argument_t0);
-    get_color_from_array(game, &local_0, address_of(argument_t0->f4));
+    get_color_from_array(game, &local_0, address_of(argument_t0->color_array));
     const u32 base = pointer->f0;
-    const u32 size1 = self->f18;
-    const u32 inner1 = self->f14;
+    const u32 size1 = self->size1;
+    const u32 inner1 = self->inner1;
     const Ptr<Object_08C10B60_at1> at1 = base + static_cast<u32>(signed_of(size1) >> 1);
-    const u32 target1 = (size1 & 1u) != 0u ? word(game, at1->f0 + inner1) : inner1;
+    const u32 target1 = (size1 & 1u) != 0u ? word(game, at1->base + inner1) : inner1;
     const u32 first = call_address(game, target1, {at1, size1, inner1, target1}).v0;
-    const u32 size2 = self->f20;
-    const u32 inner2 = self->f1C;
+    const u32 size2 = self->size2;
+    const u32 inner2 = self->inner2;
     const Ptr<Object_08C10B60_at2> at2 = first + static_cast<u32>(signed_of(size2) >> 1);
-    const u32 target2 = (size2 & 1u) != 0u ? word(game, at2->f0 + inner2) : inner2;
+    const u32 target2 = (size2 & 1u) != 0u ? word(game, at2->base + inner2) : inner2;
     return call_pointer(game, target2, {at2, made, address_of(local_0), target1}).v0;
 }
 
@@ -147,22 +147,22 @@ GT_FUNCTION(0x08C12584u, erase_word_element, Void, (Game &game, Ptr<Object_08C12
 // Same two virtual lookups and temporary-holder move as 08C08C6C, on the same slot layout of self.
 // Arguments: self, destination holder, base pointer.
 GT_FUNCTION(0x08C13080u, Class_08CD0158_call_color_getter_chain, Word, (Game &game, Ptr<Object_08C13080> self, u32 destination, Ptr<Object_08C13080_2> object)) {
-    const u32 base = object->f0;
+    const u32 base = object->base;
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08BEFE64_1, local_10, 0x10u);
-    const u32 member = self->f18;
-    const u32 adjust = self->f14;
+    const u32 member = self->member;
+    const u32 adjust = self->adjust;
     const Ptr<Object_08C13080_target> target = base + static_cast<u32>(signed_of(member) >> 1);
     const u32 function = (member & 1u) != 0u ? word(game, target->f0 + adjust) : adjust;
     const u32 answer = call_pointer(game, function, {target, adjust, base, member}).v0;
-    const u32 second_member = self->f20;
-    const u32 second_plain = self->f1C;
+    const u32 second_member = self->second_member;
+    const u32 second_plain = self->second_plain;
     const Ptr<Object_08C13080_second_target> second_target = answer + static_cast<u32>(signed_of(second_member) >> 1);
-    const u32 second_function = (second_member & 1u) != 0u ? word(game, second_target->f0 + second_plain) : second_plain;
+    const u32 second_function = (second_member & 1u) != 0u ? word(game, second_target->base + second_plain) : second_plain;
     const Ptr<Object_08C13080_selected> selected = call_pointer(game, second_function, {second_target, answer}).v0;
     copy_vec4_over_default_2(game, address_of(local_10), selected);
-    local_10.color = selected->f10;
+    local_10.color = selected->color;
     make_color_object(game, address_of(local_0), &local_10);
     if (destination != address_of(local_0)) gt_core_holder_reset(game, destination, local_0);
     return gt_core_holder_destroy(game, &local_0);

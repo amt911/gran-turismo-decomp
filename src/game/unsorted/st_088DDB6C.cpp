@@ -117,21 +117,21 @@ GT_FUNCTION(0x088E4C08u, get_table_record, Word, (Game &game, Ptr<Object_088DE24
 GT_FUNCTION(0x088E5454u, copy_shared_state, Void, (Game &game, Ptr<Object_088E5454> holder, Ptr<Object_088DC180> out, Ptr<Object_08898FF8> mode)) {
     GT_FRAME(0x20u);
     if (out == 0u) return;
-    const Ptr<Object_088E5454_object> owner = holder->f0;
-    const u32 line = owner->f548;
+    const Ptr<Object_088E5454_object> owner = holder->owner;
+    const u32 line = owner->line;
     if (line == 0xFFFFFFFFu) {
         finish_state_737(game.rt, game.ctx, holder, out, owner);
         return;
     }
-    const u32 other_line = owner->f54C;
+    const u32 other_line = owner->other_line;
     if (line == other_line) {
         const u32 moved = out->state_records[0u].f2;
         out->state_records[0u].f0 = line;
         out->target_count = moved;
         out->state_records[0u].f1 = mode;
-        stage_pending_entries(game, holder->f0->f114, out);
-        holder->f0->f514 = 1u;
-        finish_state_737(game.rt, game.ctx, holder, out, holder->f0);
+        stage_pending_entries(game, holder->owner->heap, out);
+        holder->owner->f514 = 1u;
+        finish_state_737(game.rt, game.ctx, holder, out, holder->owner);
         return;
     }
     if (other_line == 0xFFFFFFFFu) {
@@ -139,8 +139,8 @@ GT_FUNCTION(0x088E5454u, copy_shared_state, Void, (Game &game, Ptr<Object_088E54
         return;
     }
 
-    gt_libc_page_heap_heap_lock(game, owner->f114 + 4u);
-    const Ptr<Object_088EF2C4> block = holder->f0->f114;
+    gt_libc_page_heap_heap_lock(game, owner->heap + 4u);
+    const Ptr<Object_088EF2C4> block = holder->owner->heap;
     const Ptr<Object_088E5454_state> state = block->use_alternate_state != 0u ? address_of(block->alternate_state) : address_of(block->primary_state);
     const u32 low_40 = state->f40;
     const u32 high_44 = state->f44;
@@ -207,16 +207,16 @@ GT_FUNCTION(0x088E5454u, copy_shared_state, Void, (Game &game, Ptr<Object_088E54
     put_unaligned(game, out + 0x54u, field_54);
     put_unaligned(game, out + 0x50u, field_50);
     put_unaligned(game, out + 0x58u, field_58);
-    gt_libc_page_heap_heap_unlock(game, holder->f0->f114 + 4u);
+    gt_libc_page_heap_heap_unlock(game, holder->owner->heap + 4u);
 
-    const Ptr<Object_088E5454_object> object = holder->f0;
+    const Ptr<Object_088E5454_object> object = holder->owner;
     const u32 selected = object->f510;
     if (selected == 0xFFFFFFFFu) {
         object->f514 = 0u;
     } else {
         object->f514 = selected == out->f1B ? 1u : 0u;
     }
-    finish_state_737(game.rt, game.ctx, holder, out, holder->f0);
+    finish_state_737(game.rt, game.ctx, holder, out, holder->owner);
 }
 
 // Whether the object held by argument 0 is busy: from its +0x534, the +0x548 / +0x54C line, the count at +0x550,

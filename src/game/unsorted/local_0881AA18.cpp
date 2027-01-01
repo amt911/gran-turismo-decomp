@@ -49,7 +49,7 @@ GT_FUNCTION(0x0881AA18u, compute_scaled_count_size, Word, (Game &game)) {
 GT_FUNCTION(0x08927B84u, forward_two_floats_to_object, Word, (Game &game, Ptr<Object_0891FC34_3> source, float x, float y)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08927B84_object> object = func_08927120(game, source);
-    const u32 target = object->f0->f38;
+    const u32 target = object->method_table->f38;
     frame.close();
     low_word_before(game, object);
     return call_address(game, target, {object}, {x, y}).v0;
@@ -97,8 +97,8 @@ GT_FUNCTION(0x08AA2854u, read_held_double_pair, DoubleWord, (Game &game, Ptr<Obj
     GT_FRAME(0x10u);
     const Ptr<Object_08AA2854_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_08AA2854_table> table = object->f0;
-    const u32 method = table->f58;
+    const Ptr<Object_08AA2854_table> table = object->method_table;
+    const u32 method = table->method;
     frame.close();
     low_word_before(game, table);
     const GuestResult result = call_address(game, method, {object, method});
@@ -110,8 +110,8 @@ GT_FUNCTION(0x08AA28DCu, get_held_long, DoubleWord, (Game &game, Ptr<Object_08AA
     GT_FRAME(0x10u);
     const Ptr<Object_08AA28DC_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_08AA28DC_table> table = object->f0;
-    const u32 method = table->f50;
+    const Ptr<Object_08AA28DC_table> table = object->method_table;
+    const u32 method = table->method;
     frame.close();
     high_word_before(game, table);
     const GuestResult result = call_pointer(game, method, {object});
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08AA29ECu, func_08AA29EC, DoubleWord, (Game &game, Ptr<Object_08AA
     const Ptr<Object_08AA29EC_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08AA29EC_table> table = object->f0;
-    const u32 method = table->f40;
+    const u32 method = table->method;
     frame.close();
     high_word_before(game, table);
     const GuestResult result = call_pointer(game, method, {object});

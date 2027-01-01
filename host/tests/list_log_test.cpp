@@ -2,7 +2,7 @@
 #include "list_log.hpp"
 #include "list_walk.hpp"
 
-#include "psprecomp/guest_memory.hpp"
+#include "gt/memory_access.hpp"
 
 #include <cstdint>
 #include <cstdio>
@@ -23,7 +23,7 @@ void check(bool condition, const char *what) {
 constexpr std::uint32_t kList = 0x08900000u, kPart = 0x08901000u, kFar = 0x08902000u;
 constexpr std::uint32_t kBase = 0x10080000u, kJump = 0x08000000u, kCall = 0x0A000000u, kReturn = 0x0B000000u, kFinish = 0x0F000000u, kEnd = 0x0C000000u;
 
-void put(psprecomp::GuestMemory &memory, std::uint32_t at, std::initializer_list<std::uint32_t> words) {
+void put(gt::Memory &memory, std::uint32_t at, std::initializer_list<std::uint32_t> words) {
     for (const std::uint32_t word : words) {
         memory.store32(at, word);
         at += 4u;
@@ -34,20 +34,20 @@ struct Seen {
     std::vector<std::pair<std::uint32_t, std::uint32_t>> words;
     gt::ListWalk walk;
 };
-Seen see(const psprecomp::GuestMemory &memory, std::uint32_t list) {
+Seen see(const gt::Memory &memory, std::uint32_t list) {
     Seen seen;
     seen.walk = gt::walk_list(memory, list, [&](std::uint32_t address, std::uint32_t word) { seen.words.emplace_back(address, word); });
     return seen;
 }
 
 // A list with a jump over one word, and a part that is called.
-void put_list(psprecomp::GuestMemory &memory) {
+void put_list(gt::Memory &memory) {
     put(memory, kList, {kBase, 0x21000001u, kCall | (kPart & 0xFFFFFFu), kJump | (kFar & 0xFFFFFFu), 0x21000000u});
     put(memory, kPart, {0xDF000032u, kReturn});
     put(memory, kFar, {0x04030003u, kFinish, kEnd, 0x21000001u});
 }
 
-std::string record(const psprecomp::GuestMemory &memory, std::initializer_list<std::pair<std::uint32_t, std::uint64_t>> lists, long long words = -1) {
+std::string record(const gt::Memory &memory, std::initializer_list<std::pair<std::uint32_t, std::uint64_t>> lists, long long words = -1) {
     std::FILE *file = std::tmpfile();
     gt::ListLog log(file, words);
     for (const auto &[list, vblank] : lists) log.add(memory, list, vblank);
@@ -60,7 +60,7 @@ std::string record(const psprecomp::GuestMemory &memory, std::initializer_list<s
 } // namespace
 
 int main() {
-    psprecomp::GuestMemory memory;
+    gt::Memory memory;
     put_list(memory);
 
     const Seen seen = see(memory, kList);

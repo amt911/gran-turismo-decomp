@@ -99,10 +99,10 @@ u32 apply_binary(Binary binary, u32 field, u32 value) {
 GT_FUNCTION(0x08A96CF8u, bitwise_xor_signed_byte_boxed, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08A96CF8_3> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_08A96CF8_box> box = object->f0;
+    const Ptr<Object_08A96CF8_box> box = object->box;
     const u32 field = operand_at(game, self + 0x14u, Operand::SignedByte);
     if (box == 0u) gt_core_null_object_check(game);
-    const u32 value = call_pointer(game, box->f0->f4C, {box}).v0;
+    const u32 value = call_pointer(game, box->method_table->f4C, {box}).v0;
     adhoc_new_integer_object(game, address_of(local_0), apply_binary(Binary::Xor, field, value));
     if (holder != address_of(local_0)) gt_core_holder_reset(game, holder, local_0);
     return gt_core_holder_destroy(game, &local_0);

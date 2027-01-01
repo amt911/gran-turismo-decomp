@@ -79,10 +79,10 @@ GT_FUNCTION(0x08B8AA60u, uninitialized_fill_records, Void, (Game &game, Ptr<Obje
     GT_FRAME(0x30u);
     for (u32 index = 0u; index != count; ++index, ++destination) {
         if (destination == 0u) continue;
-        const u32 low = source->f0;
-        const u32 high = source->f4;
+        const u32 low = source->low;
+        const u32 high = source->high;
         destination->f0 = low;
-        destination->f4 = high;
+        destination->high = high;
         copy_vector_137(game.rt, game.ctx, destination + 8u, source + 8u, frame.at(0u));
     }
 }
@@ -93,10 +93,10 @@ GT_FUNCTION(0x08B8AF08u, uninitialized_copy_records, Word, (Game &game, Ptr<Obje
     GT_FRAME(0x30u);
     for (; source != last; ++source, ++destination) {
         if (destination == 0u) continue;
-        const u32 high = source->f4;
-        const u32 low = source->f0;
-        destination->f4 = high;
-        destination->f0 = low;
+        const u32 high = source->high;
+        const u32 low = source->low;
+        destination->high = high;
+        destination->low = low;
         copy_vector_137(game.rt, game.ctx, destination + 8u, source + 8u, frame.at(0u));
     }
     return destination;
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08B8AFE8u, insert_record_unguarded_2, Void, (Game &game, Ptr<Objec
     {
         GT_FRAME(0x20u);
         u32 previous = hole - 0x18u;
-        while (is_lexicographically_less(game, pointer_cast<u16>(record->f8.begin), record->f8.end, pointer_cast<u16>(Ptr<Object_08B8AFE8>(previous)->range.begin), Ptr<Object_08B8AFE8>(previous)->range.end) != 0u) {
+        while (is_lexicographically_less(game, pointer_cast<u16>(record->key.begin), record->key.end, pointer_cast<u16>(Ptr<Object_08B8AFE8>(previous)->range.begin), Ptr<Object_08B8AFE8>(previous)->range.end) != 0u) {
             const u32 low = Ptr<Object_08B8AFE8>(previous)->f0;
             const u32 high = Ptr<Object_08B8AFE8>(previous)->f4;
             hole->f0 = low;
@@ -120,11 +120,11 @@ GT_FUNCTION(0x08B8AFE8u, insert_record_unguarded_2, Void, (Game &game, Ptr<Objec
             if (target != moved) assign_halfword_vector(game, target, moved);
         }
     }
-    const u32 low = record->f0;
+    const u32 low = record->low;
     const u32 high = record->f4;
     hole->f0 = low;
     hole->f4 = high;
-    if (hole + 8u != record + 8u) assign_halfword_vector(game, address_of(hole->range), address_of(record->f8));
+    if (hole + 8u != record + 8u) assign_halfword_vector(game, address_of(hole->range), address_of(record->key));
 }
 
 // Unguarded partition of the 24-byte records from `begin` to `end` around the record `pivot` (argument 2); returns the
@@ -133,25 +133,25 @@ GT_FUNCTION(0x08B8B4A4u, partition_records, Word, (Game &game, Ptr<Object_08B8B4
     GT_FRAME(0x40u);
     GT_LOCAL(Object_088219F8, local_10, 0x10u);
     while (true) {
-        while (is_lexicographically_less(game, pointer_cast<u16>(begin->f8.begin), begin->f8.end, pivot->f8, pivot->fC) != 0u) {
+        while (is_lexicographically_less(game, pointer_cast<u16>(begin->f8.begin), begin->f8.end, pivot->begin, pivot->fC) != 0u) {
             ++begin;
         }
         end -= 0x18u;
-        while (is_lexicographically_less(game, pivot->f8, pivot->fC, pointer_cast<u16>(Ptr<Object_08B8B4A4_1>(end)->f8.begin), Ptr<Object_08B8B4A4_1>(end)->f8.end) != 0u) {
+        while (is_lexicographically_less(game, pivot->begin, pivot->fC, pointer_cast<u16>(Ptr<Object_08B8B4A4_1>(end)->f8.begin), Ptr<Object_08B8B4A4_1>(end)->f8.end) != 0u) {
             end -= 0x18u;
         }
         if (!(begin < end)) break;
 
         // Swap the two records through a temporary on the stack.
-        const u32 kept_low = begin->f0;
-        const u32 kept_high = begin->f4;
+        const u32 kept_low = begin->kept_low;
+        const u32 kept_high = begin->kept_high;
         put(game, frame.at(8u), kept_low);
         put(game, frame.at(0xCu), kept_high);
         copy_vector_137(game.rt, game.ctx, address_of(local_10), begin + 8u, frame.at(1u));
         const u32 low = Ptr<Object_08B8B4A4_1>(end)->f0;
         const u32 high = Ptr<Object_08B8B4A4_1>(end)->f4;
-        begin->f0 = low;
-        begin->f4 = high;
+        begin->kept_low = low;
+        begin->kept_high = high;
         if (begin != end) assign_halfword_vector(game, address_of(begin->f8), address_of(Ptr<Object_08B8B4A4_1>(end)->f8));
         const u32 saved_low = word(game, frame.at(8u));
         const u32 saved_high = word(game, frame.at(0xCu));
@@ -169,12 +169,12 @@ GT_FUNCTION(0x08B8B4A4u, partition_records, Word, (Game &game, Ptr<Object_08B8B4
 GT_FUNCTION(0x08B8CBD4u, Class_08CBE9C8_call_chained_member_functions, Word, (Game &game, Ptr<Object_08B8CBD4> object, u32 target)) {
     GT_FRAME(0x10u);
     const u32 first_adjust = object->f18;
-    const u32 first_entry = object->f14;
+    const u32 first_entry = object->first_entry;
     const Ptr<Object_08B8CBD4_first_self> first_self = target + static_cast<u32>(signed_of(first_adjust) >> 1);
     u32 first_function = first_entry;
     Ptr<Object_08B8CBD4_pending> pending = 0u;
     if ((first_adjust & 1u) != 0u) {
-        pending = first_self->f0 + first_entry;  // the vtable slot, left in the result register
+        pending = first_self->method_table + first_entry;  // the vtable slot, left in the result register
         first_function = pending->f0;
     }
     low_word_before(game, pending);
@@ -184,10 +184,10 @@ GT_FUNCTION(0x08B8CBD4u, Class_08CBE9C8_call_chained_member_functions, Word, (Ga
     const Ptr<Object_08B8CBD4_second_self> second_self = result + static_cast<u32>(signed_of(second_adjust) >> 1);
     u32 second_function;
     if ((second_adjust & 1u) != 0u) {
-        const u32 offset = object->f1C;
-        second_function = word(game, second_self->f0 + offset);
+        const u32 offset = object->offset;
+        second_function = word(game, second_self->method_table + offset);
     } else {
-        second_function = object->f1C;
+        second_function = object->offset;
     }
     return call_pointer(game, second_function, {second_self, result}).v0;
 }
@@ -197,7 +197,7 @@ GT_FUNCTION(0x08B8CBD4u, Class_08CBE9C8_call_chained_member_functions, Word, (Ga
 GT_FUNCTION(0x08B8D1C8u, insert_byte_pair, Void, (Game &game, Ptr<Object_08B8D1C8> self, Ptr<Object_08B8D1C8_1> position, Ptr<Object_08B8D1C8_2> element)) {
     GT_FRAME(0x30u);
     Ptr<Object_08B8CF98_1> end = self->f4;
-    if (end != self->f8) {
+    if (end != self->capacity) {
         if (end != 0u) {
             end->f0 = u8_at(game, end - 2u);
             end->f1 = u8_at(game, end - 1u);
@@ -207,7 +207,7 @@ GT_FUNCTION(0x08B8D1C8u, insert_byte_pair, Void, (Game &game, Ptr<Object_08B8D1C
         const u32 distance = to - position;
         self->f4 = end + 2u;
         const s32 moves = signed_of(distance) >> 1;
-        const u32 low = element->f0;
+        const u32 low = element->low_byte;
         const u32 high = element->f1;
         u32 result = distance;
         for (s32 done = 0; done < moves; ++done, to -= 2u) {
@@ -215,11 +215,11 @@ GT_FUNCTION(0x08B8D1C8u, insert_byte_pair, Void, (Game &game, Ptr<Object_08B8D1C
             result = u8_at(game, to - 1u);
             Ptr<Object_08B8D1C8_to>(to)->f1 = result;
         }
-        position->f0 = low;
-        position->f1 = high;
+        position->low_byte = low;
+        position->high_byte = high;
         return;
     }
-    Ptr<Object_08B8CF98> begin = self->f0;
+    Ptr<Object_08B8CF98> begin = self->begin;
     u32 count = static_cast<u32>(signed_of(end - begin) >> 1);
     if (count == 0x7FFFFFFFu) {
         const u64 both = throw_length_error(game, text_08C9BA58);
@@ -231,20 +231,20 @@ GT_FUNCTION(0x08B8D1C8u, insert_byte_pair, Void, (Game &game, Ptr<Object_08B8D1C
         bytes = doubled < count ? 0xFFFFFFFEu : doubled * 2u;
     }
     const Ptr<Object_08B8CF98> storage = static_cast<u32>(gt_libc_malloc(game, bytes));
-    begin = self->f0;
+    begin = self->begin;
     Ptr<Object_08B8CF98> slot = func_08B8CFA8(game, pointer_cast<Object_08B8CFA8>(begin), position, storage);
     if (slot != 0u) {
-        slot->f0 = element->f0;
+        slot->f0 = element->low_byte;
         slot->f1 = element->f1;
     }
     ++slot;
     const Ptr<Object_08B8CF98_1> new_end = func_08B8CFA8(game, pointer_cast<Object_08B8CFA8>(position), self->f4, slot);
-    func_08B8CF98(game, self->f0, self->f4);
-    const Ptr<Object_08B8CF98> old_storage = self->f0;
+    func_08B8CF98(game, self->begin, self->f4);
+    const Ptr<Object_08B8CF98> old_storage = self->begin;
     if (old_storage != 0u) gt_libc_free(game, old_storage);
-    self->f8 = storage + bytes;
+    self->capacity = storage + bytes;
     self->f4 = new_end;
-    self->f0 = storage;
+    self->begin = storage;
 }
 
 // Destroys the 16-byte entries [first, last): releases the shared block at +0xC and then the one at +4 of each.

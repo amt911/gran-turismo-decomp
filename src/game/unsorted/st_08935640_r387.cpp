@@ -74,10 +74,10 @@ GT_FUNCTION(0x0893C80Cu, get_combined_slot_value, Float, (Game &game, Ptr<Car> c
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}, {52u, 0x10u}, {53u, 0x14u}});
     const u32 slot_offset = slot_index * 4u;
     const Ptr<Object_0893C80C_slot> slot = car->state + slot_offset;
-    const float base = slot->f10;
+    const float base = slot->base_value;
     const u32 table = get_indexed_state_member(game, car, table_key);
     const float sum = add_r387(base, float_at(game, slot_offset + table));
-    return add_r387(sum, mul_r387(slot->f34, scale));
+    return add_r387(sum, mul_r387(slot->scaled_value, scale));
 }
 
 // Runs the record pipeline on the owner (argument 0) with the record (argument 1), the block bytes (arguments 2-5), the

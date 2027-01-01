@@ -23,7 +23,7 @@ using namespace structured;
 // Prepares the object at source + 0x14 (0x08C2F2E4) and stores argument in self through 0x08A76ABC; answers self.
 GT_FUNCTION(0x08A9A948u, insert_and_return_value, Void, (Game &game, u32 self, Ptr<Object_08A9A948_1> source, Ptr<u32> argument_value)) {
     GT_FRAME(0x10u);
-    insert_holder(game, address_of(source->f14), pointer_cast<Object_08B859C4_1>(source->f14.begin), argument_value);
+    insert_holder(game, address_of(source->items), pointer_cast<Object_08B859C4_1>(source->items.begin), argument_value);
     Holder_copy_3(game, self, argument_value);
 }
 
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08A9C650u, append_string_locked_2, Void, (Game &game, Ptr<Object_0
     GT_LOCAL(u32, local_0, 0u);
     const u32 ring = self + 0x4Cu;
     gt_libc_page_heap_heap_lock(game, ring);
-    const Ptr<Object_08A9C650_list> list = self->f74;
+    const Ptr<Object_08A9C650_list> list = self->list;
     const Ptr<Object_08B8A03C> node = address_of(list->f14);
     if (list == 0u) gt_core_null_object_check(game);
     StringObject_make(game, &local_0, value);

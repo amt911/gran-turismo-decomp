@@ -62,7 +62,7 @@ GT_FUNCTION(0x08A641F4u, call_object_and_resume, Void, (Game &game, Ptr<Object_0
     func_08A61BC0(game, &temporary, address_of(local_0));
     const Ptr<Object_08A641F4_object> object = source->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    call_pointer(game, object->f0->fD0, {object, address_of(temporary), arg2, arg3});
+    call_pointer(game, object->method_table->fD0, {object, address_of(temporary), arg2, arg3});
     run_as_current_until_depth(game, self, 0u);
     if (self->state == 1u) {
         func_08A6158C(game, self);   // a0 = s1 = self (the stale a0 held it too)
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08A643B8u, erase_ring_element_at_index, Word, (Game &game, Ptr<Obj
     GT_FRAME(0x20u);
     const Ptr<Object_08C22ED8> v1slot = address_of(self->stack);
     const Ptr<Object_08A643B8_first> first = word(game, self->stack.end - 4u);
-    const u32 top_status = call_pointer(game, first->f0->f8, {first}).v0;
+    const u32 top_status = call_pointer(game, first->method_table->f8, {first}).v0;
     u32 result = 1u;
     bool erased = (top_status == 2u);
     while (!erased) {

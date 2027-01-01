@@ -125,7 +125,7 @@ GT_FUNCTION(0x08B0A83Cu, is_communicator_initialized, Word, (Game &game, Ptr<Obj
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, mutex);
     if (kind == 0u) kind = g_default_parameter;
-    const u32 object = self->f0->f110;
+    const u32 object = self->owner->f110;
     u32 result = 0u;
     if (object != 0u) {
         if (kind == 2u) {
@@ -148,11 +148,11 @@ GT_FUNCTION(0x08B0A910u, push_ring_item, Word, (Game &game, Ptr<Object_08B0A910>
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, mutex);
         if (item != 0u) {
-            const u32 head = ring->f0;
+            const u32 head = ring->head;
             const u32 tail = ring->f4;
             const u32 next = (head + 1u) % 16u;
-            ring->f8[head] = item;
-            ring->f0 = next;
+            ring->items[head] = item;
+            ring->head = next;
             if (next == tail) ring->f4 = (next + 1u) % 16u;
         }
     }
@@ -163,7 +163,7 @@ GT_FUNCTION(0x08B0A910u, push_ring_item, Word, (Game &game, Ptr<Object_08B0A910>
 // entry's block (+4) and stores a2 at +4 and a3 at +8, byte-swapped. Returns 1 when found, else 0.
 GT_FUNCTION(0x08B0B448u, replace_entry_data, Word, (Game &game, Ptr<Object_08B0B448> self, u32 key, u32 first, u32 second)) {
     GT_FRAME(0x10u);
-    const u32 count = __builtin_bswap32(self->fC);
+    const u32 count = __builtin_bswap32(self->count);
     const Ptr<Object_08B0B448_entry> entry = gt_libc_bsearch(game, key, self + 0x20u, count, 0x10u, 0x08B0B870u);
     if (entry == 0u) {
         return 0u;

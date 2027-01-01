@@ -23,7 +23,7 @@ GT_FUNCTION(0x08A430A8u, set_or_erase_entry, Void, (Game &game, Ptr<Object_08A43
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u8, local_8, 8u);
-    const Ptr<Object_0896BF44> list = address_of(self->f2C);
+    const Ptr<Object_0896BF44> list = address_of(self->list);
     const u32 text = frame.at(0xCu);
     const u32 holder = frame.at(0x10u);
     if (*source == 0u) {

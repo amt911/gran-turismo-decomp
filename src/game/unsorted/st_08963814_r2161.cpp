@@ -43,7 +43,7 @@ GT_FUNCTION(0x0898564Cu, MTextSetting_load_clut, Word, (Game &game, Ptr<Object_0
     }
     const u32 flag = text;
     const float value = flag == 0u ? 1.0f : 0.0f;
-    self->f70 = value;
+    self->clut_value = value;
     return flag;
 }
 

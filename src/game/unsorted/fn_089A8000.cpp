@@ -225,8 +225,8 @@ GT_FUNCTION(0x089A8D0Cu, forward_car_to_delegate, Void, (Game &game, Ptr<Object_
     const Ptr<Object_089A8990_1> delegate = bits(self->navigation_state.step_scale);
     if (delegate == 0u) return;
     // v0 holds the delegate's vtable at the jump (`lw v0, 0(v1)`): an empty virtual returns it, not self.
-    const Ptr<Object_089A8D0C_answer> answer = delegate->f0;
-    const u32 method = answer->f8;
+    const Ptr<Object_089A8D0C_answer> answer = delegate->answer;
+    const u32 method = answer->method;
     call_address(game, method, {delegate, self, car});
 }
 
@@ -304,7 +304,7 @@ GT_FUNCTION(0x089A91CCu, func_089A91CC, Word, (Game &game, Ptr<Object_08809BB0_1
 }
 
 GT_FUNCTION(0x089A930Cu, func_089A930C, Word, (Game &game, Ptr<Object_089A930C> self, u32 key)) {
-    return destroy_nodes_of_class_locked(game, self->f14, key);
+    return destroy_nodes_of_class_locked(game, self->nodes, key);
 }
 
 GT_FUNCTION(0x089A9314u, func_089A9314, Void, (Game &game, Ptr<Object_08809BB0_1> self, u32 key)) {
@@ -461,8 +461,8 @@ GT_FUNCTION(0x089A9654u, draw_rounded_rectangle, Void, (Game &game, Ptr<Object_0
             if (uv_source != 0u) {
                 sample_uv(sp(0u), float_at(game, sp(0xA0u)), float_at(game, sp(0xA4u)));
                 for (std::uint32_t k = 0u; k < 0x20u; k += 4u) put_float(game, sp(8u + k), float_at(game, uv_source + k));
-                put_float(game, sp(0x28u), uv_source->f0);
-                put_float(game, sp(0x2Cu), uv_source->f4);
+                put_float(game, sp(0x28u), uv_source->u);
+                put_float(game, sp(0x2Cu), uv_source->v);
             }
             sample_colour(sp(0x30u), float_at(game, sp(0xA0u)), float_at(game, sp(0xA4u)));
             for (std::uint32_t k = 0u; k < 4u; ++k) Vector4_assign(game, sp(0x40u + k * 0x10u), colour_source + k * 0x10u);
@@ -485,10 +485,10 @@ GT_FUNCTION(0x089A9654u, draw_rounded_rectangle, Void, (Game &game, Ptr<Object_0
     if (!(radius < limit)) radius = limit;
     const float inner_width = width - radius;
     const float inner_height = height - radius;
-    if (static_cast<std::int8_t>(g_rounded_rect2_is_ready->f0) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_rounded_rect2_is_ready))) != 0u) {
+    if (static_cast<std::int8_t>(g_rounded_rect2_is_ready->is_initialized) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_rounded_rect2_is_ready))) != 0u) {
         cxa_guard_release(game, &g_rounded_rect2_is_ready);
     }
-    if (static_cast<std::int8_t>(g_rounded_rect_is_ready->f0) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_rounded_rect_is_ready))) != 0u) {
+    if (static_cast<std::int8_t>(g_rounded_rect_is_ready->is_initialized) == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_rounded_rect_is_ready))) != 0u) {
         constexpr std::uint32_t kTable = &g_rounded_rectangle_table_data;
         put_float(game, kTable + 4u, 0.0f);
         put_float(game, kTable, 0.0f);
@@ -578,12 +578,12 @@ GT_FUNCTION(0x089A9DDCu, remove_from_slot_vector, Void, (Game &game, Ptr<Object_
     bool all_empty = begin != end;
     u32 i = 0;
     for (; i < static_cast<u32>(static_cast<s32>(end - begin) >> 2); ++i) {
-        if (begin->f0[i] == x) {
-            begin->f0[i] = 0u;
+        if (begin->slots[i] == x) {
+            begin->slots[i] = 0u;
             end = vec->end;
             begin = vec->begin;
         }
-        if (begin->f0[i] != 0u) all_empty = false;
+        if (begin->slots[i] != 0u) all_empty = false;
     }
     // erase_slot_vector_word_range is erase(vector, first, last): the original leaves begin / end in a1 / a2.
     if (all_empty) erase_slot_vector_word_range(game, vec, pointer_cast<u8>(begin), end);
@@ -709,14 +709,14 @@ GT_FUNCTION(0x089AA334u, draw_line_segments, Void, (Game &game, Ptr<Object_08809
     GT_LOCAL(u32, local_30, 0x30u);
     GT_LOCAL(u32, local_34, 0x34u);
     local_34 = value;
-    const Ptr<Object_089E4BC4> handle = handle_address->f0;
+    const Ptr<Object_089E4BC4> handle = handle_address->handle;
     local_30 = 0u;
     if (handle != 0u) {
         const u32 record = frame.at(0x10u);
         func_089E4BC4(game, handle, record, 0u);
         object->drawn = 1u;
         put(game, frame.at(0x30u), record);
-        object->delegate = pointer_cast<Object_089E02C4_2>(handle_address->f0);
+        object->delegate = pointer_cast<Object_089E02C4_2>(handle_address->handle);
     }
     call_virtual(game, object, 0x150u, {object});
     const s32 last = static_cast<s32>(count) - 1;
@@ -805,7 +805,7 @@ GT_FUNCTION(0x089AA6B0u, mRenderContext_getCurrentPage, Word, (Game &game, Ptr<O
     GT_FRAME(0x10u);
     (void)gt_libc_page_heap_heap_lock(game, kLock4AA4);
     const Ptr<Object_089AA6B0_first> first = self->f30;
-    const u32 result = first != self->f34 ? u32(first->f0) : 0u;
+    const u32 result = first != self->end ? u32(first->page) : 0u;
     (void)gt_libc_page_heap_heap_unlock(game, kLock4AA4);
     return result;
 }
@@ -959,12 +959,12 @@ GT_FUNCTION(0x089AB114u, set_selected_object, Void, (Game &game, Ptr<Object_0880
         GT_FRAME(0x10u);
         (void)gt_libc_page_heap_heap_lock(game, kStateLock);
     }
-    if (const Ptr<Object_089AB114_1> old = self->selected_object; old != 0u) old->fE0 &= ~0x80000u;
+    if (const Ptr<Object_089AB114_1> old = self->selected_object; old != 0u) old->flags &= ~0x80000u;
     self->selected_object = object;
     if (object != 0u) {
-        object->fE0 &= ~0x4000u;
+        object->flags &= ~0x4000u;
         const Ptr<Object_089AB114_1> now = self->selected_object;
-        now->fE0 |= 0x80000u;
+        now->flags |= 0x80000u;
     }
     gt_libc_page_heap_heap_unlock(game, kStateLock);
 }
@@ -1215,12 +1215,12 @@ GT_FUNCTION(0x089ABBB0u, mRenderContext_draw_visible_children, Word, (Game &game
             const bool outside = (child_x + local_18 < left) || (right < child_x) ||
                                  (child_y + local_1C < top) || (bottom < child_y);
             const Ptr<Object_089ABBB0_again> current = word(game, cursor);  // the element is read again after the call
-            const u32 flags = current->fE4;
+            const u32 flags = current->flags;
             if (outside) {
-                current->fE4 = flags & ~0x100u;
+                current->flags = flags & ~0x100u;
             } else {
                 any_inside = true;
-                current->fE4 = flags | 0x100u;
+                current->flags = flags | 0x100u;
             }
         }
         cursor += 4u;
@@ -1237,7 +1237,7 @@ GT_FUNCTION(0x089ABBB0u, mRenderContext_draw_visible_children, Word, (Game &game
         cursor += 4u;
         result = child;
         if (child != 0u) {
-            const Ptr<Object_089ABBB0_result> marked = child->fE4 & 0x100u;
+            const Ptr<Object_089ABBB0_result> marked = child->flags & 0x100u;
             result = marked;
             if (marked != 0u) {
                 get_screen_box(game, pointer_cast<Object_08965BE0>(child), &local_10, &local_14, &local_18, &local_1C);

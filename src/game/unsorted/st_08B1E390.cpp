@@ -44,12 +44,12 @@ GT_FUNCTION(0x08B1EA48u, search_text_for_match, Word, (Game &game, Ptr<Object_08
     GT_FRAME(0x30u);
     u32 result = 0u;
     if (text != 0u) {
-        const Ptr<Object_08B3772C> searcher = self->f0;
+        const Ptr<Object_08B3772C> searcher = self->searcher;
         if (searcher != 0u) {
             Ptr<u8> end = text;
             while (*end != 0u) ++end;
             const s32 count = self->f4;
-            const Ptr<Object_08B1EA48_entries> entries = self->f8;
+            const Ptr<Object_08B1EA48_entries> entries = self->entries;
             put(game, frame.at(0u), text);
             put(game, frame.at(4u), end);
             put(game, frame.at(8u), static_cast<u32>(count));

@@ -121,7 +121,7 @@ GT_FUNCTION(0x08AE1280u, set_levels_by_name, Void, (Game &game, Ptr<s8> object, 
 // `rstr` points to: memcmp of the common part, else the difference of the two lengths. An offset past the end calls
 // 0x08B5AEDC and runs on into 0x08C74110 with sp still lowered, as the original does.
 GT_FUNCTION(0x08C74068u, compare_substrings, Word, (Game &game, Ptr<Object_08C74068> lstr, u32 lpos, u32 lmax, Ptr<Object_08C74068_3> rstr, u32 rpos, u32 rmax)) {
-    const u32 left = lstr->f0;
+    const u32 left = lstr->left;
     Frame frame(game, 0x20u);
     const Saved saved(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     put(game, frame.at(0x0u), lmax);
@@ -131,7 +131,7 @@ GT_FUNCTION(0x08C74068u, compare_substrings, Word, (Game &game, Ptr<Object_08C74
     u32 right_length = 0u;
     bool in_range = left_length >= lpos;
     if (in_range) {
-        right = rstr->f0;
+        right = rstr->right;
         right_length = word(game, right - 0xCu);
         in_range = right_length >= rpos;
     }

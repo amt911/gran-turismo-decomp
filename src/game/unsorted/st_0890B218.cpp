@@ -92,9 +92,9 @@ GT_FUNCTION(0x0890EFC0u, release_held_shared_block, Void, (Game &game, Ptr<Objec
     Ptr<Object_0890EFC0_block> block = 0u;
     {
         GT_FRAME(0x10u);
-        const u32 held = object->f8;
+        const u32 held = object->held;
         if (held == 0u) return;
-        object->f8 = 0u;
+        object->held = 0u;
         release_held_sound(game, held);
         block = object->f4;
         object->f0 = 0u;
@@ -103,8 +103,8 @@ GT_FUNCTION(0x0890EFC0u, release_held_shared_block, Void, (Game &game, Ptr<Objec
         call_virtual(game, block, 8u, {block});
         if (!count_down(game, block + 8u)) return;
     }
-    const Ptr<Object_0890EFC0_vtable> vtable = block->f0;
-    call_address(game, vtable->fC, {block});
+    const Ptr<Object_0890EFC0_vtable> vtable = block->vtable;
+    call_address(game, vtable->release_method, {block});
 }
 
 // Empties the object (a0) through 0x08910C84 and releases the shared pointers of its slots.

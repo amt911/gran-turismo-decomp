@@ -40,7 +40,7 @@ GT_FUNCTION(0x08AE9F98u, build_sorted_table_copy, Word, (Game &game)) {
         Ptr<Object_08AE9F98_entry> entry = kTable;
         do {
             ++entry;
-            const u32 key = entry->f0;
+            const u32 key = entry->key;
             put(game, kHead + 8u, word(game, kHead + 8u) + 1u);
             ++count;
             if (key == 0u) break;
@@ -96,8 +96,8 @@ GT_FUNCTION(0x08AEAA00u, execute_script_entry, Word, (Game &game, u32 id, Ptr<u8
     if (found != 0u && local_4 == 0x12u) {
         return execute_script_commands(game, local_0, local_8);
     }
-    if ((g_log_flags->f0 & 1u) != 0u) {
-        log_formatted_message(game, g_logger->f0, text_08C91D20, 0x2E6u, text_08C91DCC, name);
+    if ((g_log_flags->flags & 1u) != 0u) {
+        log_formatted_message(game, g_logger->log_handle, text_08C91D20, 0x2E6u, text_08C91DCC, name);
     }
     return 0u;
 }

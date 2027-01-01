@@ -58,7 +58,7 @@ GT_FUNCTION(0x088E4C28u, submit_best_record, Void, (Game &game, Ptr<Object_088DE
         }
     }
     if (copy) {
-        for (u32 i = 0; i < 20u; ++i) second->f0[i] = first->f0[i];
+        for (u32 i = 0; i < 20u; ++i) second->best_record[i] = first->f0[i];
         result = owner_holder->f0;
         result->f528 = 1u;
         owner_holder->f0->f529 = 1u;

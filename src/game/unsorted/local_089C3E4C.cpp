@@ -41,7 +41,7 @@ GT_FUNCTION(0x089C3E4Cu, parse_matrix_if_named, Void, (Game &game, Ptr<Object_08
     GT_FRAME(0x70u);
     const u32 name_at = frame.at(8u);
     const u32 literal_at = frame.at(4u);
-    String_copy(game, name_at, address_of(self->f4));
+    String_copy(game, name_at, address_of(self->matrix_name));
     String_from_text(game, literal_at, text_08CA62FC, frame.at(3u));
     u32 name = word(game, name_at);
     const Ptr<Object_08838DA8_1> literal = word(game, literal_at);
@@ -83,7 +83,7 @@ GT_FUNCTION(0x089C3E4Cu, parse_matrix_if_named, Void, (Game &game, Ptr<Object_08
     // The nine values go transposed into the matrix the object points at (+0xC).
     for (u32 row = 0u; row < 3u; ++row) {
         for (u32 column = 0u; column < 3u; ++column) {
-            Ptr<u32> destination = self->fC + row * 4u + column * 0xCu;
+            Ptr<u32> destination = self->matrix_data + row * 4u + column * 0xCu;
             *destination = word(game, values + (row * 3u + column) * 4u);
         }
     }

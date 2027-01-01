@@ -33,7 +33,7 @@ GT_FUNCTION(0x088FC45Cu, submit_record_parts_to_receiver, Word, (Game &game, Ptr
     const u32 result = frame.at(8u);
     const Ptr<Object_088FC45C_table> table = self->f0;
     low_word_before(game, table);
-    Ptr<Object_088FC45C_result> left = call_address(game, table->f38, {result, self}).v0;
+    Ptr<Object_088FC45C_result> left = call_address(game, table->method, {result, self}).v0;
     const Ptr<Object_088FC45C_target> target = word(game, result);
     if (target != 0u) {
         const Ptr<Object_088FC45C_result> info = target->f4;
@@ -44,8 +44,8 @@ GT_FUNCTION(0x088FC45Cu, submit_record_parts_to_receiver, Word, (Game &game, Ptr
                 const Ptr<Object_088FC45C_receiver> receiver = g_global_manager;
                 const u32 block = word(game, result + 4u);
                 const u32 value = word(game, result);
-                const Ptr<Object_088FC45C_receiver_table> receiver_table = receiver->f0;
-                const u32 method = receiver_table->f1C;
+                const Ptr<Object_088FC45C_receiver_table> receiver_table = receiver->receiver_table;
+                const u32 method = receiver_table->method;
                 copy[0] = value;
                 copy[1] = block;
                 retain_block(game, block);
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08AD8094u, update_active_record_pair, Word, (Game &game, Ptr<Objec
                 // v0 holds the table, not the method, during this call.
                 const Ptr<Object_08AD8094_table> table = word(game, self);
                 low_word_before(game, table);
-                call_pointer(game, table->f28, {self, i, static_cast<u32>(level), 1u});
+                call_pointer(game, table->callback, {self, i, static_cast<u32>(level), 1u});
                 update_entry_level_and_crossfade(game, self, i, static_cast<u32>(level), 0u);
                 call_virtual(game, self, 0x1Cu, {self, entry, static_cast<u32>(next)});
                 left = call_virtual(game, self, 0x24u, {self, i}).v0;
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08AD8094u, update_active_record_pair, Word, (Game &game, Ptr<Objec
         } else if (old >= 0) {
             const Ptr<Object_08AD8094_table> table = word(game, self);
             low_word_before(game, table);
-            left = call_pointer(game, table->f28, {self, i, static_cast<u32>(next)}).v0;
+            left = call_pointer(game, table->callback, {self, i, static_cast<u32>(next)}).v0;
         }
     }
     return left;

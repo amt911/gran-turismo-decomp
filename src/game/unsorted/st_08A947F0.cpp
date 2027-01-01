@@ -89,8 +89,8 @@ GT_FUNCTION(0x08A978D4u, set_bool_from_virtual_query, Word, (Game &game, u32, u3
 
 // Tails into 0x08C2E514(begin = *(a0+0x14), begin + a1*4, end = *(a0+0x18)).
 GT_FUNCTION(0x08A99680u, func_08A99680, Void, (Game &game, Ptr<Object_08A99680> base, u32 index)) {
-    const Ptr<u32> begin = base->f14;
-    const u32 end = base->f18;
+    const Ptr<u32> begin = base->begin;
+    const u32 end = base->end;
     rotate_holder_range(game, begin, address_of(begin[index]), end);
 }
 
@@ -124,9 +124,9 @@ GT_FUNCTION(0x08AA9D84u, register_named_entries, Void, (Game &game, Ptr<Object_0
         String_from_text(game, slot, word(game, entry.string_global), frame.at(entry.byte));
         const Ptr<Object_08AA9D84_value_slot> value_slot = find_or_insert_string_key(game, map_object, slot);
         const Ptr<Object_08AA9D84_node> node = static_cast<u32>(operator_new(game, 8u));
-        node->f0 = entry.vtable;
+        node->method_table = entry.vtable;
         node->f4 = 0u;
-        value_slot->f0 = node;
+        value_slot->node = node;
         const u32 text = word(game, slot);
         const u32 representation = text - 0xCu;
         if (representation != &g_empty_string_sentinel) {

@@ -133,13 +133,13 @@ GT_FUNCTION(0x08B7E8D8u, set_time_zone_from_environment, Void, (Game &game, u32 
                 func_08B7E8D0(game);
                 return;
             }
-            rule->f0 = kind;
+            rule->kind = kind;
             const u32 length = word(game, sp + 0xCu);
             put16(game, sp + 2u, 0u);
             text += length;
             put16(game, sp, 2u);
-            rule->f4 = month;
-            rule->f8 = week;
+            rule->month = month;
+            rule->week = week;
             rule->fC = day;
             put16(game, sp + 4u, 0u);
         } else {
@@ -163,7 +163,7 @@ GT_FUNCTION(0x08B7E8D8u, set_time_zone_from_environment, Void, (Game &game, u32 
                 }
                 text = number;
             } else {
-                rule->f0 = letter;
+                rule->kind = letter;
                 text = end;
                 rule->fC = value;
             }
@@ -172,7 +172,7 @@ GT_FUNCTION(0x08B7E8D8u, set_time_zone_from_environment, Void, (Game &game, u32 
             put16(game, sp + 4u, 0u);
         }
         if (u32(*text) == '/') scan_time(game, text, sp);
-        rule->f10 = seconds_of(game, sp);
+        rule->seconds = seconds_of(game, sp);
         ++rule;
     }
     compute_daylight_saving_times(game, s32_at(game, kRuleYear));

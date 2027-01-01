@@ -34,10 +34,10 @@ GT_FUNCTION(0x08B1A9E4u, run_shutdown_callbacks, Void, (Game &game)) {
     if (walked != 0u) {
         return;
     }
-    for (Ptr<Object_08B1A9E4_node> node = word(game, kShutdownList); node != 0u; node = node->f0) {
-        const Ptr<Object_08B1A9E4_entry> entry = node->f4;
-        const u32 callback = entry->f8;
-        if (callback != 0u) call_pointer(game, callback, {entry->fC});
+    for (Ptr<Object_08B1A9E4_node> node = word(game, kShutdownList); node != 0u; node = node->next) {
+        const Ptr<Object_08B1A9E4_entry> entry = node->entry;
+        const u32 callback = entry->callback;
+        if (callback != 0u) call_pointer(game, callback, {entry->callback_argument});
     }
     const u32 finalizer = word(game, kFinalizer);
     if (finalizer != 0u) {

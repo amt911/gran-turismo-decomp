@@ -33,8 +33,8 @@ GT_FUNCTION(0x08BD972Cu, Class_08CC5608_destroy, Word, (Game &game, Ptr<Object_0
         const u32 users = exchange_and_add(game, buffer - 4u, 0xFFFFFFFFu);
         if (!(static_cast<s32>(users) > 0)) free_memory_3(game, inner);
     }
-    release_block(game, object->f44.fC);
-    release_block(game, object->f44.f4);
+    release_block(game, object->f44.second_counted);
+    release_block(game, object->f44.first_counted);
     release_block(game, object->body);
     return destroy_shared_pointer_members(game, pointer_cast<Object_08BAEC24>(object));
 }
@@ -77,13 +77,13 @@ GT_FUNCTION(0x08BDA6D8u, partition_pairs_by_string, Word, (Game &game, Ptr<Objec
     GT_FRAME(0x30u);
     GT_LOCAL(u8, local_0, 0u);
     local_0 = value;
-    const Ptr<u8> key = key_holder->f0;
+    const Ptr<u8> key = key_holder->key;
     Ptr<Object_08BDA6D8> left = holder;
     u32 right = end;
     for (;;) {
         u32 pivot;
         for (;;) {
-            pivot = left->f0;
+            pivot = left->key;
             if (signed_of(gt_libc_strcmp(game, pivot, key)) >= 0) break;
             ++left;
         }
@@ -98,7 +98,7 @@ GT_FUNCTION(0x08BDA6D8u, partition_pairs_by_string, Word, (Game &game, Ptr<Objec
         }
         const u32 right_word = word(game, right + 4u);
         const u32 left_word = left->f4;
-        left->f0 = right_value;
+        left->key = right_value;
         left->f4 = right_word;
         ++left;
         put(game, right + 4u, left_word);
@@ -120,10 +120,10 @@ GT_FUNCTION(0x08BDA9B8u, func_08BDA9B8, Void, (Game &game, Ptr<u32> self)) {
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a null this (returns, v0 untouched).
 GT_FUNCTION(0x08BDADACu, Class_08CC5660_destroy, Void, (Game &game, Ptr<u32>, Ptr<Object_08BDADAC_1> self)) {
     if (self == 0u) return;
-    self->f8 = methods_08CC57B0;
+    self->method_table = methods_08CC57B0;
     {
         GT_FRAME(0x10u);
-        func_08AF20E8(game, address_of(self->f8));
+        func_08AF20E8(game, address_of(self->method_table));
     }
     operator_delete(game, self);
 }
@@ -131,10 +131,10 @@ GT_FUNCTION(0x08BDADACu, Class_08CC5660_destroy, Void, (Game &game, Ptr<u32>, Pt
 // call_child_virtual(this): v0 = 0, or vtable[8] of the child this[5] called on it (a1 passed on) when it is set.
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): a null child (v0 = 0).
 GT_FUNCTION(0x08BDADF8u, call_child_virtual, Word, (Game &game, Ptr<Object_08BDADF8> self)) {
-    const Ptr<Object_08BDADF8_child> child = self->f14;
+    const Ptr<Object_08BDADF8_child> child = self->child;
     if (child == 0u) return 0u;
     GT_FRAME(0x10u);
-    return call_pointer(game, child->f0->f8, {child}).v0;
+    return call_pointer(game, child->method_table->f8, {child}).v0;
 }
 
 // func_XXXXXXXX (init with a vtable, then tail call): see init_vtable_tail.
@@ -256,22 +256,22 @@ GT_FUNCTION(0x08BDB0D4u, func_08BDB0D4, Void, (Game &)) {
 }
 
 GT_FUNCTION(0x08BDB1CCu, Class_08CC5798_call_child_virtual, Word, (Game &game, Ptr<Object_08BDB1CC> self)) {
-    const Ptr<Object_08BDB1CC_result> child = self->fC;
+    const Ptr<Object_08BDB1CC_result> child = self->child;
     if (child == 0u) return child;
     {
-        const Ptr<Object_08BDB1CC_table> table = child->f0;
-        const u32 method = table->f4;
+        const Ptr<Object_08BDB1CC_table> table = child->method_table;
+        const u32 method = table->method;
         low_word_before(game, table);
         return call_address(game, method, {child}).v0;
     }
 }
 
 GT_FUNCTION(0x08BDB1F0u, Class_08CC5780_call_child_virtual, Word, (Game &game, Ptr<Object_08BDB1F0> self)) {
-    const Ptr<Object_08BDB1F0_result> child = self->fC;
+    const Ptr<Object_08BDB1F0_result> child = self->child;
     if (child == 0u) return child;
     {
-        const Ptr<Object_08BDB1F0_table> table = child->f0;
-        const u32 method = table->f4;
+        const Ptr<Object_08BDB1F0_table> table = child->method_table;
+        const u32 method = table->method;
         low_word_before(game, table);
         return call_address(game, method, {child}).v0;
     }
@@ -281,7 +281,7 @@ GT_FUNCTION(0x08BDB214u, Class_08CC5750_call_child_virtual, Word, (Game &game, P
     const Ptr<Object_08AF219C> child = self->child;
     if (child == 0u) return child;
     const Ptr<Object_08BDB214_table> table = child->method_table;
-    const u32 method = table->f4;
+    const u32 method = table->method;
     low_word_before(game, table);
     return call_address(game, method, {child}).v0;
 }
@@ -290,17 +290,17 @@ GT_FUNCTION(0x08BDB238u, Class_08CC5768_call_child_virtual, Word, (Game &game, P
     const Ptr<Object_08AF22A4> child = self->child;
     if (child == 0u) return child;
     const Ptr<Object_08BDB238_table> table = child->method_table;
-    const u32 method = table->f4;
+    const u32 method = table->method;
     low_word_before(game, table);
     return call_address(game, method, {child}).v0;
 }
 
 GT_FUNCTION(0x08BDB25Cu, Class_08CC5738_call_child_virtual, Word, (Game &game, Ptr<Object_08BDB25C> self)) {
-    const Ptr<Object_08BDB25C_result> child = self->fC;
+    const Ptr<Object_08BDB25C_result> child = self->child;
     if (child == 0u) return child;
     {
-        const Ptr<Object_08BDB25C_table> table = child->f0;
-        const u32 method = table->f4;
+        const Ptr<Object_08BDB25C_table> table = child->table;
+        const u32 method = table->method;
         low_word_before(game, table);
         return call_address(game, method, {child}).v0;
     }
@@ -331,10 +331,10 @@ GT_FUNCTION(0x08BDB2B0u, func_08BDB2B0, Void, (Game &game, Ptr<u32> self)) {
 // incremented, v0 = 0).
 GT_FUNCTION(0x08BDB2C0u, copy_counted_pointer, Void, (Game &game, Ptr<Object_08BDB2C0> to, Ptr<Object_08BDB2C0_1> from)) {
     to->f0 = from->f0;
-    const Ptr<Object_08BDB2C0_counted> counted = from->f4;
+    const Ptr<Object_08BDB2C0_counted> counted = from->counted;
     to->f4 = counted;
     if (counted == 0u) return;
-    counted->f4 += 1u;
+    counted->reference_count += 1u;
 }
 
 // Class_08CD70E0_construct(this, a, b): vtable 0x08CD70E0, +4 and its +4, +8 cleared, the bytes +0x14 and +0x15 = a, b.
@@ -421,7 +421,7 @@ GT_FUNCTION(0x08BDB668u, adjust_heap_int64, Void, (Game &game, Ptr<Object_08BDB5
         for (;;) {
             const Ptr<Object_08BDB598> slot = table + (child << 3);
             const u32 first_key = word(game, slot - 4u);
-            const u32 second_key = slot->f4;
+            const u32 second_key = slot->second_key;
             if (static_cast<s32>(second_key) < static_cast<s32>(first_key)) {
                 --child;
             } else if (first_key == second_key && slot->f0 < word(game, slot - 8u)) {
@@ -430,7 +430,7 @@ GT_FUNCTION(0x08BDB668u, adjust_heap_int64, Void, (Game &game, Ptr<Object_08BDB5
             const Ptr<Object_08BDB598> chosen = table + (child << 3);
             const u32 value = chosen->f0;
             table[hole].f0 = value;
-            table[hole].f4 = chosen->f4;
+            table[hole].second_key = chosen->second_key;
             hole = child;
             const u32 next_child = child * 2u + 2u;
             if (static_cast<s32>(next_child) >= count) break;
@@ -441,7 +441,7 @@ GT_FUNCTION(0x08BDB668u, adjust_heap_int64, Void, (Game &game, Ptr<Object_08BDB5
     if (count == static_cast<s32>(past_children)) {
         const Ptr<Object_08BDB598> end = table + (static_cast<u32>(count) << 3);
         table[hole].f0 = word(game, end - 8u);
-        table[hole].f4 = word(game, end - 4u);
+        table[hole].second_key = word(game, end - 4u);
         hole = static_cast<u32>(count - 1);
     }
     push_heap_int64(game, table, hole, index, spare, low, high);
@@ -471,8 +471,8 @@ GT_FUNCTION(0x08BDB7D4u, partition_records_by_pivot, Word, (Game &game, Ptr<Obje
         u32 last_key = 0u;
         u32 last_value = 0u;
         for (;;) {
-            last_key = Ptr<Object_08BDB740_1>(last)->f4;
-            last_value = Ptr<Object_08BDB740_1>(last)->f0;
+            last_key = Ptr<Object_08BDB740_1>(last)->high;
+            last_value = Ptr<Object_08BDB740_1>(last)->low;
             if (static_cast<s32>(pivot_key) < static_cast<s32>(last_key)) {
                 last -= 8u;
                 continue;
@@ -487,8 +487,8 @@ GT_FUNCTION(0x08BDB7D4u, partition_records_by_pivot, Word, (Game &game, Ptr<Obje
         first->f0 = last_value;
         first->f4 = last_key;
         ++first;
-        Ptr<Object_08BDB740_1>(last)->f0 = first_value;
-        Ptr<Object_08BDB740_1>(last)->f4 = first_key;
+        Ptr<Object_08BDB740_1>(last)->low = first_value;
+        Ptr<Object_08BDB740_1>(last)->high = first_key;
     }
     return first;
 }

@@ -186,7 +186,7 @@ GT_FUNCTION(0x08A2CCC8u, MDynRes_importFloat, Void, (Game &game, u32 result, s32
     float amount = 0.0f;
     if (count >= 2) {
         const Ptr<Object_08A2CCC8_number> number = script_object_088(game.rt, game.ctx, arguments + 4u);
-        amount = call_pointer(game, number->f0->f54, {number}).f0;
+        amount = call_pointer(game, number->method_table->f54, {number}).f0;
     }
 
     GT_LOCAL(Object_08C1A39C, record, 0xCu);
@@ -269,7 +269,7 @@ GT_FUNCTION(0x08A30468u, MPDINetwork_updateAdHocMatchingSharedObject, Void, (Gam
     hByteData_holder_from(game, &target, arguments + 4u);
     const Ptr<Object_08B2F44C> service = func_08B09A04(game, g_pdi_network);
 
-    const u32 first = arguments->f0;
+    const u32 first = arguments->shared_object;
     if (first == 0u) gt_core_null_object_check(game);
     const u32 key = call_virtual(game, first, 0x3Cu, {first}).v0;
 

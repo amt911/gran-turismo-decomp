@@ -503,7 +503,7 @@ GT_FUNCTION(0x08B7394Cu, build_frame_state, Word, (Game &game, Ptr<Object_08B635
     if (index == 0u) return 5u;
     const Ptr<Object_08B7394C_record> record = find_frame_record(game, index - 1u, address_of(self->frame_record));
     if (record == 0u) return 5u;
-    const Ptr<Object_08B7394C_base> base = (record + 4u) - record->f4;
+    const Ptr<Object_08B7394C_base> base = (record + 4u) - record->base_offset;
     out->clock = self->f4E0;
     Ptr<u8> cursor = address_of(base->f9);
     Ptr<u8> scan = cursor + gt_libc_strlen(game, cursor);
@@ -560,7 +560,7 @@ GT_FUNCTION(0x08B7394Cu, build_frame_state, Word, (Game &game, Ptr<Object_08B635
     }
     if (fallback != 0u) data = fallback;
     if (data == 0u) return 3u;
-    run_timed_bytecode(game, pointer_cast<Object_08B73410>(Ptr<u8>(data)), base->f0 + base + 4u, self, out);
+    run_timed_bytecode(game, pointer_cast<Object_08B73410>(Ptr<u8>(data)), base->bytecode_offset + base + 4u, self, out);
     // The mode byte chooses the length of the block at record + 8.
     const u32 mode = out->mode;
     u32 size;
@@ -586,7 +586,7 @@ GT_FUNCTION(0x08B7394Cu, build_frame_state, Word, (Game &game, Ptr<Object_08B635
         const u32 handler = get_encoded_value_base_2(game, selector, self);
         position = read_encoded_value_2(game, selector, handler, position, self + 0x4D4u);
     }
-    run_timed_bytecode(game, jump != 0u ? Ptr<Object_08B73410>(jump) : pointer_cast<Object_08B73410>(position), record->f0 + record + 4u, self, out);
+    run_timed_bytecode(game, jump != 0u ? Ptr<Object_08B73410>(jump) : pointer_cast<Object_08B73410>(position), record->bytecode_offset + record + 4u, self, out);
     return 0u;
 }
 

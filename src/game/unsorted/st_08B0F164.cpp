@@ -100,7 +100,7 @@ GT_FUNCTION(0x08B113B4u, poll_all_entries_for_any, Void, (Game &game)) {
     GT_FRAME(0x10u);
     RecursiveLock_acquire(game, &g_list_lock);
     u32 any = 0u;
-    for (Ptr<Object_08B113B4_node> node = g_second_global_list; node != 0u; node = node->f8) {
+    for (Ptr<Object_08B113B4_node> node = g_second_global_list; node != 0u; node = node->next) {
         const u32 object = node->f0;
         if (call_virtual(game, object, 0x30u, {object}).v0 != 0u) any = 1u;
     }

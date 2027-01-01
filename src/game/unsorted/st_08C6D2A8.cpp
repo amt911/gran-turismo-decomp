@@ -89,14 +89,14 @@ GT_FUNCTION(0x08C6D2A8u, extract_long_long, DoubleWord, (Game &game, Ptr<Object_
     u32 last_character = end->f4;
     spill(0x58u, state);
     spill(0x5Cu, destination);
-    u32 buffer = begin->f0;
-    u32 character = begin->f4;
+    u32 buffer = begin->buffer;
+    u32 character = begin->character;
 
     // The punctuation cache of this stream's locale, built on first use.
     const u32 index = LocaleId_index_of(game, &g_number_format_facet);
     const Ptr<Object_08C6D2A8_locale> locale = address_of(stream->f6C);
-    const Ptr<Object_08C6D2A8_cell> cell = locale->f0->fC + index * 4u;
-    Ptr<Object_08C6D2A8_punctuation> punctuation = cell->f0;
+    const Ptr<Object_08C6D2A8_cell> cell = locale->cell_table->fC + index * 4u;
+    Ptr<Object_08C6D2A8_punctuation> punctuation = cell->punctuation;
     spill(0x6Cu, 0u);
     spill(0x68u, 0u);
     spill(0x54u, locale);
@@ -118,13 +118,13 @@ GT_FUNCTION(0x08C6D2A8u, extract_long_long, DoubleWord, (Game &game, Ptr<Object_
             const OnException unfinished([&] { delete_unfinished(game, created); });
             func_08C661C4(game, created, locale);
         }
-        install_slot_entry(game, pointer_cast<Object_08B5C2F8>(locale->f0), pointer_cast<Object_08B5C2F8_1>(created), index);
-        punctuation = cell->f0;
+        install_slot_entry(game, pointer_cast<Object_08B5C2F8>(locale->cell_table), pointer_cast<Object_08B5C2F8_1>(created), index);
+        punctuation = cell->punctuation;
     }
-    const Ptr<Object_08C6D2A8_atoms> atoms = address_of(punctuation->f4A);  // '-', '+', 'x', 'X', then the digits from '0' on
+    const Ptr<Object_08C6D2A8_atoms> atoms = address_of(punctuation->atoms);  // '-', '+', 'x', 'X', then the digits from '0' on
 
     spill(0x50u, atoms);
-    const u32 basefield = stream->fC & 0x4Au;
+    const u32 basefield = stream->basefield & 0x4Au;
     spill(0x24u, basefield);
     u32 base = basefield == 0x40u ? 8u : basefield == 8u ? 16u : 10u;
 
@@ -147,11 +147,11 @@ GT_FUNCTION(0x08C6D2A8u, extract_long_long, DoubleWord, (Game &game, Ptr<Object_
     s32 current = 0;
     if ((buffer != 0u) != (last_buffer != 0u)) {
         current = static_cast<s8>(peek_r316(game.rt, game.ctx, buffer, character));
-        negative = atoms->f0 == current;
+        negative = atoms->negative_sign == current;
         spill(0x48u, negative ? 1u : 0u);
         bool scan = true;
         if (negative || current == atoms->f1) {
-            const bool separator = punctuation->f10 != 0u && current == punctuation->f25;
+            const bool separator = punctuation->has_separator != 0u && current == punctuation->separator_char;
             if (!separator && current != punctuation->f24) {
                 advance_r316(game.rt, game.ctx, buffer, character);
                 peek_last();
@@ -165,9 +165,9 @@ GT_FUNCTION(0x08C6D2A8u, extract_long_long, DoubleWord, (Game &game, Ptr<Object_
         if (scan) {
             at_end = false;
             for (;;) {
-                if (punctuation->f10 != 0u && current == punctuation->f25) break;
+                if (punctuation->has_separator != 0u && current == punctuation->separator_char) break;
                 if (current == punctuation->f24) break;
-                if (current == s8(atoms->f4) && (!found_zero || base == 10u)) {
+                if (current == s8(atoms->zero_digit) && (!found_zero || base == 10u)) {
                     found_zero = true;
                     spill(0x44u, 1u);
                 } else if (!found_zero) {
@@ -201,14 +201,14 @@ GT_FUNCTION(0x08C6D2A8u, extract_long_long, DoubleWord, (Game &game, Ptr<Object_
     spill(0x40u, digit_count);
     put(game, text, table_shared_empty_string);  // the shared empty string
     const OnException leave([&] { leave_characters(game, text); });
-    if (punctuation->f10 != 0u) reserve_string_capacity_2(game, text, 0x20u);
+    if (punctuation->has_separator != 0u) reserve_string_capacity_2(game, text, 0x20u);
 
     // The largest magnitude that fits, and the largest value that can still be multiplied by the base.
     const u64 limit = negative ? 0x8000000000000000ull : 0x7FFFFFFFFFFFFFFFull;
     spill(0x18u, static_cast<u32>(limit));
     spill(0x1Cu, static_cast<u32>(limit >> 32));
     const u64 max_before_digit = divide_unsigned_int64(game, static_cast<u32>(limit), static_cast<u32>(limit >> 32), base, 0u);
-    const Ptr<u8> digits = address_of(atoms->f4);
+    const Ptr<u8> digits = address_of(atoms->zero_digit);
     spill(0x28u, digits);
 
     u32 group_length = 0u;
@@ -228,7 +228,7 @@ GT_FUNCTION(0x08C6D2A8u, extract_long_long, DoubleWord, (Game &game, Ptr<Object_
         spill(0x34u, 0u);
         spill(0x3Cu, 0u);
         for (;;) {
-            if (punctuation->f10 != 0u && current == punctuation->f25) {
+            if (punctuation->has_separator != 0u && current == punctuation->separator_char) {
                 if (group_length == 0u) {
                     *state |= 4u;
                     break;
@@ -287,8 +287,8 @@ GT_FUNCTION(0x08C6D2A8u, extract_long_long, DoubleWord, (Game &game, Ptr<Object_
             spill(0x30u, static_cast<u32>(result));
             spill(0x34u, static_cast<u32>(result >> 32));
         }
-        destination->f0 = static_cast<u32>(result);
-        destination->f4 = static_cast<u32>(result >> 32);
+        destination->low_word = static_cast<u32>(result);
+        destination->high_word = static_cast<u32>(result >> 32);
     }
     if (at_end) *state |= 2u;  // eofbit
 

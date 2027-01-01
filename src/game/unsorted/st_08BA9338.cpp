@@ -32,8 +32,8 @@ GT_FUNCTION(0x08BA9338u, copy_construct_retaining_pointers, Void, (Game &game, P
     for (Ptr<Object_08BA9338> source = value; source != last; ++source, ++cursor) {
         if (cursor == 0u) continue;
         cursor->f0 = source->f0;
-        const u32 block = source->f4;
-        cursor->f4 = block;
+        const u32 block = source->block;
+        cursor->block = block;
         retain_block(game, block);
     }
 }
@@ -173,18 +173,18 @@ GT_FUNCTION(0x08BAF270u, run_callback_and_shut_down, Void, (Game &game, Ptr<Obje
 // left at +0x1C (cleared before it).
 GT_FUNCTION(0x08BAF588u, invoke_method_and_get_result, Word, (Game &game, Ptr<Object_08BAF588> self)) {
     GT_FRAME(0x10u);
-    const u32 keeper = self->f2C;
+    const u32 keeper = self->keeper;
     retain_block(game, keeper);
-    const u32 selector = self->f34;
+    const u32 selector = self->selector;
     self->fE = 0u;
     self->f1C = 0u;
-    const u32 base = self->f28;
+    const u32 base = self->base;
     const Ptr<Object_08BAF588_adjusted> adjusted = base + static_cast<u32>(signed_of(selector) >> 1);
     u32 method = 0u;
     if ((selector & 1u) != 0u)
-        method = word(game, adjusted->f0 + self->f30);
+        method = word(game, adjusted->f0 + self->method_offset);
     else
-        method = self->f30;
+        method = self->method_offset;
     call_pointer(game, method, {adjusted, selector, base});
     const u32 result = self->f1C;
     release_block(game, keeper);
@@ -198,8 +198,8 @@ GT_FUNCTION(0x08BAF828u, insert_tree_node_by_string_2, Word, (Game &game, Ptr<Ob
     const u32 header = tree + 4u;
     u32 insert_left = 1u;
     if (force_left == 0u && position != header) {
-        const Ptr<Object_08838DA8_1> text = value->f0.f0;
-        const Ptr<Object_08838DA8_1> other = position->f10;
+        const Ptr<Object_08838DA8_1> text = value->text.f0;
+        const Ptr<Object_08838DA8_1> other = position->key;
         const u32 length = word(game, text - 0xCu);
         const u32 other_length = word(game, other - 0xCu);
         s32 order = signed_of(
@@ -208,17 +208,17 @@ GT_FUNCTION(0x08BAF828u, insert_tree_node_by_string_2, Word, (Game &game, Ptr<Ob
         if (order >= 0) insert_left = 0u;
     }
     const Ptr<Object_08BAF828_result> node = static_cast<u32>(gt_libc_malloc(game, 0x1Cu));
-    const Ptr<Object_088B0AA0> entry = address_of(node->f10);
+    const Ptr<Object_088B0AA0> entry = address_of(node->entry);
     if (entry != 0u) {
-        copy_construct_string(game, entry, address_of(value->f0));
-        const u32 block = value->f0.capacity;
-        const u32 pointer = value->f0.end;
-        node->f10.capacity = block;
-        node->f10.end = pointer;
+        copy_construct_string(game, entry, address_of(value->text));
+        const u32 block = value->text.capacity;
+        const u32 pointer = value->text.end;
+        node->entry.capacity = block;
+        node->entry.end = pointer;
         if (block != 0u) count_up(game, block + 8u);
     }
     tree_insert_and_rebalance(game, insert_left, pointer_cast<Object_08B5F2B8_1>(node), pointer_cast<Object_08B5F2B8_1>(position), header);
-    tree->f14 += 1u;
+    tree->node_count += 1u;
     return node;
 }
 

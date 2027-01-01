@@ -43,7 +43,7 @@ GT_FUNCTION(0x08B65A7Cu, report_exception_and_abort, Word, (Game &game)) {
         put8(game, kTerminateCalled, 1u);
         const Ptr<Object_08B65C84_result> thrown = get_current_exception_type(game);  // __cxa_current_exception_type
         if (thrown != 0u) {
-            const u32 name = thrown->f4;  // type_info's __type_name
+            const u32 name = thrown->name;  // type_info's __type_name
             GT_LOCAL(u32, status, 0u);
             status = 0xFFFFFFFFu;
             low_word_before(game, 0xFFFFFFFFu);

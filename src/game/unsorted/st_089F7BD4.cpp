@@ -124,7 +124,7 @@ GT_FUNCTION(0x089F9E54u, get_static_tree, Word, (Game &game)) {
         record->string_tree.entry.f0 = 0u;
         record->string_tree.node_colour = 0u;
         record->string_tree.parent.root = 0u;
-        record->string_tree.leftmost.f0 = &g_string_tree_sentinel;
+        record->string_tree.leftmost.leftmost = &g_string_tree_sentinel;
         cxa_guard_release(game, pointer_cast<Object_08B64494>(guard));
         libc_atexit(game, 0x089F9E44u);
     }

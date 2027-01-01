@@ -22,10 +22,10 @@ GT_FUNCTION(0x08B060E8u, compute_four_product_total, Float,
     const float product2 = func_08BBBEC4(game, address_of(vectors->f18), address_of(second_block->f38));
     const float product3 = func_08BBBEC4(game, address_of(vectors->f24), address_of(second_block->f50));
     const float total = (product0 + product1) + (product2 + product3);
-    float limit = record->f0[0u].f30;
+    float limit = record->records[0u].f30;
     if (!(limit < cap)) limit = cap;
     const float floor_value = psp_mul(-limit, scale);
-    const float scaled = psp_mul(total, record->f0[0u].f2C);
+    const float scaled = psp_mul(total, record->records[0u].f2C);
     const float clamped = scaled < floor_value ? scaled : floor_value;
     return clamped + total;
 }

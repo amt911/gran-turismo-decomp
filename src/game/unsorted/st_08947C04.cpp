@@ -18,14 +18,14 @@ using namespace structured;
 
 // Records two bytes on the object (at +0x16 and +0x17) and sets its byte at +3 to 2 when the signed byte there is below 2.
 GT_FUNCTION(0x08948B54u, set_two_bytes_and_raise_level, Void, (Game &game, Ptr<Object_08948B54> object, u32 first, u32 second)) {
-    const s32 level = object->f3;
+    const s32 level = object->level;
     object->f16 = first;
     const bool below = level < 2;
     object->f17 = second;
     if (!below) {
         return;
     }
-    object->f3 = 2u;
+    object->level = 2u;
 }
 
 // Scales the float pair of the object at car+8 by f12: the flag byte at +0x579 selects whether the sum is the pair
@@ -96,7 +96,7 @@ GT_FUNCTION(0x0894CE2Cu, destroy_element_array_2, Void, (Game &game, Ptr<Object_
     Ptr<Object_0894CE2C_array> last = end;
     if (array != end) {
         for (;;) {
-            const Ptr<u32> vtable = element->f0;
+            const Ptr<u32> vtable = element->vtable;
             last = element;
             call_pointer(game, *vtable, {element});
             if (self->f4 == last) break;
@@ -127,7 +127,7 @@ GT_FUNCTION(0x0894D934u, classify_entry_type, Word, (Game &game, Ptr<World> self
     GT_FRAME(0x10u);
     const Saved saved(game.rt, game.ctx, frame, {{31u, 0x0u}});
     const Ptr<Object_0894D934_object> object = get_entry_member_0c(game, self, index);
-    const u32 state = object->f270;
+    const u32 state = object->state;
     static constexpr u32 kClass[12] = {0u, 1u, 3u, 2u, 4u, 4u, 4u, 4u, 2u, 3u, 2u, 3u};
     if (state < 12u) {
         return kClass[state];

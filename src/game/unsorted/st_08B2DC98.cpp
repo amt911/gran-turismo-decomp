@@ -28,9 +28,9 @@ GT_FUNCTION(0x08B2DC98u, handle_power_event, Word, (Game &game, u32 a0, u32 mask
     g_power_event_mask = mask;
     if ((mask & 0xF0000u) != 0u) g_08D68D60 = g_08D68D60 + 1u;
     platform::cpu_resume_intr(game, answer);
-    for (Ptr<Object_08B2DC98_entry> entry = g_power_listeners; entry != 0u; entry = entry->f0) {
+    for (Ptr<Object_08B2DC98_entry> entry = g_power_listeners; entry != 0u; entry = entry->next) {
         const Ptr<Object_08B2DC98_object> object = entry->f4;
-        const u32 callback = object->f8;
+        const u32 callback = object->callback;
         if (callback != 0u) call_pointer(game, callback, {mask, object->fC});
     }
     return 0u;
@@ -41,7 +41,7 @@ GT_FUNCTION(0x08B2DC98u, handle_power_event, Word, (Game &game, u32 a0, u32 mask
 GT_FUNCTION(0x08B2DE94u, get_record_total_seconds, DoubleWord, (Game &game, Ptr<Object_08B2DE94> record)) {
     GT_FRAME(0x20u);
     const u32 buffer = frame.at(0u);
-    const u32 last = record->fA;
+    const u32 last = record->last;
     const u32 first = record->f0;
     const u32 second = record->f2;
     const u32 third = record->f4;

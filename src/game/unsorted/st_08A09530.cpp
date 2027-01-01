@@ -202,7 +202,7 @@ GT_FUNCTION(0x08A0BC44u, initialize_from_arguments, Word, (Game &game, u32, u32 
     GT_LOCAL(u32, object_handle, 8u);
     mCancelEvent_holder_from(game, address_of(target_handle), source);
     mRenderContext_holder_from(game, &value_handle, pointer_cast<Object_089AB2C4_1>(args));
-    mWidget_holder_from(game, address_of(object_handle), address_of(args->f4));
+    mWidget_holder_from(game, address_of(object_handle), address_of(args->widget_holder));
     u32 target = target_handle;
     if (target == 0u) gt_core_null_object_check(game);
     Ptr<Object_08A0BC44_target>(target)->f1C = value_handle;
@@ -246,7 +246,7 @@ GT_FUNCTION(0x08A10468u, mActor_pause, Word, (Game &game, u32 out, Ptr<Object_08
         const Ptr<Object_08A10468_object> object = holder;
         if (object == 0u) gt_core_null_object_check(game);
         GT_LOCAL(u32, result, 0xCu);
-        adhoc_new_bool_object(game, address_of(result), bit_field(object->f60, 19u, 1u));
+        adhoc_new_bool_object(game, address_of(result), bit_field(object->flags, 19u, 1u));
         if (out != address_of(result)) gt_core_holder_reset(game, out, result);
         gt_core_holder_destroy(game, &result);
         return gt_core_holder_destroy(game, &holder);
@@ -254,7 +254,7 @@ GT_FUNCTION(0x08A10468u, mActor_pause, Word, (Game &game, u32 out, Ptr<Object_08
     if (mode != 1u) {
         return 1u;
     }
-    const u32 asked = args->f0;
+    const u32 asked = args->pause_request;
     if (asked == 0u) gt_core_null_object_check(game);
     const bool yes = call_virtual(game, asked, 0x30u, {asked}).v0 != 0u;
     const u32 holder = frame.at(yes ? 4u : 0u);

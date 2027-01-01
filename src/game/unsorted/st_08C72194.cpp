@@ -36,33 +36,33 @@ GT_FUNCTION(0x08C73010u, get_available_byte_count, Word, (Game &game, Ptr<Object
     if (left != 0u) {
         return left;
     }
-    const Ptr<Object_08C73010_table> table = self->f0;
-    const u32 method = table->f1C;
+    const Ptr<Object_08C73010_table> table = self->method_table;
+    const u32 method = table->method;
     return call_pointer(game, method, {self}).v0;
 }
 
 // Next byte of the buffer at +8 when below the end +0xC; otherwise tail-calls the virtual +0x24.
 GT_FUNCTION(0x08C73070u, peek_next_byte, Word, (Game &game, Ptr<Object_08C73070> self)) {
-    const Ptr<u8> cursor = self->f8;
+    const Ptr<u8> cursor = self->cursor;
     if (cursor < self->fC) {
         return *cursor;
     }
     const Ptr<Object_08C73070_table> table = self->f0;
-    const u32 method = table->f24;
+    const u32 method = table->method;
     return call_pointer(game, method, {self, cursor}).v0;
 }
 
 // Pops the last byte if it equals value; otherwise tail-calls the virtual +0x2C with (value & 0xFF, end, value).
 GT_FUNCTION(0x08C7309Cu, put_back_byte, Word, (Game &game, Ptr<Object_08C7309C> self, u32 value)) {
-    const u32 end = self->f8;
-    const u32 begin = self->f4;
+    const u32 end = self->end;
+    const u32 begin = self->begin;
     const s32 wanted = static_cast<s8>(value);
     if (begin < end && s8_at(game, end - 1u) == wanted) {
-        self->f8 = end - 1u;
+        self->end = end - 1u;
         return u8_at(game, end - 1u);
     }
     const Ptr<Object_08C7309C_table> table = self->f0;
-    const u32 method = table->f2C;
+    const u32 method = table->method;
     return call_pointer(game, method, {self, static_cast<u32>(wanted) & 0xFFu, end, static_cast<u32>(wanted)}).v0;
 }
 
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08C73790u, fill_bytes_3, Void, (Game &game, Ptr<u8> target, u32 ki
 // Finds the byte a1 in the buffer (word at holder) from offset a2 on; returns the index or -1.
 GT_FUNCTION(0x08C73A28u, find_character_2, Word, (Game &game, Ptr<Object_08C73A28> holder, u32 character, u32 offset)) {
     GT_FRAME(0x10u);
-    const u32 buffer = holder->f0;
+    const u32 buffer = holder->buffer;
     const u32 length = word(game, buffer - 0xCu);
     if (offset < length) {
         const u32 found = find_byte_in_memory(game, buffer + offset, static_cast<u32>(static_cast<s8>(character)), length - offset);

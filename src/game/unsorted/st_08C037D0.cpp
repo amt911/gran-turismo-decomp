@@ -56,13 +56,13 @@ GT_FUNCTION(0x08C037D0u, Class_08CCF3F8_get_bound_string, Void, (Game &game, Ptr
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
-    const u32 adjust = self->f18;
+    const u32 adjust = self->adjust;
     const u32 object = holder->f0;
-    const u32 function = self->f14;
+    const u32 function = self->function;
     const u32 receiver = object + static_cast<u32>(signed_of(adjust) >> 1);
     const u32 answer = call_pointer(game, member_function_r312(game, object, adjust, function), {receiver, function, object}).v0;
-    const u32 second_adjust = self->f20;
-    const u32 second_function = self->f1C;
+    const u32 second_adjust = self->second_adjust;
+    const u32 second_function = self->second_function;
     const u32 second_receiver = answer + static_cast<u32>(signed_of(second_adjust) >> 1);
     call_pointer(game, member_function_r312(game, answer, second_adjust, second_function), {address_of(local_4), second_receiver, answer});
     assign_string_value(game, address_of(local_8), &local_4);
@@ -96,11 +96,11 @@ GT_FUNCTION(0x08C111CCu, erase_vector_element, Word, (Game &game, Ptr<Object_08B
             for (s32 index = 0; index != count; ++index) {
                 const u32 field_4 = source->f4;
                 const u32 field_8 = source->f8;
-                const float x = source->fC;
-                const float y = source->f10;
+                const float x = source->x;
+                const float y = source->y;
                 const float z = source->f14;
-                const float w = source->f18;
-                const float extra = source->f1C;
+                const float w = source->w;
+                const float extra = source->extra;
                 put(game, destination + 4u, field_4);
                 put(game, destination + 8u, field_8);
                 put_float(game, destination + 0xCu, x);
@@ -195,7 +195,7 @@ GT_FUNCTION(0x08C34ABCu, insert_unique_by_key_and_text, DoubleWord, (Game &game,
         parent = node;
     }
     // A key that went left may equal the predecessor, unless the parent is the leftmost node.
-    bool insert = less && parent == tree->header.leftmost.f0;
+    bool insert = less && parent == tree->header.leftmost.leftmost;
     if (!insert) {
         if (less) node = get_previous_tree_node(game, parent);
         const Ptr<Object_08A5D460> node_order = node->entry.key;

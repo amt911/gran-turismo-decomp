@@ -167,7 +167,7 @@ GT_FUNCTION(0x08C76250u, func_08C76250, Word, (Game &game, Ptr<Object_08C76250> 
 
 // Replaces all of the buffer `self` with the contents of the buffer `other` (`position` and `count` are passed through untouched).
 GT_FUNCTION(0x08C7631Cu, func_08C7631C, Word, (Game &game, u32 self, u32 position, u32 count, Ptr<Object_08C7631C_3> other)) {
-    const u32 source = other->f0;
+    const u32 source = other->source;
     const u32 source_length = word(game, source - 0xCu);
     return replace_characters(game, self, position, count, source, source_length);
 }
@@ -212,8 +212,8 @@ GT_FUNCTION(0x08C78514u, open_file, Word, (Game &game, Ptr<Object_08C78514> self
     u32 flags = 0u;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08C53F94> ok = open_file_buffer(game, address_of(self->fC), name, mode);
-        const u32 vtable = self->f0;
+        const Ptr<Object_08C53F94> ok = open_file_buffer(game, address_of(self->file_buffer), name, mode);
+        const u32 vtable = self->method_table;
         target = self + word(game, vtable - 0xCu);
         if (ok == 0u) flags = target->f14 | 4u;
     }

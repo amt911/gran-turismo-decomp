@@ -96,20 +96,20 @@ GT_FUNCTION(0x08996DF4u, MScrollClip_getTargetPosition, Word, (Game &game, Ptr<O
 
     const Ptr<Object_08996DF4_first> first = self->f0;
     if (first == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_08996DF4_first_table> first_table = first->f0;
+    const Ptr<Object_08996DF4_first_table> first_table = first->method_table;
     const float first_number = local_14;
     GT_LOCAL(u32, first_holder, 4u);
-    const u32 first_method = first_table->f88;
+    const u32 first_method = first_table->first_method;
     adhoc_new_float_object(game, address_of(first_holder), first_number);
     call_address(game, first_method, {first, 0u, address_of(first_holder)});
     gt_core_holder_destroy(game, &first_holder);
 
     const Ptr<Object_08996DF4_first> second = self->f0;
     if (second == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_08996DF4_first_table> second_table = second->f0;
+    const Ptr<Object_08996DF4_first_table> second_table = second->method_table;
     const float second_number = local_14;
     GT_LOCAL(u32, second_holder, 0u);
-    const u32 second_method = second_table->f88;
+    const u32 second_method = second_table->first_method;
     adhoc_new_float_object(game, address_of(second_holder), second_number);
     call_address(game, second_method, {second, 1u, address_of(second_holder)});
     gt_core_holder_destroy(game, &second_holder);
@@ -126,7 +126,7 @@ GT_FUNCTION(0x08996F6Cu, mScrollClip_on_follow_path_end, Word, (Game &game, u32 
         const Ptr<Object_08995DA8> object = holder;
         if (object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08995DA8_result> result = func_08995DA8(game, object);
-        if (result != self) gt_core_holder_reset(game, self, result->f0);
+        if (result != self) gt_core_holder_reset(game, self, result->holder);
         return gt_core_holder_destroy(game, &holder);
     }
     if (mode != 1u) return 1u;

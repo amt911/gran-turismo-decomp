@@ -79,7 +79,7 @@ GT_FUNCTION(0x088EF554u, set_clamped_field, Void, (Game &game, Ptr<Object_088EF5
     }
     const Ptr<Object_088EF554_limits> limits = data_clamped_field_limits + index * 8u;
     const s32 low = limits->f0;
-    const s32 high = limits->f4;
+    const s32 high = limits->upper_limit;
     const s32 raised = value > low ? value : low;
     const u32 clamped = static_cast<u32>(high < raised ? high : raised);
     const u32 handler = methods_08C8A120[index];
@@ -263,7 +263,7 @@ GT_FUNCTION(0x088F2F90u, draw_colored_vertices, Void, (Game &game, Ptr<Object_08
             for (s32 index = 0; index != count; ++index) {
                 vertex->f0 = pair->f0;
                 const u32 second = pair->f4;
-                vertex->f8 = index < 2 ? early_colour : late_colour;
+                vertex->colour = index < 2 ? early_colour : late_colour;
                 vertex->f4 = second;
                 vertex->fC = word(game, vector);
                 vertex->f10 = word(game, vector + 4u);
@@ -282,10 +282,10 @@ GT_FUNCTION(0x088F2F90u, draw_colored_vertices, Void, (Game &game, Ptr<Object_08
 // Colour of the particle described by a1 in the system a0: the record's RGB word with an alpha computed from its size,
 // its type's factor, the depth at a1+8 and the system's fade settings, saturated to 0xFF.
 GT_FUNCTION(0x088F3084u, compute_particle_colour, Word, (Game &game, Ptr<Object_088F2BA8> system, Ptr<Object_088F3084_1> particle)) {
-    const Ptr<Object_088F2D38_row> record = address_of(system->buffer->rows[particle->fC]);
-    const float depth = particle->f8;
+    const Ptr<Object_088F2D38_row> record = address_of(system->buffer->rows[particle->record_index]);
+    const float depth = particle->depth;
     const u32 kind = u8_at(game, record + 3u);
-    const float height = record->f10;
+    const float height = record->height;
     const float width = record->width;
     const u32 entry = system + kind * 56u;
     const float area = psp_mul(width, height);

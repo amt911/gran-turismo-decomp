@@ -62,10 +62,10 @@ GT_FUNCTION(0x08C5C4B4u, match_input_name, DoubleWord, (Game &game, u32, Ptr<Obj
     wr(0x28u, names);
     wr(0x2Cu, errors);
     u32 buffer = begin->f0;
-    u32 cached = begin->f4;
-    u32 end_buffer = end->f0;
+    u32 cached = begin->cached;
+    u32 end_buffer = end->buffer;
     u32 end_cached = end->f4;
-    const u32 facet = get_entry_for_locale_id(game, address_of(locale->f6C));
+    const u32 facet = get_entry_for_locale_id(game, address_of(locale->locale));
     wr(0x20u, facet);
     // Indices of the candidates still possible, in a block of run-time size below the frame.
     const u32 candidates = frame.alloca_bytes(count * 4u, 0x1Eu, 4u);

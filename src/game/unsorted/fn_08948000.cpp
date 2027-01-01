@@ -217,10 +217,10 @@ GT_FUNCTION(0x089494D4u, build_gear_ratio_table, Void, (Game &game, Ptr<Object_0
     const float blend = static_cast<float>(static_cast<s32>(speed - 0x96u)) / 250.0f;
     float divisor = hot::psp_mul(half_of(address_of(self->base_half)), thousandth);
     if (self->mode == 1u) divisor = hot::psp_mul(divisor, hot::psp_mul(half_of(address_of(self->half)), thousandth));
-    const float second_start = 200.0f / byte_of(address_of(ratios->f1)), third_start = 200.0f / byte_of(address_of(ratios->f3));
-    const float first_start = 200.0f / byte_of(address_of(ratios->f5));
-    const float first_end = 200.0f / byte_of(address_of(ratios->f4)), second_end = 200.0f / byte_of(address_of(ratios->f0));
-    const float third_end = 200.0f / byte_of(address_of(ratios->f2));
+    const float second_start = 200.0f / byte_of(address_of(ratios->f1)), third_start = 200.0f / byte_of(address_of(ratios->third_start));
+    const float first_start = 200.0f / byte_of(address_of(ratios->first_start));
+    const float first_end = 200.0f / byte_of(address_of(ratios->first_end)), second_end = 200.0f / byte_of(address_of(ratios->second_end));
+    const float third_end = 200.0f / byte_of(address_of(ratios->third_end));
     const u32 rpm = self->rpm_hundreds * 100u;
     const float radians_per_second = hot::psp_mul(static_cast<float>(static_cast<s32>(rpm)), std::bit_cast<float>(0x3DD67750u));
     const float base = hot::psp_mul(radians_per_second, local_4) / meters_per_second;
@@ -589,7 +589,7 @@ GT_FUNCTION(0x0894A520u, sum_wheel_value_products, Float, (Game &game, Ptr<Car> 
     float total = 0.0f;
     for (u32 slot = 0; slot < 4u; ++slot) {
         const Ptr<Object_0894A520_entry> entry = get_indexed_state_member(game, self, slot);
-        const u32 index = entry->fE9;
+        const u32 index = entry->index;
         const Ptr<float> values = get_slot_by_row_and_column(game, table, slot, index);
         total = total + values[index + 2u] * *values;
     }
@@ -656,10 +656,10 @@ GT_FUNCTION(0x0894A600u, update_engine_speed, Void, (Game &game, Ptr<Car> car)) 
                     const u32 odd = even ^ 1u;
                     const Ptr<Object_0894A600_first> first = get_indexed_state_member(game, self, even);
                     step *= scale;
-                    first->f34 = step;
+                    first->step = step;
                     if (odd != 0x7Fu) {
                         const Ptr<Object_0894A600_second> second = get_indexed_state_member(game, self, odd);
-                        second->f34 = step;
+                        second->step = step;
                     }
                     if (i != 1u) state->driven_wheel_speeds[i + 1u] = step;
                 }
@@ -883,7 +883,7 @@ GT_FUNCTION(0x0894B310u, update_tire_forces_and_clutch, Void, (Game &game, Ptr<C
     for (u32 index = 0u; index < 4u; ++index) {
         const Ptr<Object_0894B310_wheel> wheel = wheel_of(index);
         const Ptr<Object_0894B310_again> again = wheel_of(index);
-        wheel->f90 = hot::psp_mul(again->f84, state->brake[index >> 1]);
+        wheel->f90 = hot::psp_mul(again->brake_factor, state->brake[index >> 1]);
     }
     const float rear_share = hot::psp_mul(constants->brake_input, state->rear_share);
     for (u32 index = 2u; index < 4u; ++index) {

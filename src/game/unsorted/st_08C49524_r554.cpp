@@ -24,8 +24,8 @@ using namespace st_08C49524_r554;
 GT_FUNCTION(0x08C49524u, partial_sort_indices_by_column, Void, (Game &game, Ptr<u16> first, Ptr<s16> middle, Ptr<u16> last, Ptr<Object_08C49524_3> comparer)) {
     GT_FRAME(0x60u);
     const s32 count = signed_of(middle - first) >> 1;
-    const u32 column = comparer->f0;
-    const Ptr<Object_08C49524_table> table = comparer->f4;
+    const u32 column = comparer->column;
+    const Ptr<Object_08C49524_table> table = comparer->table;
     put(game, frame.at(0x20u), last);
     put(game, frame.at(0xCu), table);
     put(game, frame.at(0x8u), column);
@@ -41,7 +41,7 @@ GT_FUNCTION(0x08C49524u, partial_sort_indices_by_column, Void, (Game &game, Ptr<
     for (Ptr<s16> cursor = middle; cursor < word(game, frame.at(0x20u)); ++cursor) {
         const s32 index = *cursor;
         const s32 head = s16(*first);
-        const u32 rows = table->f0;
+        const u32 rows = table->rows;
         const float key = float_at(game, rows + static_cast<u32>(index) * 240u + column * 4u + 0x98u);
         const float head_key = float_at(game, rows + static_cast<u32>(head) * 240u + column * 4u + 0x98u);
         if (key < head_key) {

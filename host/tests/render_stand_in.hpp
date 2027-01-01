@@ -2,6 +2,7 @@
 // after it begins, a thread to run on, and the functions that it calls outside itself. For one source of each test.
 #pragma once
 
+#include "gt/memory_access.hpp"
 #include "game_thread.hpp"
 #include "game_window.hpp"
 #include "platform/answers.hpp"
@@ -41,7 +42,7 @@ constexpr u32 kList = 0x09000000u, kVertices = 0x09010000u, kData = 0x09020000u;
 
 // ---- The game's own data that the library reads: made here, with the meaning that its code gives it.
 
-inline void game_data(psprecomp::GuestMemory &memory) {
+inline void game_data(gt::Memory &memory) {
     for (u32 at = 0x08CB6180u; at < 0x08CB6210u; at += 4u) memory.store32(at, 0x3F800000u);  // the constants: all 1
     memory.store32(0x08CB61B4u, 0xC0000000u);                                                 // -2, of the orthographic projection
     constexpr std::array<u32, 12> writers = {0x08B59728u, 0x08B59508u, 0x08B595C8u, 0x08B5965Cu, 0x08B5940Cu, 0x08B593B4u,

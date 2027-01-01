@@ -27,7 +27,7 @@ GT_FUNCTION(0x089C121Cu, MMovieFace_reserveName, Word, (Game &game, u32, u32 rec
     const u32 object = source->f0;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0xCu, {address_of(local_4), object});
-    String_assign(game, address_of(target->f230), &local_4);
+    String_assign(game, address_of(target->name), &local_4);
     const u32 text = local_4;
     const u32 head = text - 0xCu;
     const u32 empty_head = &g_empty_string_sentinel;

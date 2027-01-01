@@ -37,19 +37,19 @@ GT_FUNCTION(0x08C6D18Cu, NumGet_do_get_pointer, DoubleWord, (Game &game, Ptr<Obj
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32[2], local_C, 0xCu);
-    const u32 flags = state->fC;
-    const u32 b_node = record_b->f0;
-    const u32 a_value = record_a->f4;
-    const u32 a_node = record_a->f0;
-    const u32 b_value = record_b->f4;
-    state->fC = (flags & 0xFFFFFFB5u) | 8u;
+    const u32 flags = state->flags;
+    const u32 b_node = record_b->b_node;
+    const u32 a_value = record_a->a_value;
+    const u32 a_node = record_a->a_node;
+    const u32 b_value = record_b->b_value;
+    state->flags = (flags & 0xFFFFFFB5u) | 8u;
     put(game, frame.at(0x18u), a_value);
     put(game, frame.at(0x14u), a_node);
     local_C[1] = b_value;
     local_C[0] = b_node;
     const u64 end = parse_unsigned_number_2(game, self, frame.at(0x14u), address_of(local_C[0]), state, watcher, address_of(local_0));
-    const u32 watched = watcher->f0;
-    state->fC = flags;
+    const u32 watched = watcher->watched;
+    state->flags = flags;
     if ((watched & 4u) == 0u) *out = local_0;
     return pair(static_cast<u32>(end), static_cast<u32>(end >> 32));
 }
@@ -63,8 +63,8 @@ GT_FUNCTION(0x08C6F6B4u, StdioSyncFilebuf_seekoff, Word, (Game &game, Ptr<Object
     for (u32 offset = 8u; offset < 0x20u; offset += 4u) put(game, self + offset, 0u);
     u32 direction = 0u;
     if (mode != 0u) direction = mode == 1u ? 1u : 2u;
-    if (seek_stream_3(game, owner->f20, value, direction) == 0u) {
-        const u32 position = get_current_stream_position(game, owner->f20);
+    if (seek_stream_3(game, owner->stream, value, direction) == 0u) {
+        const u32 position = get_current_stream_position(game, owner->stream);
         self->method_table[0u] = position;
         self->method_table[1u] = static_cast<u32>(signed_of(position) >> 31);
         for (u32 offset = 8u; offset < 0x20u; offset += 4u) put(game, self + offset, 0u);
@@ -123,13 +123,13 @@ GT_FUNCTION(0x08C70078u, write_bytes, Word, (Game &game, Ptr<Object_08C70078> se
     u32 written = 0u;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08C70078_info> info = self + word(game, self->f0 - 0xCu);
+        const Ptr<Object_08C70078_info> info = self + word(game, self->info_offset - 0xCu);
         const u32 sink = info->f78;
         if ((written = call_virtual(game, sink, 0x30u, {sink, data, count}).v0) == count) return written;
     }
-    const u32 vtable = self->f0;
+    const u32 vtable = self->info_offset;
     const Ptr<Object_08C70078_bad> base = self + word(game, vtable - 0xCu);
-    const u32 bad_state = base->f14 | 1u;
+    const u32 bad_state = base->state | 1u;
     return Ios_clear(game, pointer_cast<Object_08C54CFC>(base), bad_state);
 }
 
@@ -139,14 +139,14 @@ GT_FUNCTION(0x08C70444u, get_stream_position_2, Word, (Game &game, Ptr<Object_08
     const Ptr<Object_08C70444> object = value;
     const Ptr<Object_08C70444_1> source = source_stream;
     GT_FRAME(0x50u);
-    const u32 vtable = source->f0;
+    const u32 vtable = source->method_table;
     for (u32 offset = 8u; offset <= 0x1Cu; offset += 4u) put(game, object + offset, 0u);
     const u32 base_offset = word(game, vtable - 0xCu);
     object->f4 = 0xFFFFFFFFu;
     const Ptr<Object_08C70444_info> info = source + base_offset;
     object->f0 = 0xFFFFFFFFu;
-    if ((info->f14 & 5u) == 0u) {
-        const u32 sink = info->f78;
+    if ((info->flags & 5u) == 0u) {
+        const u32 sink = info->sink;
         const u32 answer = frame.at(0x20u);
         return catching(game, [&]() -> u32 {
             call_virtual(game, sink, 0x10u, {answer, sink, 0u, 0u, 1u, 0x10u});

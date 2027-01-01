@@ -83,7 +83,7 @@ GT_FUNCTION(0x08BD7974u, step_resource_load, Void, (Game &game, Ptr<Object_088AF
     self->voice_data.f1C = self->voice_data.f14 - self->voice_data.f18;
     const u32 stores = self + 0x44u;
     const Ptr<Object_08BD7974_store> store = func_089624EC(game, stores);
-    const Ptr<Object_08BBD3B4> pool = store->f0;
+    const Ptr<Object_08BBD3B4> pool = store->pool;
     const Ptr<Object_08909FC8_1> body = address_of(self->body);
     if (pool == 0u) {
         put(game, sp(8u), 0u);
@@ -92,8 +92,8 @@ GT_FUNCTION(0x08BD7974u, step_resource_load, Void, (Game &game, Ptr<Object_088AF
         RecursiveLock_acquire(game, address_of(pool->lock));
         const u32 buffer = allocate_aligned_block_3(game, address_of(pool->allocator), self->voice_data.f18, 0x80u);
         RecursiveLock_release(game, address_of(pool->lock));
-        const Ptr<Object_088AFBA4_owner_v2> owner_control = store->f4;
-        const Ptr<Object_08BBD3B4> owner = store->f0;
+        const Ptr<Object_088AFBA4_owner_v2> owner_control = store->owner_control;
+        const Ptr<Object_08BBD3B4> owner = store->pool;
         if (owner_control != 0u) {  // a local copy and two for the control block's arguments
             own_count_up(game, owner_control);
             own_count_up(game, owner_control);

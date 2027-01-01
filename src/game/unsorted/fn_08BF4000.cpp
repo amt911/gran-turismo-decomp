@@ -238,7 +238,7 @@ GT_FUNCTION(0x08BF4A10u, mScalarInterpolator_destroy_from_part, Word, (Game &gam
 GT_FUNCTION(0x08BF4B20u, register_void_native_method_pair, Void, (Game &game, Ptr<Object_08808D54> owner, u32 name, Ptr<Object_08BF4B20_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32[2], local_0, 0u);
-    const u32 arg_hi = source->f4;
+    const u32 arg_hi = source->arg_hi;
     const u32 arg_lo = source->f0;
     const u32 static_hi = g_08C8C52C;
     const u32 static_lo = method_08C8C528[0u];
@@ -289,8 +289,8 @@ GT_FUNCTION(0x08BF4F48u, Class_08CCE778_destroy_and_free, Void, (Game &game, Ptr
 GT_FUNCTION(0x08BF508Cu, register_u32_native_method_pair, Word, (Game &game, Ptr<Object_08808D54> owner, u32 name, Ptr<Object_08BF508C_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32[2], local_0, 0u);
-    const u32 arg_hi = source->f4;
-    const u32 arg_lo = source->f0;
+    const u32 arg_hi = source->arg_hi;
+    const u32 arg_lo = source->arg_lo;
     const u32 static_hi = g_08C8C534;
     const u32 static_lo = method_08C8C530[0u];
     put(game, frame.at(12u), arg_hi);
@@ -395,28 +395,28 @@ GT_FUNCTION(0x08BF59C4u, mRootWindow_get_navigate_start_front, Word, (Game &game
 
 // Sets flag bit 3 of the word at +0x138 from enabled.
 GT_FUNCTION(0x08BF59D0u, mRootWindow_set_navigate_start_front, Word, (Game &game, Ptr<Object_08BF59D0> self, u32 enabled)) {
-    const u32 flags = (self->f138 & ~(1u << 3u)) | ((enabled & 1u) << 3u);
-    self->f138 = flags;
+    const u32 flags = (self->flags & ~(1u << 3u)) | ((enabled & 1u) << 3u);
+    self->flags = flags;
     return flags;
 }
 
 // Bit field of the word at self+0x138.
 GT_FUNCTION(0x08BF59E4u, mRootWindow_get_navigate_wraparound, Word, (Game &game, Ptr<Object_08BF59E4> self)) {
-    const u32 flags = self->f138;
+    const u32 flags = self->flags;
     return (flags >> 4u) & 0x1u;
 }
 
 // func_08BFD1D0 with other constants:
 GT_FUNCTION(0x08BF59F0u, mRootWindow_set_navigate_wraparound, Word, (Game &game, Ptr<Object_08BF59F0> self, u32 flag)) {
     const u32 bit = flag & 1u;
-    const u32 value = (self->f138 & ~(1u << 4)) | (bit << 4);
-    self->f138 = value;
+    const u32 value = (self->flags & ~(1u << 4)) | (bit << 4);
+    self->flags = value;
     return value;
 }
 
 // Bit field of the word at self+0x138.
 GT_FUNCTION(0x08BF5A04u, mRootWindow_get_navigate_slant_move, Word, (Game &game, Ptr<Object_08BF5A04> self)) {
-    const u32 flags = self->f138;
+    const u32 flags = self->flags;
     return (flags >> 5u) & 0x1u;
 }
 
@@ -429,7 +429,7 @@ GT_FUNCTION(0x08BF5A10u, mRootWindow_set_navigate_slant_move, Word, (Game &game,
 
 // Bit field of the word at self+0x138.
 GT_FUNCTION(0x08BF5A24u, mRootWindow_get_navigate_insensitive, Word, (Game &game, Ptr<Object_08BF5A24> self)) {
-    const u32 flags = self->f138;
+    const u32 flags = self->flags;
     return (flags >> 6u) & 0x1u;
 }
 
@@ -448,8 +448,8 @@ GT_FUNCTION(0x08BF5A44u, mRootWindow_get_free_cursor_mode, Word, (Game &game, Pt
 
 // Sets flag bit 7 of the word at +0x138 from enabled.
 GT_FUNCTION(0x08BF5A50u, mRootWindow_set_free_cursor_mode, Word, (Game &game, Ptr<Object_08BF5A50> self, u32 enabled)) {
-    const u32 flags = (self->f138 & ~(1u << 7u)) | ((enabled & 1u) << 7u);
-    self->f138 = flags;
+    const u32 flags = (self->flags & ~(1u << 7u)) | ((enabled & 1u) << 7u);
+    self->flags = flags;
     return flags;
 }
 
@@ -467,15 +467,15 @@ GT_FUNCTION(0x08BF5A74u, mRootWindow_set_display_priority, Void, (Game &game, Pt
 
 // Bit field of the word at self+0x138.
 GT_FUNCTION(0x08BF5A7Cu, mRootWindow_get_react_event, Word, (Game &game, Ptr<Object_08BF5A7C> self)) {
-    const u32 flags = self->f138;
+    const u32 flags = self->flags;
     return (flags >> 8u) & 0x1u;
 }
 
 // func_08A4CF58 with other constants:
 GT_FUNCTION(0x08BF5A88u, mRootWindow_set_react_event, Word, (Game &game, Ptr<Object_08BF5A88> self, u32 flag)) {
     const u32 bit = flag & 1u;
-    const u32 value = (self->f138 & ~(1u << 8)) | (bit << 8);
-    self->f138 = value;
+    const u32 value = (self->flags & ~(1u << 8)) | (bit << 8);
+    self->flags = value;
     return value;
 }
 
@@ -549,7 +549,7 @@ GT_FUNCTION(0x08BF5C1Cu, Class_08CCE7C0_append_widget_if_flagged, Word, (Game &g
         const u32 value = mWidget_the_class(game);
         answer = gt_game_isInstanceOf(game, b, value);
     }
-    if (answer == 0u || (b->fE0 & 0x40000u) == 0u) return 0x40000u;
+    if (answer == 0u || (b->flags & 0x40000u) == 0u) return 0x40000u;
     return append_value_node(game, a->f4, b);
 }
 
@@ -652,9 +652,9 @@ GT_FUNCTION(0x08BF6E40u, func_08BF6E40, Word, (Game &game, u32 self)) {
 GT_FUNCTION(0x08BF7980u, destroy_holder_tree, Void, (Game &game, Ptr<Object_08BF7980> owner, Ptr<Object_08BF7980_1> node)) {
     GT_FRAME(0x30u);
     while (node != 0u) {
-        destroy_holder_tree(game, owner, node->fC);
-        const Ptr<Object_08BF7980_1> next = node->f8;
-        gt_core_holder_destroy(game, address_of(node->f14));
+        destroy_holder_tree(game, owner, node->child);
+        const Ptr<Object_08BF7980_1> next = node->next;
+        gt_core_holder_destroy(game, address_of(node->holder));
         const u32 block = node->f10;
         const u32 header = block - 0xCu;
         if (header != &g_empty_string_sentinel) {

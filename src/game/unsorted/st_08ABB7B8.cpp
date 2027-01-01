@@ -45,7 +45,7 @@ GT_FUNCTION(0x08ABBB60u, get_object_value_or_default, Word, (Game &game, Ptr<Obj
     if (holder != 0u) {
         const Ptr<Object_08ABBB60_object> object = holder->f0;
         if (object != 0u) {
-            const Ptr<Object_08ABBB60_table> table = object->f0;
+            const Ptr<Object_08ABBB60_table> table = object->method_table;
             low_word_before(game, table);
             return call_address(game, table->f30, {object}).v0;
         }
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08ABC990u, forward_values_flag_and_scale, Word, (Game &game, Ptr<O
     if (object == 0u) {
         return 0u;
     }
-    const Ptr<Object_08ABC990_table> table = object->f0;
+    const Ptr<Object_08ABC990_table> table = object->method_table;
     low_word_before(game, table);
     return call_address(game, table->f18, {object, holder, first, second, flag}, {scale}).v0;
 }
@@ -74,9 +74,9 @@ GT_FUNCTION(0x08ABC9D0u, forward_values_flag_and_floats, Word, (Game &game, Ptr<
     if (object == 0u) {
         return 0u;
     }
-    const Ptr<Object_08ABC9D0_table> table = object->f0;
+    const Ptr<Object_08ABC9D0_table> table = object->method_table;
     low_word_before(game, table);
-    return call_address(game, table->f30, {object, holder, first, second, flag}, {first_float, second_float}).v0;
+    return call_address(game, table->method, {object, holder, first, second, flag}, {first_float, second_float}).v0;
 }
 
 } // namespace gt::game

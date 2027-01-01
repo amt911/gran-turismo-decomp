@@ -77,19 +77,19 @@ GT_FUNCTION(0x08BF6A54u, Class_08CCE838_call_chain_with_argument, Word, (Game &g
 GT_FUNCTION(0x08BF833Cu, Class_08CCE9E8_get_chained_member_value, Word, (Game &game, Ptr<Object_08BF833C> binding, u32 destination, Ptr<Object_08BF833C_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 adjust = binding->f18;
+    const u32 adjust = binding->adjust;
     const u32 object = source->f0;
-    const u32 function = binding->f14;
+    const u32 function = binding->function;
     const Ptr<Object_08BF833C_self> self = object + static_cast<u32>(signed_of(adjust) >> 1);
     u32 target = function;
     if ((adjust & 1u) != 0u) target = word(game, self->f0 + function);
     const u32 result = call_pointer(game, target, {self, function, object, adjust}).v0;
-    const u32 next_adjust = binding->f20;
+    const u32 next_adjust = binding->next_adjust;
     const Ptr<Object_08BF833C_next_self> next_self = result + static_cast<u32>(signed_of(next_adjust) >> 1);
     u32 next_target = 0u;
     if ((next_adjust & 1u) != 0u) {
         const u32 offset = binding->f1C;
-        next_target = word(game, next_self->f0 + offset);
+        next_target = word(game, next_self->method_table + offset);
     } else {
         next_target = binding->f1C;
     }
@@ -110,19 +110,19 @@ GT_FUNCTION(0x08BF8780u, Class_08CCE8C8_get_converted_member_value, Word, (Game 
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    const u32 adjust = binding->f18;
+    const u32 adjust = binding->adjust;
     const u32 object = source->f0;
-    const u32 function = binding->f14;
+    const u32 function = binding->function;
     const Ptr<Object_08BF8780_self> self = object + static_cast<u32>(signed_of(adjust) >> 1);
     u32 target = function;
-    if ((adjust & 1u) != 0u) target = word(game, self->f0 + function);
+    if ((adjust & 1u) != 0u) target = word(game, self->method_table + function);
     const u32 result = call_pointer(game, target, {self, function, object, adjust}).v0;
-    const u32 next_adjust = binding->f20;
+    const u32 next_adjust = binding->next_adjust;
     const Ptr<Object_08BF8780_next_self> next_self = result + static_cast<u32>(signed_of(next_adjust) >> 1);
     u32 next_target = 0u;
     if ((next_adjust & 1u) != 0u) {
         const u32 offset = binding->f1C;
-        next_target = word(game, next_self->f0 + offset);
+        next_target = word(game, next_self->method_table + offset);
     } else {
         next_target = binding->f1C;
     }

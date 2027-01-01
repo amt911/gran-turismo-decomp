@@ -234,17 +234,17 @@ GT_FUNCTION(0x08BE476Cu, make_shared_pool_object, Void, (Game &game, Ptr<Object_
     constexpr u32 kBlockVtable = methods_08CC2F90;
     constexpr u32 kObjectHolderVtable = methods_08CC6928;
     GT_FRAME(0x30u);
-    Ptr<Object_08BE476C_owner> owner = pair_value->f0;
+    Ptr<Object_08BE476C_owner> owner = pair_value->owner;
     if (owner == 0u) {
         put(game, frame.at(8u), 0u);
         put(game, frame.at(0xCu), 0u);
     } else {
-        const Ptr<Object_08ACD404_1> owner_mutex = address_of(owner->f6C);
+        const Ptr<Object_08ACD404_1> owner_mutex = address_of(owner->mutex);
         RecursiveLock_acquire(game, owner_mutex);
-        const u32 memory = allocate_aligned_block_3(game, address_of(owner->f8), size, alignment);
+        const u32 memory = allocate_aligned_block_3(game, address_of(owner->allocator), size, alignment);
         RecursiveLock_release(game, owner_mutex);
-        const Ptr<Object_08BE476C_counted> counted = pair_value->f4;
-        const Ptr<Object_08BE476C_owner> pool_owner = pair_value->f0;
+        const Ptr<Object_08BE476C_counted> counted = pair_value->counted;
+        const Ptr<Object_08BE476C_owner> pool_owner = pair_value->owner;
         if (counted != 0u) add_reference(game, counted);
         put(game, frame.at(8u), memory);
         if (counted != 0u) {
@@ -255,15 +255,15 @@ GT_FUNCTION(0x08BE476Cu, make_shared_pool_object, Void, (Game &game, Ptr<Object_
         block->f4 = 1u;
         block->f0 = kBlockVtable;
         block->f8 = 1u;
-        block->fC = memory;
+        block->memory = memory;
         block->f10 = pool_owner;
-        block->f14 = counted;
+        block->counted = counted;
         if (counted != 0u) add_reference(game, counted);
         put(game, frame.at(0xCu), block);
         if (counted != 0u) release(game, counted);
         if (word(game, frame.at(0xCu)) == 0u) {
-            const Ptr<Object_08ACD404_1> mutex = address_of(pool_owner->f6C);
-            const Ptr<Object_08B2C2E0> pool = address_of(pool_owner->f8);
+            const Ptr<Object_08ACD404_1> mutex = address_of(pool_owner->mutex);
+            const Ptr<Object_08B2C2E0> pool = address_of(pool_owner->allocator);
             RecursiveLock_acquire(game, mutex);
             free_block_3(game, pool, memory);
             if (get_largest_free_block_size(game, pool) == pool_owner->f68) {
@@ -281,10 +281,10 @@ GT_FUNCTION(0x08BE476Cu, make_shared_pool_object, Void, (Game &game, Ptr<Object_
     out->f0 = object;
     const Ptr<Object_08BE476C_holder> holder = static_cast<u32>(operator_new(game, 0x10u));
     holder->f4 = 1u;
-    holder->f0 = kObjectHolderVtable;
+    holder->method_table = kObjectHolderVtable;
     holder->f8 = 1u;
     holder->fC = object;
-    out->f4 = holder;
+    out->holder = holder;
     if (holder == 0u && object != 0u) {
         clear_node_list(game, object + 0x98u);
         func_08B28BE0(game);

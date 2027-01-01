@@ -61,11 +61,11 @@ GT_FUNCTION(0x0894AE54u, accumulate_wheel_forces, Void, (Game &game, Ptr<Car> se
     for (u32 wheel = 0u; wheel != 4u; ++wheel) {
         const Ptr<Object_0894AE54_record> record = get_indexed_state_member(game, self, wheel);
         const Ptr<Object_0894AE54_contact> contact = get_indexed_member(game, self, wheel);
-        const float dir_y = contact->f10;
-        const float dir_x = contact->fC;
+        const float dir_y = contact->dir_y;
+        const float dir_x = contact->dir_x;
         const float neg_y = -dir_y;
         const float neg_x = -dir_x;
-        const float speed = record->f74;
+        const float speed = record->speed;
         const float factor = record->f7C;
         const float lead_x = fsub(fmul(speed, neg_y), record->f44);
         const float lead_y = fsub(fmul(speed, neg_x), record->f48);
@@ -77,7 +77,7 @@ GT_FUNCTION(0x0894AE54u, accumulate_wheel_forces, Void, (Game &game, Ptr<Car> se
         float use_dir_x = dir_x;
         if (record->f58 != 0.0f) {
             const float angle = record->f34;
-            const float centre = record->f30;
+            const float centre = record->centre;
             if (!(angle < float_of(0xBFB1C71Du)) && !(float_of(0x3FB1C71Du) < angle)) {
                 const float delta = fsub(centre, angle);
                 const float low = float_of(0xBF0E38E4u);
@@ -95,8 +95,8 @@ GT_FUNCTION(0x0894AE54u, accumulate_wheel_forces, Void, (Game &game, Ptr<Car> se
                         const float first = compute_cosine(game, curve);
                         const float second = compute_sine(game, fmul(angle, float_of(0x3F90C3BCu)));
                         slip = fmul(fmul(first, second), record->f58);
-                        use_dir_y = contact->f10;
-                        use_dir_x = contact->fC;
+                        use_dir_y = contact->dir_y;
+                        use_dir_x = contact->dir_x;
                     }
                 }
             }

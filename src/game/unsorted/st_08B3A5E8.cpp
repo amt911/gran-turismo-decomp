@@ -41,7 +41,7 @@ GT_FUNCTION(0x08B3DFD0u, Class_08CDA960_construct_2, Void, (Game &game, Ptr<Obje
 // Copies from from into the object's buffer (+4, size at +0xC), then keeps a2 and a3 at +0x18 and +0x1C.
 GT_FUNCTION(0x08B3E670u, copy_into_buffer, Void, (Game &game, Ptr<Object_08B3E670> object, Ptr<u8> from, u32 field_18, u32 field_1C)) {
     GT_FRAME(0x10u);
-    gt_libc_memcpy(game, object->f4, from, object->fC);
+    gt_libc_memcpy(game, object->f4, from, object->length);
     object->f18 = field_18;
     object->f1C = field_1C;
 }

@@ -17,7 +17,7 @@ GT_FUNCTION(0x08B09360u, update_network_up_flag, Void, (Game &game, Ptr<Object_0
     GT_FRAME(0x10u);
     const u32 result = Class_08CDA730_is_network_up(game, &g_network_manager);
     const u32 found = result != 0u ? 1u : 0u;
-    self->f11D = found;
+    self->is_network_up = found;
 }
 
 } // namespace gt::game

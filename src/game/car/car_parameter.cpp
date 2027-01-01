@@ -178,7 +178,7 @@ GT_FUNCTION(0x088A6C48u, CarParameter_set_changeable_params, Word, (Game &game, 
 
 // set_changeable_params with another target: copy_game_information(*a, *b) (tail call).
 GT_FUNCTION(0x08B08D48u, func_08B08D48, Void, (Game &game, Ptr<Object_08B08D48> first, Ptr<Object_08B08D48_1> second)) {
-    copy_game_information(game, first->f0, second->f0);
+    copy_game_information(game, first->game_information, second->game_information);
 }
 
 // The selected block's address (what isCVT and isATOnly inspect through is_cvt / is_automatic_only).

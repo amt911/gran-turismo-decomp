@@ -77,7 +77,7 @@ GT_FUNCTION(0x08AD6144u, Class_08CD6F28_set_halfword_from_float, Void, (Game &ga
     } else {
         number = trunc_w_s(value);
     }
-    self->f34 = static_cast<u16>(number);
+    self->number = static_cast<u16>(number);
 }
 
 // Copies a 13-byte record that need not be aligned.

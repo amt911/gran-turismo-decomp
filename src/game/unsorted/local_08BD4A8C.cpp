@@ -65,7 +65,7 @@ GT_FUNCTION(0x08BD4A8Cu, step_track_load_task, Word, (Game &game, Ptr<Object_08A
             const Ptr<Object_08BD4A8C_manager> manager = object->manager;
             put(game, object + 0x7Cu, request);
             const Ptr<Object_08BD4A8C_found> found = func_089624EC(game, manager + 4u);
-            const Ptr<Object_08BBD3B4> record = found->f0;
+            const Ptr<Object_08BBD3B4> record = found->record;
             u32 data = word(game, object + 0x7Cu);
             if (record != 0u) {
                 const Ptr<Object_08ACD404_1> lock = address_of(record->lock);
@@ -73,8 +73,8 @@ GT_FUNCTION(0x08BD4A8Cu, step_track_load_task, Word, (Game &game, Ptr<Object_08A
                 data = allocate_aligned_block_3(game, address_of(record->allocator), data, 0x80u);
                 RecursiveLock_release(game, lock);
 
-                const Ptr<Object_088AFBA4_owner_v2> member = found->f4;
-                const Ptr<Object_08BBD3B4> source = found->f0;
+                const Ptr<Object_088AFBA4_owner_v2> member = found->member;
+                const Ptr<Object_08BBD3B4> source = found->record;
                 retain_block(game, member);
                 local_0 = data;
                 retain_block(game, member);

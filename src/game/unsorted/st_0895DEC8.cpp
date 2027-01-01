@@ -200,7 +200,7 @@ GT_FUNCTION(0x0895DEC8u, choose_gear, Word, (Game &game, Ptr<Car> self, u32 auto
         if (sample->f54 == 0.0f) {
             return keep;
         }
-        const Ptr<Object_0895DEC8_entry> entry = get_slot_by_row_and_column(game, state, slot, sample->fE9);
+        const Ptr<Object_0895DEC8_entry> entry = get_slot_by_row_and_column(game, state, slot, sample->column);
         if (sample->f3C < entry->f164 * sample->f38) {
             return keep;
         }
@@ -218,24 +218,24 @@ GT_FUNCTION(0x0896275Cu, destroy_two_shared_pointer_members, Void, (Game &game, 
         if (self->f0 != 0u) {
             RecursiveLock_acquire(game, address_of(self->f0->f6C));
             const Ptr<Object_08863348_first_data> object = self->f0;
-            const Ptr<Object_088D8B20_previous> block = self->first_previous.f0;
+            const Ptr<Object_088D8B20_previous> block = self->first_previous.previous;
             self->f0 = 0u;
-            self->first_previous.f0 = 0u;
+            self->first_previous.previous = 0u;
             RecursiveLock_release(game, address_of(object->f6C));
             release_block(game, block);
         }
         if (self->middle == 0u) return;
         RecursiveLock_acquire(game, address_of(self->middle->f40));
         const Ptr<Object_088D8B20_middle> object = self->middle;
-        const Ptr<Object_088D8B20_previous> block = self->second_previous.f0;
+        const Ptr<Object_088D8B20_previous> block = self->second_previous.previous;
         self->middle = 0u;
-        self->second_previous.f0 = 0u;
+        self->second_previous.previous = 0u;
         RecursiveLock_release(game, address_of(object->f40));
         if (block == 0u || !count_down(game, block + 4u)) return;
         call_virtual(game, block, 8u, {block});
         if (!count_down(game, block + 8u)) return;
         const Ptr<Object_0896275C_table> table = block->table;
-        destroy = table->fC;
+        destroy = table->destroy;
         last_block = block;
     }
     call_address(game, destroy, {last_block});

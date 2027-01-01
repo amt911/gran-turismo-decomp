@@ -92,13 +92,13 @@ GT_FUNCTION(0x08A535A4u, define_member, Void, (Game &game, Ptr<Object_0881B068> 
         }
         if (source == 0u) gt_core_null_object_check(game);
         const u32 payload = source->f14;
-        target->f14 = payload;
+        target->payload = payload;
         if (slot != address_of(handle)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(slot), handle.core_holder);
         gt_core_holder_destroy(game, &copy);
     } else {
         if (holder == 0u) gt_core_null_object_check(game);
         const Ptr<Object_089BA6E8_2> payload = map->member_list.key;
-        holder->f14 = payload;
+        holder->payload = payload;
         const Ptr<Object_08B5F174> lower = lower_bound_structure_member(game, map, key);
         Ptr<Object_08B5F174> result = lower;
         bool missing = map_end == lower;

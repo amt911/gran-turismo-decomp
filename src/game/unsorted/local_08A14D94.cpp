@@ -64,8 +64,8 @@ GT_FUNCTION(0x08A14D94u, load_project_and_start_thread, Void, (Game &game, Ptr<O
     }
     create_update_context(game, registry(game, address_of(registry_ref)));
     const Ptr<Object_08A14D94_entry> entry = func_089C4FD4(game, registry(game, address_of(registry_ref)));
-    const Ptr<Object_08A1AA24> slot_object = address_of(self->f18);
-    call_pointer(game, entry->f0->f124, {entry});
+    const Ptr<Object_08A1AA24> slot_object = address_of(self->slot_object);
+    call_pointer(game, entry->method_table->f124, {entry});
     func_08AD0018(game, slot_object);
     set_value_locked(game, slot_object, entry);
     put(game, frame.at(0x18u), 0x10000u);

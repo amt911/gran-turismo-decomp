@@ -158,7 +158,7 @@ GT_FUNCTION(0x08A3CE04u, MMonitor_wait2, Word, (Game &game, u32, u32 source)) {
                                     mMonitor_holder_from(game, &holder, source);
                                     const Ptr<Object_08A3CE04_object> object = holder;
                                     if (object == 0u) gt_core_null_object_check(game);
-                                    wait_for_signal_locked(game, address_of(object->f14));
+                                    wait_for_signal_locked(game, address_of(object->signal));
                                     return gt_core_holder_destroy(game, &holder);
                                 }
 }
@@ -171,7 +171,7 @@ GT_FUNCTION(0x08A3CE50u, MMonitor_clear2, Word, (Game &game, u32, u32 source)) {
                                     mMonitor_holder_from(game, &holder, source);
                                     const Ptr<Object_08A3CE50_object> object = holder;
                                     if (object == 0u) gt_core_null_object_check(game);
-                                    clear_flags_locked(game, address_of(object->f14));
+                                    clear_flags_locked(game, address_of(object->flags));
                                     return gt_core_holder_destroy(game, &holder);
                                 }
 }
@@ -186,7 +186,7 @@ GT_FUNCTION(0x08A3CE9Cu, MMonitor_pulsAll, Word, (Game &game, u32, u32 source)) 
                                     mMonitor_holder_from(game, &holder, source);
                                     const Ptr<Object_08A3CE9C_object> object = holder;
                                     if (object == 0u) gt_core_null_object_check(game);
-                                    move_pending_nodes_to_list(game, address_of(object->f14));
+                                    move_pending_nodes_to_list(game, address_of(object->pending_nodes));
                                     return gt_core_holder_destroy(game, &holder);
                                 }
 }
@@ -214,7 +214,7 @@ GT_FUNCTION(0x08A3CF34u, MMonitor_wait, Word, (Game &game, u32, u32 source)) {
                                     mMonitor_holder_from(game, &holder, source);
                                     const Ptr<Object_08A3CF34_object> object = holder;
                                     if (object == 0u) gt_core_null_object_check(game);
-                                    wait_releasing_lock(game, address_of(object->f14));
+                                    wait_releasing_lock(game, address_of(object->lock));
                                     return gt_core_holder_destroy(game, &holder);
                                 }
 }
@@ -227,7 +227,7 @@ GT_FUNCTION(0x08A3CF80u, MMonitor_unlock, Word, (Game &game, u32, u32 source)) {
                                     mMonitor_holder_from(game, &holder, source);
                                     const Ptr<Object_08A3CF80_object> object = holder;
                                     if (object == 0u) gt_core_null_object_check(game);
-                                    RecursiveLock_release(game, address_of(object->f14));
+                                    RecursiveLock_release(game, address_of(object->lock));
                                     return gt_core_holder_destroy(game, &holder);
                                 }
 }
@@ -240,7 +240,7 @@ GT_FUNCTION(0x08A3CFCCu, MMonitor_trylock, Word, (Game &game, u32, u32 source)) 
                                     mMonitor_holder_from(game, &holder, source);
                                     const Ptr<Object_08A3CFCC_object> object = holder;
                                     if (object == 0u) gt_core_null_object_check(game);
-                                    try_acquire_without_flag(game, address_of(object->f14));
+                                    try_acquire_without_flag(game, address_of(object->lock));
                                     return gt_core_holder_destroy(game, &holder);
                                 }
 }
@@ -253,7 +253,7 @@ GT_FUNCTION(0x08A3D018u, MMonitor_lock, Word, (Game &game, u32, u32 source)) {
                                     mMonitor_holder_from(game, &holder, source);
                                     const Ptr<Object_08A3D018_object> object = holder;
                                     if (object == 0u) gt_core_null_object_check(game);
-                                    RecursiveLock_acquire(game, address_of(object->f14));
+                                    RecursiveLock_acquire(game, address_of(object->lock));
                                     return gt_core_holder_destroy(game, &holder);
                                 }
 }
@@ -414,12 +414,12 @@ GT_FUNCTION(0x08A3DA60u, mGpb_holder_from_2, Word, (Game &game, Ptr<u32> slot, u
 
 GT_FUNCTION(0x08A3DAA0u, mGpb_take_if_class, Word, (Game &game, u32 self, Ptr<Object_08A3DAA0_1> arg)) {
     GT_FRAME(0x10u);
-    const u32 record = arg->f0;
+    const u32 record = arg->record;
     u32 result = 0u;
     if (record != 0u) {
         const u32 found = mGpb_holder_class(game);
         if (gt_game_isInstanceOf(game, record, found) != 0u) {
-            gt_core_holder_reset(game, self, arg->f0);
+            gt_core_holder_reset(game, self, arg->record);
             result = 1u;
         }
     }
@@ -438,13 +438,13 @@ GT_FUNCTION(0x08A3DE1Cu, MGpb_distribute, Void, (Game &game, u32 destination, u3
     mGpb_holder_from(game, &holder, source);
     const Ptr<Object_08A3DE1C_owner> owner = holder;
     if (owner == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_08B0B294> key = owner->f14;
+    const Ptr<Object_08B0B294> key = owner->key;
     gt_core_holder_destroy(game, &holder);
 
-    u32 item = arguments->f0;
+    u32 item = arguments->item;
     if (item == 0u) gt_core_null_object_check(game);
     call_pointer(game, Ptr<Object_08A3DE1C_item>(item)->f0->fC, {address_of(local_C), item});
-    item = arguments->f4;
+    item = arguments->item_v2;
     if (item == 0u) gt_core_null_object_check(game);
     call_pointer(game, Ptr<Object_08A3DE1C_item_v2>(item)->f0->fC, {address_of(local_10), item});
     item = arguments->f8;
@@ -495,7 +495,7 @@ GT_FUNCTION(0x08A3E4F8u, mGpb_construct_3, Word, (Game &game, Ptr<mGpb> self, u3
     reset_08(game, pointer_cast<Object_08B0B06C>(allocated));
     const Ptr<Object_08A3E4F8_inner> inner = address_of(self->inner);
     inner->f0 = allocated;
-    if (g_m_gpb_is_ready->f0 == 0u) {
+    if (g_m_gpb_is_ready->is_initialized == 0u) {
         if (static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_m_gpb_is_ready))) != 0u) {
             g_m_gpb_methods = methods_08CD1E80;
             cxa_guard_release(game, &g_m_gpb_is_ready);
@@ -686,7 +686,7 @@ GT_FUNCTION(0x08A3ED6Cu, mGamePort_holder_class, Word, (Game &game)) {
 }
 
 GT_FUNCTION(0x08A3ED74u, func_08A3ED74, Word, (Game &game, Ptr<Object_08A3ED74> self, u32 lookup_key)) {
-    return get_signed_entry(game, address_of(self->f14), lookup_key);
+    return get_signed_entry(game, address_of(self->entry_table), lookup_key);
 }
 
 // Class_08CC2460_forward_to_member with other constants:
@@ -736,12 +736,12 @@ GT_FUNCTION(0x08A3EF7Cu, mGameInputAnalog_take_or_empty, Void, (Game &game, Ptr<
 
 GT_FUNCTION(0x08A3F028u, mGameInputButton_take_if_class, Word, (Game &game, u32 self, Ptr<Object_08A3F028_1> arg)) {
     GT_FRAME(0x10u);
-    const u32 record = arg->f0;
+    const u32 record = arg->record;
     u32 result = 0u;
     if (record != 0u) {
         const u32 found = mGameInputButton_holder_class(game);
         if (gt_game_isInstanceOf(game, record, found) != 0u) {
-            gt_core_holder_reset(game, self, arg->f0);
+            gt_core_holder_reset(game, self, arg->record);
             result = 1u;
         }
     }
@@ -771,12 +771,12 @@ GT_FUNCTION(0x08A3F094u, mGameInputButton_take_or_empty, Void, (Game &game, Ptr<
 
 GT_FUNCTION(0x08A3F140u, mGameInputData_take_if_class, Word, (Game &game, u32 self, Ptr<Object_08A3F140_1> arg)) {
     GT_FRAME(0x10u);
-    const u32 record = arg->f0;
+    const u32 record = arg->record;
     u32 result = 0u;
     if (record != 0u) {
         const u32 found = mGameInputData_holder_class(game);
         if (gt_game_isInstanceOf(game, record, found) != 0u) {
-            gt_core_holder_reset(game, self, arg->f0);
+            gt_core_holder_reset(game, self, arg->record);
             result = 1u;
         }
     }
@@ -806,12 +806,12 @@ GT_FUNCTION(0x08A3F1ACu, mGameInputData_take_or_empty, Void, (Game &game, Ptr<u3
 
 GT_FUNCTION(0x08A3F2B4u, mGamePort_take_if_class, Word, (Game &game, u32 self, Ptr<Object_08A3F2B4_1> arg)) {
     GT_FRAME(0x10u);
-    const u32 record = arg->f0;
+    const u32 record = arg->record;
     u32 result = 0u;
     if (record != 0u) {
         const u32 found = mGamePort_holder_class(game);
         if (gt_game_isInstanceOf(game, record, found) != 0u) {
-            gt_core_holder_reset(game, self, arg->f0);
+            gt_core_holder_reset(game, self, arg->record);
             result = 1u;
         }
     }

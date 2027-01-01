@@ -29,7 +29,7 @@ void copy_words(Runtime &rt, u32 destination, u32 source, u32 bytes) {
 // release (0x08B3457C).
 GT_FUNCTION(0x08AC3DDCu, set_path_and_check_directory, Word, (Game &game, Ptr<Object_08AC3DDC> self, Ptr<u8> name)) {
     GT_FRAME(0x120u);
-    const Ptr<u8> string = address_of(self->f1B6);
+    const Ptr<u8> string = address_of(self->string_buffer);
     gt_libc_page_heap_heap_lock(game, self + 0x18Cu);
     libc_strncpy(game, string, name, 0x80u);
     self->f235 = 0u;

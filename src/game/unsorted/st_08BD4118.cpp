@@ -28,15 +28,15 @@ using namespace st_08BD4118;
 // drops the weak reference on the object at +0x24 (virtual +0xC on last), installs 0x08CC3000 and tail-calls 0x08B64654(this).
 GT_FUNCTION(0x08BD4118u, Class_08CC5530_destroy_and_free, Void, (Game &game, Ptr<Object_08BD3FC4> self)) {
     GT_FRAME(0x10u);
-    self->f0 = methods_08CC5530;
-    release_block(game, self->f84);
-    self->f0 = methods_08CC5550;
-    release_block(game, self->f2C);
+    self->method_table = methods_08CC5530;
+    release_block(game, self->second_block);
+    self->method_table = methods_08CC5550;
+    release_block(game, self->block);
     const u32 third = self->f24;
     if (third != 0u && count_down(game, third + 8u)) {
         call_virtual(game, third, 0xCu, {third});
     }
-    self->f0 = methods_08CC3000;
+    self->method_table = methods_08CC3000;
     frame.close();
     operator_delete(game, self);
 }
@@ -54,19 +54,19 @@ GT_FUNCTION(0x08BDB598u, push_heap_int64, Void, (Game &game, Ptr<Object_08BDB598
     if (top < signed_of(hole)) {
         u32 candidate = parent_of(hole);
         u32 entry_low = base[candidate].f0;
-        s32 entry_high = signed_of(base[candidate].f4);
+        s32 entry_high = signed_of(base[candidate].second_key);
         while (smaller(entry_low, entry_high)) {
             base[hole].f0 = entry_low;
-            base[hole].f4 = static_cast<u32>(entry_high);
+            base[hole].second_key = static_cast<u32>(entry_high);
             hole = candidate;
             candidate = parent_of(candidate);
             if (!(top < signed_of(hole))) break;
             entry_low = base[candidate].f0;
-            entry_high = signed_of(base[candidate].f4);
+            entry_high = signed_of(base[candidate].second_key);
         }
     }
     base[hole].f0 = low;
-    base[hole].f4 = static_cast<u32>(high);
+    base[hole].second_key = static_cast<u32>(high);
 }
 
 // Destroys an object (a0 = this): installs the vtable 0x08CC5EE0, calls the first virtual of three runs of three 0x2C-byte

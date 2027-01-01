@@ -48,7 +48,7 @@ GT_FUNCTION(0x089A4DB8u, load_localized_resource, Void, (Game &game, Ptr<Object_
     GT_LOCAL(u32, first_text, 0xCu);
     const u32 second_text = frame.at(8u);
 
-    const u32 number = get_language_code(game, g_language_setting->f0);
+    const u32 number = get_language_code(game, g_language_setting->language_index);
     const Ptr<Object_089B3560_1> source = resolve_translation_lookup_target(game, self);
     get_directory(game, address_of(first_text), source);
     const u32 first = first_text;
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08AA03E8u, read_global_value_by_name, Word, (Game &game, u32 self,
         const u32 instance = module;
         if (instance == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08AA03E8_slot> slot = get_third_member_after_lock_2(game, instance);
-        const u32 loader = slot->f0;
+        const u32 loader = slot->loader;
         if (loader == 0u) gt_core_null_object_check(game);
         GT_LOCAL(Object_08A69B3C, name, 4u);
         Symbol_from_text(game, &name, key);

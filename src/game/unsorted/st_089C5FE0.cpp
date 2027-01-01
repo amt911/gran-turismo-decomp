@@ -106,10 +106,10 @@ GT_FUNCTION(0x089C970Cu, find_entry_for_language, Word, (Game &game, Ptr<Object_
     GT_FRAME(0xB0u);
     GT_LOCAL(u8, buffer, 8u);
     gt_libc_page_heap_heap_lock(game, &g_entries_mutex);
-    const u32 index = get_language_code(game, g_language_setting->f0);
+    const u32 index = get_language_code(game, g_language_setting->language_index);
     gt_libc_snprintf(game, address_of(buffer), 0x80u, text_08CA6664, u32(*first), index, u32(*second));
     String_from_text(game, frame.at(4u), &buffer, frame.at(1u));
-    const Ptr<Object_08C00EB8_result> node = find_by_string_key(game, address_of(self->f48), frame.at(4u));
+    const Ptr<Object_08C00EB8_result> node = find_by_string_key(game, address_of(self->string_map), frame.at(4u));
     const u32 text = word(game, frame.at(4u));
     const u32 owned = text - 0xCu;
     if (owned != &g_empty_string_sentinel) {
@@ -203,7 +203,7 @@ GT_FUNCTION(0x089CC760u, Class_08CCF240_construct_2, Word, (Game &game, Ptr<Obje
 GT_FUNCTION(0x089CD6ACu, get_cross_axis_size, Float, (Game &game, Ptr<Object_0896E9F4_1> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float, local_0, 0u);
-    const u32 flag = self->style.f30;
+    const u32 flag = self->style.style;
     const Ptr<Object_08808D54> object = self->style.f98;
     if (object == 0u) gt_core_null_object_check(game);
     if (flag == 0u) {

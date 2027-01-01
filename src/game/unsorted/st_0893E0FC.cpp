@@ -53,9 +53,9 @@ GT_FUNCTION(0x0893E0FCu, update_body_motion, Void, (Game &game, Ptr<Car> car)) {
     // +0xE0 of the wheel, dropped when the wheel's +0x54 is zero; the original asks for the wheel twice.
     const auto damper_of = [&](u32 index) {
         const Ptr<Object_0893E0FC_first> first = wheel_of(index);
-        const float damper = first->fE0;
+        const float damper = first->damper;
         const Ptr<Object_0893E0FC_second> second = wheel_of(index);
-        return second->f54 == 0.0f ? 0.0f : damper;
+        return second->damper_enabled == 0.0f ? 0.0f : damper;
     };
 
     const Ptr<CarState> constants = car->state;
@@ -168,8 +168,8 @@ GT_FUNCTION(0x0893E0FCu, update_body_motion, Void, (Game &game, Ptr<Car> car)) {
     const Ptr<Object_0893C3E4_2> up = constants + 0x34u;
     compute_rotation_axes(game, address_of(constants->forward), address_of(constants->right), up, address_of(constants->euler[0u]), address_of(constants->euler[1u]), address_of(constants->euler[2u]));
 
-    const u32 extra_lift = settings->f186;
-    const u32 push_mode = settings->f160;
+    const u32 extra_lift = settings->extra_lift;
+    const u32 push_mode = settings->push_mode;
     if (extra_lift != 0u) {
         for (u32 index = 0u; index < 4u; ++index) {
             const u32 axle = index >> 1;
@@ -207,7 +207,7 @@ GT_FUNCTION(0x0893E0FCu, update_body_motion, Void, (Game &game, Ptr<Car> car)) {
         for (u32 offset = 0u; offset < 12u; offset += 4u) {
             store(constants + 0x6CCu + offset, add_second_r3212(float_at(game, constants + 0x6CCu + offset), mul_first_r3212(step, float_at(game, up + offset))));
         }
-        store(address_of(constants->velocity.f0[2u]), add_first_r3212(constants->velocity.f0[2u], mul_first_r3212(dt, -9.8f)));
+        store(address_of(constants->velocity.velocity[2u]), add_first_r3212(constants->velocity.velocity[2u], mul_first_r3212(dt, -9.8f)));
         return;
     }
 
@@ -257,7 +257,7 @@ GT_FUNCTION(0x0893E0FCu, update_body_motion, Void, (Game &game, Ptr<Car> car)) {
         store(constants + 0x6CCu + offset, speed);
     }
     if (constants->balance_mode == 4) {
-        store(address_of(constants->velocity.f0[2u]), reduce_by_velocity_projection(game, car, constants->velocity.f0[2u]));
+        store(address_of(constants->velocity.velocity[2u]), reduce_by_velocity_projection(game, car, constants->velocity.velocity[2u]));
     }
     store(address_of(constants->vertical_offset), vertical);
 

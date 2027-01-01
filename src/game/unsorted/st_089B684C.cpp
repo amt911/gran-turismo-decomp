@@ -56,8 +56,8 @@ GT_FUNCTION(0x089B6E88u, call_handler_with_value_and_index, Void, (Game &game, P
 
     const Ptr<Object_089B6E88_object> object = self->presenter;
     if (object == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_089B6E88_table> table = object->f0;
-    const u32 method = table->fCC;
+    const Ptr<Object_089B6E88_table> table = object->table;
+    const u32 method = table->method;
     low_word_before(game, table);
     call_address(game, method, {object, address_of(title), 2u, texts});
 
@@ -72,7 +72,7 @@ GT_FUNCTION(0x089B6E88u, call_handler_with_value_and_index, Void, (Game &game, P
 GT_FUNCTION(0x089B8EE4u, insert_child_at_index, Void, (Game &game, Ptr<Object_089B8EE4> self, s32 index, Ptr<Object_08808D54> value)) {
     Ptr<Object_08808D54> node = 0u;
     if (index >= 0) {
-        node = self->fC;
+        node = self->node;
         if (node != 0u) {
             s32 position = 0;
             while (position != index) {
@@ -136,7 +136,7 @@ GT_FUNCTION(0x089DEBD4u, set_vertices_from_list, Void, (Game &game, Ptr<Object_0
     do {
         list = word(game, word(game, holder_slot));
         if (list == 0u) gt_core_null_object_check(game);
-        Ptr<Object_089DEBD4_table> table = list->f0;
+        Ptr<Object_089DEBD4_table> table = list->method_table;
         u32 method = table->f84;
         low_word_before(game, table);
         call_address(game, method, {address_of(element_slot), list, index});
@@ -150,7 +150,7 @@ GT_FUNCTION(0x089DEBD4u, set_vertices_from_list, Void, (Game &game, Ptr<Object_0
 
         Ptr<Object_089DEBD4_field> field = field_slot;
         if (field == 0u) gt_core_null_object_check(game);
-        table = field->f0;
+        table = field->method_table;
         method = table->f54;
         low_word_before(game, table);
         const float low = call_address(game, method, {field}).f0;
@@ -166,7 +166,7 @@ GT_FUNCTION(0x089DEBD4u, set_vertices_from_list, Void, (Game &game, Ptr<Object_0
         field = number_slot;
         if (field == 0u) gt_core_null_object_check(game);
         ++index;
-        table = field->f0;
+        table = field->method_table;
         method = table->f54;
         low_word_before(game, method);
         again->f4 = call_pointer(game, method, {field}).f0;

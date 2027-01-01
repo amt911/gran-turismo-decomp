@@ -22,7 +22,7 @@ GT_FUNCTION(0x08AB8AA0u, get_or_create_global_instance, Void, (Game &game, Ptr<O
         initialize_members(game, value);
         g_global_instance = value;
     }
-    out->f0 = value;
+    out->global_instance = value;
 }
 
 } // namespace gt::game

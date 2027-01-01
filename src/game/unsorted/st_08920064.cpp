@@ -92,7 +92,7 @@ GT_FUNCTION(0x08921AF0u, fill_view_record, Void, (Game &game, Ptr<Object_08921AF
     const u32 default_flags = g_default_flags;
     for (u32 offset = 0u; offset < 0x18u; offset += 4u) put(game, record + offset, 0u);
     record->f18 = 50.0f;
-    record->f1C = default_flags;
+    record->default_flags = default_flags;
     bits(record->f18) = bits(owner->f1F8);
     const u32 state = is_slot_usable(game, owner, kind);
     const bool known_kind = signed_of(kind) < 30;
@@ -127,7 +127,7 @@ GT_FUNCTION(0x08921AF0u, fill_view_record, Void, (Game &game, Ptr<Object_08921AF
     } else if (known_kind) {
         if (is_slot_kind_allowed_by_object(game, owner, kind) == 1u) {
             record->f4 = 1.0f;
-            record->f1C = (default_flags & ~1u) | 0x14u;
+            record->default_flags = (default_flags & ~1u) | 0x14u;
             record->f0 = 0u;
             record->f8 = 0.0f;
         }
@@ -136,16 +136,16 @@ GT_FUNCTION(0x08921AF0u, fill_view_record, Void, (Game &game, Ptr<Object_08921AF
 
 // Forwards to 0x08922DF4 with the member at a0+0x200 as the second argument.
 GT_FUNCTION(0x08922EB0u, func_08922EB0, Word, (Game &game, Ptr<Object_08922DF4> object)) {
-    return set_camera_from_pose(game, object, address_of(object->f200));
+    return set_camera_from_pose(game, object, address_of(object->camera_pose));
 }
 
 // Clears the bits of the mask clear_mask in the words +0x30 and +0x38 of the object a0; returns the new +0x30.
 GT_FUNCTION(0x08925BCCu, clear_flag_bits, Void, (Game &game, Ptr<Object_08925BCC> object, u32 clear_mask)) {
     const u32 kept = ~clear_mask;
-    const u32 low = object->f30 & kept;
+    const u32 low = object->low_flag_bits & kept;
     const u32 high = object->f38 & kept;
     object->f38 = high;
-    object->f30 = low;
+    object->low_flag_bits = low;
 }
 
 // Calls 0x08B2213C(element, key, index) for the current element (0x268 bytes each, array at a0+4, index at a0+0xC).
@@ -163,7 +163,7 @@ GT_FUNCTION(0x08925CD4u, Class_08CC6078_is_current_part_bit_set, Word, (Game &ga
     const Ptr<Object_08865F04_1> base = self->record_table;
     const u32 index = self->record_index;
     const Ptr<Object_08925CD4_part> part = pointer_cast<Object_08925CD4_part>(base[index].record);
-    const u32 result = is_bit_set_2(game, part->fF4, value);
+    const u32 result = is_bit_set_2(game, part->bit_flags, value);
     return result & 0xFFu;
 }
 

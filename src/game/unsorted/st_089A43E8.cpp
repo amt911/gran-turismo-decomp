@@ -82,7 +82,7 @@ GT_FUNCTION(0x089A43E8u, MRootWindow_existGpbBinary, Void, (Game &game, u32 owne
     mRootWindow_holder_from(game, address_of(source), receiver);
     const Ptr<Object_0880BEB0_1> unit = source;
     if (unit == 0u) gt_core_null_object_check(game);
-    const u32 item = holder->f0;
+    const u32 item = holder->item;
     if (item == 0u) gt_core_null_object_check(game);
     call_virtual(game, item, 0xCu, {address_of(text), item});
     const u32 found = has_key_locally_or_shared(game, unit, &text);

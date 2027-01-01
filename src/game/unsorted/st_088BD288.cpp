@@ -166,7 +166,7 @@ GT_FUNCTION(0x088D80D4u, set_course_and_signal, Void, (Game &game, Ptr<Object_08
     GT_FRAME(0x10u);
     const u32 answer = has_first_or_third_word(game, address_of(object->f6A4));
     if (answer != 0u) {
-        set_course_code(game, address_of(object->f4), 0u, second, third, 0u);
+        set_course_code(game, address_of(object->course_code), 0u, second, third, 0u);
         const u32 field_14 = object->f14;
         object->f6C0 = second;
         object->f6C4 = third;

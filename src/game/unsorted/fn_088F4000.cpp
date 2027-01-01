@@ -88,7 +88,7 @@ GT_FUNCTION(0x088F4160u, spawn_particle, Void, (Game &game, Ptr<Object_088F2BA8>
     particle->vertical_speed = product(spin, float_at(game, record + 0x58u));
     particle->angle = psp_mul(roll(), 360.0f);
     const float growth = psp_mul(1.0f - scale, float_at(game, record + 0x70u));
-    particle->f10 = sum(scale, growth);
+    particle->height = sum(scale, growth);
     const float roll_life = roll();
     const u32 limit_word = word(game, record + 0x74u);
     float span = static_cast<float>(signed_of(limit_word));
@@ -196,7 +196,7 @@ GT_FUNCTION(0x088F469Cu, load_settings_from_config, Void, (Game &game, Ptr<Objec
             record->f0 = float_at(game, values);
             record->f4 = float_at(game, values + 4u);
             record->f8 = float_at(game, values + 8u);
-            record->fC = hundredth <= alpha ? alpha : 1.0f;
+            record->alpha = hundredth <= alpha ? alpha : 1.0f;
         }
         record->f10 = hot::psp_mul(static_cast<float>(colors->f0), hundredth);
         record->f14 = hot::psp_mul(static_cast<float>(colors->f1), tenth);
@@ -236,13 +236,13 @@ GT_FUNCTION(0x088F4AACu, func_088F4AAC, Word, (Game &game, Ptr<Object_088F4A38> 
 // ---- 0x088F4B9C: byte-identical body to 0x08862C4C. ----
 GT_FUNCTION(0x088F4B9Cu, release_inner_passing_owner, Void, (Game &game, Ptr<Object_088F4B9C> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_088F4B9C_inner> inner = self->f4;
+    const Ptr<Object_088F4B9C_inner> inner = self->inner;
     if (inner == 0u) return;
-    const Ptr<Object_088F4B9C_vtable> vtable = inner->f0;
-    const u32 target = vtable->f0;
+    const Ptr<Object_088F4B9C_vtable> vtable = inner->vtable;
+    const u32 target = vtable->target;
     call_pointer(game, target, {inner, self->f0});
     self->f0 = 0u;
-    self->f4 = 0u;
+    self->inner = 0u;
 }
 
 // reset_command_lists(this): resets the two command lists of *this (counts +0x404 / +0x80C) and, when the flag
@@ -254,10 +254,10 @@ GT_FUNCTION(0x088F4BE0u, reset_command_lists, Void, (Game &game, Ptr<Object_088F
     if (object->f824 == 0u) return;
     for (const u32 list_offset : {0x0u, 0x408u}) {
         const Ptr<Object_088F4BE0_list> list = self->f0 + list_offset;
-        const u32 count = list->f404;
+        const u32 count = list->count;
         if (count + 1u < 257u) {
-            list->f4[count] = 0x20001u;
-            list->f404 = count + 1u;
+            list->commands[count] = 0x20001u;
+            list->count = count + 1u;
         }
     }
     object = self->f0;
@@ -305,20 +305,20 @@ GT_FUNCTION(0x088F5C8Cu, activate_free_node, Word, (Game &game, Ptr<Object_088F5
 
 // count_linked_list_nodes_unlocked with other constants:
 GT_FUNCTION(0x088F5CE0u, count_first_list_nodes, Word, (Game &game, Ptr<Object_088F5CE0> self)) {
-    Ptr<Object_088F5CE0_node> node = self->f4;
+    Ptr<Object_088F5CE0_node> node = self->first_list_head;
     u32 count = 0u;
     while (node != 0u) {
-        node = node->f108;
+        node = node->next_node;
         ++count;
     }
     return count;
 }
 
 GT_FUNCTION(0x088F5D00u, count_second_list_nodes, Word, (Game &game, Ptr<Object_088F5D00> self)) {
-    Ptr<Object_088F5D00_node> node = self->f8;
+    Ptr<Object_088F5D00_node> node = self->second_list_head;
     u32 count = 0u;
     while (node != 0u) {
-        node = node->f108;
+        node = node->next_node;
         ++count;
     }
     return count;
@@ -404,7 +404,7 @@ GT_FUNCTION(0x088F5F08u, draw_child_nodes, Word, (Game &game, Ptr<Object_088F5AF
 GT_FUNCTION(0x088F6160u, set_element_buffer, Word, (Game &game, Ptr<Object_088F6160> self, u32 argument_value, u32 count)) {
     GT_FRAME(0x10u);
     release_element_array(game, pointer_cast<Object_088F60DC>(self));
-    self->fC = argument_value;
+    self->element_buffer = argument_value;
     const u32 quotient = static_cast<u32>((static_cast<u64>(count) * 0x07A44C6Bu) >> 32) >> 3;
     self->f10 = quotient;
     self->f14 = 0u;
@@ -418,8 +418,8 @@ GT_FUNCTION(0x088F61C0u, allocate_element_array, Word, (Game &game, Ptr<Object_0
     GT_FRAME(0x10u);
     (void)release_element_array(game, pointer_cast<Object_088F60DC>(self));
     const Ptr<Object_088F61C0_block> block = static_cast<u32>(operator_new_array(game, n * 268u + 4u));
-    block->f0 = n;
-    self->node_array = address_of(block->f4);
+    block->element_count = n;
+    self->node_array = address_of(block->node_array);
     if (block + 4u == 0u) return 0u;
     self->count = n;
     self->is_allocated = 1u;
@@ -568,11 +568,11 @@ GT_FUNCTION(0x088F6758u, reflect_vector, Void, (Game &game, Ptr<Vector3> normal,
 
 // The height (y) of a plane at (x, z); 0 when the plane's y coefficient is 0
 GT_FUNCTION(0x088F67C0u, get_plane_height_at, Float, (Game &game, Ptr<Object_088F67C0> plane, float x, float z)) {
-    const float y_coefficient = plane->f4;
+    const float y_coefficient = plane->y_coefficient;
     if (y_coefficient == 0.0f) return 0.0f;
-    const float x_coefficient = plane->f0;
-    const float z_coefficient = plane->f8;
-    const float offset = plane->fC;
+    const float x_coefficient = plane->x_coefficient;
+    const float z_coefficient = plane->z_coefficient;
+    const float offset = plane->offset;
     const float sum = hot::psp_mul(x_coefficient, x) + hot::psp_mul(z_coefficient, z) + offset;
     return -sum / y_coefficient;
 }
@@ -668,12 +668,12 @@ GT_FUNCTION(0x088F7558u, grow_size_and_move_position, Void, (Game &game, u32, Pt
     const float level = position->y;
     float offset = 0.0f;
     if (0.1f <= level) {
-        const float denominator = scale->f1C;
+        const float denominator = scale->denominator;
         const float answer = raise_to_power_checked(game, level / denominator, scale->f14);
-        offset = scale->f18 * answer;
+        offset = scale->offset_factor * answer;
     }
-    const float scale_z = scale->f28;
-    const float scale_x = scale->f24;
+    const float scale_z = scale->scale_z;
+    const float scale_x = scale->scale_x;
     float x = size->x;
     float z = size->z;
     const float sx = offset * scale_x;
@@ -707,33 +707,33 @@ GT_FUNCTION(0x088F7558u, grow_size_and_move_position, Void, (Game &game, u32, Pt
 // pointer and the +0x14/+0x18 pair, then tails into 0x088F6804 with a0, a1 and f12.
 GT_FUNCTION(0x088F7660u, advance_velocity_and_position, Void, (Game &game, Ptr<Object_088F7660> self, Ptr<Object_088F7660_1> params, float step_scale)) {
     GT_FRAME(0x30u);
-    const Ptr<Vector3> pair_value = address_of(self->f10);
-    const float level = params->f4;
+    const Ptr<Vector3> pair_value = address_of(self->position);
+    const float level = params->level;
     const float rate = level / self->f1C;
-    const float span = (self->f28 * 0.5f) * self->f20;
-    const float width = params->f0;
-    const float amount = (span * level) / self->f24;
+    const float span = (self->span_width * 0.5f) * self->span_factor;
+    const float width = params->width;
+    const float amount = (span * level) / self->amount_divisor;
     float extra = 0.0f;
     const float one_minus = 1.0f - rate;
     const float offset = width * one_minus;
-    if (0.1f <= self->f0.y) {
+    if (0.1f <= self->velocity.y) {
         const float denominator = params->f1C;
-        const float answer = raise_to_power_checked(game, self->f0.y / denominator, params->f14);
-        extra = params->f18 * answer;
+        const float answer = raise_to_power_checked(game, self->velocity.y / denominator, params->exponent);
+        extra = params->extra_factor * answer;
     }
-    const float scaled_a = extra * params->f24;
-    const float scaled_b = extra * params->f28;
-    const float moved = self->f10.x - scaled_a;
-    self->f10.x = moved;
+    const float scaled_a = extra * params->scale_a_factor;
+    const float scaled_b = extra * params->scale_b_factor;
+    const float moved = self->position.x - scaled_a;
+    self->position.x = moved;
     const float moved_z = pair_value->z - scaled_b;
     pair_value->z = moved_z;
     apply_drag_and_fall(game, pair_value, amount, offset, step_scale);
-    const float run = scaled_a + self->f10.x;
-    self->f10.x = run;
+    const float run = scaled_a + self->position.x;
+    self->position.x = run;
     pair_value->y += 0.0f;
     pair_value->z = scaled_b + pair_value->z;
     frame.close();
-    add_scaled_vector_2(game, address_of(self->f0), pair_value, step_scale);
+    add_scaled_vector_2(game, address_of(self->velocity), pair_value, step_scale);
 }
 
 // x and z of the point are negated and scaled by `scale`. When y is farther than `margin` from 0 on its own side, y becomes
@@ -817,9 +817,9 @@ GT_FUNCTION(0x088F7B48u, is_crossing_plane, Word, (Game &game, Ptr<Vector3> poin
 GT_FUNCTION(0x088F7BE8u, project_point_and_mark, Word, (Game &game, Ptr<Object_088F7BE8> self, Ptr<Object_088F7BE8_1> argument_value, u32 reset_flag)) {
     GT_FRAME(0x10u);
     if ((reset_flag & 0xFFu) != 0u) self->fFD = 0u;
-    project_point(game, self, address_of(self->fEC), argument_value);
-    const u32 flags = self->f100 | 0x800u;
-    self->f100 = flags;
+    project_point(game, self, address_of(self->projected_point), argument_value);
+    const u32 flags = self->flags | 0x800u;
+    self->flags = flags;
     return flags;
 }
 

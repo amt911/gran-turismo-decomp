@@ -265,7 +265,7 @@ GT_FUNCTION(0x0891E220u, Class_08CC5D70_construct_2, Void, (Game &game, Ptr<Obje
 GT_FUNCTION(0x0891E2A8u, interpolate_row_by_kind, Void, (Game &game, Ptr<float> dest, Ptr<Object_0891C6A0> state, Ptr<Object_0891E2A8_2> source, float t)) {
     constexpr u32 kWeight = 0x234u;
     constexpr u32 kPhase = 0x238u;
-    const u32 kind = source->f40;
+    const u32 kind = source->kind;
     Frame frame(game, 0x40u);
     for (u32 i = 0u; i < 16u; ++i) put(game, frame.at(i * 4u), source->f0[i]);
     const auto slot = [&](u32 index) { return float_at(game, frame.at(index * 4u)); };
@@ -545,7 +545,7 @@ GT_FUNCTION(0x0891F6CCu, Class_08CC5D70_update_camera, Word, (Game &game, Ptr<Ob
     const auto at = [&](u32 offset) { return frame.at(offset); };
     const float pi = std::bit_cast<float>(0x40490FDBu);
     const float two_pi = std::bit_cast<float>(0x40C90FDBu);
-    self->elapsed_time += static_cast<float>(signed_of(info->fC));
+    self->elapsed_time += static_cast<float>(signed_of(info->time_delta));
     for (u32 i = 0u; i < 5u; ++i) put(game, at(0x2Cu + i * 4u), table_camera_parameters[i]);
     u32 listed = 0u;
     for (u32 i = 0u; i < 5u; ++i) {

@@ -47,7 +47,7 @@ GT_FUNCTION(0x08A54B50u, stStructure_read_value, Word, (Game &game, Ptr<stStruct
     if (object->f58 != 0u) {
         Ptr<u8> data = description->f1C;
         if (data == 0u) {
-            const Ptr<Object_08A54B50_source> source = description->f18;
+            const Ptr<Object_08A54B50_source> source = description->source;
             if (source == 0u) gt_core_null_object_check(game);
             data = source->fC;
         }
@@ -86,7 +86,7 @@ GT_FUNCTION(0x08A54B50u, stStructure_read_value, Word, (Game &game, Ptr<stStruct
     const u32 dictionary = frame.at(0x18u);
     hMap_new_object(game, dictionary);
     const u32 header = object + 0x3Cu;
-    Ptr<Object_08A54B50_node> node = object->f44;
+    Ptr<Object_08A54B50_node> node = object->node;
     local_30 = header;
     if (header != node) {
         const u32 description_tail = description + 0x18u;
@@ -97,25 +97,25 @@ GT_FUNCTION(0x08A54B50u, stStructure_read_value, Word, (Game &game, Ptr<stStruct
             const Ptr<hSymbol> entry = allocate_memory(game, 0x18u, 4u);
             SlotObject_construct(game, pointer_cast<Object_08A76ACC>(entry));
             entry->method_table = pointer_cast<u8>(methods_of_hSymbol);
-            Symbol_copy(game, address_of(entry->symbol_value), address_of(node->f10));
+            Symbol_copy(game, address_of(entry->symbol_value), address_of(node->symbol));
             local_0 = entry;
             Holder_copy(game, &local_C, address_of(local_0));
             Holder_copy_3(game, address_of(key_ref), &local_C);
             gt_core_holder_destroy(game, &local_C);
 
-            Ptr<Object_08A54B50_member> member = node->f14;
+            Ptr<Object_08A54B50_member> member = node->member;
             if (member == 0u) gt_core_null_object_check(game);
             const u32 offset = member->f10;
             Ptr<u8> base = description->f1C;
             if (base == 0u) {
-                const Ptr<Object_08A54B50_source> source = description->f18;
+                const Ptr<Object_08A54B50_source> source = description->source;
                 if (source == 0u) gt_core_null_object_check(game);
                 base = source->fC;
             }
             const u32 address = base + offset;
-            member = node->f14;
+            member = node->member;
             if (member == 0u) gt_core_null_object_check(game);
-            construct_st_record(game, address_of(local_8), address_of(member->fC), word(game, frame.at(0x34u)), address);
+            construct_st_record(game, address_of(local_8), address_of(member->key), word(game, frame.at(0x34u)), address);
 
             const u32 wrapper = local_8;
             if (wrapper == 0u) gt_core_null_object_check(game);
@@ -198,7 +198,7 @@ GT_FUNCTION(0x08A5DD38u, dispatch_variant, Word, (Game &game, u32, u32 source, u
             convert_value_to_ulong(game, &scratch, source);
             const Ptr<Object_08A5D8D4> handle = scratch;
             if (handle == 0u) gt_core_null_object_check(game);
-            const u32 inner = cell->f0;
+            const u32 inner = cell->inner;
             if (inner == 0u) gt_core_null_object_check(game);
             const GuestResult both = call_virtual(game, inner, 0x50u, {inner});
             const u32 result = both.v0;

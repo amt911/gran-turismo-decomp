@@ -28,10 +28,10 @@ using namespace st_08937918;
 // the index is out of range.
 GT_FUNCTION(0x08937D90u, get_string_by_index, Word, (Game &game, Ptr<Object_08937B28> self, u32 index)) {
     const Ptr<Object_08937B60_member> table = self->string_table;
-    const u32 count = table->f4;
+    const u32 count = table->string_count;
     const u32 strings = table + 0x10u + count * 4u;
     u32 result = 0u;
-    if (index < count) result = strings + table->f10[index] + 2u;
+    if (index < count) result = strings + table->string_offsets[index] + 2u;
     return result;
 }
 
@@ -197,7 +197,7 @@ GT_FUNCTION(0x0893C870u, flag_wheels_below_limit, Word, (Game &game, Ptr<Car> se
     const Ptr<CarRecord> table = self->record;
     for (u32 index = 0u; index != 4u; ++index) {
         const Ptr<Object_0893C870_part> part = get_indexed_state_member(game, self, index);
-        if (part->fC8 < table->axles[index / 2u].position_thresholds[1u]) mask |= 1u << index;
+        if (part->position < table->axles[index / 2u].position_thresholds[1u]) mask |= 1u << index;
     }
     return mask;
 }

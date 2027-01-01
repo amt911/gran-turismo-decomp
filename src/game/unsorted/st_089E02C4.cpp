@@ -108,7 +108,7 @@ GT_FUNCTION(0x08A1D910u, run_save_request, Void, (Game &game, u32 context, u32 o
                 if (entry == 0u) gt_core_null_object_check(game);
                 call_virtual(game, entry, 0xCu, {address_of(local_34), entry});
                 gt_core_holder_destroy(game, &scratch);
-                libc_strncpy(game, address_of(cursor->f0), local_34, 0x14u);
+                libc_strncpy(game, address_of(cursor->buffer), local_34, 0x14u);
                 const u32 text = local_34;
                 ++cursor;
                 release_text_r2133(game.rt, game.ctx, text, frame.at(6u));

@@ -94,7 +94,7 @@ GT_FUNCTION(0x08A3AB70u, set_music_float_value, Void, (Game &game, u32, u32 sour
     if (record == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A3AB70_object> object = value_holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 method = object->f0->f54;
+    const u32 method = object->method_table->f54;
     low_word_before(game, method);
     record->f28 = call_pointer(game, method, {object}).f0;
     gt_core_holder_destroy(game, &local_0);
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08A3AD70u, MMusic_fadeout, Word, (Game &game, u32, u32 source, s32
     if (count > 0) {
         const Ptr<Object_08A3AD70_object> object = value_holder->f0;
         if (object == 0u) gt_core_null_object_check(game);
-        const u32 method = object->f0->f54;
+        const u32 method = object->method_table->f54;
         low_word_before(game, method);
         scale = call_pointer(game, method, {object}).f0;
     }
@@ -143,7 +143,7 @@ GT_FUNCTION(0x08A3B4B4u, MMusic_setCurrentVolume, Void, (Game &game, u32, u32 so
     if (record == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A3B4B4_object> object = value_holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 method = object->f0->f54;
+    const u32 method = object->method_table->f54;
     low_word_before(game, method);
     const float value = call_pointer(game, method, {object}).f0;
     set_volume_3(game, record, value);
@@ -185,7 +185,7 @@ GT_FUNCTION(0x08A3D940u, MGpb_beginDecrypt, Void, (Game &game, u32, u32 source, 
     mGpb_holder_from(game, &local_0, source);
     const Ptr<Object_08A3D940_record> record = local_0;
     if (record == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_08B0B154> target = record->f14;
+    const Ptr<Object_08B0B154> target = record->target;
     gt_core_holder_destroy(game, &local_0);
     const u32 first = value_holder->f0;
     if (first == 0u) gt_core_null_object_check(game);

@@ -20,8 +20,8 @@ using namespace structured;
 GT_FUNCTION(0x08AD8334u, Class_08CD6FC8_load_table_entry, Word, (Game &game, Ptr<Object_08AD7CC0> self, Ptr<Object_08AD5CE8_1> table, u32 index, u32 argument_value)) {
     {
         GT_FRAME(0x20u);
-        self->f28 = table->fC[index].f0;
-        self->f24 = table->fC[index].f4;
+        self->f28 = table->entries[index].f0;
+        self->f24 = table->entries[index].f4;
         // Only the first call has the table, the entry and a3 set; the second takes what the first one left.
         reset_cd6fc8_subobject(game, address_of(self->records[0u]));
         reset_cd6fc8_subobject(game, address_of(self->records[1u]));
@@ -69,13 +69,13 @@ GT_FUNCTION(0x08ADB508u, register_sgxd_bank, Word, (Game &game, Ptr<Object_08ADB
         node->next = node;
     };
     if ((self & 0xFu) != 0u) {
-        if ((g_log_flags->f0 & 1u) != 0u)
-            log_formatted_message(game, g_logger->f0, kFile, 0x12Eu, kLogFile, self);
+        if ((g_log_flags->flags & 1u) != 0u)
+            log_formatted_message(game, g_logger->log_handle, kFile, 0x12Eu, kLogFile, self);
         return 0xFFFFFFFFu;
     }
     if (check_sgxd_tag(game, address_of(self->sgxd_tag)) == 0u) {
-        if ((g_log_flags->f0 & 1u) != 0u)
-            log_formatted_message(game, g_logger->f0, kFile, 0x136u, kLogAccept, self);
+        if ((g_log_flags->flags & 1u) != 0u)
+            log_formatted_message(game, g_logger->log_handle, kFile, 0x136u, kLogAccept, self);
         return 0xFFFFFFFFu;
     }
     call_enter_hook(game);
@@ -84,7 +84,7 @@ GT_FUNCTION(0x08ADB508u, register_sgxd_bank, Word, (Game &game, Ptr<Object_08ADB
     if (block != 0u) unlink(block);
     call_leave_hook(game);
     if (block == 0u) {
-        if ((g_log_flags->f0 & 2u) != 0u)
+        if ((g_log_flags->flags & 2u) != 0u)
             log_formatted_message(game, g_log_target, kFile, 0x147u, kLogBlock);
         return 0xFFFFFFFFu;
     }
@@ -113,8 +113,8 @@ GT_FUNCTION(0x08ADB508u, register_sgxd_bank, Word, (Game &game, Ptr<Object_08ADB
     const u32 field = found_name != 0u ? u32(found_name->f4) : 0u;
     const Ptr<Object_08ADB508_found_name> name = block->found_name;
     block->f40 = field;
-    block->name_flag = name != 0u ? (name->f0 & 1u) : 0u;
-    block->name_table = name != 0u && (name->f0 & 2u) != 0u ? name + field * 8u + 8u : 0u;
+    block->name_flag = name != 0u ? (name->name_flag & 1u) : 0u;
+    block->name_table = name != 0u && (name->name_flag & 2u) != 0u ? name + field * 8u + 8u : 0u;
     block->f4C = name + local_0.offset;
     // The "ADSR" lookup still has the name record in a3.
     const Ptr<Object_08ADB508_adsr> adsr = lookup_sized_entry_by_key(game, self, 0x52534441u, 0u);

@@ -108,9 +108,9 @@ GT_FUNCTION(0x089EBF78u, mIconBox_load_adjust_scale, Word, (Game &game, Ptr<mIco
     Frame frame(game, 0x30u);
     read_stream(game, stream, frame, kByteSlots, methods_08CCD9C0);
     const u32 flag = u8_at(game, frame.at(1u)) != 0u ? 1u : 0u;
-    const u32 flags = self->f150;
+    const u32 flags = self->flags;
     const u32 value = (flags & ~(1u << 3u)) | (flag << 3u);
-    self->f150 = value;
+    self->flags = value;
     return flag;
 }
 
@@ -118,9 +118,9 @@ GT_FUNCTION(0x089EC038u, mIconBox_load_keep_scroll_point, Word, (Game &game, Ptr
     Frame frame(game, 0x30u);
     read_stream(game, stream, frame, kByteSlots, methods_08CCD9C0);
     const u32 flag = u8_at(game, frame.at(1u)) != 0u ? 1u : 0u;
-    const u32 flags = self->f150;
+    const u32 flags = self->flags;
     const u32 value = (flags & ~(1u << 2u)) | (flag << 2u);
-    self->f150 = value;
+    self->flags = value;
     return flag;
 }
 
@@ -128,9 +128,9 @@ GT_FUNCTION(0x089EC0F8u, mIconBox_load_repeat, Word, (Game &game, Ptr<mIconBox> 
     Frame frame(game, 0x30u);
     read_stream(game, stream, frame, kByteSlots, methods_08CCD9C0);
     const u32 flag = u8_at(game, frame.at(1u)) != 0u ? 1u : 0u;
-    const u32 flags = self->f150;
+    const u32 flags = self->flags;
     const u32 value = (flags & ~(1u << 1u)) | (flag << 1u);
-    self->f150 = value;
+    self->flags = value;
     return flag;
 }
 
@@ -140,9 +140,9 @@ GT_FUNCTION(0x089EC1B8u, mIconBox_load_focus_active, Word, (Game &game, Ptr<mIco
     Frame frame(game, 0x30u);
     read_stream(game, stream, frame, kByteSlots, methods_08CCD9C0);
     const u32 flag = u8_at(game, frame.at(1u)) != 0u ? 1u : 0u;
-    const u32 flags = self->f150;
+    const u32 flags = self->flags;
     const u32 value = (flags & ~(1u << 0u)) | (flag << 0u);
-    self->f150 = value;
+    self->flags = value;
     return flag;
 }
 
@@ -150,9 +150,9 @@ GT_FUNCTION(0x08A0A7ACu, mColorFace_load_color_emission, Word, (Game &game, Ptr<
     Frame frame(game, 0x30u);
     read_stream(game, stream, frame, kByteSlots, methods_08CCD9C0);
     const u32 flag = u8_at(game, frame.at(1u)) != 0u ? 1u : 0u;
-    const u32 flags = self->f1A0;
+    const u32 flags = self->emission_flags;
     const u32 value = (flags & ~(1u << 0u)) | (flag << 0u);
-    self->f1A0 = value;
+    self->emission_flags = value;
     return flag;
 }
 
@@ -161,9 +161,9 @@ GT_FUNCTION(0x08A0AC10u, mColorFace_load_color_shadow, Word, (Game &game, Ptr<Ob
     Frame frame(game, 0x30u);
     read_stream(game, stream, frame, kByteSlots, methods_08CCD9C0);
     const u32 flag = u8_at(game, frame.at(1u)) != 0u ? 1u : 0u;
-    const u32 flags = self->f1A0;
+    const u32 flags = self->shadow_flags;
     const u32 value = (flags & ~(1u << 1u)) | (flag << 1u);
-    self->f1A0 = value;
+    self->shadow_flags = value;
     return flag;
 }
 
@@ -181,7 +181,7 @@ GT_FUNCTION(0x08AEC800u, release_atrac_id_2, Void, (Game &game, Ptr<Object_08AEC
     platform::wait_semaphore(game, base->f474, 1, 0u);
     const s32 kind = static_cast<s32>(sext(u16(self->atrac_code), 16));
     if (kind == 0x1000) base->f48C -= 1u;
-    else if (kind == 0x1001) base->f488 -= 1u;
+    else if (kind == 0x1001) base->count_1001 -= 1u;
     platform::signal_semaphore(game, base->f474, 1);
 }
 

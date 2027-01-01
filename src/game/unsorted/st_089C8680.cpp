@@ -66,7 +66,7 @@ GT_FUNCTION(0x089C8680u, set_string_by_key, Void, (Game &game, Ptr<Object_089C86
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u32, local_10, 0x10u);
     local_10 = entry_key;
-    const Ptr<Object_089C8680_block> block = self->f2C;
+    const Ptr<Object_089C8680_block> block = self->block;
     const Ptr<Object_089BA6E8_2> map = address_of(block->f18);
     Ptr<Object_08B5F174> entry = find_string_map_lower_bound(game, map, address_of(local_10));
     const u32 end = block + 0x1Cu;
@@ -94,21 +94,21 @@ GT_FUNCTION(0x089C8818u, build_full_path_with_suffix, Void, (Game &game, u32 out
     GT_LOCAL(Object_08B8D96C, local_8, 8u);
     GT_LOCAL(u32, result, 0xCu);
     const s32 first_length = s32_at(game, *first - 0xCu);
-    const s32 second_length = s32_at(game, second->f0 - 0xCu);
+    const s32 second_length = s32_at(game, second->second_string - 0xCu);
     String_copy(game, pointer_cast<Object_08B88F44>(&result), first);
     bool replace = true;
     if (first_length >= second_length) {
         const u32 start = static_cast<u32>(first_length - second_length);
         if (word(game, *first - 0xCu) < start) func_08B5AEDC(game, text_08CA663C);
         construct_substring(game, &local_8, pointer_cast<Object_08B8D8B4_1>(first), start, static_cast<u32>(second_length));
-        const Ptr<Object_08838DA8_1> second_text = second->f0;
+        const Ptr<Object_08838DA8_1> second_text = second->second_string;
         const Ptr<Object_08838DA8_1> tail_text = local_8.string_data;
         const u32 length = word(game, second_text - 0xCu);
         put(game, frame.at(0x10u), length);
         const u32 tail_length = word(game, tail_text - 0xCu);
         const Ptr<Object_089C8818_shorter> shorter = tail_length < length ? frame.at(0x14u) : frame.at(0x10u);
         put(game, frame.at(0x14u), tail_length);
-        const u32 difference = gt_libc_memcmp(game, second_text, tail_text, shorter->f0);
+        const u32 difference = gt_libc_memcmp(game, second_text, tail_text, shorter->length);
         replace = difference != 0u || length != tail_length;
         release_string_071(game.rt, game.ctx, tail_text, frame.at(0x2u));
     }
@@ -161,7 +161,7 @@ GT_FUNCTION(0x089C99DCu, mManager_construct, Void, (Game &game, Ptr<mManager> ob
     object->method_table = methods_of_mManager;
     const Ptr<Object_08B5F174> map_header = address_of(object->map.string_tree);
     object->map.string_tree.rightmost.f0 = map_header;
-    object->map.string_tree.leftmost.f0 = map_header;
+    object->map.string_tree.leftmost.leftmost = map_header;
     object->map.string_tree.entry.f0 = 0u;
     object->map.string_tree.node_colour = 0u;
     object->map.string_tree.parent.root = 0u;
@@ -189,7 +189,7 @@ GT_FUNCTION(0x089C99DCu, mManager_construct, Void, (Game &game, Ptr<mManager> ob
     constexpr Ptr<Object_089C99DC_defaults> defaults = pointer_cast<Object_089C99DC_defaults>(&g_manager_defaults);
     const u32 last_default = defaults->f1C;
     u32 values[7];
-    for (u32 i = 0u; i < 7u; ++i) values[i] = defaults->f0[i];
+    for (u32 i = 0u; i < 7u; ++i) values[i] = defaults->default_values[i];
     put8(game, object + 0x46u, 1u);
     put8(game, object + 0x44u, 0u);
     put8(game, object + 0x45u, 0u);
@@ -206,9 +206,9 @@ GT_FUNCTION(0x089C99DCu, mManager_construct, Void, (Game &game, Ptr<mManager> ob
     Ptr<Object_089C99DC_node> node = push_global_list_entry(game, 0u);
     if (node == 0u) return;
     // 0x0897D4AC leaves its guard's address in a0, which the first initialiser receives.
-    call_pointer(game, node->f4, {&g_global_list_guard});
-    for (node = node->fC; node != 0u; node = node->fC) {
-        call_pointer(game, node->f4, {});
+    call_pointer(game, node->callback, {&g_global_list_guard});
+    for (node = node->next; node != 0u; node = node->next) {
+        call_pointer(game, node->callback, {});
     }
 }
 
@@ -223,7 +223,7 @@ GT_FUNCTION(0x089CA118u, MManager_loadProject, Word, (Game &game, u32 destinatio
         mManager_holder_from(game, &handle_holder, key);
         u32 count = 1u;
         if (mode == 2) {
-            const u32 counted = holder->f4;
+            const u32 counted = holder->count;
             if (counted == 0u) gt_core_null_object_check(game);
             count = call_virtual(game, counted, 0x30u, {counted}).v0;
         }

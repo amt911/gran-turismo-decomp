@@ -39,7 +39,7 @@ GT_FUNCTION(0x08A782D8u, hObject_construct_2, Void, (Game &game, Ptr<Object_0881
     const Ptr<Object_08A782D8_header> header = source->header;
     const Ptr<Object_08B5F174> links = node + 4u;
     node->member_list.f4 = 0u;
-    const u32 subtree = header->f8;
+    const u32 subtree = header->subtree;
     node->member_list.key = 0u;
     node->member_list.f0 = 0u;
     node->member_list.f8 = pointer_cast<Object_08B93AE8_result>(links);
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08A782D8u, hObject_construct_2, Void, (Game &game, Ptr<Object_0881
         const Ptr<Object_08B5F174> copy = clone_subtree(game, node, subtree, links);
         node->member_list.f4 = copy;
         Ptr<Object_08B5F174> left = copy;
-        for (Ptr<Object_08B5F174> next = left->leftmost.f0; next != 0u; next = left->leftmost.f0) left = next;
+        for (Ptr<Object_08B5F174> next = left->leftmost.leftmost; next != 0u; next = left->leftmost.leftmost) left = next;
         node->member_list.f8 = pointer_cast<Object_08B93AE8_result>(left);
         Ptr<Object_08B5F174> right = node->member_list.f4;
         for (Ptr<Object_08B5F174> next = right->rightmost.f0; next != 0u; next = right->rightmost.f0) right = next;
@@ -65,8 +65,8 @@ GT_FUNCTION(0x08A83474u, subtract_long, Word, (Game &game, Ptr<Object_08A83474> 
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     const u32 object = ptr->f0;
-    const u32 low = self->f18;
-    const u32 high = self->f1C;
+    const u32 low = self->low_word;
+    const u32 high = self->high_word;
     if (object == 0u) gt_core_null_object_check(game);
     const GuestResult both = call_virtual(game, object, 0x40u, {object});
     const u32 result_lo = both.v0;
@@ -85,8 +85,8 @@ GT_FUNCTION(0x08A83F28u, bitwise_or_long, Word, (Game &game, Ptr<Object_08A83F28
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     const u32 object = ptr->f0;
-    const u32 low_mask = self->f18;
-    const u32 high_mask = self->f1C;
+    const u32 low_mask = self->low_mask;
+    const u32 high_mask = self->high_mask;
     if (object == 0u) gt_core_null_object_check(game);
     const GuestResult both = call_virtual(game, object, 0x50u, {object});
     const u32 result_lo = both.v0;

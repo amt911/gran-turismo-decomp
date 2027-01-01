@@ -101,7 +101,7 @@ void sort_float_records(Game &game, u32 first, u32 last) {
             put_float(game, first + 4u, key);
         } else {
             local_0.f0 = key_word;
-            local_0.f4 = key;
+            local_0.inserted_key = key;
             insert_record_by_float_key(game, cursor, &local_0);
         }
         cursor += 8u;

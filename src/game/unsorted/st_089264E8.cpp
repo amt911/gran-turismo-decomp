@@ -71,7 +71,7 @@ GT_FUNCTION(0x08927758u, forward_value_to_current_object, Word, (Game &game, Ptr
     {
         GT_FRAME(0x10u);
         object = func_08927120(game, self);
-        method = object->f0->f20;
+        method = object->method_table->f20;
     }
     return call_address(game, method, {object, value}).v0;
 }
@@ -204,7 +204,7 @@ GT_FUNCTION(0x089281E4u, set_mode_and_apply, Word, (Game &game, Ptr<Object_0891F
 GT_FUNCTION(0x08929D98u, get_value_if_name_matches, Word, (Game &game, Ptr<Object_08929D98> entry, Ptr<u8> name)) {
     GT_FRAME(0x10u);
     u32 value = 0u;
-    if (gt_libc_strcmp(game, entry->f0, name) == 0u) value = entry->f4;
+    if (gt_libc_strcmp(game, entry->name, name) == 0u) value = entry->f4;
     return value;
 }
 
@@ -238,13 +238,13 @@ GT_FUNCTION(0x08929FD8u, find_value_by_name_or_single, Word, (Game &game, Ptr<u8
     u32 visited = 0u;
     for (Ptr<Object_08929FD8_first> node = g_shared_object_list; node != 0u; node = node->f0) {
         ++visited;
-        const u32 value = get_value_if_name_matches(game, node->f4, name);
+        const u32 value = get_value_if_name_matches(game, node->entry, name);
         if (visited == 1u) first = node;
         if (value != 0u) {
             return value;
         }
     }
-    return visited == 1u ? u32(first->f4->f4) : 0u;
+    return visited == 1u ? u32(first->entry->f4) : 0u;
 }
 
 } // namespace gt::game

@@ -96,8 +96,8 @@ GT_FUNCTION(0x089DCD6Cu, set_vector4_list, Void, (Game &game, Ptr<Object_089DCD6
     put_float(game, frame.at(4u), one);
     put_float(game, frame.at(8u), one);
     put_float(game, frame.at(0xCu), one);
-    const u32 active = bit_field(self->f140, 9u, 1u);
-    const Ptr<Object_089E8408_current> vector = address_of(self->f11C[active]);
+    const u32 active = bit_field(self->vector_list_index, 9u, 1u);
+    const Ptr<Object_089E8408_current> vector = address_of(self->vector_lists[active]);
     const Ptr<Object_08BF0C9C_1> begin = vector->f0[0u];
     const Ptr<Object_08BF0C9C_1> end = vector->f0[1u];
     const u32 count = static_cast<u32>(signed_of(end - begin) >> 4);
@@ -107,9 +107,9 @@ GT_FUNCTION(0x089DCD6Cu, set_vector4_list, Void, (Game &game, Ptr<Object_089DCD6
         fill_insert_vec4(game, vector, end, want - count, frame.at(0u));
     }
     for (u32 index = 0u; index < want; ++index) {
-        const u32 active_now = bit_field(self->f140, 9u, 1u);
+        const u32 active_now = bit_field(self->vector_list_index, 9u, 1u);
         const u32 element_offset = index * 0x10u;
-        const u32 data = self->f11C[active_now].f0[0u];
+        const u32 data = self->vector_lists[active_now].f0[0u];
         Vector4_assign(game, data + element_offset, source + index * 0x10u);
     }
 }
@@ -135,9 +135,9 @@ GT_FUNCTION(0x08A15DA8u, push_intersected_rectangle, Void, (Game &game, Ptr<Obje
             const float y = record->y;
             const float z = record->z;
             end->fC = w;
-            end->f0[0u] = std::bit_cast<u32>(x);
-            end->f4 = y;
-            end->f8 = z;
+            end->x[0u] = std::bit_cast<u32>(x);
+            end->y = y;
+            end->z = z;
             slot = vector->end;
         }
         vector->end = slot + 0x10u;
@@ -172,9 +172,9 @@ GT_FUNCTION(0x08A15DA8u, push_intersected_rectangle, Void, (Game &game, Ptr<Obje
     Ptr<Object_08C15F9C> slot = end;
     if (end != 0u) {
         end->fC = w;
-        end->f0[0u] = std::bit_cast<u32>(x);
-        end->f4 = y;
-        end->f8 = z;
+        end->x[0u] = std::bit_cast<u32>(x);
+        end->y = y;
+        end->z = z;
         slot = vector->end;
     }
     vector->end = slot + 0x10u;

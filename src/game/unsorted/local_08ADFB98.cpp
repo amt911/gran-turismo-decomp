@@ -66,15 +66,15 @@ GT_FUNCTION(0x08AE22E8u, set_category_levels, Void, (Game &game, u32 category, u
     GT_FRAME(0x30u);
     const SavedAndReloaded saved(game, frame, {{30u, 0x1Cu}, {18u, 0x18u}, {31u, 0x20u}, {17u, 0x14u}, {16u, 0x10u}});
     if (category >= 0x20u) {
-        if ((g_log_flags->f0 & 1u) != 0u) log_formatted_message(game, g_logger->f0, text_08C90FE4, 0xCF5u, text_08C9140C, category);
+        if ((g_log_flags->flags & 1u) != 0u) log_formatted_message(game, g_logger->log_handle, text_08C90FE4, 0xCF5u, text_08C9140C, category);
         return;
     }
     first = first < -0x1000 ? -0x1000 : (first < 0x1000 ? first : 0x1000);
     second = second < -0x1000 ? -0x1000 : (second < 0x1000 ? second : 0x1000);
     const Ptr<Object_08AE22E8_settings> settings = pointer_cast<Object_08AE22E8_settings>(&g_settings_pool);
-    if (settings->f34[category].f0 == static_cast<u32>(first) && settings->f34[category].f4 == static_cast<u32>(second)) return;
-    settings->f34[category].f4 = static_cast<u32>(second);
-    settings->f34[category].f0 = static_cast<u32>(first);
+    if (settings->categories[category].f0 == static_cast<u32>(first) && settings->categories[category].f4 == static_cast<u32>(second)) return;
+    settings->categories[category].f4 = static_cast<u32>(second);
+    settings->categories[category].f0 = static_cast<u32>(first);
     call_enter_hook(game);
     VariableFrame list(game, 0u);
     const Ptr<u32> objects = list.alloca_bytes(settings->f28 * 4u, 0xFu, 4u);

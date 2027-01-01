@@ -50,12 +50,12 @@ using namespace st_08BC09EC;
 GT_FUNCTION(0x08BC09ECu, insert_shared_pair, Void, (Game &game, Ptr<Object_08BC09EC> vector, Ptr<Object_08BC08E4_1> position, Ptr<Object_08BC09EC_2> value)) {
     GT_FRAME(0x50u);
     const Ptr<Object_08BC08E4_1> end = vector->f4;
-    if (end != vector->f8) {
+    if (end != vector->end_of_storage) {
         if (end != 0u) {
             const u32 first = word(game, end - 8u);
             const u32 shared = word(game, end - 4u);
             end->f0 = first;
-            end->f4 = shared;
+            end->shared = shared;
             retain_block(game, shared);
         }
         vector->f4 = vector->f4 + 8u;
@@ -82,18 +82,18 @@ GT_FUNCTION(0x08BC09ECu, insert_shared_pair, Void, (Game &game, Ptr<Object_08BC0
             }
         }
         const u32 saved = word(game, frame.at(0x10u));
-        const u32 current = position->f4;
+        const u32 current = position->shared;
         position->f0 = saved;
           // the result while no count below is touched
         if (block != current) {
             retain_block(game, block);
-            release_block(game, position->f4);
-            position->f4 = block;
+            release_block(game, position->shared);
+            position->shared = block;
         }
         release_block(game, block);
         return;
     }
-    const Ptr<Object_08BC08E4> begin = vector->f0;
+    const Ptr<Object_08BC08E4> begin = vector->begin;
     const u32 count = static_cast<u32>(signed_of(end - begin) >> 3);
     if (count == 0x1FFFFFFFu) throw_length_error(game, text_08CA0DDC);
     u32 slots;
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08BC09ECu, insert_shared_pair, Void, (Game &game, Ptr<Object_08BC0
         bytes = slots << 3;
         block = static_cast<u32>(gt_libc_malloc(game, bytes));
     }
-    const Ptr<Object_08BC09EC_front> front = copy_counted_pairs_2(game, pointer_cast<Object_08BC099C>(vector->f0), position, block);
+    const Ptr<Object_08BC09EC_front> front = copy_counted_pairs_2(game, pointer_cast<Object_08BC099C>(vector->begin), position, block);
     if (front != 0u) {
         front->f0 = value->f0;
         const u32 copied = value->f4;
@@ -117,12 +117,12 @@ GT_FUNCTION(0x08BC09ECu, insert_shared_pair, Void, (Game &game, Ptr<Object_08BC0
         retain_block(game, copied);
     }
     const Ptr<Object_08BC08E4_1> last = copy_counted_pairs_2(game, pointer_cast<Object_08BC099C>(position), vector->f4, address_of(front->f8));
-    release_handle_range_2(game, vector->f0, vector->f4, frame.at(0u));
-    const Ptr<Object_08BC08E4> old_begin = vector->f0;
+    release_handle_range_2(game, vector->begin, vector->f4, frame.at(0u));
+    const Ptr<Object_08BC08E4> old_begin = vector->begin;
     if (old_begin != 0u) gt_libc_free(game, old_begin);
-    vector->f8 = block + bytes;
+    vector->end_of_storage = block + bytes;
     vector->f4 = last;
-    vector->f0 = block;
+    vector->begin = block;
 }
 
 // Copies argument 1 2-byte elements from argument 2 to argument 0 (every element copies the same source pair).

@@ -43,7 +43,7 @@ GT_FUNCTION(0x088FFFF8u, load_from_record, Void, (Game &game, Ptr<Object_088FFFF
     copy_four_floats_3(game, object, &local_4);
     put(game, frame.at(0u), record->f8);
     copy_three_floats_3(game, address_of(object->f10), frame.at(0u));
-    const u32 answer = sext(record->f0, 16u);
+    const u32 answer = sext(record->answer, 16u);
     put16(game, object + 0x1Cu, answer);
     const u32 value = record->f2;
     put16(game, object + 0x1Eu, value);

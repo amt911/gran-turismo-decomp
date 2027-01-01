@@ -30,9 +30,9 @@ GT_FUNCTION(0x08911A20u, assign_shared_pointer_refcount, Word, (Game &game, Ptr<
     {
         GT_FRAME(0x10u);
         const u32 pointer = src->f0;
-        block = src->f4;
+        block = src->block;
         if (block != 0u) add_word(game, block + 4u, 1u);
-        const u32 previous = dst->f4.f0;
+        const u32 previous = dst->f4.previous_block;
         u32 last_word = previous;
         dst->f0 = pointer;
         const Ptr<Object_08911A20_s2> held = address_of(dst->f4);
@@ -41,7 +41,7 @@ GT_FUNCTION(0x08911A20u, assign_shared_pointer_refcount, Word, (Game &game, Ptr<
                 add_word(game, block + 4u, 1u);
                 last_word = 1u;
             }
-            const Ptr<Object_08911A20_s0> previous_block = held->f0;
+            const Ptr<Object_08911A20_s0> previous_block = held->previous_block;
             if (previous_block != 0u) {
                 const u32 uses = add_word(game, previous_block + 4u, 0xFFFFFFFFu);
                 last_word = 1u;
@@ -52,7 +52,7 @@ GT_FUNCTION(0x08911A20u, assign_shared_pointer_refcount, Word, (Game &game, Ptr<
                     if (weak_uses == 1u) last_word = vcall(game, previous_block, 0xCu);
                 }
             }
-            held->f0 = block;
+            held->previous_block = block;
         }
         if (block != 0u) {
             const u32 own_uses = add_word(game, block + 4u, 0xFFFFFFFFu);

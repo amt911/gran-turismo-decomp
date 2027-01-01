@@ -37,8 +37,8 @@ GT_FUNCTION(0x088F6DC4u, get_scaled_length_quotient, Float, (Game &game, Ptr<Obj
     const float x = vector->x;
     const float y = vector->y;
     const float z = vector->z;
-    const float factor = self->f10;
-    const float divisor = object->fC;
+    const float factor = self->factor;
+    const float divisor = object->divisor;
     const float length = psp_sqrt(psp_add(psp_add(hot::psp_mul(x, x), hot::psp_mul(y, y)), hot::psp_mul(z, z)));
     return hot::psp_mul(factor, length) / divisor;
 }

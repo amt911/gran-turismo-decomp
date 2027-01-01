@@ -1,5 +1,6 @@
 // Drawing with and without lists: the same calls to the graphics library have to give the renderer the same draws, each with the same state. What is behind
 // `render_ge_primitive` is not here: this test takes its place and writes down what it is given.
+#include "gt/memory_access.hpp"
 #include "draw/direct.hpp"
 #include "ge_gpu_backend.hpp"
 #include "ge_renderer.hpp"
@@ -42,7 +43,7 @@ constexpr u32 kListBytes = 0x10000u, kPoints = 0x09100000u, kModel = 0x09110000u
 }  // namespace
 
 namespace lcs {
-bool render_ge_primitive(psprecomp::GuestMemory &memory, const std::array<u32, 256> &commands, const GeTransformState &transform, u32 vertices, u32 indices, u32 word,
+bool render_ge_primitive(gt::Memory &memory, const std::array<u32, 256> &commands, const GeTransformState &transform, u32 vertices, u32 indices, u32 word,
                          GeRenderStats &stats, std::string &, u32, std::uint64_t, std::uint64_t, std::uint64_t) {
     Draw draw{commands, transform, vertices, indices, word, {}};
     // These say where the commands were, not what is drawn.
@@ -58,12 +59,12 @@ void update_ge_transform_state(GeTransformState &state, u32 command, u32 data) n
     if (std::exchange(first_matrix, false)) state = {};
     state.bone_cursor = (state.bone_cursor ^ (command << 24u | data)) * 0x01000193u;
 }
-void flush_ge_deferred_rasterization(psprecomp::GuestMemory &) {}
+void flush_ge_deferred_rasterization(gt::Memory &) {}
 void ge_renderer_forget_content_hashes() noexcept {}
 void ge_gpu_backend_note_guest_write(u32, u32) noexcept {}
 void lcs_set_ge_command(u32) {}
 // As the renderer: the strips that follow, all at once and without coming back for each.
-u32 ge_renderer_following_strips(const psprecomp::GuestMemory &memory, std::array<u32, 256> &, u32 list, u32 &, std::uint64_t, const GeTransformState &) {
+u32 ge_renderer_following_strips(const gt::Memory &memory, std::array<u32, 256> &, u32 list, u32 &, std::uint64_t, const GeTransformState &) {
     u32 words = 0u;
     while (memory.load32(list + 4u * words) >> 24u == 0x04u) ++words;
     return words;
@@ -71,8 +72,8 @@ u32 ge_renderer_following_strips(const psprecomp::GuestMemory &memory, std::arra
 }  // namespace lcs
 namespace gt::texture_dump {
 bool enabled() noexcept { return dumping; }
-void on_clut_load(const psprecomp::GuestMemory &, const std::array<u32, 256> &) {}
-void on_textured_draw(const psprecomp::GuestMemory &, const std::array<u32, 256> &, u32, u32, u32) { ++dumped; }
+void on_clut_load(const gt::Memory &, const std::array<u32, 256> &) {}
+void on_textured_draw(const gt::Memory &, const std::array<u32, 256> &, u32, u32, u32) { ++dumped; }
 }  // namespace gt::texture_dump
 
 namespace {

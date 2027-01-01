@@ -1,3 +1,4 @@
+#include "gt/memory_access.hpp"
 #include "game_state.hpp"
 
 #include <vector>
@@ -12,20 +13,20 @@ namespace gt::game_state {
 namespace {
 constexpr std::uint32_t kMoneyCell = 0x08F6AC00u;  // docs/FACTS.md "Money and cars" (probe runs 2026-11-08..10)
 
-bool money_cell_ok(const psprecomp::GuestMemory &memory) {
+bool money_cell_ok(const gt::Memory &memory) {
     if (!memory.contains(kMoneyCell, 12u)) return false;
     const std::uint32_t high = memory.load32(kMoneyCell + 4u), kind = memory.load32(kMoneyCell + 8u);
     return high == 0u && (kind == 0x00020100u || kind == 0x01030000u) && memory.load32(kMoneyCell) <= kMoneyCap;
 }
 } // namespace
 
-bool money_get(const psprecomp::GuestMemory &memory, std::uint32_t &value) {
+bool money_get(const gt::Memory &memory, std::uint32_t &value) {
     if (!money_cell_ok(memory)) return false;
     value = memory.load32(kMoneyCell);
     return true;
 }
 
-bool money_set(psprecomp::GuestMemory &memory, std::uint32_t value) {
+bool money_set(gt::Memory &memory, std::uint32_t value) {
     if (value > kMoneyCap || !money_cell_ok(memory)) return false;
     memory.store32(kMoneyCell, value);
     return true;
@@ -41,24 +42,24 @@ constexpr std::uint32_t kRates[5] = {0x6E4u, 0x6E8u, 0x6F0u, 0x6F4u, 0x6F8u};
 constexpr std::uint32_t kThrottle = 0x530u, kBrake = 0x538u;
 constexpr std::uint32_t kStateEnd = 0x708u;
 
-std::uint32_t word_or_0(const psprecomp::GuestMemory &m, std::uint32_t address) {
+std::uint32_t word_or_0(const gt::Memory &m, std::uint32_t address) {
     return address != 0u && m.contains(address, 4u) ? m.load32(address) : 0u;
 }
-float load_f(const psprecomp::GuestMemory &m, std::uint32_t address) {
+float load_f(const gt::Memory &m, std::uint32_t address) {
     const std::uint32_t bits = m.load32(address);
     float v;
     std::memcpy(&v, &bits, sizeof v);
     return v;
 }
-void store_f(psprecomp::GuestMemory &m, std::uint32_t address, float v) {
+void store_f(gt::Memory &m, std::uint32_t address, float v) {
     std::uint32_t bits;
     std::memcpy(&bits, &v, sizeof bits);
     m.store32(address, bits);
 }
-bool body_ok(const psprecomp::GuestMemory &m, std::uint32_t handle) { return handle != 0u && m.contains(handle, kStateEnd); }
+bool body_ok(const gt::Memory &m, std::uint32_t handle) { return handle != 0u && m.contains(handle, kStateEnd); }
 } // namespace
 
-std::uint32_t race_cars(const psprecomp::GuestMemory &m, std::uint32_t world, Car *out) {
+std::uint32_t race_cars(const gt::Memory &m, std::uint32_t world, Car *out) {
     if (world == 0u || !m.contains(world, 0x14u)) return 0u;
     const std::uint32_t slots = m.load32(world + 4u), controller = m.load32(world + 0x10u);
     const std::uint32_t list = word_or_0(m, controller == 0u ? 0u : controller + 0xCu);
@@ -86,7 +87,7 @@ std::uint32_t race_cars(const psprecomp::GuestMemory &m, std::uint32_t world, Ca
     return n;
 }
 
-std::uint32_t player_car(const psprecomp::GuestMemory &m, std::uint32_t world) {
+std::uint32_t player_car(const gt::Memory &m, std::uint32_t world) {
     Car cars[kMaxCars];
     const std::uint32_t n = race_cars(m, world, cars);
     std::uint32_t found = 0u, humans = 0u;
@@ -98,7 +99,7 @@ std::uint32_t player_car(const psprecomp::GuestMemory &m, std::uint32_t world) {
     return humans == 1u ? found : 0u;
 }
 
-bool car_state(const psprecomp::GuestMemory &m, std::uint32_t h, CarState &s) {
+bool car_state(const gt::Memory &m, std::uint32_t h, CarState &s) {
     if (!body_ok(m, h)) return false;
     for (int i = 0; i < 3; ++i) s.position[i] = load_f(m, h + kPosition + 4u * i);
     for (int i = 0; i < 9; ++i) s.basis[i] = load_f(m, h + kBasis + 4u * i);
@@ -111,7 +112,7 @@ bool car_state(const psprecomp::GuestMemory &m, std::uint32_t h, CarState &s) {
     return true;
 }
 
-bool car_set_state(psprecomp::GuestMemory &m, std::uint32_t h, const CarState &s) {
+bool car_set_state(gt::Memory &m, std::uint32_t h, const CarState &s) {
     if (!body_ok(m, h)) return false;
     for (int i = 0; i < 3; ++i) store_f(m, h + kPosition + 4u * i, s.position[i]);
     for (int i = 0; i < 9; ++i) store_f(m, h + kBasis + 4u * i, s.basis[i]);
@@ -163,7 +164,7 @@ constexpr std::uint32_t kWheelBase = 0x18u, kTrack = 0x1Cu;
 float clampf(float v, float lo, float hi) { return v < lo ? lo : v > hi ? hi : v; }
 } // namespace
 
-bool car_impact(const psprecomp::GuestMemory &m, std::uint32_t world, std::uint32_t handle, ImpactTracker &tracker, Impact &out) {
+bool car_impact(const gt::Memory &m, std::uint32_t world, std::uint32_t handle, ImpactTracker &tracker, Impact &out) {
     if (!body_ok(m, handle)) return false;
     const std::uint32_t slots = word_or_0(m, world + 4u), count = word_or_0(m, world + 8u);
     std::uint32_t car = 0u;
@@ -220,7 +221,7 @@ bool car_impact(const psprecomp::GuestMemory &m, std::uint32_t world, std::uint3
     return true;
 }
 
-bool car_draw_link(const psprecomp::GuestMemory &m, std::uint32_t a0, CarDrawLink &out) {
+bool car_draw_link(const gt::Memory &m, std::uint32_t a0, CarDrawLink &out) {
     const std::uint32_t view = word_or_0(m, a0 + 4u), entry = word_or_0(m, view + 0xB04u), car = word_or_0(m, entry + 0xCu);
     const std::uint32_t body = word_or_0(m, car + kBody), model = word_or_0(m, word_or_0(m, view + 0x20u) + 8u);
     if (view == 0u || entry == 0u || car == 0u || body == 0u || model == 0u || word_or_0(m, model) != kModelMagic) return false;
@@ -229,7 +230,7 @@ bool car_draw_link(const psprecomp::GuestMemory &m, std::uint32_t a0, CarDrawLin
     return true;
 }
 
-std::uint32_t model_blobs(const psprecomp::GuestMemory &m, std::uint32_t model, std::uint32_t *out, std::uint32_t capacity) {
+std::uint32_t model_blobs(const gt::Memory &m, std::uint32_t model, std::uint32_t *out, std::uint32_t capacity) {
     if (word_or_0(m, model) != kModelMagic) return 0u;
     const std::uint32_t base = word_or_0(m, model + 0xA8u), count = word_or_0(m, model + 0x14u);
     std::uint32_t n = 0u;
@@ -241,7 +242,7 @@ std::uint32_t model_blobs(const psprecomp::GuestMemory &m, std::uint32_t model, 
     return n;
 }
 
-std::uint32_t model_runs(const psprecomp::GuestMemory &m, std::uint32_t model, RunRef *out, std::uint32_t capacity) {
+std::uint32_t model_runs(const gt::Memory &m, std::uint32_t model, RunRef *out, std::uint32_t capacity) {
     if (word_or_0(m, model) != kModelMagic) return 0u;
     const std::uint32_t base = word_or_0(m, model + 0xA8u), count = word_or_0(m, model + 0x14u);
     std::uint32_t n = 0u;
@@ -254,7 +255,7 @@ std::uint32_t model_runs(const psprecomp::GuestMemory &m, std::uint32_t model, R
     return n;
 }
 
-bool list_world_matrix(const psprecomp::GuestMemory &m, float out[12], std::uint32_t max_bytes) {
+bool list_world_matrix(const gt::Memory &m, float out[12], std::uint32_t max_bytes) {
     const std::uint32_t cursor = word_or_0(m, kListState + 0x5Cu);
     if (cursor < 8u + max_bytes || !m.contains(cursor - 4u, 4u)) return false;
     for (std::uint32_t at = cursor - 4u; at + max_bytes > cursor && at >= 4u; at -= 4u) {
@@ -275,7 +276,7 @@ bool list_world_matrix(const psprecomp::GuestMemory &m, float out[12], std::uint
 
 namespace gt::game_state {
 
-std::uint32_t car_object(const psprecomp::GuestMemory &m, std::uint32_t world, std::uint32_t handle) {
+std::uint32_t car_object(const gt::Memory &m, std::uint32_t world, std::uint32_t handle) {
     if (handle == 0u || world == 0u || !m.contains(world, 0xCu)) return 0u;
     const std::uint32_t slots = m.load32(world + 4u), count = m.load32(world + 8u);
     if (slots == 0u) return 0u;
@@ -286,7 +287,7 @@ std::uint32_t car_object(const psprecomp::GuestMemory &m, std::uint32_t world, s
     return 0u;
 }
 
-bool car_dimensions(const psprecomp::GuestMemory &m, std::uint32_t world, std::uint32_t handle, CarDimensions &out) {
+bool car_dimensions(const gt::Memory &m, std::uint32_t world, std::uint32_t handle, CarDimensions &out) {
     const std::uint32_t car = car_object(m, world, handle);
     const std::uint32_t rec = car == 0u ? 0u : word_or_0(m, car + 0xCu);
     if (rec == 0u || !m.contains(rec, 0x50u)) return false;
@@ -298,7 +299,7 @@ bool car_dimensions(const psprecomp::GuestMemory &m, std::uint32_t world, std::u
     return std::isfinite(out.radius + out.wheelbase + out.track + out.front_axle + out.rear_axle);
 }
 
-bool car_wheel_contacts(const psprecomp::GuestMemory &m, std::uint32_t world, std::uint32_t handle, WheelContact out[4]) {
+bool car_wheel_contacts(const gt::Memory &m, std::uint32_t world, std::uint32_t handle, WheelContact out[4]) {
     const std::uint32_t car = car_object(m, world, handle);
     const std::uint32_t recs = car == 0u ? 0u : word_or_0(m, car + 0x10u);
     if (recs == 0u || !m.contains(recs, 4u * 0x38u) || !body_ok(m, handle)) return false;
@@ -317,7 +318,7 @@ bool car_wheel_contacts(const psprecomp::GuestMemory &m, std::uint32_t world, st
     return true;
 }
 
-bool car_set_pose(psprecomp::GuestMemory &m, std::uint32_t handle, const float position[3], const float basis[9], const float velocity[3],
+bool car_set_pose(gt::Memory &m, std::uint32_t handle, const float position[3], const float basis[9], const float velocity[3],
                   const float angular_velocity[3]) {
     if (!body_ok(m, handle)) return false;
     for (int i = 0; i < 3; ++i)

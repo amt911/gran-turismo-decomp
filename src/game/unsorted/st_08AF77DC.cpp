@@ -221,7 +221,7 @@ GT_FUNCTION(0x08AF9794u, relocate_data_and_mesh, Void, (Game &game, Ptr<Object_0
         func_08AF9784(game, self, source);
         if (flag == 0u) return;
         clamp_step_for_mesh_relocation(game, source, self + 0x30u);
-        value = self->f30;
+        value = self->mesh;
         if (value == 0u) return;
     }
     render::relocate_mesh(game, source->self_delta, value, source->base_delta, source->old_self, source->old_base);

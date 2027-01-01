@@ -50,7 +50,7 @@ GT_FUNCTION(0x089AF334u, mRenderContext_set_cursor, Void, (Game &game, Ptr<Objec
     };
     const auto compare = [&](const Literal &literal) {
         String_from_text(game, frame.at(literal.slot), literal.text, frame.at(literal.tag));
-        const Ptr<Object_08838DA8_1> string = string_pointer->f0;
+        const Ptr<Object_08838DA8_1> string = string_pointer->string;
         const Ptr<Object_08838DA8_1> built = word(game, frame.at(literal.slot));
         const u32 string_length = word(game, string - 0xCu);
         const u32 length_slot = frame.at(literal.swapped ? 0x20u : 0x24u);
@@ -170,7 +170,7 @@ GT_FUNCTION(0x08A77D80u, hObject_assign_elements_from, Word, (Game &game, Ptr<Ob
         if (pointer == 0u) gt_core_null_object_check(game);
     };
     if (call_virtual(game, list, 0x78u, {list}).v0 != 0u) {
-        u32 item = item_pointer->f0;
+        u32 item = item_pointer->item;
         require(item, text_08CB0E38);
         const u32 count = call_virtual(game, item, 0x7Cu, {item}).v0;
         const u32 after_prepare = call_virtual(game, list, 0x80u, {list, count}).v0;
@@ -180,7 +180,7 @@ GT_FUNCTION(0x08A77D80u, hObject_assign_elements_from, Word, (Game &game, Ptr<Ob
         u32 last = 0u;
         do {
             const u32 store = list->f0->f88;
-            item = item_pointer->f0;
+            item = item_pointer->item;
             require(item, text_08CB0E38);
             call_virtual(game, item, 0x84u, {address_of(value), item, index});
             call_pointer(game, store, {list, index, address_of(value)});
@@ -190,7 +190,7 @@ GT_FUNCTION(0x08A77D80u, hObject_assign_elements_from, Word, (Game &game, Ptr<Ob
         return last;
     }
     if (call_virtual(game, list, 0x90u, {list}).v0 == 0u) return 0u;
-    u32 item = item_pointer->f0;
+    u32 item = item_pointer->item;
     require(item, text_08CB0E38);
     GT_LOCAL(u32, first, 0xCu);
     GT_LOCAL(u32, second, 0x10u);
@@ -200,14 +200,14 @@ GT_FUNCTION(0x08A77D80u, hObject_assign_elements_from, Word, (Game &game, Ptr<Ob
     for (;;) {
         Ptr<Object_08A77D80_record> record = first;
         require(record, text_08CB0E90);
-        Ptr<Object_08A77D80_member> member = record->f14;
+        Ptr<Object_08A77D80_member> member = record->member;
         if (call_virtual(game, member, 8u, {member}).v0 == 0u) {
             return gt_core_holder_destroy(game, &first);
         }
         call_virtual(game, member, 0xCu, {member});
         record = first;
         require(record, text_08CB0E90);
-        Holder_copy_3(game, address_of(second), address_of(record->f14->f4));
+        Holder_copy_3(game, address_of(second), address_of(record->member->f4));
         const u32 store = list->f0->fA0;
         item = second;
         require(item, text_08CB0E38);

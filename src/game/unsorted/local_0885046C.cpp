@@ -86,7 +86,7 @@ GT_FUNCTION(0x0896D850u, update_node_tree, Word, (Game &game, Ptr<Object_08808D5
         u32 flags = self->state_flags;
         if ((flags & 0x1000u) != 0u) {
             const Ptr<Object_0896D850_owner> owner = func_08965CE0(game, self);
-            flags = (flags & ~0xFu) | (owner->fE0 & 0xFu);
+            flags = (flags & ~0xFu) | (owner->flags & 0xFu);
             self->state_flags = flags;
         }
         const Ptr<Object_0896B0E4_result> more = self->layout_flags;
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08C2CC88u, Class_08CD44A8_invoke_member_with_string, Void, (Game &
     registers.set(1u, holder);
     registers.set(0u, object);
     get_held_string(game, output_pointer, extra);
-    const u32 block = object->f0;
+    const u32 block = object->block;
     const u32 first_step = holder->first_step;
     const u32 first_adjust = holder->first_adjust;
     const Ptr<Object_08C2CC88_first_index> first_index = block + static_cast<u32>(static_cast<s32>(first_step) >> 1);

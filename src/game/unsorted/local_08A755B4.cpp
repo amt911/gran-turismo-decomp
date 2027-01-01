@@ -40,13 +40,13 @@ GT_FUNCTION(0x08A755B4u, Class_08CD3AE8_construct, Word, (Game &game, Ptr<Object
     build_qualified_path(game, first_text, arg, 0u, text_08CB0D94);
     String_copy(game, pointer_cast<Object_08B88F44>(second_text), first_text);
     String_append_text(game, pointer_cast<Object_08BEED1C>(second_text), text_08CB0D94, 2u);
-    const Ptr<Object_08A755B4_inner> inner = source->f0;
-    const Ptr<u8> suffix = inner->f4;
+    const Ptr<Object_08A755B4_inner> inner = source->inner;
+    const Ptr<u8> suffix = inner->suffix;
     String_copy(game, pointer_cast<Object_08B88F44>(third_text), second_text);
     const u32 length = gt_libc_strlen(game, suffix);
     String_append_text(game, pointer_cast<Object_08BEED1C>(third_text), suffix, length);
     set_interned_name(game, out + 0x14u, third_text);
-    own_release_block(game, third_text->f0, sp + 2u);
+    own_release_block(game, third_text->owned_block, sp + 2u);
     own_release_block(game, *second_text, sp + 1u);
     own_release_block(game, *first_text, sp);
     return Holder_copy_3(game, out + 0x18u, last);

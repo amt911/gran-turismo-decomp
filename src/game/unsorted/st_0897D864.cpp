@@ -32,7 +32,7 @@ GT_FUNCTION(0x0897E21Cu, mTransform_fill_class, Word, (Game &game)) {
 // (a0 = object): returns 1 when float_at(a0 + 0x20C) * 0.9f < float_at(a0 + 0x208), else 0.
 GT_FUNCTION(0x0897E39Cu, is_above_ninety_percent, Word, (Game &game, Ptr<Object_0897E39C> self)) {
     const float scaled = self->f20C * 0.9f;
-    const float limit = self->f208;
+    const float limit = self->limit;
     return scaled < limit ? 1u : 0u;
 }
 
@@ -59,7 +59,7 @@ GT_FUNCTION(0x0897E698u, mToolTipFace_enlist_at_end, Word, (Game &game)) {
 // Tail call to 0x0897EBCC with a0 = *(0x08CF40E8); v0 = 0x08CF0000 before the jump.
 GT_FUNCTION(0x0897F128u, mToolTipFace_fill_class, Word, (Game &game)) {
     const Ptr<Object_0897F128_table> table = &g_transform_tooltip_table;
-    const Ptr<Object_08808D54> value = table->f40E8;
+    const Ptr<Object_08808D54> value = table->fill_class;
     return mToolTipFace_register_members(game, value);
 }
 
@@ -77,8 +77,8 @@ GT_FUNCTION(0x0897FC48u, mToolTipFace_property_map, Word, (Game &game, Ptr<mTool
 
 // (a0 = object): returns f0 = (float_at(a0 + 0xA0) + 21.0f) * float_at(a0 + 0xC0).
 GT_FUNCTION(0x089833ACu, get_line_height, Float, (Game &game, Ptr<Object_089833AC> self)) {
-    const float base = self->fA0;
-    const float scale = self->fC0;
+    const float base = self->base;
+    const float scale = self->scale;
     return psp_mul(base + 21.0f, scale);
 }
 

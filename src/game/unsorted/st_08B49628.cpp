@@ -76,10 +76,10 @@ GT_FUNCTION(0x08B4D080u, get_transposed_matrix2, Void, (Game &game, Ptr<Object_0
     const u32 field_4 = local.z;
     const u32 field_C = local.w;
     const u32 field_0 = local.x;
-    out->f8 = field_8;
+    out->matrix_element_2 = field_8;
     out->f0 = field_0;
-    out->fC = field_C;
-    out->f4 = field_4;
+    out->matrix_element_3 = field_C;
+    out->matrix_element_1 = field_4;
 }
 
 // 0x08B4E700(object, object).

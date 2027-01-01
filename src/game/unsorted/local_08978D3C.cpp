@@ -41,18 +41,18 @@ GT_FUNCTION(0x08978D3Cu, dispatch_to_class_instances, Void, (Game &game, Ptr<Obj
     put(game, list + 4u, list);
 
     gt_libc_page_heap_heap_lock(game, mutex);
-    move_instances_of_class(game, address_of(manager->f18), cls, list);
+    move_instances_of_class(game, address_of(manager->class_instances), cls, list);
     gt_libc_page_heap_heap_unlock(game, mutex);
 
     for (Ptr<Object_08978D3C_node> node = word(game, list); node != list; node = node->f0) {
-        const bool same_start = manager->f74 == manager->f7C;
-        const bool same_offset = manager->f78 == manager->f80;
+        const bool same_start = manager->begin_word == manager->end_word;
+        const bool same_offset = manager->begin_offset == manager->f80;
         if (same_start && same_offset) continue;
         const FlagBit flag = last_flag(game, manager);
         if (((1u << (flag.bit & 31u)) & word(game, flag.word_address)) == 0u) continue;
         const Ptr<Object_08978D3C_object> object = node->f8;
         if (object == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_08978D3C_table> table = object->f0;
+        const Ptr<Object_08978D3C_table> table = object->method_table;
         call_pointer(game, table->f108, {object});
     }
     clear_release_handle_holder_list(game, list);

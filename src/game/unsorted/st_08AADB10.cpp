@@ -102,21 +102,21 @@ GT_FUNCTION(0x08AB315Cu, hTextReader_fill_class, Word, (Game &game)) {
 GT_FUNCTION(0x08AB3258u, read_all_into_string, Word, (Game &game, Ptr<Object_08AB3258> string, Ptr<Object_08A70D40> source)) {
     GT_FRAME(0x20u);
     Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {31u, 0x18u}});
-    string->f0 = pointer_cast<u8>(&g_empty_string_table);
+    string->string_data = pointer_cast<u8>(&g_empty_string_table);
     for (;;) {
         const u32 character = read_char_counting_lines(game, source);
         if (character == 0xFFFFFFFFu) break;
         const u32 byte = static_cast<u32>(static_cast<s32>(static_cast<s8>(character)));
-        const Ptr<u8> data = string->f0;
+        const Ptr<u8> data = string->string_data;
         const u32 new_length = word(game, data - 0xCu) + 1u;
         if (word(game, data - 8u) < new_length || signed_of(word(game, data - 4u)) > 0) {
             reserve_byte_string_capacity(game, pointer_cast<u32>(string), new_length);
         }
-        Ptr<u8> current = string->f0;
+        Ptr<u8> current = string->string_data;
         const u32 length = word(game, current - 0xCu);
         const u32 terminator = g_narrow_string_terminator;
         put8(game, current + length, byte);
-        current = string->f0;
+        current = string->string_data;
         put(game, current - 4u, 0u);
         put(game, current - 0xCu, new_length);
         current[new_length] = terminator;

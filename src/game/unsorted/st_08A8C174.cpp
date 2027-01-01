@@ -70,8 +70,8 @@ GT_FUNCTION(0x08A8D308u, find_or_create_child_entry, Void, (Game &game, Ptr<u32>
             if (target == 0u) gt_core_null_object_check(game);
             remove_child_entry_from_map(game, target, key);
         } else {
-            const Ptr<u32> node_ref = address_of(found->f14);
-            const Ptr<Object_08A8D308_node> node = found->f14;
+            const Ptr<u32> node_ref = address_of(found->node);
+            const Ptr<Object_08A8D308_node> node = found->node;
             if (node == 0u) gt_core_null_object_check(game);
             if (node->f14 != 8u) {
                 func_08AAE214(game, result, node_ref);
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08A8D308u, find_or_create_child_entry, Void, (Game &game, Ptr<u32>
         node->tree.fC = node + 0x28u;
         node->f44 = 0u;
         node->elements.f0 = 0u;
-        node->elements.f4 = 0u;
+        node->elements.count = 0u;
         local_4 = node;
         func_08AAE204(game, &local_C, address_of(local_4));
         if (address_of(slot) != address_of(local_C)) {

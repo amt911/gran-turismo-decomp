@@ -56,7 +56,7 @@ GT_FUNCTION(0x08A4AE9Cu, pdistd_Exist, Void, (Game &game, u32 output, s32 enable
     GT_FRAME(0xA0u);
     if (enabled <= 0) return;
     const Ptr<Object_08A4AE9C_source> source = checked_object_587(game.rt, game.ctx, holder);
-    call_pointer(game, source->f0->fC, {frame.at(8u), source});
+    call_pointer(game, source->method_table->fC, {frame.at(8u), source});
     get_file_status(game, frame.at(0x50u), word(game, frame.at(8u)));
     for (u32 i = 0u; i < 15u; ++i) put(game, frame.at(0x10u) + i * 4u, word(game, frame.at(0x50u) + i * 4u));
     GT_LOCAL(u32, result, 4u);
@@ -167,11 +167,11 @@ GT_FUNCTION(0x08A4D37Cu, destroy_singleton, Void, (Game &game)) {
     u32 instance;
     {
         GT_FRAME(0x10u);
-        instance = singleton->f0;
+        instance = singleton->instance;
         if (instance == 0u) return;
         free_record_table(game, instance);
-        instance = singleton->f0;
-        singleton->f0 = 0u;
+        instance = singleton->instance;
+        singleton->instance = 0u;
         release_resources_and_unload_module(game, instance);
     }
     operator_delete(game, instance);

@@ -30,7 +30,7 @@ GT_FUNCTION(0x08B42060u, handle_kind_58_record, Void, (Game &game, Ptr<Object_08
 // For event kind 0xC: calls 0x08B41AF4 with the signed half-word at +8 of the record.
 GT_FUNCTION(0x08B42100u, remove_entry_on_event, Void, (Game &game, Ptr<Object_08B08450> self, u32, u32, Ptr<Object_08B42100_3> record, u32 kind)) {
     if (kind != 0xCu) return;
-    remove_entry_by_id(game, self, static_cast<u32>(record->f8));
+    remove_entry_by_id(game, self, static_cast<u32>(record->id));
 }
 
 // One past the highest item number: starts from (virtual +0x90) * (half-word +0x934), and in the first used list of the table at +0x454
@@ -45,13 +45,13 @@ GT_FUNCTION(0x08B42204u, get_next_item_number, Word, (Game &game, Ptr<Object_08B
     u32 index = 0u;
     while (index != count && table->used_flags[index] == 0u) ++index;
     if (index != count) {
-        for (Ptr<Object_08B42204_node> node = table->entries[index]; node != 0u; node = node->f8) {
-            const Ptr<Object_08B42204_item> item = node->f0;
+        for (Ptr<Object_08B42204_node> node = table->entries[index]; node != 0u; node = node->next) {
+            const Ptr<Object_08B42204_item> item = node->item;
             if (item == 0u) continue;
             const s32 group = item->f16;
             const u32 wanted = call_virtual(game, self, 0x90u, {self}).v0;
             if (static_cast<u32>(group) != wanted) continue;
-            const s32 number = item->f0;
+            const s32 number = item->number;
             if (number > highest) highest = number;
         }
     }
@@ -109,8 +109,8 @@ GT_FUNCTION(0x08B43FC8u, handle_sync_request, Void, (Game &game, Ptr<Object_08B0
     const u32 now_low = clock.v0;
     const u32 now_high = clock.v1;
 
-    const u32 sent_low = message->f8;
-    const u32 sent_high = message->fC;
+    const u32 sent_low = message->sent_low;
+    const u32 sent_high = message->sent_high;
     const u64 elapsed = (static_cast<u64>(now_high) << 32 | now_low) - (static_cast<u64>(sent_high) << 32 | sent_low);
 
     put(game, frame.at(0x28u), 0u);
@@ -130,8 +130,8 @@ GT_FUNCTION(0x08B43FC8u, handle_sync_request, Void, (Game &game, Ptr<Object_08B0
     u32 index = 0u;
     while (index != count && table->used_flags[index] == 0u) ++index;
     if (index != count) {
-        for (Ptr<Object_08B43FC8_node> node = table->entries[index]; node != 0u; node = node->f8) {
-            const Ptr<Object_08B3E65C> item = node->f0;
+        for (Ptr<Object_08B43FC8_node> node = table->entries[index]; node != 0u; node = node->next) {
+            const Ptr<Object_08B3E65C> item = node->item;
             if (item == 0u || has_buffer_and_size(game, item) == 0u) continue;
             const u32 field_8 = item->f8;
             const u32 number = static_cast<u32>(s16(item->number));

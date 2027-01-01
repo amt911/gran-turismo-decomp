@@ -20,7 +20,7 @@ using namespace structured;
 // notifies, records the answer of 0x088D9C24 in the slot and unlocks the queue. Gives up when 0x08B1A844 answers nonzero.
 GT_FUNCTION(0x088DF4F8u, run_slot_setup_task, Word, (Game &game, Ptr<Object_088DF4F8> record)) {
     GT_FRAME(0x20u);
-    const u32 index = record->f0;
+    const u32 index = record->index;
     const Ptr<Object_08865F04_2> session = record->f4;
     const Ptr<Object_088E7E94> slot = address_of(session->slot_table->entries[index]);
     const Ptr<Object_08ACD7F4_1> queue = session + 0xF0u;
@@ -64,7 +64,7 @@ GT_FUNCTION(0x08B27AE8u, write_compressed_symbols, Word, (Game &game, Ptr<Object
     if (cursor == end) return 1u;
     const auto check_record = [&](u32 table, u32 index) {
         const Ptr<Object_08B27AE8_record> record = word(game, self + table) + (index << 4);
-        return write_bits_2(game, self, record->fC, static_cast<u32>(record->fE)) != 0u;
+        return write_bits_2(game, self, record->fC, static_cast<u32>(record->bit_count)) != 0u;
     };
     for (;;) {
         const u32 index = cursor->index;

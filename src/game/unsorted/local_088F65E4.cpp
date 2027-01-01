@@ -22,13 +22,13 @@ using namespace structured;
 GT_FUNCTION(0x088F65E4u, set_value_and_angle, Void, (Game &game, Ptr<Object_088F65E4> self, float first, float degrees)) {
     GT_FRAME(0x20u);
     self->f18 = first;
-    self->f20 = degrees;
+    self->degrees = degrees;
     const u64 wide = float_to_double(game, degrees);
     const u64 scaled = multiply_doubles(game, static_cast<u32>(wide), static_cast<u32>(wide >> 32), 0x54442D18u, 0x400921FBu);
     const u64 radians = divide_doubles(game, static_cast<u32>(scaled), static_cast<u32>(scaled >> 32), 0u, 0x40668000u);
     const float angle = double_to_float(game, static_cast<u32>(radians), static_cast<u32>(radians >> 32));
-    self->f24 = compute_cosine_2(game, angle);
-    self->f28 = compute_sine_2(game, angle);
+    self->cosine = compute_cosine_2(game, angle);
+    self->sine = compute_sine_2(game, angle);
 }
 
 // Tears down the object: its vtable becomes 0x08CCE158; the vectors at +0xE4 and +0xCC each go through 0x08BEEA84 and free their

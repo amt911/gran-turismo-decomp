@@ -50,16 +50,16 @@ GT_FUNCTION(0x089EC778u, func_089EC778, Word, (Game &game, Ptr<Object_089EC778> 
 
 // Decrements the counter at +0x20.
 GT_FUNCTION(0x089EC788u, func_089EC788, Word, (Game &game, Ptr<Object_089EC788> object)) {
-    const u32 count = object->f20 - 1u;
-    object->f20 = count;
+    const u32 count = object->count - 1u;
+    object->count = count;
     return count;
 }
 
 GT_FUNCTION(0x089EC798u, call_held_object_callback_before_release, Void, (Game &game, Ptr<Object_089EC798> self)) {
     const Ptr<Object_089EC798_object> object = self->holder;
     if (object == 0u) return;
-    const Ptr<Object_089EC798_answer> answer = object->f0;
-    const u32 callback = answer->f11C;
+    const Ptr<Object_089EC798_answer> answer = object->answer;
+    const u32 callback = answer->callback;
     call_address(game, callback, {object});
 }
 
@@ -71,7 +71,7 @@ GT_FUNCTION(0x089ECAE0u, Class_08CCFA30_construct, Void, (Game &game, Ptr<Object
     for (const u32 at : {4u, 8u}) {
         const Ptr<Object_089ECAE0_source> source = holder->f0;
         if (source == 0u) (void)gt_core_null_object_check(game);
-        (void)call_address(game, source->f0->f108, {self + at, source});
+        (void)call_address(game, source->method_table->f108, {self + at, source});
     }
     self->fC = 1u;
     (void)func_08A71E28(game, address_of(self->holder), holder);
@@ -93,10 +93,10 @@ GT_FUNCTION(0x089ECBACu, Class_08CCFA30_construct_2, Word, (Game &game, Ptr<Obje
     self->method_table = methods_08CCFA30;
     const Ptr<Object_089ECBAC_first> first = source->f0;
     if (first == 0u) gt_core_null_object_check(game);
-    call_pointer(game, first->f0->f108, {self + 4u, first});
+    call_pointer(game, first->method_table->f108, {self + 4u, first});
     const Ptr<Object_089ECBAC_first> second = source->f0;
     if (second == 0u) gt_core_null_object_check(game);
-    call_pointer(game, second->f0->f108, {self + 8u, second});
+    call_pointer(game, second->method_table->f108, {self + 8u, second});
     self->fC = 1u;
     func_08A71E28(game, address_of(self->holder), source);
     const Ptr<Object_089ECBAC_result> block = self + 0x14u;  // the asm keeps this+0x14 in v0 and clears +8 / +4 of it
@@ -495,17 +495,17 @@ GT_FUNCTION(0x089EDBE8u, func_089EDBE8, Void, (Game &game, Ptr<Object_089EDBE8> 
 }
 
 GT_FUNCTION(0x089EDBFCu, mGraphFace_call_member, Word, (Game &game, Ptr<mGraphFace> self, Ptr<Object_089EDBFC_1> pointer, u32 argument_value)) {
-    const u32 packed = pointer->f8;
+    const u32 packed = pointer->packed;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_089EDBFC_object> object = self + adjustment;
     u32 method = 0u;
     if ((packed & 1u) != 0u) {
-        const u32 offset = pointer->f4;
-        const Ptr<Object_089EDBFC_slot> slot = object->f0 + offset;
-        method = slot->f0;
+        const u32 offset = pointer->offset;
+        const Ptr<Object_089EDBFC_slot> slot = object->slot_base + offset;
+        method = slot->method;
         low_word_before(game, slot);
     } else {
-        method = pointer->f4;
+        method = pointer->offset;
         low_word_before(game, adjustment);
     }
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
@@ -833,9 +833,9 @@ GT_FUNCTION(0x089EE874u, mGraphFace_line_width, Void, (Game &game, u32 out, u32 
         (void)mGraphFace_holder_from(game, address_of(local_8), source);
         const Ptr<Object_089EE874_target> target = local_8;
         if (target == 0u) (void)gt_core_null_object_check(game);
-        const Ptr<Object_089EE874_held> held = holder->f0;
+        const Ptr<Object_089EE874_held> held = holder->held_object;
         if (held == 0u) (void)gt_core_null_object_check(game);
-        target->f234 = call_pointer(game, held->f0->f54, {held}).f0;
+        target->f234 = call_pointer(game, held->method_table->f54, {held}).f0;
         gt_core_holder_destroy(game, &local_8);
         return;
     }
@@ -888,7 +888,7 @@ GT_FUNCTION(0x089EF234u, func_089EF234, Word, (Game &game)) {
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
     list->string_tree.rightmost.f0 = address_of(list->string_tree);
     list->string_tree.entry.f0 = 0u;
-    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.leftmost.leftmost = address_of(list->string_tree);
     list->string_tree.parent.root = 0u;
     return list + 4u;
 }

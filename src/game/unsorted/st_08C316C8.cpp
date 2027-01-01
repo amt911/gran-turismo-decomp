@@ -23,7 +23,7 @@ GT_FUNCTION(0x08C316C8u, find_by_string_key_3, Word, (Game &game, Ptr<Object_089
     Ptr<Object_08B5F174> found = head;
     Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(map->string_tree.parent.root);
     if (node != 0u) {
-        const Ptr<Object_08838DA8_1> key = key_ref->f0;
+        const Ptr<Object_08838DA8_1> key = key_ref->key;
         do {
             const Ptr<Object_08838DA8_1> text = node->entry.f0;
             const u32 node_length = word(game, text - 0xCu);
@@ -37,14 +37,14 @@ GT_FUNCTION(0x08C316C8u, find_by_string_key_3, Word, (Game &game, Ptr<Object_089
                 node = node->rightmost.f0;
             } else {
                 found = node;
-                node = node->leftmost.f0;
+                node = node->leftmost.leftmost;
             }
         } while (node != 0u);
     }
     if (found == head) {
         return head;
     }
-    const Ptr<Object_08838DA8_1> key = key_ref->f0;
+    const Ptr<Object_08838DA8_1> key = key_ref->key;
     const u32 key_length = word(game, key - 0xCu);
     local_0 = key_length;
     const Ptr<Object_08838DA8_1> text = found->entry.f0;
@@ -65,12 +65,12 @@ GT_FUNCTION(0x08C3483Cu, find_upper_bound_by_key, Word, (Game &game, Ptr<Object_
     Ptr<Object_08B5F174> parent = address_of(tree->header);
     Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(tree->header.parent.root);
     if (node != 0u) {
-        const u32 number = key->f4;
+        const u32 number = key->number;
         do {
             const Ptr<Object_08A5D460> node_number = node->entry.key;
             bool before = number < node_number;
             if (!before && !(node_number < number)) {
-                const Ptr<Object_08838DA8_1> key_text = key->f0;
+                const Ptr<Object_08838DA8_1> key_text = key->key_text;
                 const u32 key_length = word(game, key_text - 0xCu);
                 const Ptr<Object_08838DA8_1> node_text = node->entry.f0;
                 const u32 node_length = word(game, node_text - 0xCu);
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08C3483Cu, find_upper_bound_by_key, Word, (Game &game, Ptr<Object_
             }
             if (before) {
                 parent = node;
-                node = node->leftmost.f0;
+                node = node->leftmost.leftmost;
             } else {
                 node = node->rightmost.f0;
             }

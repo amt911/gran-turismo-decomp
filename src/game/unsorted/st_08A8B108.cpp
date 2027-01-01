@@ -76,10 +76,10 @@ using namespace st_08A8B108;
 GT_FUNCTION(0x08A8B108u, hDouble_converted, Word, (Game &game, Ptr<hDouble> out, u32, Ptr<Object_08A8B108_2> holder)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_08A8B108_helper> helper = holder->f0;
+    const Ptr<Object_08A8B108_helper> helper = holder->helper;
     if (helper == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A8B108_table> table = helper->f0;
-    const u32 method = table->f58;
+    const u32 method = table->method;
     low_word_before(game, table);
     const GuestResult both = call_address(game, method, {helper, method});
     const u32 answer = both.v0;
@@ -94,7 +94,7 @@ GT_FUNCTION(0x08A8C688u, count_words_in_grandparent_range, Void, (Game &game, Pt
     GT_FRAME(0x10u);
     const Ptr<Object_08A8C688_parent> parent = object->f30;
     if (parent == 0u) gt_core_null_object_check(game);
-    const u32 grandparent = parent->f30;
+    const u32 grandparent = parent->grandparent;
     if (grandparent == 0u) gt_core_null_object_check(game);
 }
 
@@ -189,10 +189,10 @@ GT_FUNCTION(0x08A90034u, remove_matching_entries, Void, (Game &game, Ptr<Object_
                 }
             } else {
                 const u32 end = item + 0x28u;
-                for (Ptr<Object_08A90034_node> node = pointer_cast<Object_08A90034_node>(item->f24.f4.f8); node != end; node = tree_increment(game, pointer_cast<Object_08B5F100>(node))) {
+                for (Ptr<Object_08A90034_node> node = pointer_cast<Object_08A90034_node>(item->f24.end_node.f8); node != end; node = tree_increment(game, pointer_cast<Object_08B5F100>(node))) {
                     const Ptr<Object_08A8FA4C_entry_tree> owner = pointer_cast<Object_08A8FA4C_entry_tree>(self->path.f0);
                     if (owner == 0u) gt_core_null_object_check(game);
-                    const Ptr<u32> node_key = address_of(node->f10);
+                    const Ptr<u32> node_key = address_of(node->key);
                     insert_key_value(game, owner, node_key, node + 0x14u);
                     if (quiet == 0u) notify_entry_598(game.rt, game.ctx, self, node, node_key);
                 }
@@ -258,9 +258,9 @@ GT_FUNCTION(0x08A934C4u, get_linked_object_member, Word, (Game &game, Ptr<Object
 // (length at data - 0xC is 0), 0x08B8A4C0 assigns the 9 characters at 0x08CB2074. Returns self.
 GT_FUNCTION(0x08A93500u, get_string_or_default_2, Void, (Game &game, Ptr<u32> self, Ptr<Object_08A93500_1> holder)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08A93500_object> object = holder->f4->f30;
+    const Ptr<Object_08A93500_object> object = holder->object_holder->f30;
     if (object == 0u) gt_core_null_object_check(game);
-    String_copy(game, pointer_cast<Object_08B88F44>(self), address_of(object->f28));
+    String_copy(game, pointer_cast<Object_08B88F44>(self), address_of(object->string_value));
     if (word(game, *self - 0xCu) == 0u) assign_chars(game, pointer_cast<u32>(self), text_08CB2074, 9u);
 }
 

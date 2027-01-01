@@ -105,10 +105,10 @@ GT_FUNCTION(0x08A8B098u, construct_double_holder_in_place, Void, (Game &game, Pt
 GT_FUNCTION(0x08A8BB2Cu, increment_stored_double_value, Word, (Game &game, Ptr<Object_08A8BB2C> self, u32 other)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const u64 pair = double_add(game, self->f18, self->f1C, 0u, 0x3FF00000u);
+    const u64 pair = double_add(game, self->low, self->f1C, 0u, 0x3FF00000u);
     const u32 lo = static_cast<u32>(pair);
     const u32 hi = static_cast<u32>(pair >> 32);
-    self->f18 = lo;
+    self->low = lo;
     self->f1C = hi;
     construct_double_holder_in_place(game, &local_0, 4u, lo, hi);
     if (other != address_of(local_0)) {
@@ -121,11 +121,11 @@ GT_FUNCTION(0x08A8BB2Cu, increment_stored_double_value, Word, (Game &game, Ptr<O
 GT_FUNCTION(0x08A8BB9Cu, decrement_stored_double_value, Word, (Game &game, Ptr<Object_08A8BB9C> self, u32 other)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const u64 pair = subtract_doubles(game, self->f18, self->f1C, 0u, 0x3FF00000u);
+    const u64 pair = subtract_doubles(game, self->f18, self->high, 0u, 0x3FF00000u);
     const u32 lo = static_cast<u32>(pair);
     const u32 hi = static_cast<u32>(pair >> 32);
     self->f18 = lo;
-    self->f1C = hi;
+    self->high = hi;
     construct_double_holder_in_place(game, &local_0, 4u, lo, hi);
     if (other != address_of(local_0)) {
         gt_core_holder_reset(game, other, local_0);
@@ -137,10 +137,10 @@ GT_FUNCTION(0x08A8BB9Cu, decrement_stored_double_value, Word, (Game &game, Ptr<O
 // runs and node + 0x14 gets the word at self + 0x78; v0 is the call's answer.
 GT_FUNCTION(0x08A8C104u, copy_string_and_word, Word, (Game &game, Ptr<Object_08A8C104> self, Ptr<Object_08A8C104_1> out)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08A8C104_node> node = out->f0;
+    const Ptr<Object_08A8C104_node> node = out->node;
     if (node == 0u) gt_core_null_object_check(game);
     const u32 value = self->f78;
-    const u32 result = String_assign(game, address_of(node->f10), address_of(self->f74));
+    const u32 result = String_assign(game, address_of(node->string), address_of(self->string));
     node->f14 = value;
     return result;
 }

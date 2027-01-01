@@ -1111,7 +1111,7 @@ GT_FUNCTION(0x088979C8u, copy_record_into_new_object, Word, (Game &game, Ptr<Obj
     out->f0 = object;
 
     // Static guard for 0x08D75EE8; the object's slot 0x08D75EF0 is set in the acquire path.
-    if (g_record_is_ready->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_record_is_ready))) != 0u) {
+    if (g_record_is_ready->is_initialized == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_record_is_ready))) != 0u) {
         g_record_object = methods_08CC1FF0;
         cxa_guard_release(game, &g_record_is_ready);
     }
@@ -1180,7 +1180,7 @@ GT_FUNCTION(0x08897C94u, Class_08CC1FF0_construct_2, Word, (Game &game, Ptr<Obje
         object->fAC = 0u;
         for (u32 offset = 0xB0u; offset < 0xB8u; ++offset) put8(game, object + offset, 0u);
         self->f0 = object;
-        if (g_record_is_ready->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_record_is_ready))) != 0u) {
+        if (g_record_is_ready->is_initialized == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_record_is_ready))) != 0u) {
             g_record_object = methods_08CC1FF0;
             cxa_guard_release(game, &g_record_is_ready);
         }

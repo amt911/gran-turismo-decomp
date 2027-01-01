@@ -90,13 +90,13 @@ GT_FUNCTION(0x08C2BD64u, erase_tree_range_2, Void, (Game &game, Ptr<Object_08C2B
     const Ptr<Object_08B5F174> last = range_end;
     GT_FRAME(0x40u);
     const Ptr<Object_08B5F174> header = address_of(tree->tree_header);
-    const Ptr<Object_08B5F174> leftmost = tree->tree_header.leftmost.f0;
+    const Ptr<Object_08B5F174> leftmost = tree->tree_header.leftmost.leftmost;
     if (leftmost == first && last == header) {
           // the clear below may leave v0 untouched
         destroy_string_symbol_subtree(game, tree, pointer_cast<Object_08B5F174>(tree->tree_header.parent.root));
         tree->tree_header.rightmost.f0 = header;
         tree->tree_header.entry.f0 = 0u;
-        tree->tree_header.leftmost.f0 = header;
+        tree->tree_header.leftmost.leftmost = header;
         tree->tree_header.parent.root = 0u;
         return;
     }
@@ -106,7 +106,7 @@ GT_FUNCTION(0x08C2BD64u, erase_tree_range_2, Void, (Game &game, Ptr<Object_08C2B
         const Ptr<Object_08C2BD64_node> node = unlink_tree_node_and_rebalance(game, current, header);
         current = next;
         release_text_r14(game.rt, game.ctx, word(game, node + 0x1Cu), frame.at(0u));
-        Symbol_release(game, address_of(node->f10));
+        Symbol_release(game, address_of(node->symbol));
         free_memory(game, node);
         const u32 count = tree->tree_header.entry.f0 - 1u;
         tree->tree_header.entry.f0 = count;

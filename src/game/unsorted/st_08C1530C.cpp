@@ -125,26 +125,26 @@ GT_FUNCTION(0x08C25A3Cu, Class_08CD3D68_set_uint_through_getter, Word, (Game &ga
     {
         GT_FRAME(0x10u);
         value = get_held_uint(game, input);
-        const s32 getter_delta = self->f18;
-        const u32 base = slot->f0;
-        const u32 getter = self->f14;
+        const s32 getter_delta = self->getter_delta;
+        const u32 base = slot->base;
+        const u32 getter = self->getter;
         const Ptr<Object_08C25A3C_target_object> target_object = base + static_cast<u32>(getter_delta >> 1);
         u32 target = getter;
         if ((getter_delta & 1) != 0) {
-            const Ptr<Object_08C25A3C_entry> getter_entry = target_object->f0 + getter;
+            const Ptr<Object_08C25A3C_entry> getter_entry = target_object->entry_base + getter;
             target = getter_entry->f0;
             low_word_before(game, getter_entry);
         }
         const u32 got = call_address(game, target, {target_object, static_cast<u32>(getter_delta), getter, target}).v0;
-        const s32 setter_delta = self->f20;
+        const s32 setter_delta = self->setter_delta;
         object = got + static_cast<u32>(setter_delta >> 1);
         if ((setter_delta & 1) != 0) {
-            const u32 table_offset = self->f1C;
+            const u32 table_offset = self->table_offset;
             const Ptr<Object_08C25A3C_entry_v2> setter_entry = Ptr<Object_08C25A3C_object>(object)->f0 + table_offset;
             setter = setter_entry->f0;
             low_word_before(game, setter_entry);
         } else {
-            setter = self->f1C;
+            setter = self->table_offset;
             low_word_before(game, 0u);
         }
     }
@@ -179,9 +179,9 @@ GT_FUNCTION(0x08C2CBC4u, Class_08CD44F0_call_setter_on_member, Word, (Game &game
     u32 setter;
     {
         GT_FRAME(0x20u);
-        const s32 getter_delta = self->f18;
-        const u32 base = slot->f0;
-        const u32 getter = self->f14;
+        const s32 getter_delta = self->getter_delta;
+        const u32 base = slot->base;
+        const u32 getter = self->getter;
         const Ptr<Object_08C2CBC4_target_object> target_object = base + static_cast<u32>(getter_delta >> 1);
         u32 target = getter;
         if ((getter_delta & 1) != 0) target = word(game, target_object->f0 + getter);
@@ -189,12 +189,12 @@ GT_FUNCTION(0x08C2CBC4u, Class_08CD44F0_call_setter_on_member, Word, (Game &game
         const s32 setter_delta = self->f20;
         object = member + static_cast<u32>(setter_delta >> 1);
         if ((setter_delta & 1) != 0) {
-            const u32 offset = self->f1C;
+            const u32 offset = self->offset;
             const Ptr<Object_08C2CBC4_entry> entry = Ptr<Object_08C2CBC4_object>(object)->f0 + offset;
-            setter = entry->f0;
+            setter = entry->setter;
             low_word_before(game, entry);
         } else {
-            setter = self->f1C;
+            setter = self->offset;
             low_word_before(game, 0u);
         }
     }

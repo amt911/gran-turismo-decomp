@@ -31,13 +31,13 @@ u32 copy_element(Runtime &rt, u32 destination, u32 source) {
 } // namespace
 
 GT_FUNCTION(0x0896108Cu, insert_sorted_by_float, Word, (Game &game, Ptr<Object_0896108C> self, Ptr<Object_0896108C_1> source)) {
-    const s32 count = static_cast<s32>(self->f8);
-    const Ptr<Object_088A7F1C_holder> begin = self->f0;
+    const s32 count = static_cast<s32>(self->count);
+    const Ptr<Object_088A7F1C_holder> begin = self->items;
 
     if (count == 0) {
         copy_element(game, begin->f0[0u], source);
         self->fC = 1u;
-        self->f8 = 1u;
+        self->count = 1u;
         return 1u;
     }
 
@@ -62,7 +62,7 @@ GT_FUNCTION(0x0896108Cu, insert_sorted_by_float, Word, (Game &game, Ptr<Object_0
         }
     }
 
-    const bool room = count < static_cast<s32>(self->f4);
+    const bool room = count < static_cast<s32>(self->capacity);
 
     if (room) {
         // Found: the free element is the pointer past the live ones (word(end)) and [position, end) shifts up one slot;
@@ -75,7 +75,7 @@ GT_FUNCTION(0x0896108Cu, insert_sorted_by_float, Word, (Game &game, Ptr<Object_0
         copy_element(game, free_element, source);
         const u32 next = static_cast<u32>(count) + 1u;
         self->fC = next;
-        self->f8 = next;
+        self->count = next;
         return next;
     }
 
@@ -87,7 +87,7 @@ GT_FUNCTION(0x0896108Cu, insert_sorted_by_float, Word, (Game &game, Ptr<Object_0
     if (!found) first = begin->f0[0u];
     const Ptr<Object_0896108C_last> last = position - 4u;
     for (Ptr<Object_088A7F1C_holder> at = begin; at != last; ++at) at->f0[0u] = word(game, at + 4u);
-    last->f0 = first;
+    last->next = first;
     return copy_element(game, first, source);
 }
 

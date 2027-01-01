@@ -423,13 +423,13 @@ GT_FUNCTION(0x08914268u, update_object_with_helper_owner, Word, (Game &game, Ptr
             for (u32 slot_index = 0; slot_index != 3u; ++slot_index) {
                 const Ptr<Object_08ABB924> entry = entry_base + 0x288u * slot_index;
                 put(game, frame.at(0xF4u), slot_index);
-                u32 mask = entry->f281;
+                u32 mask = entry->mask;
                 float total = 0.0f;
                 float product = 1.0f;
                 float combined = 0.0f;
                 while (mask != 0u) {
                     const u32 bit = (__builtin_clz(mask) - 0x18u) & 0xFFu;
-                    const Ptr<Object_089109A0> item = address_of(entry->f20[bit]);
+                    const Ptr<Object_089109A0> item = address_of(entry->items[bit]);
                     const float weight = float_at(game, frame.at(0x60u) + 4u * item->weight_index);
                     const u32 rest = ((1u << (7u - bit)) ^ mask) & 0xFFu;
                     const float influence = evaluate_curve(game, item, weight);
@@ -452,40 +452,40 @@ GT_FUNCTION(0x08914268u, update_object_with_helper_owner, Word, (Game &game, Ptr
                     mask = rest;
                 }
 
-                const Ptr<Object_08914268_key> key = address_of(entry->f10);
+                const Ptr<Object_08914268_key> key = address_of(entry->key);
                 const Ptr<Object_08914268_refer> refer = word(game, frame.at(0x48u + 8u * slot_index));
-                u32 child = refer->f8.answer;
+                u32 child = refer->child.answer;
                 if (refer->f0 != key->f0 || refer->f4 != key->f4) {
                     refer->f0 = key->f0;
                     refer->f4 = key->f4;
                     if (s8_at(game, entry + word(game, frame.at(0xF4u))) == 0) {
-                        child = refer->f8.answer;
-                    } else if ((entry->fF & 1u) != 0u) {
+                        child = refer->child.answer;
+                    } else if ((entry->flags & 1u) != 0u) {
                         const Ptr<Object_08914268_made> made = find_first_listener_answer_2(game, entry);
                         if (made != 0u) {
-                            fill_empty_shared_pointer(game, word(game, helper_slot), address_of(refer->f8));
-                            child = refer->f8.answer;
+                            fill_empty_shared_pointer(game, word(game, helper_slot), address_of(refer->child));
+                            child = refer->child.answer;
                             if (child != 0u) call_virtual(game, child, 0xCu, {child, 0u, 0u, made->f4});
                         } else {
-                            child = refer->f8.answer;
+                            child = refer->child.answer;
                         }
                     } else {
-                        fill_pointer_and_call_slot_two(game, word(game, helper_slot), address_of(refer->f8), entry);
-                        child = refer->f8.answer;
+                        fill_pointer_and_call_slot_two(game, word(game, helper_slot), address_of(refer->child), entry);
+                        child = refer->child.answer;
                     }
                 }
                 if (child == 0u) continue;
                 const float span = __builtin_sqrtf(total);
                 const u32 index = mode_24 + entry->f280;
                 const float wide = float_at(game, data_decibel_gain_tables + 4u * index);  // `index` already holds 24 * mode
-                const float scaled = psp_mul(psp_mul(entry->f1C, product),
+                const float scaled = psp_mul(psp_mul(entry->scale_factor, product),
                                              float_at(game, frame.at(0x4Cu + 8u * slot_index)));
-                const float sized = psp_mul(psp_mul(wide, span), entry->f18);
+                const float sized = psp_mul(psp_mul(wide, span), entry->size_factor);
                 call_virtual(game, child, 0x48u, {child}, {sized});
                 call_virtual(game, child, 0x44u, {child}, {scaled});
-                const u32 again = refer->f8.answer;
+                const u32 again = refer->child.answer;
                 call_virtual(game, again, 0x4Cu, {again, 0u}, {combined});
-                const u32 last = refer->f8.answer;
+                const u32 last = refer->child.answer;
                 if (last != 0u) {
                     call_virtual(game, last, 0x30u, {last, frame.at(0x30u)});
                     call_virtual(game, last, 0x34u, {last, word(game, frame.at(0xFCu))});

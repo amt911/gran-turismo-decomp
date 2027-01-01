@@ -33,11 +33,11 @@ GT_FUNCTION(0x08B93D94u, find_node_by_string, Word, (Game &game, Ptr<Object_08B9
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    const Ptr<Object_08B93D94_result> header = address_of(container->f4);
+    const Ptr<Object_08B93D94_result> header = address_of(container->header);
     Ptr<Object_08B93D94_result> found = header;
-    Ptr<Object_08B93D94_result> node = container->f4.f4;
+    Ptr<Object_08B93D94_result> node = container->header.f4;
     if (node != 0u) {
-        const Ptr<Object_08838DA8_1> key = key_reference->f0;
+        const Ptr<Object_08838DA8_1> key = key_reference->key;
         do {
             const u32 node_length = word(game, node->string - 0xCu);
             local_4 = node_length;
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08B93D94u, find_node_by_string, Word, (Game &game, Ptr<Object_08B9
     }
     Ptr<Object_08B93D94_result> result = header;
     if (found != header) {
-        const Ptr<Object_08838DA8_1> key = key_reference->f0;
+        const Ptr<Object_08838DA8_1> key = key_reference->key;
         const u32 key_length = word(game, key - 0xCu);
         local_0 = key_length;
         const Ptr<Object_08838DA8_1> text = found->string;

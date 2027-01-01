@@ -303,7 +303,7 @@ GT_FUNCTION(0x0888D3D0u, Class_08CC1B78_dispatch_ids_by_mode, Word, (Game &game,
             const u32 hit = get_turn_orientation_2(game, word(game, probe), step, second, first); result = hit;
             if (static_cast<s32>(hit) > 0) {
                 put16(game, frame.at(0u), static_cast<u16>(id));
-                const u32 flags = entry->crossing_slots[0u].f0;
+                const u32 flags = entry->crossing_slots[0u].magic;
                 const u32 found = is_mask_bit_set_2(game, object->entry_list, id);
                 set_value_and_update_table(game, object, entry, flags, found);
                 if (found != 0u) {

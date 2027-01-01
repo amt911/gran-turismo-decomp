@@ -41,9 +41,9 @@ GT_FUNCTION(0x089E0620u, mImageFace_update_pending_textures, Word, (Game &game, 
         gt_core_null_object_check(game);
         current = self->texture;
     }
-    const float height = static_cast<float>(sized->f12);
+    const float height = static_cast<float>(sized->height);
     if (current == 0u) gt_core_null_object_check(game);
-    const float width = static_cast<float>(current->f14);
+    const float width = static_cast<float>(current->width);
     local_4 = height;
     local_0 = width;
     set_bounds_2(game, pointer_cast<Object_08808D54>(self), 0u, 0u, &local_4, &local_0);
@@ -64,11 +64,11 @@ GT_FUNCTION(0x08AEEEF4u, cancel_requests_by_key, Void, (Game &game, u32 key)) {
             const u32 size = word(game, kTable + 0x504u);
             const s32 wrapped = remainder(static_cast<s32>(position), static_cast<s32>(size));
             const Ptr<Object_08AEEEF4_slot> slot = word(game, kTable + 0x500u) + (static_cast<u32>(wrapped) << 5);
-            const bool found = slot->f0 == key;
+            const bool found = slot->key == key;
             ++index;
             if (found) {
                 slot->f4 = 0xFFFFFFFFu;
-                slot->f0 = 0xFFFFFFFFu;
+                slot->key = 0xFFFFFFFFu;
             }
         } while (index < s32_at(game, kTable + 0x510u));
     }

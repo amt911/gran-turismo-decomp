@@ -46,10 +46,10 @@ GT_FUNCTION(0x08B0D800u, construct_and_register_2, Void, (Game &game, Ptr<Object
 // Sets up the fields of the object at self (arg 0): +0x54, +0x6C, +0x74, +0x78 and +0x70.
 GT_FUNCTION(0x08B0DBCCu, init_pointer_and_callbacks, Word, (Game &game, Ptr<Object_08B0DBCC> self)) {
     self->f54 = self + 0xF8u;
-    self->f6C = 0x08B1094Cu;
-    self->f74 = 0x08B10590u;
-    self->f78 = 0u;
-    self->f70 = 0u;
+    self->first_callback = 0x08B1094Cu;
+    self->second_callback = 0x08B10590u;
+    self->second_callback_arg = 0u;
+    self->first_callback_arg = 0u;
     return 0x08B1094Cu;
 }
 

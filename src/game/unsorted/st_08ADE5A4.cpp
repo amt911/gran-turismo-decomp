@@ -168,7 +168,7 @@ GT_FUNCTION(0x08ADE8C4u, update_active_entries, Void, (Game &game, float dt)) {
                                     {{20u, 0x30u}});
     call_enter_hook(game);
     constexpr Ptr<Object_08ADE8C4_table> table = pointer_cast<Object_08ADE8C4_table>(&g_settings_pool);
-    Frame list(game, (table->f28 * 4u + 0xFu) & ~0xFu);
+    Frame list(game, (table->count * 4u + 0xFu) & ~0xFu);
     const u32 entries = list.at(0u);
     const s32 count = signed_of(copy_chain_to_array_2(game, entries));
     call_leave_hook(game);

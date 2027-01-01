@@ -341,8 +341,8 @@ GT_FUNCTION(0x08BECC4Cu, mVectorInterpolator_destroy_from_part, Word, (Game &gam
 GT_FUNCTION(0x08BECD5Cu, make_void_native_method_3, Void, (Game &game, Ptr<Object_08808D54> owner, u32 holder_source, Ptr<Object_08BECD5C_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32[2], local_0, 0u);
-    const u32 arg_hi = source->f4;
-    const u32 arg_lo = source->f0;
+    const u32 arg_hi = source->arg_hi;
+    const u32 arg_lo = source->arg_lo;
     const u32 static_hi = g_08C8BD60;
     const u32 static_lo = method_08C8BD5C[0u];
     put(game, frame.at(12u), arg_hi);
@@ -406,8 +406,8 @@ GT_FUNCTION(0x08BED1B8u, Class_08CCDE98_destroy_and_free, Void, (Game &game, Ptr
 GT_FUNCTION(0x08BED2FCu, make_u32_native_method_2, Word, (Game &game, Ptr<Object_08808D54> owner, u32 holder_source, Ptr<Object_08BED2FC_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32[2], local_0, 0u);
-    const u32 arg_hi = source->f4;
-    const u32 arg_lo = source->f0;
+    const u32 arg_hi = source->arg_hi;
+    const u32 arg_lo = source->arg_lo;
     const u32 static_hi = g_08C8BD68;
     const u32 static_lo = method_08C8BD64[0u];
     put(game, frame.at(12u), arg_hi);
@@ -737,13 +737,13 @@ GT_FUNCTION(0x08BEDD64u, clear_release_handle_holder_list, Void, (Game &game, Pt
     Ptr<Object_08BEDD64_next> node = head->next;
     if (node == head) return;
     GT_FRAME(0x10u);
-    Ptr<Object_08BEDD64_next> next = node->f0;
+    Ptr<Object_08BEDD64_next> next = node->next;
     for (;;) {
-        (void)gt_core_holder_destroy(game, address_of(node->f8));
+        (void)gt_core_holder_destroy(game, address_of(node->holder));
         free_memory(game, node);
         node = next;
         if (head == next) break;
-        next = node->f0;
+        next = node->next;
     }
 }
 
@@ -753,13 +753,13 @@ GT_FUNCTION(0x08BEDDC4u, clear_reset_holder_list, Void, (Game &game, Ptr<Object_
     Ptr<Object_08BEDDC4_next> node = head->next;
     if (node == head) return;
     GT_FRAME(0x10u);
-    Ptr<Object_08BEDDC4_next> next = node->f0;
+    Ptr<Object_08BEDDC4_next> next = node->next;
     for (;;) {
-        (void)gt_core_holder_destroy(game, address_of(node->f8));
+        (void)gt_core_holder_destroy(game, address_of(node->holder));
         free_memory(game, node);
         node = next;
         if (head == next) break;
-        next = node->f0;
+        next = node->next;
     }
 }
 
@@ -767,7 +767,7 @@ GT_FUNCTION(0x08BEDDC4u, clear_reset_holder_list, Void, (Game &game, Ptr<Object_
 // +0) until it comes back to a0, and for every node whose +8 matches, allocates and copies it, then unlinks it.
 GT_FUNCTION(0x08BEDF34u, move_instances_of_class, Void, (Game &game, Ptr<Object_08BEDF34> sentinel, u32 argument_value, Ptr<Object_089613A8> extra)) {
     GT_FRAME(0x20u);
-    Ptr<Object_08BEDE24_1> node = sentinel->f0;
+    Ptr<Object_08BEDE24_1> node = sentinel->head;
     while (node != sentinel) {
         const Ptr<Object_08BEDE24_1> next = node->next;
         const Ptr<Object_089FD6E0_1> element = node->element_holder;
@@ -981,7 +981,7 @@ GT_FUNCTION(0x08BEEC00u, Class_08CCE118_destroy_and_free, Void, (Game &game, Ptr
 GT_FUNCTION(0x08BEED1Cu, String_append_text, Void, (Game &game, Ptr<Object_08BEED1C> self, Ptr<u8> text, u32 count)) {
     if (count == 0u) return;
     GT_FRAME(0x20u);
-    Ptr<u8> data = self->f0;
+    Ptr<u8> data = self->text;
     const u32 length = word(game, data - 0xCu);
     u32 capacity;
     if (0x3FFFFFFCu - length < count) capacity = static_cast<u32>(throw_length_error(game, text_08CA3454));
@@ -990,18 +990,18 @@ GT_FUNCTION(0x08BEED1Cu, String_append_text, Void, (Game &game, Ptr<Object_08BEE
     if (capacity < total || signed_of(word(game, data - 4u)) > 0) {
         if (text < data || data + length < text) {
             reserve_byte_string_capacity(game, pointer_cast<u32>(self), total);
-            data = self->f0;
+            data = self->text;
         } else {
             const u32 offset = text - data;
             reserve_byte_string_capacity(game, pointer_cast<u32>(self), total);
-            data = self->f0;
+            data = self->text;
             text = data + offset;
         }
     }
     const Ptr<Object_0880D054_2> end = data + word(game, data - 0xCu);
     if (count == 1u) end->buffer[0u] = *text;
     else gt_libc_memcpy(game, end, text, count);
-    const Ptr<u8> current = self->f0;
+    const Ptr<u8> current = self->text;
     put(game, current - 4u, 0u);
     put(game, current - 0xCu, total);
     current[total] = g_narrow_string_terminator;
@@ -1015,7 +1015,7 @@ GT_FUNCTION(0x08BEEE28u, clear_string_list, Void, (Game &game, Ptr<Object_089613
     Ptr<Object_08BEEE28_next> node = pointer_cast<Object_08BEEE28_next>(head->next);
     if (node == head) return;
     for (;;) {
-        const u32 characters = node->f8;
+        const u32 characters = node->character_count;
         const Ptr<Object_08BEEE28_next> next = node->f0;
         const u32 representation = characters - 0xCu;
         if (representation != &g_empty_string_sentinel) {
@@ -1115,11 +1115,11 @@ GT_FUNCTION(0x08BEF140u, func_08BEF140, Void, (Game &, Ptr<Object_08BEF140> curs
 
 GT_FUNCTION(0x08BEF1A8u, erase_word_vector_range, Void, (Game &game, Ptr<Object_08BEF1A8> vec, Ptr<u8> first, Ptr<u8> last)) {
     const u32 bytes = (last - first) & ~3u;
-    const u32 tail = vec->f4 - last;
+    const u32 tail = vec->end - last;
     GT_FRAME(0x30u);
     (void)gt_libc_memmove(game, first, last, tail);
-    (void)func_08BEF140(game, tail + first, vec->f4);
-    vec->f4 -= bytes;
+    (void)func_08BEF140(game, tail + first, vec->end);
+    vec->end -= bytes;
 }
 
 // Assignment of a vector of 4-byte elements (begin / end / capacity-end words at +0 / +4 / +8). count = other's element count. other == self: nothing.
@@ -1138,8 +1138,8 @@ GT_FUNCTION(0x08BEF574u, assign_float_vector, Void, (Game &game, Ptr<Object_089A
         return;
     }
     const Ptr<Object_08984824_answer> begin = self->begin;
-    const Ptr<u8> other_begin = other->f0;
-    const u32 other_end = other->f4;
+    const Ptr<u8> other_begin = other->begin;
+    const u32 other_end = other->end;
     const u32 capacity = static_cast<u32>(signed_of(bits(self->storage_end) - begin) >> 2);
     const u32 other_bytes = other_end - other_begin;
     const u32 count = static_cast<u32>(signed_of(other_bytes) >> 2);
@@ -1164,7 +1164,7 @@ GT_FUNCTION(0x08BEF574u, assign_float_vector, Void, (Game &game, Ptr<Object_089A
             gt_libc_memmove(game, pointer_cast<u8>(begin), other_begin, size << 2);
             const Ptr<Object_08984824_answer> end = self->end;
             const u32 used_bytes = (end - self->begin) & ~3u;
-            copy_float_range_for_vector_assignment(game, other->f0 + used_bytes, other->f4, address_of(end->f0[0u]));
+            copy_float_range_for_vector_assignment(game, other->begin + used_bytes, other->end, address_of(end->f0[0u]));
             new_size_bytes = count << 2;
         }
     }

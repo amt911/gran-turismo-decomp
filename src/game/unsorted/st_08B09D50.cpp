@@ -47,7 +47,7 @@ GT_FUNCTION(0x08B09DE4u, clear_flag_if_value_matches, Void, (Game &game, Ptr<Obj
     if (value != 0u) {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, kMutex);
-        const Ptr<Object_08B09DE4_record> record = address_of(self->f0->fD4);
+        const Ptr<Object_08B09DE4_record> record = address_of(self->owner->fD4);
         if (record->f29 != 0u && func_08B09530(game, address_of(record->f0)) == value) {
             record->f28 = 0u;
         }
@@ -176,7 +176,7 @@ GT_FUNCTION(0x08B0B2E0u, search_entry_by_key, Word, (Game &game, Ptr<Object_08B0
     Ptr<Object_0880D054_2> result = 0u;
     {
         GT_FRAME(0x10u);
-        const u32 count = __builtin_bswap32(self->fC);
+        const u32 count = __builtin_bswap32(self->count);
         const Ptr<Object_08B0B2E0_record> record = gt_libc_bsearch(game, key, self + 0x20u, count, 0x10u, 0x08B0B870u);
         if (record != 0u) {
             if (out != 0u) *out = __builtin_bswap32(record->f8);

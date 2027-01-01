@@ -63,7 +63,7 @@ GT_FUNCTION(0x08AB0EE4u, shift_left_unsigned_halfword, Word, (Game &game, u32 se
     const Ptr<Object_08AB0EE4_box> box = object->f0;
     const u32 field = operand_at(game, self + 0x14u, Operand::UnsignedHalf);
     if (box == 0u) gt_core_null_object_check(game);
-    const u32 value = call_pointer(game, box->f0->f4C, {box}).v0;
+    const u32 value = call_pointer(game, box->method_table->f4C, {box}).v0;
     adhoc_new_integer_object(game, address_of(local_0), apply_binary(Binary::ShiftLeft, field, value));
     if (holder != address_of(local_0)) gt_core_holder_reset(game, holder, local_0);
     return gt_core_holder_destroy(game, &local_0);
@@ -72,10 +72,10 @@ GT_FUNCTION(0x08AB0EE4u, shift_left_unsigned_halfword, Word, (Game &game, u32 se
 GT_FUNCTION(0x08AB21DCu, is_byte_field_below_value, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08AB21DC_3> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_08AB21DC_box> box = object->f0;
+    const Ptr<Object_08AB21DC_box> box = object->box;
     const u32 field = operand_at(game, self + 0x14u, Operand::UnsignedByte);
     if (box == 0u) gt_core_null_object_check(game);
-    const u32 value = call_pointer(game, box->f0->f44, {box}).v0;
+    const u32 value = call_pointer(game, box->method_table->f44, {box}).v0;
     adhoc_new_bool_object(game, address_of(local_0), apply_binary(Binary::FieldBelowValue, field, value));
     if (holder != address_of(local_0)) gt_core_holder_reset(game, holder, local_0);
     return gt_core_holder_destroy(game, &local_0);
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08AB2610u, bitwise_xor_byte_value, Word, (Game &game, u32 self, u3
     const Ptr<Object_08AB2610_box> box = object->f0;
     const u32 field = operand_at(game, self + 0x14u, Operand::UnsignedByte);
     if (box == 0u) gt_core_null_object_check(game);
-    const u32 value = call_pointer(game, box->f0->f4C, {box}).v0;
+    const u32 value = call_pointer(game, box->method_table->f4C, {box}).v0;
     adhoc_new_integer_object(game, address_of(local_0), apply_binary(Binary::Xor, field, value));
     if (holder != address_of(local_0)) gt_core_holder_reset(game, holder, local_0);
     return gt_core_holder_destroy(game, &local_0);

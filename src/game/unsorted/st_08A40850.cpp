@@ -124,7 +124,7 @@ GT_FUNCTION(0x08A44704u, mBlob_enlist_at_start, Word, (Game &game)) {
 GT_FUNCTION(0x08A44710u, copy_string_into_buffer, Void, (Game &game, Ptr<Object_08A44710> buffer, Ptr<u8> src)) {
     const Ptr<u8> data = buffer->f14;
     if (data == 0u) return;
-    libc_strncpy(game, data, src, buffer->f18 - 1u);
+    libc_strncpy(game, data, src, buffer->capacity - 1u);
 }
 
 } // namespace gt::game

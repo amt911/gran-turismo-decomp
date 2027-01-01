@@ -1,5 +1,6 @@
 // Unit tests for the console's own dialogs (host/utility_dialog.hpp): what the game sees from the start of one to its end,
 // and what it reads as the answer. Plain executable, run by CTest.
+#include "gt/memory_access.hpp"
 #include "utility_dialog.hpp"
 
 #include "psprecomp/runtime.hpp"
@@ -22,7 +23,7 @@ constexpr std::uint32_t kBlock = 0x08900000u;
 constexpr std::uint32_t kText = 1u, kYesNo = 0x10u, kOk = 0x20u, kNoCancel = 0x80u, kDefaultNo = 0x100u;
 
 // A message of the game: the console's common part, then result, type, error number, the text, options and the button.
-void message(psprecomp::GuestMemory &memory, std::uint32_t size, std::uint32_t options, std::string_view text = "Delete it?") {
+void message(gt::Memory &memory, std::uint32_t size, std::uint32_t options, std::string_view text = "Delete it?") {
     memory.zero(kBlock, 0x300u);
     memory.store32(kBlock, size);
     memory.store32(kBlock + 0x30u, 0xAAAAAAAAu);

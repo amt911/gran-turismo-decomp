@@ -118,12 +118,12 @@ GT_FUNCTION(0x08BBBD9Cu, Class_08CC40C0_destroy_and_free, Void, (Game &game, Ptr
 // is released (empty rep 0x08D77498) and the object goes to 0x08B64654.
 GT_FUNCTION(0x08BBD8CCu, Class_08CC4F20_release_counted_string, Void, (Game &game, u32, Ptr<Object_08BBD8CC_1> object)) {
     GT_FRAME(0x20u);
-    const u32 references = object->f4 - 1u;
-    object->f4 = references;
+    const u32 references = object->reference_count - 1u;
+    object->reference_count = references;
     if (references != 0xFFFFFFFFu) {
         return;
     }
-    const u32 text = object->f0;
+    const u32 text = object->text;
     release_string_434(game.rt, game.ctx, text, &g_empty_string_rep, 0x08C74884u, frame.at(0u));
     operator_delete(game, object);
 }
@@ -132,12 +132,12 @@ GT_FUNCTION(0x08BBD8CCu, Class_08CC4F20_release_counted_string, Void, (Game &gam
 // is released (empty rep 0x08D75298) and the object goes to 0x08B64654.
 GT_FUNCTION(0x08BBEB68u, Class_08CC4ED8_release_counted_string, Void, (Game &game, u32, Ptr<Object_08BBEB68_1> object)) {
     GT_FRAME(0x20u);
-    const u32 references = object->f4 - 1u;
-    object->f4 = references;
+    const u32 references = object->reference_count - 1u;
+    object->reference_count = references;
     if (references != 0xFFFFFFFFu) {
         return;
     }
-    const u32 text = object->f0;
+    const u32 text = object->text;
     release_string_434(game.rt, game.ctx, text, data_shared_empty_cell, 0x08B93554u, frame.at(0u));
     operator_delete(game, object);
 }
@@ -164,10 +164,10 @@ GT_FUNCTION(0x08BBEC68u, copy_construct_records_to, Word, (Game &game, Ptr<Objec
 GT_FUNCTION(0x08BBF734u, destroy_named_list_range_2, Void, (Game &game, Ptr<Object_08BBF734> first, u32 last)) {
     GT_FRAME(0x30u);
     for (Ptr<Object_08BBF734> element = first; element != last; ++element) {
-        destroy_record_range_3(game, element->f4, element->f8);
-        const u32 buffer = element->f4;
+        destroy_record_range_3(game, element->range_begin, element->range_end);
+        const u32 buffer = element->range_begin;
         if (buffer != 0u) gt_libc_free(game, buffer);
-        const u32 text = element->f0;
+        const u32 text = element->text;
         release_string_434(game.rt, game.ctx, text, data_shared_empty_cell, 0x08B93554u, frame.at(0u));
     }
 }
@@ -178,9 +178,9 @@ GT_FUNCTION(0x08BBF8CCu, construct_twenty_byte_copies, Void, (Game &game, u32 el
     GT_FRAME(0x30u);
     for (u32 index = 0u; index != count; ++index, element += 0x14u) {
         if (element == 0u) continue;
-        copy_construct_string(game, element, address_of(source->f0));
-        const u32 source_end = source->f0.capacity;
-        const Ptr<Object_088B0AA0> source_begin = source->f0.end;
+        copy_construct_string(game, element, address_of(source->string));
+        const u32 source_end = source->string.capacity;
+        const Ptr<Object_088B0AA0> source_begin = source->string.end;
         put(game, element + 8u, 0u);
         const s32 records = signed_of(source_end - source_begin) >> 4;
         put(game, element + 4u, 0u);
@@ -195,9 +195,9 @@ GT_FUNCTION(0x08BBF8CCu, construct_twenty_byte_copies, Void, (Game &game, u32 el
         put(game, element + 4u, buffer);
         put(game, element + 0xCu, buffer + bytes);
         const u32 copied_end =
-            copy_construct_records_to(game, source->f0.end, source->f0.capacity, buffer);
+            copy_construct_records_to(game, source->string.end, source->string.capacity, buffer);
         put(game, element + 8u, copied_end);
-        const u32 field_10 = source->f0.f10;
+        const u32 field_10 = source->string.f10;
         put(game, element + 0x10u, field_10);
     }
 }

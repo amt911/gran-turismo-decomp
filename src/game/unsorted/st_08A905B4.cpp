@@ -53,7 +53,7 @@ GT_FUNCTION(0x08A905B4u, find_nonzero_key_backward, Word, (Game &game, Ptr<Objec
         if (owner == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08A905B4_node> node = word(game, owner->slots + offset);
         offset -= 4u;
-        value = node->f4 >> 8;
+        value = node->key >> 8;
         if (steps == count) break;
         ++count;
     } while (value == 0u);
@@ -103,13 +103,13 @@ GT_FUNCTION(0x08A94758u, assign_aligned_buffer_copy, Word, (Game &game, Ptr<Obje
         const u32 size = word(game, other + 0x1Cu);
         const u32 alignment = other->alignment;
         self->f14 = 0u;
-        self->f18 = size;
+        self->size = size;
         self->f1C = size;
-        self->f20 = alignment;
+        self->alignment = alignment;
         if (size != 0u) {
             const Ptr<Object_0880D054_2> data = static_cast<u32>(gt_libc_memalign(game, alignment, size));
             self->f14 = data;
-            const Ptr<u8> source = pointer_cast<u8>(other->string_vector.f0);
+            const Ptr<u8> source = pointer_cast<u8>(other->string_vector.source);
             if (source != 0u) gt_libc_memcpy(game, data, source, word(game, other + 0x1Cu));
         }
     }

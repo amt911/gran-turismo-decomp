@@ -181,7 +181,7 @@ GT_FUNCTION(0x08C3C350u, Class_08CD60A8_init_free_list, Void, (Game &game, Ptr<O
     if (!(end < next)) {
         Ptr<Object_08C3C350_after> previous = 0;
         for (;;) {
-            block->f0 = previous;
+            block->previous = previous;
             const Ptr<Object_08C3C350_after> after = stride + next;
             const u32 count = self->f18 + 1;
             previous = block;
@@ -423,21 +423,21 @@ GT_FUNCTION(0x08C3C898u, insert_record_at_2, Void, (Game &game, Ptr<Object_08C3C
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u32, local_C, 0xCu);
     const s32 magic = static_cast<s32>(0xAAAAAAABu);
-    Ptr<Object_08C3C7F0_1> end = self->f4;
+    Ptr<Object_08C3C7F0_1> end = self->end;
 
-    if (end != self->f8) {
+    if (end != self->capacity) {
         if (end != 0u) {
             const Ptr<Object_08C3C898_last> last = end - 0xCu;
             end->f8 = last->f8;
             end->f0 = last->f0;
             end->f4 = last->f4;
-            end = self->f4;
+            end = self->end;
         }
         u32 destination = end - 0xCu;
         const s32 shifted = static_cast<s32>(destination - position) >> 2;
         const s32 shift = static_cast<s32>(
             static_cast<u32>(static_cast<std::int64_t>(shifted) * static_cast<std::int64_t>(magic)));
-        self->f4 = end + 0xCu;
+        self->end = end + 0xCu;
         const u32 value_first = value->first_string;
         local_C = value->record;
         local_4 = value_first;
@@ -452,7 +452,7 @@ GT_FUNCTION(0x08C3C898u, insert_record_at_2, Void, (Game &game, Ptr<Object_08C3C
         return;
     }
 
-    const Ptr<Object_08C3C7F0> begin = self->f0;
+    const Ptr<Object_08C3C7F0> begin = self->begin;
     const s32 difference = static_cast<s32>(end - begin) >> 2;
     const u32 count = static_cast<u32>(
         static_cast<std::int64_t>(difference) * static_cast<std::int64_t>(magic));
@@ -472,19 +472,19 @@ GT_FUNCTION(0x08C3C898u, insert_record_at_2, Void, (Game &game, Ptr<Object_08C3C
     }
     Ptr<Object_08C3C7F0> buffer = 0u;
     if (allocate) buffer = static_cast<u32>(gt_libc_malloc(game, bytes));
-    const Ptr<Object_08C3C898_slot> slot = copy_twelve_byte_record_range(game, self->f0, position, buffer);
+    const Ptr<Object_08C3C898_slot> slot = copy_twelve_byte_record_range(game, self->begin, position, buffer);
     if (slot != 0u) {
         slot->f8 = value->record;
         slot->f0 = value->first_string;
         slot->f4 = value->second_string;
     }
-    const Ptr<Object_08C3C7F0_1> new_end = copy_twelve_byte_record_range(game, position, self->f4, address_of(slot->fC));
-    func_08C3C7F0(game, self->f0, self->f4);
-    const Ptr<Object_08C3C7F0> old = self->f0;
+    const Ptr<Object_08C3C7F0_1> new_end = copy_twelve_byte_record_range(game, position, self->end, address_of(slot->fC));
+    func_08C3C7F0(game, self->begin, self->end);
+    const Ptr<Object_08C3C7F0> old = self->begin;
     if (old != 0u) gt_libc_free(game, old);
-    self->f8 = buffer + bytes;
-    self->f4 = new_end;
-    self->f0 = buffer;
+    self->capacity = buffer + bytes;
+    self->end = new_end;
+    self->begin = buffer;
 }
 
 GT_FUNCTION(0x08C3CA9Cu, func_08C3CA9C, Word, (Game &game, Ptr<Object_08C3C874> self)) {
@@ -637,7 +637,7 @@ GT_FUNCTION(0x08C3CDC0u, Class_08CD6870_init_free_list, Void, (Game &game, Ptr<O
     if (!(end < next)) {
         Ptr<Object_08C3CDC0_after> previous = 0;
         for (;;) {
-            block->f0 = previous;
+            block->previous = previous;
             const Ptr<Object_08C3CDC0_after> after = stride + next;
             const u32 count = self->f18 + 1;
             previous = block;
@@ -1094,12 +1094,12 @@ GT_FUNCTION(0x08C3DBECu, release_slot_2, Void, (Game &game, Ptr<Object_08C3DBEC>
     if (node->reference_count != 0) return;
     // index = difference / 124 (exact): (difference >> 2) times the inverse of 31 modulo 2^32.
     const u32 index = static_cast<u32>(static_cast<s32>(difference) >> 2) * 0xBDEF7BDFu;
-    const s32 head = pool->f6;
+    const s32 head = pool->head;
     node->reference_count = 1u;
     const Ptr<Object_08C3DBEC> head_element = static_cast<u32>(head) * 124u + pool;
     node->fE = static_cast<u32>(head);
     if (head >= 0) head_element->f18 = index;
-    pool->f6 = index;
+    pool->head = index;
 }
 
 // Class_08CD6FA8_get_slot_address(pool, n) -> the address of slot n of a pool, or 0: base = (pool[1] + 3) & ~3, stride (pool[3] + 3) & ~3,
@@ -1413,19 +1413,19 @@ GT_FUNCTION(0x08C3E628u, push_heap_float_key, Void, (Game &game, Ptr<Object_08C3
 // a0 after the records above it whose float is greater, each of those moving up one slot.
 GT_FUNCTION(0x08C3E7E0u, insert_record_by_float_key, Void, (Game &game, Ptr<Object_08C3E7E0> hole, Ptr<Object_08C3E7E0_1> object)) {
     u32 cursor = hole - 8u;
-    const float inserted_key = object->f4;
-    float preceding_key = Ptr<Object_08C3E7E0>(cursor)->f4;
+    const float inserted_key = object->inserted_key;
+    float preceding_key = Ptr<Object_08C3E7E0>(cursor)->key;
     const bool less = inserted_key < preceding_key;
     const u32 key = object->f0;
     if (less) {
         u32 compare = hole - 0xCu;
         for (;;) {
             const u32 answer = Ptr<Object_08C3E7E0>(cursor)->f0;
-            const u32 value = bits(Ptr<Object_08C3E7E0>(cursor)->f4);
+            const u32 value = bits(Ptr<Object_08C3E7E0>(cursor)->key);
             const Ptr<Object_08C3E7E0> source = cursor;
             hole->f0 = answer;
             cursor -= 8u;
-            bits(hole->f4) = value;
+            bits(hole->key) = value;
             hole = source;
             preceding_key = Ptr<Object_08C3E7E0_compare>(compare)->f0;
             const bool more = inserted_key < preceding_key;
@@ -1433,7 +1433,7 @@ GT_FUNCTION(0x08C3E7E0u, insert_record_by_float_key, Void, (Game &game, Ptr<Obje
             if (!more) break;
         }
     }
-    hole->f4 = inserted_key;
+    hole->key = inserted_key;
     hole->f0 = key;
 }
 
@@ -1453,8 +1453,8 @@ GT_FUNCTION(0x08C3E9B0u, final_insertion_sort_by_float_key, Void, (Game &game, P
     GuestResult result = call_address(game, 0x08C3E8DCu, {first, cursor});
     if (last != cursor) {
         do {
-            const u32 high = cursor->f4;
-            const u32 low = cursor->f0;
+            const u32 high = cursor->high;
+            const u32 low = cursor->low;
             put(game, frame.at(0u), low);
             put(game, frame.at(4u), high);
             const Ptr<Object_08C3E9B0_cursor> element = cursor;
@@ -1469,12 +1469,12 @@ GT_FUNCTION(0x08C3E9B0u, final_insertion_sort_by_float_key, Void, (Game &game, P
 // the pivot are scanned up from the front and keys above it down from the back; each crossing pair is swapped. Returns (v0) the
 // first record of the upper part.
 GT_FUNCTION(0x08C3EA44u, partition_by_float_pivot, Word, (Game &game, Ptr<Object_08C3EA44> low, u32 high, Ptr<Object_08C3EA44_2> object)) {
-    const float pivot = object->f4;
+    const float pivot = object->pivot;
     for (;;) {
-        float low_key = low->f4;
+        float low_key = low->low_key;
         while (low_key < pivot) {
             ++low;
-            low_key = low->f4;
+            low_key = low->low_key;
         }
         u32 scan = high - 8u;
         float scan_key = Ptr<Object_08C3EA44_1>(scan)->f4;
@@ -1494,9 +1494,9 @@ GT_FUNCTION(0x08C3EA44u, partition_by_float_pivot, Word, (Game &game, Ptr<Object
         if (!crossed) break;
         const u32 scan_word0 = Ptr<Object_08C3EA44_1>(scan)->f0;
         const u32 scan_word1 = bits(Ptr<Object_08C3EA44_1>(scan)->f4);
-        const u32 low_word = low->f0;
-        low->f0 = scan_word0;
-        bits(low->f4) = scan_word1;
+        const u32 low_word = low->low_word;
+        low->low_word = scan_word0;
+        bits(low->low_key) = scan_word1;
         ++low;
         Ptr<Object_08C3EA44_1>(scan)->f0 = low_word;
         Ptr<Object_08C3EA44_1>(scan)->f4 = low_key;
@@ -1512,7 +1512,7 @@ GT_FUNCTION(0x08C3EACCu, call_entries_in_reverse, Word, (Game &game, Ptr<Object_
         if (current != *begin_slot) {
             do {
                 const Ptr<Object_08C3EACC_object> object = word(game, current - 8u);
-                call_pointer(game, *object->f0, {object, x});
+                call_pointer(game, *object->method_table, {object, x});
                 current = end_slot->f0 - 8u;
                 end_slot->f0 = current;
             } while (*begin_slot != current);
@@ -1543,7 +1543,7 @@ GT_FUNCTION(0x08C3ED78u, sort_heap_float_key, Void, (Game &game, Ptr<Object_08C3
             hole -= 8u;
             const u32 second = bits(first->key);
             Ptr<Object_08C3E840_1>(hole)->f0 = key;
-            bits(Ptr<Object_08C3E840_1>(hole)->f4) = second;
+            bits(Ptr<Object_08C3E840_1>(hole)->key) = second;
             sift_down_heap_float_key(game, pointer_cast<Object_08C3E628>(first), 0u, static_cast<u32>(count), &local_0);
             pivot -= 8u;
             rest -= 8;
@@ -1708,11 +1708,11 @@ GT_FUNCTION(0x08C3F588u, func_08C3F588, Void, (Game &, u32 cursor, u32 last)) {
 
 GT_FUNCTION(0x08C3F598u, erase_word_range_3, Void, (Game &game, Ptr<Object_08C3F598> vec, Ptr<u8> first, Ptr<u8> last)) {
     const u32 bytes = (last - first) & ~3u;
-    const u32 tail = vec->f4 - last;
+    const u32 tail = vec->end - last;
     GT_FRAME(0x30u);
     (void)gt_libc_memmove(game, first, last, tail);
-    (void)func_08C3F588(game, tail + first, vec->f4);
-    vec->f4 -= bytes;
+    (void)func_08C3F588(game, tail + first, vec->end);
+    vec->end -= bytes;
 }
 
 GT_FUNCTION(0x08C3F804u, Class_08CD7118_destroy, Word, (Game &game, Ptr<u32> self)) {
@@ -1753,9 +1753,9 @@ GT_FUNCTION(0x08C3F8DCu, func_08C3F8DC, Void, (Game &game, Ptr<u32> self)) {
 GT_FUNCTION(0x08C3F8ECu, Class_08CD7138_destroy_tree_node, Void, (Game &game, Ptr<u32>, Ptr<Object_08C3F8EC_1> node)) {
     GT_FRAME(0x20u);
     if (node == 0u) return;
-    const u32 child = node->f40;
+    const u32 child = node->child;
     func_08C3F8BC(game, child, node->f44);
-    const u32 value = node->f40;
+    const u32 value = node->child;
     if (value != 0u) gt_libc_free(game, value);
     operator_delete(game, node);
 }
@@ -1882,9 +1882,9 @@ GT_FUNCTION(0x08C3FB5Cu, dot_product, Float, (Game &game, Ptr<Vector3> self, Ptr
 // 0x08C3FB94: same as 0x08BD2A58 — copies three floats from the object word(source) reads into dest, re-reading
 // that word per element (v0 = the last re-read, f0 = the last float).
 GT_FUNCTION(0x08C3FB94u, copy_referenced_vector, Void, (Game &game, Ptr<Vector3> dest, Ptr<Object_08C3FB94_1> source)) {
-    bits(dest->x) = bits_of(source->f0->x);
-    bits(dest->y) = bits_of(source->f0->y);
-    const Ptr<Vector3> object = source->f0;
+    bits(dest->x) = bits_of(source->vector->x);
+    bits(dest->y) = bits_of(source->vector->y);
+    const Ptr<Vector3> object = source->vector;
     const float z = object->z;
     bits(dest->z) = bits_of(z);
 }

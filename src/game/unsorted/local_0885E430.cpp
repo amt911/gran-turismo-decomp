@@ -82,9 +82,9 @@ GT_FUNCTION(0x089EDEDCu, compute_segment_lengths, Void, (Game &game, Ptr<Object_
     Ptr<float> out = address_of(object->segment_lengths);
     for (s32 index = 0; index < pairs; ++index) {
         const Ptr<Object_089EDEDC_next> next = point + 8u;
-        const float x = point->f0;
+        const float x = point->x;
         const float y = point->f4;
-        const float dx = next->f0 - x;
+        const float dx = next->x - x;
         const float dy = next->f4 - y;
         const float dx_squared = dx * dx;
         const float dy_squared = dy * dy;
@@ -98,7 +98,7 @@ GT_FUNCTION(0x089EDEDCu, compute_segment_lengths, Void, (Game &game, Ptr<Object_
 // Runs 0x08C24F04 over the object's range (words +0, +4), then hands the buffer at +0 to 0x08A5BC54 when there is one.
 GT_FUNCTION(0x08A75AE0u, destroy_symbol_range_pair, Void, (Game &game, Ptr<Object_08A75AE0> object)) {
     GT_FRAME(0x20u);
-    release_symbol_range(game, object->f0, object->f4);
+    release_symbol_range(game, object->f0, object->end);
     const u32 begin = object->f0;
     if (begin != 0u) free_memory(game, begin);
 }

@@ -55,7 +55,7 @@ GT_FUNCTION(0x08935D44u, read_entry_at_position, Void, (Game &game, Ptr<Object_0
         return;
     }
     const Ptr<Object_08935D44_holder> holder = SpecDB_instance(game);
-    const Ptr<Object_089382B0> table = holder->f1DC;
+    const Ptr<Object_089382B0> table = holder->table;
     const u64 id = func_08932730(game, object);
     const u32 again = SpecDB_instance(game);
     const u32 record = func_08936578(game, again, 0u, static_cast<u32>(id), static_cast<u32>(id >> 32));
@@ -106,7 +106,7 @@ GT_FUNCTION(0x089382B0u, find_symbol_by_code, Word, (Game &game, Ptr<Object_0893
             const Ptr<Object_089382B0_row> row = rows + static_cast<u32>(middle) * 8u;
             const u32 row_length = row->f0;
             const u32 row_code = row->f4;
-            const u32 row_symbol = row->f1;
+            const u32 row_symbol = row->symbol;
             if (row_code == key && row_length == length) {
                 *symbol = row_symbol;
                 return length;

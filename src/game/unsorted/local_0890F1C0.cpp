@@ -69,7 +69,7 @@ GT_FUNCTION(0x0890F1C0u, read_file_into_shared_buffer, Void, (Game &game, Ptr<Ob
         return;
     }
     const Ptr<Object_0890F1C0_pair_value> pair_value = func_089624EC(game, key);  // answers its a0: the pair_value is the key itself
-    const Ptr<Object_08BBD3B4> shared = pair_value->f0;
+    const Ptr<Object_08BBD3B4> shared = pair_value->shared;
     if (shared == 0u) {
         local_8[2] = 0u;
         local_14 = 0u;
@@ -78,8 +78,8 @@ GT_FUNCTION(0x0890F1C0u, read_file_into_shared_buffer, Void, (Game &game, Ptr<Ob
         RecursiveLock_acquire(game, lock);
         const u32 handle = allocate_aligned_block_3(game, address_of(shared->allocator), size, 0x80u);
         RecursiveLock_release(game, lock);
-        const Ptr<Object_088AFBA4_owner_v2> block = pair_value->f4;
-        const Ptr<Object_08BBD3B4> object = pair_value->f0;
+        const Ptr<Object_088AFBA4_owner_v2> block = pair_value->block;
+        const Ptr<Object_08BBD3B4> object = pair_value->shared;
         if (block != 0u) {
                              Ptr<Object_0890F1C0_address> use_count = address_of(block->use_count);
                              use_count->f0 += 1u;
@@ -123,16 +123,16 @@ GT_FUNCTION(0x0890F1C0u, read_file_into_shared_buffer, Void, (Game &game, Ptr<Ob
     }
     // out = {frame +0x10, frame +0x14}, a shared-pointer assignment
     Ptr<Object_088AFBA4_owner_v2> held = local_14;
-    const Ptr<Object_088AFBA4_owner_v2> previous = out->f4;
+    const Ptr<Object_088AFBA4_owner_v2> previous = out->previous;
     out->f0 = local_8[2];
     if (held != previous) {
         if (held != 0u) {
                                Ptr<Object_0890F1C0_address> use_count = address_of(held->use_count);
                                use_count->f0 += 1u;
                            }
-        const Ptr<Object_088AFBA4_owner_v2> old = out->f4;
+        const Ptr<Object_088AFBA4_owner_v2> old = out->previous;
         if (old != 0u) release_counted(game, old);
-        out->f4 = held;
+        out->previous = held;
         held = local_14;
     }
     if (held != 0u) release_counted(game, held);

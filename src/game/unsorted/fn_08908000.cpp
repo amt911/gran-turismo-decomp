@@ -56,23 +56,23 @@ GT_FUNCTION(0x08908260u, intersect_ray_with_box, Word, (Game &game, Ptr<float> l
 
 // func_08AF6D14 with other constants:
 GT_FUNCTION(0x08908DB8u, func_08908DB8, Word, (Game &game, Ptr<Object_08908DB8> self)) {
-    return self->f0 + 0xBCB0AFD0u == 0u ? 1u : 0u;
+    return self->tag + 0xBCB0AFD0u == 0u ? 1u : 0u;
 }
 
 // The vertex furthest along a direction (or against it) among those a list indexes, or 0.
 GT_FUNCTION(0x08908E4Cu, find_extreme_vertex, Word, (Game &game, Ptr<Object_08908E4C> self, Ptr<Vector3> direction, u32 against_flag)) {
     const bool against = (against_flag & 0xFFu) != 0u;
-    const s32 count = static_cast<s32>(self->f4);
+    const s32 count = static_cast<s32>(self->count);
     Ptr<Vector3> best = 0u;
     if (count > 0) {
         Ptr<Object_08908E4C_element> element = self->f24;
-        const Ptr<Vector3> vertices = self->f1C;
+        const Ptr<Vector3> vertices = self->vertices;
         const float z = direction->z;
         const float x = direction->x;
         const float y = direction->y;
         float furthest = -100.0f;
         for (s32 index = 0; index != count; ++index) {
-            const Ptr<Vector3> vertex = vertices + (static_cast<u32>(element->f0) << 4);
+            const Ptr<Vector3> vertex = vertices + (static_cast<u32>(element->vertex_index) << 4);
             ++element;
             const float along_x = hot::psp_mul(vertex->x, x);
             const float along_y = hot::psp_mul(vertex->y, y);
@@ -95,9 +95,9 @@ GT_FUNCTION(0x08908F00u, apply_to_members, Void, (Game &game, Ptr<Object_08908F0
     {
         GT_FRAME(0x10u);
         func_08BD5AF4(game, target, address_of(self->f1C));
-        apply_to_each_array_word(game, target, address_of(self->f20), self->f2);
+        apply_to_each_array_word(game, target, address_of(self->f20), self->word_count);
     }
-    apply_to_each_table_entry(game, target, address_of(self->f24), self->f4);
+    apply_to_each_table_entry(game, target, address_of(self->f24), self->entry_count);
 }
 
 GT_FUNCTION(0x08909038u, find_nearest_facing_plane, Word, (Game &game, Ptr<Object_08909038> mesh, Ptr<Vector3> point, u32 positive_side)) {
@@ -107,10 +107,10 @@ GT_FUNCTION(0x08909038u, find_nearest_facing_plane, Word, (Game &game, Ptr<Objec
 
     Ptr<Vector4> best = 0u;
     float best_distance = kFloatMax;
-    u32 count = mesh->f4;
+    u32 count = mesh->count;
     for (u32 i = 0u; i < count; ++i) {
         const Ptr<Object_08909038_face> face = mesh->f24 + i * 16u;
-        const Ptr<Vector4> plane = mesh->f1C + face->f0 * 16u;
+        const Ptr<Vector4> plane = mesh->planes + face->f0 * 16u;
         float side = hot::psp_mul(plane->x, point->x);
         side = side + hot::psp_mul(plane->y, point->y);
         side = side + hot::psp_mul(plane->z, point->z);
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08909038u, find_nearest_facing_plane, Word, (Game &game, Ptr<Objec
         side = hot::psp_mul(sign, side);
         if (!(0.0f < side)) continue;
         const float distance = get_min_squared_distance(game, pointer_cast<Object_08908DD0>(face), point);
-        count = mesh->f4;  // read again after each call
+        count = mesh->count;  // read again after each call
         if (distance < best_distance) {
             best_distance = distance;
             best = plane;
@@ -262,14 +262,14 @@ GT_FUNCTION(0x089097C0u, get_conditional_object_word, Word, (Game &game, Ptr<Obj
 GT_FUNCTION(0x089097F0u, get_state_byte_or_flag_match, Word, (Game &game, Ptr<Object_089097F0> self, u32 requested_state)) {
     const u32 wanted = requested_state == 0u ? 1u : 0u;
     if (static_cast<s32>(self->f4) < 2) {
-        return self->f1;
+        return self->state_byte;
     }
     return (wanted ^ self->f14) == 0u ? 1u : 0u;
 }
 
 // Toggles the byte at a0+1 while the word at a0+0xC is zero.
 GT_FUNCTION(0x08909818u, toggle_flag_if_kind_zero, Word, (Game &game, Ptr<Object_08909818> self)) {
-    const u32 busy = self->fC;
+    const u32 busy = self->busy;
     if (busy != 0u) return busy;
     const u32 value = (self->f1 ^ 1u) != 0u ? 1u : 0u;
     self->f1 = static_cast<u8>(value);
@@ -279,18 +279,18 @@ GT_FUNCTION(0x08909818u, toggle_flag_if_kind_zero, Word, (Game &game, Ptr<Object
 // Value of a linear ramp at a frame.
 GT_FUNCTION(0x0890983Cu, get_ramp_value_at_frame, Float, (Game &game, Ptr<Object_0890983C> self, u32 frame)) {
     float value = 0.0f;
-    const u32 answer = self->f0;
+    const u32 answer = self->answer;
     if (answer != 0u) {
-        const s32 count = static_cast<s32>(self->f4);
+        const s32 count = static_cast<s32>(self->count);
         const u32 last = static_cast<u32>(count) - 1u;
         const float span = static_cast<float>(static_cast<s32>(last));
         if (count < 2) {
-            const u32 rising = self->f1;
-            const float amplitude = self->f8;
+            const u32 rising = self->rising;
+            const float amplitude = self->amplitude;
             value = hot::psp_mul(rising != 0u ? -1.0f : 1.0f, amplitude);
         } else {
-            const u32 forward = self->f14;
-            const float amplitude = self->f8;
+            const u32 forward = self->forward;
+            const float amplitude = self->amplitude;
             const u32 position = forward == 0u ? last - frame : frame;
             const u32 twice = (position << 1) - last;
             value = hot::psp_mul(amplitude, static_cast<float>(static_cast<s32>(twice))) / span;
@@ -305,8 +305,8 @@ GT_FUNCTION(0x0890983Cu, get_ramp_value_at_frame, Float, (Game &game, Ptr<Object
 GT_FUNCTION(0x089098B8u, forward_value_to_children, Void, (Game &game, Ptr<Object_089098B8> self, u32 x)) {
     {
         GT_FRAME(0x10u);
-        func_08AF128C(game, self->f4, x);
-        const Ptr<Object_08AF128C> second = self->f8;
+        func_08AF128C(game, self->first_child, x);
+        const Ptr<Object_08AF128C> second = self->second_child;
         if (second != 0u) func_08AF128C(game, second, x);
     }
     const Ptr<Object_08AF128C> third = self->fC;
@@ -366,7 +366,7 @@ GT_FUNCTION(0x08909B00u, convert_and_forward_value, Void, (Game &game, Ptr<Objec
 
 // func_08938EF0 with other constants:
 GT_FUNCTION(0x08909C74u, func_08909C74, Word, (Game &game, Ptr<Object_08909C74> self, u32 index)) {
-    const u32 answer = self->f34;
+    const u32 answer = self->answer;
     const u32 offset = index << 4;
     return answer + offset;
 }
@@ -384,23 +384,23 @@ GT_FUNCTION(0x08909C84u, get_nearest_node_index, Word, (Game &game, Ptr<Object_0
 // Branches the routes do not take (checked against the asm by hand): a product <= 0 (no table), a zero table entry, an empty chain and a header[0x30] of
 // zero; every compared case had a table with non-empty chains.
 GT_FUNCTION(0x08909CB4u, relocate_block_pointers, Void, (Game &game, Ptr<Object_08909CB4> header)) {
-    u32 first_count = header->f10;
-    u32 second_count = header->f12;
-    const Ptr<Object_08909CB4> old_base = header->f4;
-    const Ptr<Object_08909CB4_entry> old_table = header->f14;
-    header->f4 = header;
+    u32 first_count = header->first_count;
+    u32 second_count = header->second_count;
+    const Ptr<Object_08909CB4> old_base = header->old_base;
+    const Ptr<Object_08909CB4_entry> old_table = header->old_table;
+    header->old_base = header;
     const u32 delta = header - old_base;
     Ptr<Object_08909CB4_entry> table = delta + old_table;
     const u32 count = first_count * second_count;
-    header->f14 = table;
+    header->old_table = table;
     if (signed_of(count) > 0) {
         u32 index = 0u;
         for (;;) {
             const Ptr<Object_08909CB4_entry> entry = table + (index << 2);
-            const u32 head = entry->f0;
+            const u32 head = entry->head;
             if (head != 0u) {
                 Ptr<u32> chain = delta + head;
-                entry->f0 = chain;
+                entry->head = chain;
                 u32 link = *chain;
                 if (link != 0u) {
                     do {
@@ -409,18 +409,18 @@ GT_FUNCTION(0x08909CB4u, relocate_block_pointers, Void, (Game &game, Ptr<Object_
                         link = *chain;
                     } while (link != 0u);
                 }
-                first_count = header->f10;
-                second_count = header->f12;
+                first_count = header->first_count;
+                second_count = header->second_count;
             }
             ++index;
             if (!(signed_of(index) < signed_of(second_count * first_count))) break;
-            table = header->f14;
+            table = header->old_table;
         }
     }
-    const u32 old_blocks = header->f34;
-    const u32 blocks = header->f30;
+    const u32 old_blocks = header->old_blocks;
+    const u32 blocks = header->blocks;
     const u32 first_block = delta + old_blocks;
-    header->f34 = first_block;
+    header->old_blocks = first_block;
     if (blocks == 0u) {
         return;
     }
@@ -440,7 +440,7 @@ GT_FUNCTION(0x0890AE5Cu, func_0890AE5C, Void, (Game &game, u32 value)) {
 // 0x0890AE68 (a0 = a word stored in the opposite byte order): v0 = 1 when its byteswap equals 0x08B29E88(0), else 0.
 GT_FUNCTION(0x0890AE68u, is_buffer_crc_valid, Word, (Game &game, Ptr<Object_0890AE68> self, Ptr<u8> buffer, u32 length)) {
     GT_FRAME(0x10u);
-    const u32 stored = self->f0;
+    const u32 stored = self->stored_checksum;
     const u32 crc = gt_game_crc32(game, 0u, buffer, length);
     return (__builtin_bswap32(stored) ^ crc) < 1u ? 1u : 0u;
 }
@@ -574,7 +574,7 @@ GT_FUNCTION(0x0890B06Cu, find_flag_bit_index, Word, (Game &game, u32 value)) {
     constexpr u32 kEnd = kTable + 8u;
     local_0 = value;
     const Ptr<Object_08BDA464_result> found = find_lower_bound_by_name(game, kTable, kEnd, address_of(local_0));
-    return found != kEnd ? u32(found->f4) : 0xFFFFFFFFu;
+    return found != kEnd ? u32(found->bit_index) : 0xFFFFFFFFu;
 }
 
 GT_FUNCTION(0x0890B3D0u, func_0890B3D0, Void, (Game &game, Ptr<Object_0890B3D0> self)) {
@@ -589,7 +589,7 @@ GT_FUNCTION(0x0890B3D8u, func_0890B3D8, Void, (Game &game, Ptr<Object_08869D04_1
 // not below the count at self + 0x5C.
 GT_FUNCTION(0x0890B428u, get_entry_at, Word, (Game &game, Ptr<Object_0890B428> self, s32 index)) {
     u32 address = 0u;
-    if (index < static_cast<s32>(self->f5C))
+    if (index < static_cast<s32>(self->entry_count))
         address = self + static_cast<u32>(index) * 12u + 0x44u;
     return address;
 }
@@ -605,10 +605,10 @@ GT_FUNCTION(0x0890B454u, get_entry_byte, Word, (Game &game, Ptr<Object_0890B428>
 
 // Whether any of the 12-byte entries has its flag set.
 GT_FUNCTION(0x0890B480u, has_flagged_entry, Word, (Game &game, Ptr<Object_0890B480> self)) {
-    const s32 count = static_cast<s32>(self->f5C);
+    const s32 count = static_cast<s32>(self->count);
     u32 found = 0u;
     for (s32 i = 0; i < count; ++i) {
-        if (self->f4C[i].f0 != 0u) {
+        if (self->entries[i].f0 != 0u) {
             found = 1u;
             break;
         }

@@ -35,8 +35,8 @@ GT_FUNCTION(0x08AE6E4Cu, release_all_fade_nodes, Void, (Game &game, Ptr<Object_0
 
 // (object): tail-jumps to the virtual method at slot +8 of the object's vtable, with the same argument; v0 keeps the table.
 GT_FUNCTION(0x08AF26B0u, func_08AF26B0, Word, (Game &game, Ptr<Object_08AF26B0> object)) {
-    const Ptr<Object_08AF26B0_table> table = object->f0;
-    const u32 target = table->f8;
+    const Ptr<Object_08AF26B0_table> table = object->table;
+    const u32 target = table->target;
     low_word_before(game, table);
     return call_address(game, target, {object}).v0;
 }

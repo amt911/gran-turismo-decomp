@@ -300,7 +300,7 @@ GT_FUNCTION(0x08A76330u, parse_name_path, Void, (Game &game, Ptr<Object_089E8408
     put(game, vector, 0u);
     put(game, vector + 4u, 0u);
     put(game, vector + 8u, 0u);
-    Ptr<s8> text = source->f0;
+    Ptr<s8> text = source->text;
 
     while (*text != 0) {
         current = kEmptyRep + 0xCu;

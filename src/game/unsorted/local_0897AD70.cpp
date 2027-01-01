@@ -38,7 +38,7 @@ GT_FUNCTION(0x0897AD70u, MUpdateContext_loadHostFile, Void, (Game &game, u32 des
     get_shared_manager_singleton(game, address_of(object_slot));
     const u32 object = object_slot;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 handle = handle_address->f0;
+    const u32 handle = handle_address->handle;
     if (handle == 0u) gt_core_null_object_check(game);
     GT_LOCAL(u32, name, 8u);
     call_virtual(game, handle, 0xCu, {address_of(name), handle});

@@ -59,10 +59,10 @@ GT_FUNCTION(0x089C5148u, draw_transformed_textured_vertices, Void, (Game &game, 
     put(game, frame.at(0x14u), transform);
     put(game, frame.at(0x18u), transform);
     const float one = 1.0f;
-    if (!(transform->f0 == one && transform->f4 == 0.0f
+    if (!(transform->matrix_00 == one && transform->f4 == 0.0f
           && transform->f8 == 0.0f && transform->fC == 0.0f
-          && transform->f10 == one && transform->f14 == 0.0f
-          && transform->f20 == one)) {
+          && transform->matrix_11 == one && transform->matrix_12 == 0.0f
+          && transform->matrix_22 == one)) {
         put(game, frame.at(0x18u), 0u);
     }
     mRenderContext_get_opacity(game, self);
@@ -82,7 +82,7 @@ GT_FUNCTION(0x089C5148u, draw_transformed_textured_vertices, Void, (Game &game, 
             record->fF = 0u;
             const Ptr<Object_089C5148_offset_source> offset_source = word(game, frame.at(0x18u));
             if (offset_source != 0u) {
-                put_float(game, frame.at(0u), add_r2064(first_pairs[index].x, offset_source->f18));
+                put_float(game, frame.at(0u), add_r2064(first_pairs[index].x, offset_source->offset_x));
                 put_float(game, frame.at(4u), add_r2064(first_pairs[index].y, offset_source->f1C));
             } else {
                 put(game, frame.at(0x30u), block);

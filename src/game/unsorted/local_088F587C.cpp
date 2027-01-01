@@ -34,7 +34,7 @@ GT_FUNCTION(0x088F587Cu, fill_record_from_car, Void, (Game &game, Ptr<Object_088
     const Ptr<Object_088F587C_pose> pose = func_0893C780(game, source, id);
     float weight = 0.0f;
     if (state->f10C != 0u) {
-        const u32 gear = state->fE9;
+        const u32 gear = state->gear;
         u32 group = 0u;
         if (gear < 0x17u) {
             const u32 gear_bit = 1u << gear;
@@ -44,7 +44,7 @@ GT_FUNCTION(0x088F587Cu, fill_record_from_car, Void, (Game &game, Ptr<Object_088
                 group = 2u;
             }
         }
-        float scale = state->f104;
+        float scale = state->scale;
         if (reduced != 0u) scale = scale * 0.8f;
         const u32 offset = group * 132u;
         constexpr u32 curves = &g_suspension_record;
@@ -53,25 +53,25 @@ GT_FUNCTION(0x088F587Cu, fill_record_from_car, Void, (Game &game, Ptr<Object_088
         const Ptr<Object_088F587C_settings> settings = curves + offset;
         weight = sqrt_or_zero(game, add_in_order(across * across, along * along));
         const float over = state->f4C - settings->f7C;
-        if (0.0f < over) weight = add_in_order(psp_mul(over, settings->f80), weight);
-        if (state->fE9 == 8u) {
+        if (0.0f < over) weight = add_in_order(psp_mul(over, settings->weight_factor), weight);
+        if (state->gear == 8u) {
             weight = 0.0f;
         } else {
-            if (!(weight == 0.0f)) weight = add_in_order(settings->f78, weight);
+            if (!(weight == 0.0f)) weight = add_in_order(settings->weight_bias, weight);
             if (1.0f < weight) weight = 1.0f;
         }
     }
     const u32 tag = func_089552F4(game, source);
-    out->f0 = tag;
-    out->f2 = id;
-    out->f4 = state->fE9;
+    out->tag = tag;
+    out->id = id;
+    out->gear = state->gear;
     const u32 pose_value = pose->f10;
     out->f2C = weight;
     out->f18 = pose_value;
-    out->f14 = add_in_order(holder->euler[2u], state->f10);
-    out->f8 = add_in_order(holder->position[0u], state->f0);
+    out->f14 = add_in_order(holder->euler[2u], state->angle_offset);
+    out->position_x = add_in_order(holder->position[0u], state->x_offset);
     out->fC = state->fBC;
-    out->f10 = bits_of(add_in_order(state->f4, holder->position[1u])) ^ 0x80000000u;
+    out->position_y = bits_of(add_in_order(state->y_offset, holder->position[1u])) ^ 0x80000000u;
     for (u32 i = 0u; i < 4u; ++i) out->f1C[i] = pose->f18[i];
     const float shift = psp_mul(out->f20, -0.05f);
     out->f28 = add_in_order(shift, out->f28);

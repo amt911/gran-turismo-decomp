@@ -112,7 +112,7 @@ GT_FUNCTION(0x089D60F4u, mKeyEvent_root_window, Word, (Game &game, u32 target, u
     mKeyEvent_holder_from(game, address_of(first), key);
     const Ptr<Object_089D60F4_value> value = first;
     if (value == 0u) gt_core_null_object_check(game);
-    Ptr<Object_089D60F4_node> node = value->f24;
+    Ptr<Object_089D60F4_node> node = value->node;
     if (node != 0u) {
         const u32 field_4 = node->f4;
         if (field_4 == 0u) node = 0u;

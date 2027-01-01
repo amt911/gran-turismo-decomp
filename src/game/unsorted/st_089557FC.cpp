@@ -48,7 +48,7 @@ GT_FUNCTION(0x089592BCu, get_entry_span_summary, Word, (Game &game, Ptr<World> s
         const s32 span = signed_of(record->second_timestamp) - signed_of(record->start_id);
         *outQuotient = static_cast<u32>(span / 3);
         outFlag->f0 = flag;
-        outExtra->f0 = record->record_count;
+        outExtra->record_count = record->record_count;
         found = 1u;
     }
     return found;

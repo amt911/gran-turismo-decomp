@@ -99,7 +99,7 @@ GT_FUNCTION(0x088E6B84u, unmark_current_record, Void, (Game &game, Ptr<Object_08
             const Ptr<Object_088EB410> current = self->f0;
             const Ptr<Object_088E6B84_record> record = call_virtual(game, current, 0x50u, {current, 0xFFFFFFFFu}).v0;
             if (record != 0u) {
-                record->f6 = 0u;
+                record->is_marked = 0u;
                 self->f0->record_mark = 0u;
             }
             tail = true;
@@ -116,7 +116,7 @@ GT_FUNCTION(0x088E6F94u, get_record_halfword, Word, (Game &game, Ptr<Object_088D
     gt_libc_page_heap_heap_lock(game, self->f0 + 0xECu);
     const Ptr<Object_088EB410> object = self->f0;
     const Ptr<Object_088E6F94_found> found = call_virtual(game, object, 0x50u, {object, which}).v0;
-    if (found != 0u) result = static_cast<u32>(found->f1C);
+    if (found != 0u) result = static_cast<u32>(found->halfword);
     gt_libc_page_heap_heap_unlock(game, self->f0 + 0xECu);
     return result;
 }

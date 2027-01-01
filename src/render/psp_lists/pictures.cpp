@@ -67,8 +67,8 @@ GT_FUNCTION(0x08B52870u, PspLists_make_picture, Word, (Game &game, Ptr<Object_08
 GT_FUNCTION(0x08B52910u, PspLists_free_picture, Word, (Game &game, Ptr<Object_08B52910> picture)) {
     u32 result = 0u;
     GT_FRAME(0x10u);
-    result = PspLists_give_video_memory(game, picture->f0);
-    picture->f0 = 0u;
+    result = PspLists_give_video_memory(game, picture->video_memory);
+    picture->video_memory = 0u;
     return result;
 }
 
@@ -135,8 +135,8 @@ GT_FUNCTION(0x08B52A64u, PspLists_make_texture_of_picture, Void, (Game &game, Pt
     {
         GT_FRAME(0x10u);
         func_08B54808(game, pointer_cast<Object_08AF6D2C_1>(texture));
-        const u32 format = picture->f4;
-        const u32 width = (picture->f8 + 0x3Fu) & ~0x3Fu;
+        const u32 format = picture->format;
+        const u32 width = (picture->width + 0x3Fu) & ~0x3Fu;
         const u32 units = format == 3u ? 4u : 2u;
         const u32 field_1c = picture->f1C;
         const u32 field_00 = picture->f0;

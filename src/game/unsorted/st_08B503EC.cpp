@@ -100,7 +100,7 @@ GT_FUNCTION(0x08B51D60u, parse_markup_document, Word, (Game &game, Ptr<Object_08
         const Ptr<Object_08B51EE8> text = state->node;
         const u32 last = text->cursor - 1u;
         s32 kind = 0;
-        if (token->fC != 0u) kind = token->f4;
+        if (token->fC != 0u) kind = token->kind;
         if (fresh != 0u) position = last;
         fresh = 0u;
         if (kind != 0x3C) continue;
@@ -113,7 +113,7 @@ GT_FUNCTION(0x08B51D60u, parse_markup_document, Word, (Game &game, Ptr<Object_08
             return 2u;
         }
         s32 next_kind = 0;
-        if (next->fC != 0u) next_kind = next->f4;
+        if (next->fC != 0u) next_kind = next->kind;
         if (next_kind == 0x21) {
             if (skip_angle_bracket_tag(game, state) == 0u) {
                 return 4u;

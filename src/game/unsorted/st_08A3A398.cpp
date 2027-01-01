@@ -61,25 +61,25 @@ GT_FUNCTION(0x08A3A398u, start_playback_2, Void, (Game &game, Ptr<Object_08A3A39
     GT_FRAME(0x10u);
     const u32 owner = self->f14;
     if (owner == 0u) return;
-    const u32 handle = self->f18;
+    const u32 handle = self->handle;
     if (handle != 0u) return;
-    const float field_20 = self->f20;
+    const float field_20 = self->scale;
     const u32 created = forward_value_and_flag(game, owner, value, self->f24, field_20);
-    self->f18 = created;
+    self->handle = created;
     self->f2C = 0u;
 }
 
 // Like 0x08A3A398, but creates the handle with 0x08ABC9D0, which also receives the word at +0x1C; name and f12 pass through.
 GT_FUNCTION(0x08A3A3E4u, start_named_playback_with_float, Void, (Game &game, Ptr<Object_08A3A3E4> self, Ptr<u8> name, float amount)) {
     GT_FRAME(0x10u);
-    const u32 owner = self->f14;
+    const u32 owner = self->owner;
     if (owner == 0u) return;
-    const u32 handle = self->f18;
+    const u32 handle = self->handle;
     if (handle != 0u) return;
     const u32 field_1C = self->f1C;
-    const float field_20 = self->f20;
+    const float field_20 = self->scale;
     const u32 created = forward_values_flag_and_floats(game, owner, name, field_1C, self->f24, amount, field_20);
-    self->f18 = created;
+    self->handle = created;
     self->f2C = 0u;
 }
 
@@ -88,11 +88,11 @@ GT_FUNCTION(0x08A3A434u, start_playback_with_float, Void, (Game &game, Ptr<Objec
     GT_FRAME(0x10u);
     const u32 owner = self->f14;
     if (owner == 0u) return;
-    const u32 handle = self->f18;
+    const u32 handle = self->handle;
     if (handle != 0u) return;
-    const float field_20 = self->f20;
+    const float field_20 = self->scale;
     const u32 created = forward_value_and_flag_2(game, owner, value, self->f24, f0, field_20);
-    self->f18 = created;
+    self->handle = created;
     self->f2C = 0u;
 }
 
@@ -206,11 +206,11 @@ GT_FUNCTION(0x08A3EC10u, refresh_input_state, Void, (Game &game, Ptr<Object_08A3
         const u32 last_word = word(game, state + 0xE8u);
         const u32 last_byte = u8_at(game, state + 0xECu);
         put_unaligned(game, destination + 0xE8u, last_word);
-        destination->fEC = last_byte;
+        destination->last_byte = last_byte;
     } else {
         for (u32 offset = 0u; offset < 0xECu; offset += 4u) put(game, destination + offset, word(game, state + offset));
         const u32 last_byte = u8_at(game, state + 0xECu);
-        destination->fEC = last_byte;
+        destination->last_byte = last_byte;
     }
 }
 

@@ -91,7 +91,7 @@ GT_FUNCTION(0x088EEDD8u, copy_between_source_and_buffer, Void, (Game &game, Ptr<
 // Returns 1 when the record's halfword at +0 and byte at +2 are zero and byte +3 has bit 3 set; 0 otherwise.
 GT_FUNCTION(0x088F0F68u, is_record_marked_2, Word, (Game &game, Ptr<Object_088F0EF4> record)) {
     u32 marked = 0u;
-    if (record->f0 == 0u && record->f2 == 0u && (record->f3 & 8u) != 0u) marked = 1u;
+    if (record->f0 == 0u && record->f2 == 0u && (record->flags & 8u) != 0u) marked = 1u;
     return marked;
 }
 

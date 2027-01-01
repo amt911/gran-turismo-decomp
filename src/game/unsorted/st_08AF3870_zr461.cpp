@@ -71,8 +71,8 @@ GT_FUNCTION(0x08B0FC00u, request_file_with_second_range, Word, (Game &game, u32 
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
     local_0.first_start = 0u;
     local_0.first_end = 0u;
-    local_0.second_start = pair->f0;
-    local_0.second_end = pair->f4;
+    local_0.second_start = pair->second_start;
+    local_0.second_end = pair->second_end;
     request_file_with_ranges(game, frame.at(0x10u), value1, &local_0, flag);
     copy_record_zr461(game, result, frame.at(0x10u));
     return result;
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08B0FCA4u, request_file_with_trailing_pair, Word, (Game &game, u32
     const Saved saved(game.rt, game.ctx, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
     local_0.first_start = 0u;
     local_0.first_end = 0u;
-    local_0.second_start = pair->f0;
+    local_0.second_start = pair->second_start;
     local_0.second_end = pair->f4;
     request_file_without_config(game, frame.at(0x10u), value1, value2, &local_0, flag);
     copy_record_zr461(game, result, frame.at(0x10u));

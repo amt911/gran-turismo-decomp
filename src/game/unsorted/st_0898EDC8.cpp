@@ -149,7 +149,7 @@ GT_FUNCTION(0x0898F26Cu, mTextBoxFace_current_scale_x, Word, (Game &game, u32 ou
     mTextBoxFace_holder_from(game, address_of(found), context);
     const Ptr<Object_0898F26C_record_v2> record = checked_object_061(game.rt, game.ctx, found, text_08CA3CB8);
     const Ptr<Object_0898F26C_object> object = checked_object_061(game.rt, game.ctx, *source, text_08CA3C7C);
-    const u32 method = object->f0->f54;
+    const u32 method = object->method_table->f54;
     low_word_before(game, method);
     const float value = call_pointer(game, method, {object}).f0;
     record->f1EC = value;
@@ -164,7 +164,7 @@ GT_FUNCTION(0x0898FC74u, mTextBoxFace_line_height, Word, (Game &game, u32 out, u
         GT_LOCAL(u32, found, 4u);
         mTextBoxFace_holder_from(game, address_of(found), context);
         const Ptr<Object_0898FC74_record> record = checked_object_061(game.rt, game.ctx, found, text_08CA3CB8);
-        const float value = get_line_height(game, address_of(record->f130));
+        const float value = get_line_height(game, address_of(record->line_height));
         GT_LOCAL(u32, made, 8u);
         adhoc_new_float_object(game, address_of(made), value);
         if (out != address_of(made)) gt_core_holder_reset(game, out, made);
@@ -201,7 +201,7 @@ GT_FUNCTION(0x089905CCu, mTextBoxFace_font, Word, (Game &game, u32 out, u32 cont
     const Ptr<Object_089905CC_object> object = checked_object_061(game.rt, game.ctx, *source, text_08CA3C7C);
     const Ptr<Object_089905CC_table> table = object->f0;
     GT_LOCAL(u32, text, 4u);
-    const u32 method = table->fC;
+    const u32 method = table->method;
     low_word_before(game, table);
     call_address(game, method, {address_of(text), object});
     String_assign(game, address_of(record->f160), &text);
@@ -311,7 +311,7 @@ GT_FUNCTION(0x089965F0u, mScrollClip_updateGeometry, Void, (Game &game, Ptr<Obje
     self->f138 = origin_y;
     self->f134 = origin_x;
     self->f148 = inner_height;
-    self->f144 = inner_width;
+    self->inner_width = inner_width;
 }
 
 // Point of a cubic Bezier curve (de Casteljau): a0 = out pair, a1 = the four control points, f12 = t. Returns a0.

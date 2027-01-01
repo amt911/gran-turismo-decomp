@@ -73,21 +73,21 @@ GT_FUNCTION(0x08C5F3E4u, write_padded_number, Word, (Game &game, Ptr<Object_08B6
             return static_cast<s8>(call_virtual(game, facet, 0x18u, {facet, code}).v0);
         };
         bool sign = false;
-        const s32 minus = facet->f1C != 0u ? s32(facet->f4A) : convert(0x2Du);
+        const s32 minus = facet->f1C != 0u ? s32(facet->minus_character) : convert(0x2Du);
         if (minus == s8(*source)) {
             sign = true;
         } else {
-            const s32 plus = facet->f1C != 0u ? s32(facet->f48) : convert(0x2Bu);
+            const s32 plus = facet->f1C != 0u ? s32(facet->plus_character) : convert(0x2Bu);
             if (plus == s8(*source)) sign = true;
         }
         bool hexadecimal = false;
         const s32 zero = facet->f1C != 0u ? s32(facet->f4D) : convert(0x30u);
         if (zero == s8(*source) && signed_of(length) >= 2) {
-            const s32 lower = s8(facet->f1C) != 0 ? s32(facet->f95) : convert(0x78u);
+            const s32 lower = s8(facet->f1C) != 0 ? s32(facet->lower_character) : convert(0x78u);
             if (lower == s8(source[1u])) {
                 hexadecimal = true;
             } else {
-                const s32 upper = s8(facet->f1C) != 0 ? s32(facet->f75) : convert(0x58u);
+                const s32 upper = s8(facet->f1C) != 0 ? s32(facet->upper_character) : convert(0x58u);
                 hexadecimal = upper == s8(source[1u]);
             }
         }
@@ -111,10 +111,10 @@ GT_FUNCTION(0x08C6EDBCu, NumGet_do_get_unsigned_long_long, Word, (Game &game, Pt
     GT_FRAME(0x40u);
     GT_LOCAL(Object_08C6E08C_2, second_copy, 8u);
     GT_LOCAL(Object_08C6E08C_1, first_copy, 0x10u);
-    const u32 second_low = second->f0;
-    const u32 first_high = first->f4;
-    const u32 first_low = first->f0;
-    const u32 second_high = second->f4;
+    const u32 second_low = second->low_word;
+    const u32 first_high = first->high_word;
+    const u32 first_low = first->low_word;
+    const u32 second_high = second->high_word;
     first_copy.first_high = first_high;
     first_copy.first_low = first_low;
     second_copy.second_high = second_high;

@@ -100,17 +100,17 @@ GT_FUNCTION(0x08B92E58u, partial_sort_float_tag_pairs, Void, (Game &game, Ptr<Ob
         if (middle < last) {
             const u32 count = static_cast<u32>(signed_of(middle - first) >> 3);
             for (Ptr<Object_08B929A0_1> cursor = middle; cursor < last; ++cursor) {
-                const float key = cursor->f0;
+                const float key = cursor->key;
                 const float top_key = first->key;
                 bool smaller = key < top_key;
-                if (!smaller && !(top_key < key)) smaller = signed_of(cursor->f4) < signed_of(first->tag);
+                if (!smaller && !(top_key < key)) smaller = signed_of(cursor->tag) < signed_of(first->tag);
                 if (!smaller) continue;
-                local_0.tag = cursor->f4;
+                local_0.tag = cursor->tag;
                 local_0.key = key;
                 const u32 top_low = bits(first->key);
                 const u32 top_high = first->tag;
-                bits(cursor->f0) = top_low;
-                cursor->f4 = top_high;
+                bits(cursor->key) = top_low;
+                cursor->tag = top_high;
                 adjust_float_tag_heap(game, pointer_cast<Object_08B92790>(first), 0u, count, &local_0);
             }
         }

@@ -38,14 +38,14 @@ GT_FUNCTION(0x0892A5B4u, func_0892A5B4, Void, (Game &game, Ptr<Object_0892A424> 
 // finds for the id is stored under the key with 0x0892AB78.
 GT_FUNCTION(0x0892AD90u, apply_changes_from_pairs, Void, (Game &game, Ptr<Object_0892AD90> range, u32 source, Ptr<Object_0892A7F0_3> destination)) {
     GT_FRAME(0x20u);
-    Ptr<Object_0892AD90_cursor> cursor = range->f0;
-    u32 end = range->f4;
+    Ptr<Object_0892AD90_cursor> cursor = range->begin;
+    u32 end = range->end;
     while (cursor != end) {
-        const u32 id = cursor->f1;
-        const u32 key = cursor->f0;
+        const u32 id = cursor->id;
+        const u32 key = cursor->key;
         const u32 value = is_bit_set_2(game, source, id);
         apply_selected_change(game, destination, key, value);
-        end = range->f4;
+        end = range->end;
         ++cursor;
     }
 }

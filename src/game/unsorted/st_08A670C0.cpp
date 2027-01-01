@@ -120,7 +120,7 @@ GT_FUNCTION(0x08A781D4u, assign_tree, Void, (Game &game, Ptr<Object_08A5B8B0> ds
     const Ptr<Object_08A781D4_src_block> src_block = src->source_block;
     const Ptr<Object_08B5F174> links = node + 4u;
     node->member_list.f4 = 0u;
-    const u32 subtree = src_block->f8;
+    const u32 subtree = src_block->subtree;
     node->member_list.key = 0u;
     node->member_list.f0 = 0u;
     node->member_list.f8 = pointer_cast<Object_08B93AE8_result>(links);
@@ -129,12 +129,12 @@ GT_FUNCTION(0x08A781D4u, assign_tree, Void, (Game &game, Ptr<Object_08A5B8B0> ds
         const Ptr<Object_08B5F174> copy = clone_subtree(game, node, subtree, links);
         node->member_list.f4 = copy;
         Ptr<Object_08B5F174> left = copy;
-        for (Ptr<Object_08B5F174> next = left->leftmost.f0; next != 0u; next = left->leftmost.f0) left = next;
+        for (Ptr<Object_08B5F174> next = left->leftmost.leftmost; next != 0u; next = left->leftmost.leftmost) left = next;
         node->member_list.f8 = pointer_cast<Object_08B93AE8_result>(left);
         Ptr<Object_08B5F174> right = node->member_list.f4;
         for (Ptr<Object_08B5F174> next = right->rightmost.f0; next != 0u; next = right->rightmost.f0) right = next;
         node->member_list.fC = pointer_cast<Object_08B93AE8_result>(right);
-        node->member_list.key = src_block->f14;
+        node->member_list.key = src_block->key;
     }
     dst->f10 = node;
 }

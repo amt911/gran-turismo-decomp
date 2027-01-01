@@ -49,7 +49,7 @@ GT_FUNCTION(0x08A2F3FCu, MPDINetwork_getNP, Word, (Game &game, u32 destination))
 // then releases the previous object through virtual +4.
 GT_FUNCTION(0x08BC1170u, Class_08CC4EA8_assign_cloned_reference, Word, (Game &game, u32, Ptr<Object_08BC1170_1> destination, Ptr<Object_08BC1170_2> source_slot)) {
     GT_FRAME(0x10u);
-    const u32 source = source_slot->f0;
+    const u32 source = source_slot->source;
     u32 value = 0u;
     if (source != 0u) value = call_virtual(game, source, 0xCu, {source, 0u}).v0;
     const u32 previous = destination->f0;

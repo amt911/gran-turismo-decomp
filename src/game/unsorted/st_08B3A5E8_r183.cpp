@@ -136,7 +136,7 @@ GT_FUNCTION(0x08B43014u, Class_08CDA9A0_create_voice, Word, (Game &game, Ptr<Obj
     send_create_voice_request(game, self, voice_id, voice_group, short_kind, 0u, 0u, payload, flag);
     const Ptr<Object_08B43014_node> node = allocate_aligned_block_3(game, pool, 0xCu, 0x10u);
     if (node != 0u) {
-        node->f0 = voice;
+        node->voice = voice;
         node->f4 = 0u;
         node->f8 = 0u;
     }
@@ -222,14 +222,14 @@ GT_FUNCTION(0x08B44528u, Class_08CDA9A0_claim_record_ownership, Word, (Game &gam
         }
     }
     const Ptr<Object_08B44528_entry> entry = found ? u32(table->entries[slot]) : 0u;
-    const Ptr<Object_08B44528_record> record = entry != 0u ? Ptr<Object_08B44528_record>(entry->f0) : nullptr;
+    const Ptr<Object_08B44528_record> record = entry != 0u ? Ptr<Object_08B44528_record>(entry->record) : nullptr;
     if (record == 0u) {
         gt_libc_page_heap_heap_unlock(game, lock);
         return 0xFFFFFFFFu;
     }
-    const s32 stored = record->f16;
+    const s32 stored = record->stored;
     const u32 current = call_virtual(game, self, 0x90u, {self, slot, count, table}).v0;
-    if (stored != signed_of(current) && u16(record->f16) == 0u) {
+    if (stored != signed_of(current) && u16(record->stored) == 0u) {
         if (call_virtual(game, self, 0xA0u, {self}).v0 == 0u) {
             put(game, frame.at(8u), 0u);
             put(game, frame.at(0u), 0u);
@@ -239,11 +239,11 @@ GT_FUNCTION(0x08B44528u, Class_08CDA9A0_claim_record_ownership, Word, (Game &gam
         } else {
             const u32 answer = call_virtual(game, self, 0x90u, {self}).v0;
             const u32 value = static_cast<u32>(static_cast<s32>(static_cast<s16>(answer)));
-            record->f16 = value;
+            record->stored = value;
             send_id_pair_command(game, self, id, value);
         }
     }
-    const u32 result = static_cast<u32>(record->f16);
+    const u32 result = static_cast<u32>(record->stored);
     gt_libc_page_heap_heap_unlock(game, lock);
     return result;
 }
@@ -254,13 +254,13 @@ GT_FUNCTION(0x08B48308u, open_handle_if_empty, Word, (Game &game, Ptr<Object_08B
     const u32 id = id_word & 0xFFFFu;
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08B3F7CC, local_0, 0u);
-    if (self->f38 == 0u) {
+    if (self->handle == 0u) {
         reset_record_2(game, &local_0);
         const u32 status = call_virtual(game, self, 0x54u, {self, id, address_of(local_0), 1u}).v0;
         if (signed_of(status) >= 0) {
             const u32 handle = call_virtual(game, self, 0x80u, {self, status}).v0;
             if (handle != 0u) {
-                self->f38 = handle;
+                self->handle = handle;
                 return 1u;
             }
         }

@@ -70,7 +70,7 @@ GT_FUNCTION(0x08A425E4u, serialize_to_xml, Void, (Game &game, Ptr<u32> out, Ptr<
     };
     const auto count = [&](Ptr<u32> holder) -> u32 {
         const Ptr<Object_08A425E4_list> list = array(holder);
-        return (list->f18 - list->f14) >> 2;
+        return (list->end - list->begin) >> 2;
     };
     const auto element = [&](Ptr<u32> holder, u32 i) -> u32 { return word(game, word(game, array(holder) + 0x14u) + 4u * i); };
     if (word(game, *name - 0xCu) == 0u) {
@@ -129,7 +129,7 @@ GT_FUNCTION(0x08A425E4u, serialize_to_xml, Void, (Game &game, Ptr<u32> out, Ptr<
         get_attribute(game, address_of(local_28), node, frame.at(0x54u));
         const Ptr<Object_08A425E4_value> value = local_28;
         if (value == 0u) (void)gt_core_null_object_check(game);
-        String_copy(game, &local_2C, address_of(value->f44));
+        String_copy(game, &local_2C, address_of(value->text));
         append_byte_string_in_place(game, pointer_cast<Object_08B89054>(out), pointer_cast<Object_08B89054_1>(&local_2C));
         release_string(game, address_of(local_2C), frame.at(8u));
         gt_core_holder_destroy(game, &local_28);

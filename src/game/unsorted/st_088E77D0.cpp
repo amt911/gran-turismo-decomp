@@ -33,12 +33,12 @@ GT_FUNCTION(0x088E77D0u, record_delta_at_key, Void, (Game &game, Ptr<Object_088E
         func_08917E80(game, pointer_cast<Object_08917E80>(owner->observer), 0xBu, 2u, 0u);
         const Ptr<Object_088E77D0_found> found = get_slot_subobject(game, self->owner, self->entry_index);
         const u32 slot_index = self->slot_index;
-        const u32 mark = found->f74;
+        const u32 mark = found->mark;
         difference = mark - self->previous_mark;
         self->delta = difference;
         self->slot_deltas[slot_index] = difference;
         self->slot_index = slot_index + 1u;
-        self->previous_mark = found->f74;
+        self->previous_mark = found->mark;
         put8(game, self->owner->race_session.channel.head, 0u);
         next = self->next;
         difference = self->delta;

@@ -38,7 +38,7 @@ GT_FUNCTION(0x08A4E198u, layout_marked_up_text, Word, (Game &game, Ptr<Object_08
 
     u32 current = read_code_point_with_length(game, cursor, &local_0);
     u32 position = local_0.position;
-    const auto layout = [&] { return u32(self->f20); };
+    const auto layout = [&] { return u32(self->layout); };
     const auto flag = [&] { return u32(self->f24); };
     const auto read_code = [&] { return read_code_point_with_length(game, cursor, &length); };
     const auto set_colour = [&] {

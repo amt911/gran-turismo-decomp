@@ -71,7 +71,7 @@ GT_FUNCTION(0x08B29070u, get_decimal_magnitude, Word, (Game &game, u32 lo, u32 h
             else result = lo >= 1000u ? 3u : 2u;
         } else if (lo < table->f1C) {
             result = lo >= table->f18 ? 6u : 5u;
-        } else if (lo >= table->f24) {
+        } else if (lo >= table->threshold_9) {
             result = 9u;
         } else {
             result = lo >= table->f20 ? 8u : 7u;
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08B2B3F8u, Class_08CDA6C0_construct_2, Void, (Game &game, Ptr<Obje
     const Ptr<Object_08B2B3F8_link> link = address_of(object->link);
     const u32 head = g_hook_list_head;
     link->f4 = object;
-    object->link.f0 = head;
+    object->link.next = head;
     g_hook_list_head = link;
 }
 
@@ -151,7 +151,7 @@ GT_FUNCTION(0x08B2B828u, mark_free_slots, Void, (Game &game, Ptr<Object_08B2B828
     while (node != 0u) {
         const u32 slot = call_virtual(game, pool, 0x10u, {pool, node}).v0;
         put8(game, slot + map, 1u);
-        node = node->f0;
+        node = node->next;
     }
 }
 
@@ -163,8 +163,8 @@ GT_FUNCTION(0x08B2BEE0u, merge_adjacent_block, Word, (Game &game, Ptr<Object_08B
     if (next != following_block) {
         return 0u;
     }
-    const u32 next_size = next->f0;
-    const Ptr<Object_08B2BEE0_1> next_link = next->f4;
+    const u32 next_size = next->size;
+    const Ptr<Object_08B2BEE0_1> next_link = next->next_link;
     block->block_size = size + next_size + 4u;
     block->next = next_link;
     return block;

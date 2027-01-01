@@ -82,11 +82,11 @@ GT_FUNCTION(0x08B49CC8u, compute_cosine, Float, (Game &, float angle)) {
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): both virtual forms (adjust bit 0: the `bnez` / `beqz` land on the vtable loads, *(*receiver + word)).
 GT_FUNCTION(0x08C137D4u, Class_08CD0080_get_through_member_chain, Word, (Game &game, Ptr<Object_089F9B34> out, Ptr<Object_08C137D4_1> descriptor, u32 object)) {
     GT_FRAME(0x10u);
-    const u32 adjust = descriptor->f18;
+    const u32 adjust = descriptor->adjust;
     const Ptr<Object_08C137D4_receiver> receiver = object + static_cast<u32>((static_cast<s32>(adjust) >> 1));
     const u32 pointer = descriptor->f14;
-    const u32 first = call_pointer(game, ((adjust & 1u) != 0u ? word(game, receiver->f0 + pointer) : pointer), {receiver, pointer}).v0;
-    const u32 adjust2 = descriptor->f20;
+    const u32 first = call_pointer(game, ((adjust & 1u) != 0u ? word(game, receiver->base + pointer) : pointer), {receiver, pointer}).v0;
+    const u32 adjust2 = descriptor->adjust2;
     const u32 receiver2 = first + static_cast<u32>((static_cast<s32>(adjust2) >> 1));
     const Ptr<Object_089F9B34> second = call_pointer(game, ptmf_function(game, receiver2, descriptor->f1C, adjust2), {receiver2, first}).v0;
     copy_color_array_storage(game, out, second);

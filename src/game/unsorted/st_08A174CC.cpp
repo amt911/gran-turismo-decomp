@@ -83,7 +83,7 @@ GT_FUNCTION(0x08A174CCu, init_or_destroy_globals, Void, (Game &game, u32 command
 // (object, a1, a2, a3): tail-calls 0x0896A35C with a1, 0, 0 and then a2, a3, a3 when the flag behind the object's word is
 // clear, else a3, a2, a3; t2 also carries a1. v0 holds a2 on the way in.
 GT_FUNCTION(0x08A18088u, get_size_maybe_transposed, Void, (Game &game, Ptr<Object_08A17C80> object, Ptr<Object_08966DA4> first, Ptr<float> second, Ptr<float> third)) {
-    const u32 flag = object->answer->f0;
+    const u32 flag = object->answer->second_float_pair;
     if (flag == 0u) {
         get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(first), 0u, 0u, second, third);
     } else {
@@ -104,7 +104,7 @@ GT_FUNCTION(0x08A4F4D8u, compute_range_start_offsets, Void, (Game &game)) {
     for (u32 done = 0u; done != count; ++done) {
         const u32 next = u16_at(game, entry - 2u);
         const u32 previous = u16_at(game, entry - 4u);
-        entry->f0 = sum;
+        entry->start_offset = sum;
         sum += next - previous;
         ++entry;
     }

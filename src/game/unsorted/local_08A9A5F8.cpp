@@ -51,26 +51,26 @@ GT_FUNCTION(0x08A9A5F8u, hArray_construct_7, Word, (Game &game, Ptr<hArray> self
 GT_FUNCTION(0x08AD9958u, drain_queue, Word, (Game &game, u32 index)) {
     constexpr Ptr<Object_08AD9958_manager> manager = pointer_cast<Object_08AD9958_manager>(&g_sound_system_state);
     GT_FRAME(0x10u);
-    const Ptr<Object_08AD9958_queue> queue = manager->f18 + index * 16u;
-    s32 count = signed_of(queue->f4);
+    const Ptr<Object_08AD9958_queue> queue = manager->queue_array + index * 16u;
+    s32 count = signed_of(queue->count);
     u32 result = static_cast<u32>(count);
     while (count > 0) {
-        const u32 head = queue->fC;
-        const Ptr<Object_08AD9958_entry> entry = queue->f0 + head * 16u;
+        const u32 head = queue->head;
+        const Ptr<Object_08AD9958_entry> entry = queue->entries + head * 16u;
         call_if_entry_enabled(game, entry->f0, entry->f4, entry->f8, entry->fC);
         call_enter_hook(game);
-        const s32 next = signed_of(queue->fC + 1u);
-        const s32 capacity = manager->f1C;
+        const s32 next = signed_of(queue->head + 1u);
+        const s32 capacity = manager->capacity;
         if (capacity == 0) {
             game.rt.unsupported(0x08AD99C8u, 0x000001CDu, "break 0, 7: queue capacity is zero");
             return static_cast<u32>(next);
         }
-        queue->f4 -= 1u;
+        queue->count -= 1u;
         const u32 new_head = static_cast<u32>(remainder(next, capacity));
-        queue->fC = new_head;
+        queue->head = new_head;
         result = new_head;
         call_leave_hook(game);
-        count = signed_of(queue->f4);
+        count = signed_of(queue->count);
     }
     return result;
 }

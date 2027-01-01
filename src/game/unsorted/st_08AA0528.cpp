@@ -52,7 +52,7 @@ GT_FUNCTION(0x08AA0528u, read_int_global_by_name, Void, (Game &game, Ptr<Object_
         const u32 key = local_C;
         if (key == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08AA0528_entry_slot> entry_slot = get_third_member_after_lock_2(game, key);
-        const u32 entry = entry_slot->f0;
+        const u32 entry = entry_slot->entry;
         if (entry == 0u) gt_core_null_object_check(game);
         Symbol_from_text(game, &local_4, text_arg);
         lookup_named_value_by_key(game, entry, address_of(local_10), address_of(local_4));

@@ -51,9 +51,9 @@ GT_FUNCTION(0x08AC2460u, Class_08CD65F0_call_virtual_with_field_value, Word, (Ga
     u32 value = 0u;
     {
         GT_FRAME(0x10u);
-        const Ptr<Object_08AC2460_table> table = object->f0;
+        const Ptr<Object_08AC2460_table> table = object->method_table;
         const u32 field_14 = object->f14;
-        method = table->fC;
+        method = table->method;
         value = func_08AC26BC(game, field_14);
     }
     return call_address(game, method, {object, value}).v0;
@@ -63,10 +63,10 @@ GT_FUNCTION(0x08AC2460u, Class_08CD65F0_call_virtual_with_field_value, Word, (Ga
 // found, or 0, to 0x08AC26D4 on the object a0. Returns a0.
 GT_FUNCTION(0x08AC2730u, lookup_variable_stride_entry, Void, (Game &game, u32 self, Ptr<Object_08AC2730_1> table, u32 key)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08AC2730_header> header = table->f0;
+    const Ptr<Object_08AC2730_header> header = table->header;
     const s32 count = signed_of(func_08AC26C8(game, pointer_cast<Object_08AC26C8>(table)));
     u32 found = 0u;
-    Ptr<u8> entry = address_of(header->f8);
+    Ptr<u8> entry = address_of(header->entries);
     for (s32 index = 0; index < count; ++index) {
         if (*entry == key) {
             found = entry;

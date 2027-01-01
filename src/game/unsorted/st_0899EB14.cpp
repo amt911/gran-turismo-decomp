@@ -178,7 +178,7 @@ GT_FUNCTION(0x0899FED4u, mScaleBar_key_pressed, Word, (Game &game, Ptr<mScaleBar
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     const bool active = self->main_bar != 0u;
-    const u32 key = event->f28;
+    const u32 key = event->key;
     if (active && key == 0xFF0Du) {
         const u32 flags = self->flags;
         if ((flags & 8u) != 0u) {
@@ -245,11 +245,11 @@ GT_FUNCTION(0x0899FED4u, mScaleBar_key_pressed, Word, (Game &game, Ptr<mScaleBar
 // Reads the float at self+0x128 from the stream in a1 and copies it to self+0x130.
 GT_FUNCTION(0x089A01F8u, mScaleBar_load_max, Void, (Game &game, Ptr<Object_089A01F8> self, Ptr<Object_089A01F8_1> stream)) {
     GT_FRAME(0x30u);
-    const u32 table = stream->f0;
+    const u32 table = stream->method_table;
     prepare_reader_064(game, frame.at(4u), methods_08CCD9F0, self + 0x128u);
     call_virtual(game, stream, 8u, {stream, frame.at(4u), self + 0x128u, table});
     release_reader_064(game.rt, game.ctx, frame.at(4u), frame.at(0u));
-    self->f130 = self->f128;
+    self->current_max = self->source_max;
 }
 
 // Reads the float at self+0x124 from the stream in a1 and copies it to self+0x12C.
@@ -259,13 +259,13 @@ GT_FUNCTION(0x089A02ACu, mScaleBar_load_min, Void, (Game &game, Ptr<Object_089A0
     prepare_reader_064(game, frame.at(4u), methods_08CCD9F0, self + 0x124u);
     call_virtual(game, stream, 8u, {stream, frame.at(4u), self + 0x124u, table});
     release_reader_064(game.rt, game.ctx, frame.at(4u), frame.at(0u));
-    self->f12C = self->f124;
+    self->current_min = self->f124;
 }
 
 // Reads a byte from the stream in a1 and gives it to 0x0899D5C0 for the object in a0.
 GT_FUNCTION(0x089A04A0u, mScaleBar_load_horizontal, Word, (Game &game, Ptr<mScaleBar> self, Ptr<Object_089A04A0_1> stream)) {
     GT_FRAME(0x30u);
-    const u32 table = stream->f0;
+    const u32 table = stream->method_table;
     prepare_reader_064(game, frame.at(4u), methods_08CCD9C0, frame.at(1u));
     call_virtual(game, stream, 8u, {stream, frame.at(4u), table});
     release_reader_064(game.rt, game.ctx, frame.at(4u), frame.at(0u));
@@ -286,7 +286,7 @@ GT_FUNCTION(0x089A1DA4u, mScalarInterpolator_construct, Void, (Game &game, Ptr<m
 GT_FUNCTION(0x089A2234u, read_all_second_values, Word, (Game &game, Ptr<Object_089A0AB4> self, Ptr<Object_089A2234_1> stream)) {
     GT_FRAME(0x30u);
     GT_LOCAL(float, local_4, 4u);
-    const u32 table = stream->f0;
+    const u32 table = stream->table;
     prepare_reader_064(game, frame.at(8u), methods_08CCD9F0, address_of(local_4));
     call_virtual(game, stream, 8u, {stream, frame.at(8u), table});
     release_reader_064(game.rt, game.ctx, frame.at(8u), frame.at(0u));
@@ -302,7 +302,7 @@ GT_FUNCTION(0x089A3744u, mRootWindow_handle_event, Word, (Game &game, Ptr<Object
     if (handled != 0u) {
         return handled;
     }
-    const u32 kind = event->f24;
+    const u32 kind = event->kind;
     if (kind != 1u && kind != 2u) {
         return 0u;
     }

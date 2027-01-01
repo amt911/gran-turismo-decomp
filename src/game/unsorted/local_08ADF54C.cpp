@@ -41,8 +41,8 @@ GT_FUNCTION(0x08ADF54Cu, post_request_by_name, Word, (Game &game, u32 index, Ptr
         low_word_before(game, status);
         return create_pool_object(game, kind, id, found, extra, flags, key);
     }
-    if ((g_log_flags->f0 & 1u) != 0u)
-        log_formatted_message(game, g_logger->f0, text_08C90FE4, 0x49Du, text_08C91114, key);
+    if ((g_log_flags->flags & 1u) != 0u)
+        log_formatted_message(game, g_logger->log_handle, text_08C90FE4, 0x49Du, text_08C91114, key);
     return 0xFFFFFFFEu;
 }
 

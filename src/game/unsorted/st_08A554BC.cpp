@@ -37,8 +37,8 @@ GT_FUNCTION(0x08A57930u, adhoc_init_254118_setMember, Word, (Game &game, u32, u3
     if (value == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A57930_object> object = pointer_slot->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_08A57930_table> table = object->f0;
-    const u32 method = table->f5C;
+    const Ptr<Object_08A57930_table> table = object->method_table;
+    const u32 method = table->method;
     call_pointer(game, method, {address_of(scratch), object});
     set_member(game, value, address_of(scratch), pointer_slot + 4u);
     Symbol_release(game, &scratch);
@@ -96,11 +96,11 @@ GT_FUNCTION(0x08A58634u, load_data_from_buffer, Word, (Game &game, Ptr<Object_08
     const u32 made = text.core_holder;
     if (member != address_of(text)) gt_core_holder_reset(game, member, made);
     gt_core_holder_destroy(game, &text.core_holder);
-    Ptr<Object_0880D054_2> target = self->f1C;
+    Ptr<Object_0880D054_2> target = self->target;
     if (target == 0u) {
-        const Ptr<Object_08A58634_node> node = self->f18;
+        const Ptr<Object_08A58634_node> node = self->node;
         if (node == 0u) gt_core_null_object_check(game);
-        target = node->fC;
+        target = node->target;
     }
     source = self->f14;
     if (source == 0u) gt_core_null_object_check(game);
@@ -130,12 +130,12 @@ GT_FUNCTION(0x08A5B2D0u, stArray_process_each_element, Word, (Game &game, Ptr<st
         const u32 size = call_virtual(game, entry, 0x120u, {entry}).v0;
         const u32 scaled = static_cast<u32>(static_cast<s32>(index) * static_cast<s32>(size));
         ++index;
-        const u32 key = record->f1C;
+        const u32 key = record->key;
         u32 offset = key + scaled;
         if (key == 0u) {
             const Ptr<Object_08A5B2D0_owner> owner = record->f18;
             if (owner == 0u) gt_core_null_object_check(game);
-            offset = owner->fC + scaled;
+            offset = owner->offset + scaled;
         }
         construct_st_record(game, address_of(local_0), list, stamp, offset);
         const Ptr<Object_08A56974> result = local_0;
@@ -160,11 +160,11 @@ GT_FUNCTION(0x08A5B4D8u, stArray_set_element_value, Word, (Game &game, Ptr<stArr
     const u32 key = record->f1C;
     u32 extent = key + scaled;
     if (key == 0u) {
-        const Ptr<Object_08A5B4D8_node> node = record->f18;
+        const Ptr<Object_08A5B4D8_node> node = record->node;
         if (node == 0u) gt_core_null_object_check(game);
-        extent = node->fC + scaled;
+        extent = node->extent + scaled;
     }
-    construct_st_record(game, address_of(local_0), list, address_of(record->f18), extent);
+    construct_st_record(game, address_of(local_0), list, address_of(record->node), extent);
     const Ptr<Object_08A54104_1> result = local_0;
     if (result == 0u) gt_core_null_object_check(game);
     set_record_value_2(game, result, output);
@@ -198,8 +198,8 @@ GT_FUNCTION(0x08A5FAECu, hUInt_converted, Word, (Game &game, Ptr<hUInt> self, u3
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08A5FAEC_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_08A5FAEC_table> table = object->f0;
-    const u32 method = table->f4C;
+    const Ptr<Object_08A5FAEC_table> table = object->method_table;
+    const u32 method = table->method_offset;
     const u32 value = call_pointer(game, method, {object}).v0;
     hUInt_new_object_for_2(game, &local_0, value);
     Holder_copy_3(game, self, &local_0);

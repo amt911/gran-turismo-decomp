@@ -63,8 +63,8 @@ GT_FUNCTION(0x08C1C754u, Class_08CD1EB0_destroy_and_free, Void, (Game &game, Ptr
 GT_FUNCTION(0x08C1C854u, register_u32_member, Word, (Game &game, Ptr<Object_08808D54> owner, u32 name, Ptr<Object_08C1C854_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32[2], local_0, 0u);
-    const u32 arg_hi = source->f4;
-    const u32 arg_lo = source->f0;
+    const u32 arg_hi = source->arg_hi;
+    const u32 arg_lo = source->arg_lo;
     const u32 static_hi = g_08C8E860;
     const u32 static_lo = method_08C8E85C[0u];
     put(game, frame.at(12u), arg_hi);
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08C1C8F0u, encode_base64, Word, (Game &game, u32, u32 out, Ptr<Obj
     u32 written = 0u;
     while (remaining >= 3u) {
         const u32 table = g_base64_table;
-        const u32 bits = (u32(in->f0) << 16) | (u32(in->f1) << 8) | u32(in->f2);
+        const u32 bits = (u32(in->high_byte) << 16) | (u32(in->f1) << 8) | u32(in->f2);
         put8(game, out, u8_at(game, table + (bits >> 18)));
         put8(game, out + 1u, u8_at(game, table + ((bits >> 12) & 0x3Fu)));
         put8(game, out + 2u, u8_at(game, table + ((bits >> 6) & 0x3Fu)));
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08C1C8F0u, encode_base64, Word, (Game &game, u32, u32 out, Ptr<Obj
         written += 4u;
     }
     if (remaining != 0u) {
-        u32 bits = static_cast<u32>(s8(in->f0)) << 16;
+        u32 bits = static_cast<u32>(s8(in->high_byte)) << 16;
         if (remaining == 2u) bits |= static_cast<u32>(static_cast<s32>(static_cast<s8>(in->f1))) << 8;
         const u32 table = g_base64_table;
         put8(game, out, u8_at(game, table + ((bits >> 18) & 0x3Fu)));
@@ -110,13 +110,13 @@ GT_FUNCTION(0x08C1CA2Cu, decode_base64, Word, (Game &game, u32, Ptr<Object_08C1C
     u32 written = 0u;
     constexpr u32 failed = 0xFFFFFFFFu;
     while (remaining >= 5u) {
-        const s32 first = s8_at(game, data_base64_decode_table + static_cast<u32>(input->f0));
+        const s32 first = s8_at(game, data_base64_decode_table + static_cast<u32>(input->first_char));
         if (first == -1) return failed;
-        const s32 second = s8_at(game, data_base64_decode_table + static_cast<u32>(input->f1));
+        const s32 second = s8_at(game, data_base64_decode_table + static_cast<u32>(input->second_char));
         if (second == -1) return failed;
-        const s32 third = s8_at(game, data_base64_decode_table + static_cast<u32>(input->f2));
+        const s32 third = s8_at(game, data_base64_decode_table + static_cast<u32>(input->third_char));
         if (third == -1) return failed;
-        const s32 fourth = s8_at(game, data_base64_decode_table + static_cast<u32>(input->f3));
+        const s32 fourth = s8_at(game, data_base64_decode_table + static_cast<u32>(input->fourth_char));
         if (fourth == -1) return failed;
         const u32 bits = static_cast<u32>(first) << 18 | static_cast<u32>(second) << 12 | static_cast<u32>(third) << 6 |
                          static_cast<u32>(fourth);
@@ -129,20 +129,20 @@ GT_FUNCTION(0x08C1CA2Cu, decode_base64, Word, (Game &game, u32, Ptr<Object_08C1C
         ++output;
     }
     if (remaining != 4u) return failed;
-    const s32 first = s8_at(game, data_base64_decode_table + static_cast<u32>(input->f0));
+    const s32 first = s8_at(game, data_base64_decode_table + static_cast<u32>(input->first_char));
     if (first == -1) return failed;
-    const s32 second = s8_at(game, data_base64_decode_table + static_cast<u32>(input->f1));
+    const s32 second = s8_at(game, data_base64_decode_table + static_cast<u32>(input->second_char));
     if (second == -1) return failed;
     u32 bits = static_cast<u32>(first) << 18 | static_cast<u32>(second) << 12;
     u32 count = 3u;
-    const s32 third_char = input->f2;
+    const s32 third_char = input->third_char;
     if (third_char == '=') {
-        if (input->f3 != '=') return failed;
+        if (input->fourth_char != '=') return failed;
         count = 1u;
     } else {
         const s32 third = s8_at(game, data_base64_decode_table + static_cast<u32>(third_char));
         if (third == -1) return failed;
-        const s32 fourth_char = input->f3;
+        const s32 fourth_char = input->fourth_char;
         bits |= static_cast<u32>(third) << 6;
         if (fourth_char == '=') {
             count = 2u;
@@ -164,7 +164,7 @@ GT_FUNCTION(0x08C1CC2Cu, free_subtree, Void, (Game &game, Ptr<Object_08C1CC2C> t
     if (node == 0u) return;
     GT_FRAME(0x10u);
     do {
-        (void)free_subtree(game, tree, node->fC);
+        (void)free_subtree(game, tree, node->child);
         const Ptr<Object_08C1CC2C_1> next = node->f8;
         gt_libc_free(game, node);
         node = next;
@@ -243,48 +243,48 @@ GT_FUNCTION(0x08C1CD74u, contains_word, Word, (Game &game, Ptr<u32> table_word_e
 // depends on which head is empty, and when both are full only the link words swap. v0 = the source's +0x14.
 GT_FUNCTION(0x08C1CE44u, swap_trees, Void, (Game &game, Ptr<Object_08C1CC2C> destination, Ptr<Object_08C1CE44_1> source)) {
     const Ptr<Object_08B5F174> destination_anchor = address_of(destination->tree_header);
-    const Ptr<Object_08B5F174> source_anchor = address_of(source->f4);
+    const Ptr<Object_08B5F174> source_anchor = address_of(source->anchor);
     const Ptr<Object_08C1CE44_first> first = pointer_cast<Object_08C1CE44_first>(destination->tree_header.parent.root);
     if (first != 0u) {
-        const Ptr<Object_08C1CE44_first> second = pointer_cast<Object_08C1CE44_first>(source->f4.parent.root);
+        const Ptr<Object_08C1CE44_first> second = pointer_cast<Object_08C1CE44_first>(source->anchor.parent.root);
         if (second == 0u) {
-            source->f4.parent.root = pointer_cast<Object_08B5F2B8_1>(first);
-            source->f4.leftmost.f0 = destination->tree_header.leftmost.f0;
-            source->f4.rightmost.f0 = destination->tree_header.rightmost.f0;
+            source->anchor.parent.root = pointer_cast<Object_08B5F2B8_1>(first);
+            source->anchor.leftmost.leftmost = destination->tree_header.leftmost.leftmost;
+            source->anchor.rightmost.f0 = destination->tree_header.rightmost.f0;
             first->f4 = source_anchor;
             destination->tree_header.rightmost.f0 = destination_anchor;
             destination->tree_header.parent.root = 0u;
-            destination->tree_header.leftmost.f0 = destination_anchor;
+            destination->tree_header.leftmost.leftmost = destination_anchor;
         } else {
             destination->tree_header.parent.root = pointer_cast<Object_08B5F2B8_1>(second);
-            source->f4.parent.root = pointer_cast<Object_08B5F2B8_1>(first);
-            const Ptr<Object_08B5F174> destination_tail = destination->tree_header.leftmost.f0;
-            const Ptr<Object_08B5F174> source_tail = source->f4.leftmost.f0;
-            destination->tree_header.leftmost.f0 = source_tail;
-            source->f4.leftmost.f0 = destination_tail;
-            const Ptr<Object_08B5F174> source_end = source->f4.rightmost.f0;
+            source->anchor.parent.root = pointer_cast<Object_08B5F2B8_1>(first);
+            const Ptr<Object_08B5F174> destination_tail = destination->tree_header.leftmost.leftmost;
+            const Ptr<Object_08B5F174> source_tail = source->anchor.leftmost.leftmost;
+            destination->tree_header.leftmost.leftmost = source_tail;
+            source->anchor.leftmost.leftmost = destination_tail;
+            const Ptr<Object_08B5F174> source_end = source->anchor.rightmost.f0;
             const Ptr<Object_08B5F174> destination_end = destination->tree_header.rightmost.f0;
             destination->tree_header.rightmost.f0 = source_end;
-            source->f4.rightmost.f0 = destination_end;
+            source->anchor.rightmost.f0 = destination_end;
             destination->tree_header.parent.root->parent = pointer_cast<Object_08B5F2B8_1>(destination_anchor);
-            source->f4.parent.root->parent = pointer_cast<Object_08B5F2B8_1>(source_anchor);
+            source->anchor.parent.root->parent = pointer_cast<Object_08B5F2B8_1>(source_anchor);
         }
     } else {
-        const Ptr<Object_08C1CE44_first> second = pointer_cast<Object_08C1CE44_first>(source->f4.parent.root);
+        const Ptr<Object_08C1CE44_first> second = pointer_cast<Object_08C1CE44_first>(source->anchor.parent.root);
         if (second != 0u) {
             destination->tree_header.parent.root = pointer_cast<Object_08B5F2B8_1>(second);
-            destination->tree_header.leftmost.f0 = source->f4.leftmost.f0;
-            destination->tree_header.rightmost.f0 = source->f4.rightmost.f0;
+            destination->tree_header.leftmost.leftmost = source->anchor.leftmost.leftmost;
+            destination->tree_header.rightmost.f0 = source->anchor.rightmost.f0;
             second->f4 = destination_anchor;
-            source->f4.rightmost.f0 = source_anchor;
-            source->f4.parent.root = 0u;
-            source->f4.leftmost.f0 = source_anchor;
+            source->anchor.rightmost.f0 = source_anchor;
+            source->anchor.parent.root = 0u;
+            source->anchor.leftmost.leftmost = source_anchor;
         }
     }
     const u32 destination_extra = destination->tree_header.entry.f0;
-    const u32 source_extra = source->f4.entry.f0;
+    const u32 source_extra = source->anchor.entry.f0;
     destination->tree_header.entry.f0 = source_extra;
-    source->f4.entry.f0 = destination_extra;
+    source->anchor.entry.f0 = destination_extra;
 }
 
 // insert_string_pointer_key(map, key): insert_unique for the string-keyed tree (header map + 4, root map[2], leftmost map[3], key at node[4]). The key's characters ([[key]]) walk down from the root with
@@ -311,7 +311,7 @@ GT_FUNCTION(0x08C1CFD0u, insert_string_pointer_key, DoubleWord, (Game &game, Ptr
         parent = node;
     }
     bool insert = true;
-    if (!went_left || parent != map->tree_header.leftmost.f0) {
+    if (!went_left || parent != map->tree_header.leftmost.leftmost) {
         if (went_left) node = get_previous_tree_node(game, parent);
         const u32 order = gt_libc_strcmp(game, word(game, node->entry.f0), key->f0->name);
         insert = static_cast<s32>(order) < 0;
@@ -412,7 +412,7 @@ GT_FUNCTION(0x08C1D728u, destroy_structure_member_subtree, Void, (Game &game, u3
         (void)destroy_structure_member_subtree(game, owner, node->fC);
         const Ptr<Object_08C1D728_1> left = node->f8;
         (void)gt_core_holder_destroy(game, node + 0x14u);
-        (void)Symbol_release(game, address_of(node->f10));
+        (void)Symbol_release(game, address_of(node->symbol));
         free_memory(game, node);
         node = left;
     } while (node != 0u);
@@ -519,7 +519,7 @@ GT_FUNCTION(0x08C1DD98u, Class_08CD1F18_rebuild_positioned_symbol_node, Word, (G
     if (base == 0u) {
         part = part->f18;
         check(part, text_08CAF540);
-        base = part->fC;
+        base = part->base;
         position = base + inner;
     }
     const Ptr<Object_08B5F174> slot_owner = word(game, self + 0x14u);  // s1
@@ -535,7 +535,7 @@ GT_FUNCTION(0x08C1DD98u, Class_08CD1F18_rebuild_positioned_symbol_node, Word, (G
     gt_core_holder_destroy(game, &temp_a);
     const Ptr<Object_08C1DD98_current> current = text;  // v0
     const Ptr<Object_08A7A0D8_object> sink_owner = pointer_cast<Object_08A7A0D8_object>(owner_field->string_data);  // s1
-    const u32 second_slot = current->f14 + 4u;  // s2
+    const u32 second_slot = current->slots + 4u;  // s2
     check(sink_owner, text_08CAF594);
     const Ptr<Object_08C1DD98_head> head = self->part;  // s0
     check(head, text_08CAF5E0);
@@ -664,7 +664,7 @@ GT_FUNCTION(0x08C1E370u, register_st_record_callback, Word, (Game &game, Ptr<Obj
     GT_FRAME(0x20u);
     GT_LOCAL(u32[2], local_0, 0u);
     const u32 arg_hi = source->f4;
-    const u32 arg_lo = source->f0;
+    const u32 arg_lo = source->arg_lo;
     const u32 static_hi = g_08C8EA0C;
     const u32 static_lo = method_08C8EA08[0u];
     put(game, frame.at(12u), arg_hi);
@@ -902,8 +902,8 @@ GT_FUNCTION(0x08C1F3C8u, Class_08CD2600_destroy, Void, (Game &game, Ptr<u32> sel
 GT_FUNCTION(0x08C1F4C8u, func_08C1F4C8, Void, (Game &game, Ptr<Object_08808D54> owner, u32 name, Ptr<Object_08C1F4C8_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32[2], local_0, 0u);
-    const u32 arg_hi = source->f4;
-    const u32 arg_lo = source->f0;
+    const u32 arg_hi = source->arg_hi;
+    const u32 arg_lo = source->arg_lo;
     const u32 static_hi = g_08C8EBE4;
     const u32 static_lo = method_08C8EBE0[0u];
     put(game, frame.at(12u), arg_hi);
@@ -969,16 +969,16 @@ GT_FUNCTION(0x08C1F610u, Class_08CD3638_destroy_and_free, Void, (Game &game, Ptr
 
 // Replaces the upper 24 bits of the word at +4.
 GT_FUNCTION(0x08C1F624u, func_08C1F624, Word, (Game &game, Ptr<Object_08C1F624> self, u32 upper_bits)) {
-    const u32 value = (self->f4 & 0xFFu) | (upper_bits << 8);
-    self->f4 = value;
+    const u32 value = (self->low_byte & 0xFFu) | (upper_bits << 8);
+    self->low_byte = value;
     return value;
 }
 
 GT_FUNCTION(0x08C1F634u, release_if_not_null, Void, (Game &game, Ptr<Object_08C1F634> object)) {
     if (object == 0u) return;
     {
-        const Ptr<Object_08C1F634_table> table = object->f0;
-        const u32 method = table->f4;
+        const Ptr<Object_08C1F634_table> table = object->table;
+        const u32 method = table->method;
         call_address(game, method, {object});
     }
 }
@@ -1004,7 +1004,7 @@ GT_FUNCTION(0x08C1F670u, func_08C1F670, Word, (Game &)) {
 
 // Copies the word at +8 into the object object refers to.
 GT_FUNCTION(0x08C1F678u, func_08C1F678, Word, (Game &game, Ptr<Object_08C1F670> self, Ptr<Object_08C1F678_1> object)) {
-    const Ptr<Object_08C1F678_target> target = object->f3C;
+    const Ptr<Object_08C1F678_target> target = object->target;
     const u32 value = self->f8;
     target->f1C = value;
     return value;
@@ -1522,7 +1522,7 @@ GT_FUNCTION(0x08C1FE90u, Class_08CD3570_call_object_method_for_result, Word, (Ga
     const Ptr<Object_08C1FE90_second> second = func_08A6158C(game, handle);
     const Ptr<Object_08C1FE90_object> object = second->f0;
     if (object == 0u) (void)gt_core_null_object_check(game);
-    const u32 function = object->f0->f70;
+    const u32 function = object->method_table->f70;
     call_pointer(game, function, {address_of(local_0), object, first});
     func_08A61584(game, handle, &local_0);
     return gt_core_holder_destroy(game, &local_0.holder);
@@ -1551,8 +1551,8 @@ GT_FUNCTION(0x08C1FFDCu, Class_08CD2FE8_pass_value_to_object, Word, (Game &game,
     const u32 value = func_08A6158C(game, handle);
     const Ptr<Object_08C1FFDC_object> object = holder->f0;
     if (object == 0) gt_core_null_object_check(game);
-    const Ptr<Object_08C1FFDC_table> table = object->f0;
-    call_pointer(game, table->fE8, {object, value});
+    const Ptr<Object_08C1FFDC_table> table = object->table;
+    call_pointer(game, table->method, {object, value});
     frame.close();
     return func_08A61584(game, handle, pointer_cast<Object_08A61584_1>(holder));
 }

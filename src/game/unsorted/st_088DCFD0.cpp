@@ -69,7 +69,7 @@ GT_FUNCTION(0x088DDA18u, get_start_blocking_reason, Word, (Game &game, Ptr<Objec
 // online without byte +0x5BC or after 0x4651 polls.
 GT_FUNCTION(0x088DEC58u, wait_until_count_reaches, Word, (Game &game, Ptr<Object_088DEC58> device, s32 limit)) {
     GT_FRAME(0x20u);
-    if (!(signed_of(device->f130->f4) < limit)) {
+    if (!(signed_of(device->counter->f4) < limit)) {
         return 1u;
     }
     for (u32 polls = 1u;; ++polls) {
@@ -77,7 +77,7 @@ GT_FUNCTION(0x088DEC58u, wait_until_count_reaches, Word, (Game &game, Ptr<Object
             return 0u;
         }
         sleep_microseconds(game, 0x1388u);
-        if (!(signed_of(device->f130->f4) < limit)) {
+        if (!(signed_of(device->counter->f4) < limit)) {
             return 1u;
         }
         if (polls == 0x4651u) {

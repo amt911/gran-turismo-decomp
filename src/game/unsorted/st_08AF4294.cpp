@@ -72,17 +72,17 @@ GT_FUNCTION(0x08AF5830u, build_transform_matrix_3, Void, (Game &game, u32 out, P
     const u32 sp = frame.at(0u);
     put(game, sp + 0x80u, position->f0);
     put(game, sp + 0x84u, position->f4);
-    put(game, sp + 0x88u, position->f8);
+    put(game, sp + 0x88u, position->position_z);
     put_float(game, sp + 0x8Cu, 1.0f);
     put_float(game, sp + 0x50u, 1.0f);
     put_float(game, sp + 0x64u, 1.0f);
     put_float(game, sp + 0x78u, 1.0f);
     for (const u32 offset : {0x60u, 0x70u, 0x54u, 0x74u, 0x58u, 0x68u, 0x5Cu, 0x6Cu, 0x7Cu}) put(game, sp + offset, 0u);
     func_08B4E9D4(game, out, sp + 0x50u);
-    put(game, sp, vector->f0);
-    put(game, sp + 4u, vector->f4);
-    put(game, sp + 8u, vector->f8);
-    put(game, sp + 0xCu, vector->fC);
+    put(game, sp, vector->vector_x);
+    put(game, sp + 4u, vector->vector_y);
+    put(game, sp + 8u, vector->vector_z);
+    put(game, sp + 0xCu, vector->vector_w);
     build_matrix4_from_quaternion_translation(game, sp, sp + 0x10u, 0.0f, 0.0f, 0.0f);
     func_08B4E9D4(game, out, sp + 0x10u);
     if (axis == 0u) {
@@ -142,9 +142,9 @@ GT_FUNCTION(0x08AF639Cu, rotate_vector_and_add_offset, Void, (Game &game, Ptr<Ve
     GT_LOCAL(Object_08B4BA68_1, sp, 0u);
     GT_LOCAL(Vector4, answer, 0xCu);
     rotate_vector_by_order(game, &answer, source, offsets, mode);
-    bits(sp.vector.x) = vector->f0;
-    bits(sp.vector.y) = vector->f4;
-    bits(sp.vector.z) = vector->f8;
+    bits(sp.vector.x) = vector->vector_x;
+    bits(sp.vector.y) = vector->vector_y;
+    bits(sp.vector.z) = vector->vector_z;
     func_08B4BAA8(game, self, &sp);
     add_vector3(game, other, other, &sp.vector.x);
     func_08B4B858(game, self, &answer);

@@ -121,20 +121,20 @@ GT_FUNCTION(0x08AAC938u, get_slot_or_spare, Word, (Game &, u32 slots, u32 index)
 GT_FUNCTION(0x08AAD700u, evict_cache_entry, Void, (Game &game, u32 table, Ptr<Object_08AAD700_1> key, Ptr<Object_08AAD700_2> object)) {
     GT_FRAME(0x20u);
     if (key == 0u) return;
-    const u32 owner = object->f0;
+    const u32 owner = object->owner;
     const u32 offset = ((static_cast<u32>(signed_of(key) >> 3) ^ (owner >> 4)) & 0x7FFu) * 16u;
     const Ptr<Object_08AAD700_entry> entry = table + offset;
-    if (key != entry->f0) return;
-    const u32 check = key->f14;
-    const u32 stored_check = entry->f4;
+    if (key != entry->key) return;
+    const u32 check = key->check;
+    const u32 stored_check = entry->check;
     if (stored_check != check) return;
-    const u32 stored_owner = entry->f8;
+    const u32 stored_owner = entry->owner;
     if (owner != stored_owner) return;
     const u32 holder = entry + 0xCu;
     GT_LOCAL(u32, fresh, 0u);
-    entry->f0 = 0u;
-    entry->f4 = 0u;
-    assign_reference_2(game, address_of(entry->f8), pointer_cast<Object_08A6A23C_1>(&g_empty_symbol));
+    entry->key = 0u;
+    entry->check = 0u;
+    assign_reference_2(game, address_of(entry->owner), pointer_cast<Object_08A6A23C_1>(&g_empty_symbol));
     func_08A5D414(game, &fresh, &g_empty_holder);
     if (holder != address_of(fresh)) gt_core_holder_reset(game, holder, fresh);
     gt_core_holder_destroy(game, &fresh);

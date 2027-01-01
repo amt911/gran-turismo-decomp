@@ -51,7 +51,7 @@ GT_FUNCTION(0x08A58E68u, stObject_set_value, Word, (Game &game, Ptr<stObject>, P
     {
         GT_FRAME(0x10u);
         if (object == 0u) {
-            const Ptr<Object_08A58E68_holder> holder = source->f18;
+            const Ptr<Object_08A58E68_holder> holder = source->holder;
             if (holder == 0u) gt_core_null_object_check(game);
             object = holder->fC;
         }

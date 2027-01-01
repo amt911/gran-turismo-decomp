@@ -177,7 +177,7 @@ GT_FUNCTION(0x08AC0618u, clear_child_and_word, Void, (Game &game, Ptr<Object_088
 // vtable 0x08CC6110), mScrollRange_destroy_2 (vtables at +0x38 and +0x0, then mScrollable_destroy_2).
 GT_FUNCTION(0x08AC0640u, Class_08CC3000_construct_2, Void, (Game &game, Ptr<Object_08AC0640> self)) {
     constexpr u32 kVtable3000 = methods_08CC3000;
-    self->f0 = kVtable3000;
+    self->method_table = kVtable3000;
     for (const u32 offset : {0x1Cu, 0x4u, 0x8u}) put(game, self + offset, 0u);
     for (const u32 offset : {0xCu, 0xDu, 0xEu}) put8(game, self + offset, 0u);
     for (const u32 offset : {0x10u, 0x14u, 0x18u}) put(game, self + offset, 0u);
@@ -408,7 +408,7 @@ GT_FUNCTION(0x08AC0EB4u, Class_08CD6500_destroy_and_free, Void, (Game &game, Ptr
 // call_object_virtual with other constants:
 GT_FUNCTION(0x08AC0EE8u, call_virtual_if_set, Void, (Game &game, u32, Ptr<Object_08AC0EE8_1> object)) {
     if (object == 0u) return;
-    const u32 handler = object->f0->f4;
+    const u32 handler = object->method_table->f4;
     call_address(game, handler, {object});
 }
 
@@ -416,7 +416,7 @@ GT_FUNCTION(0x08AC0EE8u, call_virtual_if_set, Void, (Game &game, u32, Ptr<Object
 GT_FUNCTION(0x08AC1078u, create_object_with_callback, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08AC1078_result> object = static_cast<u32>(operator_new(game, 0x110u));
-    Class_08CD6500_construct_2(game, address_of(object->f0));
+    Class_08CD6500_construct_2(game, address_of(object->base_object));
     object->f30 = 0x08AC0EE8u;
     object->f68 = 1u;
     object->f34 = 0u;
@@ -611,8 +611,8 @@ GT_FUNCTION(0x08AC1B48u, Class_08CD6530_rebuild_deduplicated_target_entries, Voi
       // v0 when no entry exists: the multiplier
     if (count != 0u) {
         const Ptr<Object_08AC1B48_storage> storage = static_cast<u32>(operator_new_array(game, count * 0x2Cu + 4u));
-        storage->f0 = count;
-        const Ptr<Object_08AC2204> entries = address_of(storage->f4);
+        storage->count = count;
+        const Ptr<Object_08AC2204> entries = address_of(storage->entries);
         for (u32 at = 0u; at < count; ++at) reset_to_empty(game, entries + 0x2Cu * at);
         object->entry_table = entries;
         u32 entry_offset = 0u;
@@ -747,7 +747,7 @@ GT_FUNCTION(0x08AC223Cu, dispatch_list_entries_once, Word, (Game &game, Ptr<Obje
             if (list != 0u) {
                 object->flags = flags | 1u;
                 const Ptr<Object_08AC14E8_1> base = static_cast<u32>(list->f0);
-                const u32 count = static_cast<u32>(list->f2);
+                const u32 count = static_cast<u32>(list->count);
                 result = base;
                 if (static_cast<s32>(count) > 0) {
                     u32 entry = list + base;
@@ -757,13 +757,13 @@ GT_FUNCTION(0x08AC223Cu, dispatch_list_entries_once, Word, (Game &game, Ptr<Obje
                     do {
                         func_08AC26A4(game, &local_0, entry);
                         const Ptr<Object_08AC14E8_1> target = object->entries[0u];
-                        const u32 method = target->f0->f18;
+                        const u32 method = target->method_table->f18;
                         index += 1u;
                         call_pointer(game, method, {target, address_of(local_0)});
                         func_08AC26B4(game);
                         const u32 stride = static_cast<u32>(u8_at(game, entry + 6u));
                         current = object->entries[1u];
-                        const u32 limit = static_cast<u32>(current->f2);
+                        const u32 limit = static_cast<u32>(current->count);
                         more = static_cast<s32>(index) < static_cast<s32>(limit);
                         entry += stride;
                     } while (more);
@@ -785,7 +785,7 @@ GT_FUNCTION(0x08AC2434u, func_08AC2434, Word, (Game &game, Ptr<Object_08AC2434> 
 
 // 16.16 fixed-point distance from index (integer) to the field at +0x24.
 GT_FUNCTION(0x08AC243Cu, Class_08CD65F0_get_offset_from_index, Float, (Game &game, Ptr<Object_08AC243C> self, u32 index)) {
-    const u32 difference = self->f24 - (index << 16u);
+    const u32 difference = self->base_offset - (index << 16u);
     return hot::psp_mul(static_cast<float>(static_cast<s32>(difference)), std::bit_cast<float>(0x37800000u));
 }
 
@@ -793,12 +793,12 @@ GT_FUNCTION(0x08AC243Cu, Class_08CD65F0_get_offset_from_index, Float, (Game &gam
 GT_FUNCTION(0x08AC24A4u, Class_08CD65F0_seek_to_index, Word, (Game &game, Ptr<Object_08AC24A4> self, u32 target_index)) {
     const u32 index = target_index << 16;
     GT_FRAME(0x10u);
-    const u32 stream = self->f14;
-    const u32 position = self->f24;
+    const u32 stream = self->stream;
+    const u32 position = self->position;
     const u32 current = func_08AC26BC(game, stream);
     const u32 offset = (current + 1u) << 16;
     self->f28 = index - 1u;
-    self->f24 = position - offset + index;
+    self->position = position - offset + index;
     self->f10 = 0u;
     return offset;
 }
@@ -882,12 +882,12 @@ GT_FUNCTION(0x08AC26B4u, func_08AC26B4, Void, (Game &)) {
 }
 
 GT_FUNCTION(0x08AC26BCu, func_08AC26BC, Word, (Game &game, Ptr<Object_08AC26BC> self)) {
-    const Ptr<Object_08AC26BC_kept_v1> inner = self->f0;
+    const Ptr<Object_08AC26BC_kept_v1> inner = self->inner_object;
     return inner->f4;
 }
 
 GT_FUNCTION(0x08AC26C8u, func_08AC26C8, Word, (Game &game, Ptr<Object_08AC26C8> self)) {
-    const Ptr<Object_08AC26C8_kept_v1> inner = self->f0;
+    const Ptr<Object_08AC26C8_kept_v1> inner = self->inner_object;
     return inner->f7;
 }
 
@@ -914,10 +914,10 @@ GT_FUNCTION(0x08AC27D8u, has_entry_with_key, Word, (Game &game, Ptr<Object_08AC2
     if (count <= 0) {
         return 0u;
     }
-    if (obj->f8 == type) {
+    if (obj->type == type) {
         return 1u;
     }
-    Ptr<u8> cursor = address_of(obj->f8);
+    Ptr<u8> cursor = address_of(obj->type);
     s32 n = 0;
     for (;;) {
         const u32 step = cursor[2u];
@@ -1149,7 +1149,7 @@ GT_FUNCTION(0x08AC2FE0u, get_handle_status_byte, Word, (Game &game, Ptr<Object_0
     if (argument_value != 0u) {
         const Ptr<Object_08AC2FE0_object> object = self->f0;
         put8(game, result, 0u);
-        call_pointer(game, object->f0->f40, {object, argument_value, result, 0u, 0u});
+        call_pointer(game, object->method_table->f40, {object, argument_value, result, 0u, 0u});
         value = u8_at(game, result);
     }
     return value;
@@ -1205,11 +1205,11 @@ GT_FUNCTION(0x08AC30B4u, draw_unrepeated_random_value, Word, (Game &game, Ptr<Ob
 GT_FUNCTION(0x08AC322Cu, release_flagged_member_object, Word, (Game &game, Ptr<Object_08AC322C> self)) {
     {
         GT_FRAME(0x10u);
-        if (self->f4 != 0u) {
+        if (self->is_flagged != 0u) {
             const u32 object = self->f0;
              // the byte stored at +5
-            self->f5 = 1u;
-            self->f4 = 0u;
+            self->is_released = 1u;
+            self->is_flagged = 0u;
             destroy_and_delete_global_thread(game, object);
             self->f0 = 0u;
         }
@@ -1253,7 +1253,7 @@ GT_FUNCTION(0x08AC32BCu, func_08AC32BC, Word, (Game &)) {
 // 0x08AC3308: 0x08AC31B4(word(a0)).
 GT_FUNCTION(0x08AC3308u, ensure_member_thread_started, Word, (Game &game, Ptr<Object_08AC3308> self)) {
     GT_FRAME(0x10u);
-    return ensure_thread_started(game, self->f0);
+    return ensure_thread_started(game, self->thread);
 }
 
 GT_FUNCTION(0x08AC3324u, release_member_object, Word, (Game &game, Ptr<Object_08AC3324> self)) {
@@ -1292,7 +1292,7 @@ GT_FUNCTION(0x08AC337Cu, func_08AC337C, Void, (Game &game, Ptr<Object_08AC337C> 
 // Calls on *this: copy_held_block_if_fits -> copy_block_if_fits, get_flag_from_held_object -> func_08AC3270, invoke_object_callback ->
 // invoke_stored_callback.
 GT_FUNCTION(0x08AC3554u, copy_held_block_if_fits, Word, (Game &game, Ptr<Object_08AC3554> owner, Ptr<Object_08AC3490_1> destination, u32 third)) {
-    const Ptr<Object_08AC3490> base = owner->f0;
+    const Ptr<Object_08AC3490> base = owner->base;
     GT_FRAME(0x10u);
     return copy_block_if_fits(game, base, destination, third);
 }

@@ -56,24 +56,24 @@ GT_FUNCTION(0x08BEC948u, Class_08CCDE50_get_indexed_float_pair, Word, (Game &gam
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(Object_08BE90D8_1, local_4, 4u);
     const u32 prepared = get_held_integer(game, prepare_input);
-    const u32 member = self->f18;
+    const u32 member = self->member;
     const u32 object = pointer->f0;
-    const u32 adjust = self->f14;
+    const u32 adjust = self->adjust;
     const Ptr<Object_08BEC948_target> target = object + static_cast<u32>(signed_of(member) >> 1);
     u32 function = adjust;
     if ((member & 1u) != 0u) {
-        const u32 entry = target->f0 + adjust;
+        const u32 entry = target->function_table_offset + adjust;
         function = word(game, entry);
         low_word_before(game, entry);
     }
     const u32 answer = call_address(game, function, {target, member, adjust, function}).v0;
-    const u32 second_member = self->f20;
-    const u32 second_offset = self->f1C;
+    const u32 second_member = self->second_member;
+    const u32 second_offset = self->second_offset;
     const Ptr<Object_08BEC948_second_target> second_target = answer + static_cast<u32>(signed_of(second_member) >> 1);
-    const u32 second_function = (second_member & 1u) != 0u ? word(game, second_target->f0 + second_offset) : second_offset;
+    const u32 second_function = (second_member & 1u) != 0u ? word(game, second_target->function_table_offset + second_offset) : second_offset;
     const Ptr<Object_08BEC948_pair> pair = call_pointer(game, second_function, {second_target, prepared}).v0;
-    local_4.x = bits_of(pair->f0);
-    local_4.y = bits_of(pair->f4);
+    local_4.x = bits_of(pair->x);
+    local_4.y = bits_of(pair->y);
     make_float_pair_object(game, address_of(local_0), &local_4);
     if (out != address_of(local_0)) gt_core_holder_reset(game, out, local_0);
     return gt_core_holder_destroy(game, &local_0);
@@ -82,14 +82,14 @@ GT_FUNCTION(0x08BEC948u, Class_08CCDE50_get_indexed_float_pair, Word, (Game &gam
 // Looks up the string at argument 1 in the tree of argument 0 (header at +4, root at +8; node key at +0x10, length at -0xC of
 // the text). Returns the last node whose key is not above it, or the header if that node's key differs downwards or none is.
 GT_FUNCTION(0x08C00EB8u, find_by_string_key, Word, (Game &game, Ptr<Object_08C00EB8> tree, Ptr<Object_08C00EB8_1> key)) {
-    const Ptr<Object_08C00EB8_result> header = address_of(tree->f4);
+    const Ptr<Object_08C00EB8_result> header = address_of(tree->header_node);
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    Ptr<Object_08C00EB8_result> node = tree->f4.f4;
+    Ptr<Object_08C00EB8_result> node = tree->header_node.f4;
     Ptr<Object_08C00EB8_result> best = header;
     if (node != 0u) {
-        const Ptr<Object_08838DA8_1> wanted = key->f0;
+        const Ptr<Object_08838DA8_1> wanted = key->key;
         while (node != 0u) {
             const Ptr<Object_08838DA8_1> node_text = node->node_text;
             const u32 node_length = word(game, node_text - 0xCu);
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08C00EB8u, find_by_string_key, Word, (Game &game, Ptr<Object_08C00
     }
     Ptr<Object_08C00EB8_result> result = header;
     if (best != header) {
-        const Ptr<Object_08838DA8_1> wanted = key->f0;
+        const Ptr<Object_08838DA8_1> wanted = key->key;
         const u32 wanted_length = word(game, wanted - 0xCu);
         const Ptr<Object_08838DA8_1> best_text = best->node_text;
         const u32 node_length = word(game, best_text - 0xCu);

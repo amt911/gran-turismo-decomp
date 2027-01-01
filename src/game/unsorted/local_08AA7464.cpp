@@ -113,7 +113,7 @@ void pack_bytes(Game &game, u32 reversed, u32 slot, u32 width, u32 out_string) {
 // Packs the elements of the container held at `holder` into a string as the format text at *format says, and stores it in `out`
 // as a value of type 0x10. A format token is [u|U] letter [* [count]].
 GT_FUNCTION(0x08AA7464u, pack_values_by_format, Void, (Game &game, u32 out, Ptr<Object_08A984F8_2> format, Ptr<Object_08AA7464_2> holder)) {
-    u32 cursor = format->f0;
+    u32 cursor = format->cursor;
     GT_FRAME(0x70u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);

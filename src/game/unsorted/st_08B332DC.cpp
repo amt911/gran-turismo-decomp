@@ -23,8 +23,8 @@ GT_FUNCTION(0x08B332DCu, get_locked_word_pair, Void, (Game &game, Ptr<Object_08B
     {
         GT_FRAME(0x10u);
         enter_critical_section(game, pointer_cast<Object_08B2C2C8>(lock));
-        const u32 low = lock->f10;
-        const u32 high = lock->f14;
+        const u32 low = lock->low_word;
+        const u32 high = lock->high_word;
         out->low = low;
         out->high = high;
     }
@@ -85,10 +85,10 @@ GT_FUNCTION(0x08B34270u, notify_mode_handlers, Word, (Game &game, u32, u32 mode)
         }
         Ptr<Object_08B34270_node> node = g_mode_handlers;
         while (node != 0u) {
-            const Ptr<Object_08B34270_entry> entry = node->f4;
-            const u32 handler = entry->f8;
-            if (handler != 0u) call_pointer(game, handler, {mode, entry->fC});
-            node = node->f0;
+            const Ptr<Object_08B34270_entry> entry = node->entry;
+            const u32 handler = entry->handler;
+            if (handler != 0u) call_pointer(game, handler, {mode, entry->context});
+            node = node->next;
         }
     }
     return 0u;

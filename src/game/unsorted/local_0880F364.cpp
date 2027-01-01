@@ -69,7 +69,7 @@ GT_FUNCTION(0x0897BFECu, MUpdateContext_enterEventLoop, Word, (Game &game, u32, 
         hVariable_holder_from(game, &second_local, argument);
         const Ptr<Object_0897BFEC_holder> holder = second_local;
         if (holder == 0u) gt_core_null_object_check(game);
-        const u32 target = holder->f0->fC4;
+        const u32 target = holder->method_table->fC4;
         const Ptr<Object_089788A8> inner = local;
         if (inner == 0u) gt_core_null_object_check(game);
         const u32 text = mUpdateContext_getEventLoopLevel(game, inner);
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08AB6E80u, adhoc_init_2B2AD0_GetFileSize, Void, (Game &game, u32 s
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
-    const u32 source = source_pointer->f0;
+    const u32 source = source_pointer->source;
     if (source == 0u) gt_core_null_object_check(game);
     const GuestResult inner = call_virtual(game, source, 0xCu, {address_of(local_4), source});
     const GuestResult middle = call_address(game, 0x08AB6A50u, {address_of(local_4), inner.a1});

@@ -146,14 +146,14 @@ GT_FUNCTION(0x08BE9114u, get_object_vector, Void, (Game &game, Ptr<Object_08BE91
     const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08BE9114_vector> vector = call_virtual(game, object, 0xFCu, {object}).v0;
-    const u32 w = vector->fC;
-    const u32 x = vector->f0;
-    const u32 y = vector->f4;
+    const u32 w = vector->w;
+    const u32 x = vector->x;
+    const u32 y = vector->y;
     const u32 z = vector->f8;
-    out->f0 = x;
-    out->f4 = y;
-    out->f8 = z;
-    out->fC = w;
+    out->x = x;
+    out->y = y;
+    out->z = z;
+    out->w = w;
 }
 
 // Wraps the four-word vector a1 in a new object, puts that in a second new object and hands it to a0. Returns a0.
@@ -163,10 +163,10 @@ GT_FUNCTION(0x08BE9708u, make_vector4_object, Void, (Game &game, u32 out, Ptr<Ob
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(Object_08A5BAB8, value_holder, 4u);
     GT_LOCAL(u32, node_holder, 0xCu);
-    const u32 w = vector->fC;
-    const u32 x = vector->f0;
+    const u32 w = vector->w;
+    const u32 x = vector->x;
     const u32 y = vector->f4;
-    const u32 z = vector->f8;
+    const u32 z = vector->z;
 
     const Ptr<Object_08BE8E70> value = allocate_memory(game, 0x20u, 4u);
     Class_08CD2318_construct(game, pointer_cast<Object_08A5B828>(value));
@@ -206,24 +206,24 @@ GT_FUNCTION(0x08BEAE1Cu, Class_08CCDD68_assign_bool_from_getters, Word, (Game &g
     GT_FRAME(0x40u);
     const float first_scale = get_held_float(game, source);
     const float second_scale = get_held_float(game, source + 4u);
-    const u32 member = self->f18;
+    const u32 member = self->member;
     const u32 base = holder->f0;
-    const u32 adjust = self->f14;
+    const u32 adjust = self->adjust;
     const Ptr<Object_08BEAE1C_object> object = base + static_cast<u32>(signed_of(member) >> 1);
     u32 target = adjust;
     if ((member & 1u) != 0u) {
         const Ptr<Object_08BEAE1C_slot_address> slot_address = object->f0 + adjust;
-        target = slot_address->f0;
+        target = slot_address->target;
     }
     const u32 answer = call_address(game, target, {object, member, adjust, target}).v0;
-    const u32 next_member = self->f20;
+    const u32 next_member = self->next_member;
     const Ptr<Object_08BEAE1C_next_object> next_object = answer + static_cast<u32>(signed_of(next_member) >> 1);
     u32 next_target;
     if ((next_member & 1u) != 0u) {
-        const u32 next_adjust = self->f1C;
-        next_target = word(game, next_object->f0 + next_adjust);
+        const u32 next_adjust = self->next_adjust;
+        next_target = word(game, next_object->method_table + next_adjust);
     } else {
-        next_target = self->f1C;
+        next_target = self->next_adjust;
     }
     const u32 result = call_pointer(game, next_target, {next_object, answer}, {first_scale, second_scale}).v0;
     GT_LOCAL(u32, text, 0u);
@@ -241,20 +241,20 @@ GT_FUNCTION(0x08BEB3F0u, Class_08CCDC90_call_member_chain, Word, (Game &game, Pt
 // second one writes into a0, which is returned.
 GT_FUNCTION(0x08BEBCB8u, Class_08CCDB28_call_member_chain_into, Word, (Game &game, u32 out, Ptr<Object_08BEBCB8_1> pointers, u32 base)) {
     GT_FRAME(0x10u);
-    const u32 member = pointers->f18;
+    const u32 member = pointers->member;
     const Ptr<Object_08BEBCB8_object> object = base + static_cast<u32>(signed_of(member) >> 1);
-    const u32 adjust = pointers->f14;
+    const u32 adjust = pointers->adjust;
     u32 target = adjust;
     if ((member & 1u) != 0u) target = word(game, object->f0 + adjust);
     const u32 answer = call_pointer(game, target, {object, adjust, base}).v0;
-    const u32 next_member = pointers->f20;
+    const u32 next_member = pointers->next_member;
     const Ptr<Object_08BEBCB8_next_object> next_object = answer + static_cast<u32>(signed_of(next_member) >> 1);
     u32 next_target;
     if ((next_member & 1u) != 0u) {
-        const u32 next_adjust = pointers->f1C;
+        const u32 next_adjust = pointers->next_adjust;
         next_target = word(game, next_object->f0 + next_adjust);
     } else {
-        next_target = pointers->f1C;
+        next_target = pointers->next_adjust;
     }
     call_pointer(game, next_target, {out, next_object});
     return out;

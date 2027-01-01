@@ -88,9 +88,9 @@ GT_FUNCTION(0x08A517B4u, extract_euler_angles, Void, (Game &game, Ptr<float> out
     *out = 0.0f;
     out[1u] = 0.0f;
     out[2u] = 0.0f;
-    out[field->f0] = angle;
-    out[field->f1] = kept;
-    out[field->f2] = polar;
+    out[field->angle_index] = angle;
+    out[field->kept_index] = kept;
+    out[field->polar_index] = polar;
 }
 
 } // namespace gt::game

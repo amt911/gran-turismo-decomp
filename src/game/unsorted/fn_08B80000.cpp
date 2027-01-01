@@ -78,7 +78,7 @@ GT_FUNCTION(0x08B80668u, find_environment_value, Word, (Game &game, u32 lock_arg
         while (*slot != 0u) {
             if (compare_string_prefix(game, *slot, name, length) == 0u) {
                 const Ptr<Object_08B80668_text> text = *slot + length;
-                if (text->f0 == 0x3Du) {
+                if (text->character == 0x3Du) {
                     const Ptr<u32> environment = word(game, kEnvironment);
                     *index_out = static_cast<u32>(static_cast<s32>(slot - *environment) >> 2);
                     func_08B823C4(game);
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08B807FCu, seek_file_storing_errno, Word, (Game &game, Ptr<Object_
         const u32 result = seek_file_translate_codes(game, descriptor, value, mode);
         if (result == 0xFFFFFFFFu) {
             const u32 error = g_stored_errno;
-            if (error != 0u) reent->f0 = error;
+            if (error != 0u) reent->error_code = error;
         }
         return result;
     }
@@ -137,12 +137,12 @@ GT_FUNCTION(0x08B80C58u, convert_to_calendar_time, Word, (Game &game, Ptr<u32> t
     const s32 hours = rest / 3600;
     const s32 below_hour = rest - hours * 3600;
     const s32 minutes = below_hour / 60;
-    out->f8 = static_cast<u32>(hours);
+    out->hours = static_cast<u32>(hours);
     s32 weekday = static_cast<s32>(static_cast<u32>(days) + 4u) % 7;
-    out->f0 = static_cast<u32>(below_hour - minutes * 60);
-    out->f4 = static_cast<u32>(minutes);
-    out->f18 = static_cast<u32>(weekday);
-    if (weekday < 0) out->f18 = static_cast<u32>(weekday + 7);
+    out->seconds = static_cast<u32>(below_hour - minutes * 60);
+    out->minutes = static_cast<u32>(minutes);
+    out->weekday = static_cast<u32>(weekday);
+    if (weekday < 0) out->weekday = static_cast<u32>(weekday + 7);
 
     const auto is_leap = [](s32 year) { return ((year & 3) == 0 && year % 100 != 0) || year % 400 == 0; };
     s32 year = 1970;
@@ -164,8 +164,8 @@ GT_FUNCTION(0x08B80C58u, convert_to_calendar_time, Word, (Game &game, Ptr<u32> t
     }
 
     const Ptr<u32> month_lengths = data_month_lengths_table + leap * 48u;
-    out->f14 = static_cast<u32>(year - 1900);
-    out->f1C = static_cast<u32>(days);
+    out->year = static_cast<u32>(year - 1900);
+    out->day_of_year = static_cast<u32>(days);
     out->f10 = 0u;
     s32 length = static_cast<s32>(*month_lengths);
     if (days >= length) {
@@ -179,7 +179,7 @@ GT_FUNCTION(0x08B80C58u, convert_to_calendar_time, Word, (Game &game, Ptr<u32> t
             ++entry;
         } while (days >= length);
     }
-    out->fC = static_cast<u32>(days) + 1u;
+    out->day_of_month = static_cast<u32>(days) + 1u;
     if (universal != 0u) {
         out->f20 = 0u;
         return out;
@@ -210,73 +210,73 @@ GT_FUNCTION(0x08B80C58u, convert_to_calendar_time, Word, (Game &game, Ptr<u32> t
     const s32 offset_hours = offset / 3600;
     const s32 offset_rest = offset - offset_hours * 3600;
     const s32 offset_minutes = offset_rest / 60;
-    s32 second = static_cast<s32>(out->f0);
-    s32 minute = static_cast<s32>(out->f4);
-    s32 hour = static_cast<s32>(out->f8 - static_cast<u32>(offset_hours));
-    out->f8 = static_cast<u32>(hour);
+    s32 second = static_cast<s32>(out->seconds);
+    s32 minute = static_cast<s32>(out->minutes);
+    s32 hour = static_cast<s32>(out->hours - static_cast<u32>(offset_hours));
+    out->hours = static_cast<u32>(hour);
     second = static_cast<s32>(static_cast<u32>(second) - static_cast<u32>(offset_rest - offset_minutes * 60));
     minute = static_cast<s32>(static_cast<u32>(minute) - static_cast<u32>(offset_minutes));
-    out->f0 = static_cast<u32>(second);
-    out->f4 = static_cast<u32>(minute);
+    out->seconds = static_cast<u32>(second);
+    out->minutes = static_cast<u32>(minute);
     if (second >= 60) {
         ++minute;
-        out->f0 = static_cast<u32>(second - 60);
-        out->f4 = static_cast<u32>(minute);
+        out->seconds = static_cast<u32>(second - 60);
+        out->minutes = static_cast<u32>(minute);
     } else if (second < 0) {
         --minute;
-        out->f0 = static_cast<u32>(second + 60);
-        out->f4 = static_cast<u32>(minute);
+        out->seconds = static_cast<u32>(second + 60);
+        out->minutes = static_cast<u32>(minute);
     }
     if (minute >= 60) {
         ++hour;
-        out->f4 = static_cast<u32>(minute - 60);
-        out->f8 = static_cast<u32>(hour);
+        out->minutes = static_cast<u32>(minute - 60);
+        out->hours = static_cast<u32>(hour);
     } else if (minute < 0) {
         --hour;
-        out->f4 = static_cast<u32>(minute + 60);
-        out->f8 = static_cast<u32>(hour);
+        out->minutes = static_cast<u32>(minute + 60);
+        out->hours = static_cast<u32>(hour);
     }
 
     if (hour >= 24) {
-        s32 week = static_cast<s32>(out->f18 + 1u);
-        out->f1C += 1u;
-        out->f18 = static_cast<u32>(week);
-        if (week >= 7) out->f18 = 0u;
-        const u32 mday = out->fC + 1u;
+        s32 week = static_cast<s32>(out->weekday + 1u);
+        out->day_of_year += 1u;
+        out->weekday = static_cast<u32>(week);
+        if (week >= 7) out->weekday = 0u;
+        const u32 mday = out->day_of_month + 1u;
         const u32 month = out->f10;
-        out->f8 = static_cast<u32>(hour - 24);
-        out->fC = mday;
+        out->hours = static_cast<u32>(hour - 24);
+        out->day_of_month = mday;
         const u32 month_length = month_lengths[month];
         if (static_cast<s32>(mday) >= static_cast<s32>(month_length)) {
-            out->fC = mday - month_length + 1u;
+            out->day_of_month = mday - month_length + 1u;
             out->f10 = month + 1u;
             if (month + 1u == 12u) {
-                const u32 next_year = out->f14;
+                const u32 next_year = out->year;
                 out->f10 = 0u;
-                out->f14 = next_year + 1u;
-                out->f1C = 0u;
+                out->year = next_year + 1u;
+                out->day_of_year = 0u;
             }
         }
     } else if (hour < 0) {
-        const u32 yday = out->f1C - 1u;
-        const s32 week = static_cast<s32>(out->f18 - 1u);
-        out->f1C = yday;
-        out->f18 = static_cast<u32>(week);
-        if (week < 0) out->f18 = 6u;
-        const u32 mday = out->fC - 1u;
-        out->f8 = static_cast<u32>(hour + 24);
-        out->fC = mday;
+        const u32 yday = out->day_of_year - 1u;
+        const s32 week = static_cast<s32>(out->weekday - 1u);
+        out->day_of_year = yday;
+        out->weekday = static_cast<u32>(week);
+        if (week < 0) out->weekday = 6u;
+        const u32 mday = out->day_of_month - 1u;
+        out->hours = static_cast<u32>(hour + 24);
+        out->day_of_month = mday;
         if (mday == 0u) {
             const s32 month = static_cast<s32>(out->f10 - 1u);
             out->f10 = static_cast<u32>(month);
             if (month >= 0) {
-                out->fC = month_lengths[month];
+                out->day_of_month = month_lengths[month];
             } else {
-                const s32 previous = static_cast<s32>(out->f14 - 1u);
+                const s32 previous = static_cast<s32>(out->year - 1u);
                 out->f10 = 11u;
-                out->f14 = static_cast<u32>(previous);
-                out->f1C = is_leap(previous) ? 366u : 365u;
-                out->fC = month_lengths[out->f10];
+                out->year = static_cast<u32>(previous);
+                out->day_of_year = is_leap(previous) ? 366u : 365u;
+                out->day_of_month = month_lengths[out->f10];
             }
         }
     }
@@ -337,7 +337,7 @@ GT_FUNCTION(0x08B81630u, multiply_big_integers, Word, (Game &game, Ptr<Object_08
             Ptr<Object_08B81630_out_end> p = out;
             u32 q = big_limbs;
             do {
-                const u32 out_word = p->f0;
+                const u32 out_word = p->out_word;
                 const u32 big_word = word(game, q);
                 const u32 low_sum = carry + (out_word & 0xFFFFu) + low * (big_word & 0xFFFFu);
                 put16(game, p, low_sum & 0xFFFFu);
@@ -347,7 +347,7 @@ GT_FUNCTION(0x08B81630u, multiply_big_integers, Word, (Game &game, Ptr<Object_08
                 ++p;
                 q += 4u;
             } while (q < big_end);
-            p->f0 = carry;
+            p->out_word = carry;
         }
         // The high digit of the small word, at the high half of `out` and up: the next word's low half comes from this
         // pass, so the two halves travel in separate locals (`composed` and the raw word).
@@ -356,7 +356,7 @@ GT_FUNCTION(0x08B81630u, multiply_big_integers, Word, (Game &game, Ptr<Object_08
             u32 carry = 0u;
             Ptr<Object_08B81630_out_end> p = out;
             u32 q = big_limbs;
-            u32 raw = p->f0;
+            u32 raw = p->out_word;
             u32 composed = raw;
             do {
                 const u32 big_word = word(game, q);
@@ -365,11 +365,11 @@ GT_FUNCTION(0x08B81630u, multiply_big_integers, Word, (Game &game, Ptr<Object_08
                 put16(game, p + 2u, high_sum & 0xFFFFu);
                 ++p;
                 q += 4u;
-                raw = p->f0;
+                raw = p->out_word;
                 composed = (high_sum >> 16) + (raw & 0xFFFFu) + high * (big_word >> 16);
                 carry = composed >> 16;
             } while (q < big_end);
-            p->f0 = composed;
+            p->out_word = composed;
         }
     }
     // The size: the whole `total`, minus the trailing zero words, found by the word at the end inwards.
@@ -426,7 +426,7 @@ GT_FUNCTION(0x08B81D9Cu, convert_big_integer_to_double, DoubleWord, (Game &game,
     const Ptr<Object_08B81630_at_> first = big + 0x14u;
     const u32 end = first + (big->count << 2);
     Ptr<Object_08B81D9C_at_> at = end - 0x4u;
-    const u32 top = at->f0;
+    const u32 top = at->top;
     const u32 zeros = func_08B815DC(game, top);
     *bits_out = 0x20u - zeros;
     u32 high;
@@ -440,7 +440,7 @@ GT_FUNCTION(0x08B81D9Cu, convert_big_integer_to_double, DoubleWord, (Game &game,
         u32 next = 0u;
         if (first < at) {
             at = end - 0x8u;
-            next = at->f0;
+            next = at->top;
         }
         const u32 k = zeros - 11u;
         if (k == 0u) {

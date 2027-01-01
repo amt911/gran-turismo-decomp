@@ -54,7 +54,7 @@ GT_FUNCTION(0x088F574Cu, init_suspension_records, Word, (Game &game)) {
 // record's +8 word in *slot. `mode`, `second` and `third` are passed through. Gives the buffer, or 0.
 GT_FUNCTION(0x08937918u, read_record_data_from_file, Word, (Game &game, Ptr<Object_08937918> self, u32 mode, u32 second, u32 third, Ptr<Object_08937918_4> slot)) {
     GT_FRAME(0x240u);
-    const Ptr<Object_08938E50> records = address_of(self->f1F4);
+    const Ptr<Object_08938E50> records = address_of(self->records);
     // Called by address: the a1 it leaves behind is the next call's second argument.
     const GuestResult busy = call_address(game, 0x0893656Cu, {self, mode, second, third});
     const u32 prepared = func_08936578(game, self, busy.a1, second, third);
@@ -69,7 +69,7 @@ GT_FUNCTION(0x08937918u, read_record_data_from_file, Word, (Game &game, Ptr<Obje
     append_c_string_at_end(game, &path, text_08CA2220);
     Ptr<Object_0880D054_2> buffer = 0u;
     if (signed_of(func_08B0C99C(game, file, address_of(path), 0u, 0u)) >= 0) {
-        seek_file(game, file, 0u, record->f4, 0u);
+        seek_file(game, file, 0u, record->offset, 0u);
         buffer = func_08937AF4(game, record->f8);
         GT_LOCAL(u32[2], request, 0u);  // {buffer, size}
         request[1] = record->f8;

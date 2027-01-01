@@ -232,7 +232,7 @@ GT_FUNCTION(0x08BB5D50u, push_pooled_key_copy, Void, (Game &game, Ptr<Object_08B
         const Ptr<Object_08BB5D50_found> found = find_upper_bound(game, pointer_cast<u32>(pool->map.begin), pool->map.end, frame.at(4u), 0x08BB1B40u);
         record = 0u;
         if (pool->map.end != found) {  // a record of that class is already in the array
-            record = found->f0;
+            record = found->record;
             if (record->f10 != 4u) record = 0u;
         }
         if (record != 0u) {
@@ -255,13 +255,13 @@ GT_FUNCTION(0x08BB5D50u, push_pooled_key_copy, Void, (Game &game, Ptr<Object_08B
     block->f2 = key->f2;
     block->f0 = key->f0;
     block->f1 = key->f1;
-    const Ptr<Object_08BB4C74_1> end = out->f4;
+    const Ptr<Object_08BB4C74_1> end = out->end;
     if (end == out->f8) {
         put(game, frame.at(0u), block);
         insert_pooled_element_into_key_vector(game, out, end, frame.at(0u));
     } else {
-        if (end != 0u) end->f0 = block;
-        out->f4 = end + 4u;
+        if (end != 0u) end->block = block;
+        out->end = end + 4u;
     }
 }
 

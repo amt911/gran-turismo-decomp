@@ -123,15 +123,15 @@ GT_FUNCTION(0x08ACFA08u, Class_08CD6B38_construct_2, Word, (Game &game, Ptr<Obje
 // Walks the count (+4) entries of the 0x20-byte records at word(a0) asking guest::strcmp(key, entry +0x10); on the
 // first match calls 0x08AB93B4(entry), clears the entry's +0x10 byte and returns 1, else 0.
 GT_FUNCTION(0x08AD343Cu, remove_entry_by_name, Word, (Game &game, Ptr<Object_08AD343C> table, Ptr<u8> key)) {
-    const s32 count = signed_of(table->f4);
+    const s32 count = signed_of(table->count);
     u32 found = 0u;
     if (count > 0) {
         GT_FRAME(0x20u);
-        Ptr<Object_08AB93B4> entry = table->f0;
+        Ptr<Object_08AB93B4> entry = table->entry;
         for (s32 index = 0; index < count; ++index, ++entry) {
             if (gt_libc_strcmp(game, address_of(entry->name), key) == 0u) {
                 release_owned_buffer(game, entry);
-                table->f0[index].name = 0u;
+                table->entry[index].name = 0u;
                 found = 1u;
                 break;
             }

@@ -55,8 +55,8 @@ GT_FUNCTION(0x08B601D0u, increment_twelve_counters, Word, (Game &game, u32 kind,
 GT_FUNCTION(0x08B60804u, exchange_and_add, Word, (Game &game, Ptr<Object_08B60804> target, u32 amount)) {
     GT_FRAME(0x10u);
     const u32 state = platform::cpu_suspend_intr(game);
-    const u32 old = target->f0;
-    target->f0 += amount;
+    const u32 old = target->reference_count;
+    target->reference_count += amount;
     platform::cpu_resume_intr(game, state);
     return old;
 }
@@ -156,9 +156,9 @@ GT_FUNCTION(0x08B61540u, open_descriptor_stream_slot, Word, (Game &game, Ptr<Obj
     Ptr<Object_08B61540> result = 0u;
     if (handle != 0u && func_08B61534(game, pointer_cast<u32>(self)) == 0u) {
         const Ptr<Object_08B6197C_1> file = open_descriptor_stream(game, name, handle);
-        self->f0 = file;
+        self->file = file;
         if (file != 0u) {
-            self->f4 = 1u;
+            self->is_open = 1u;
             if (name == 0u) set_stream_buffer_2(game, file, 0u, 2u, 0u);
             result = self;
         }
@@ -167,7 +167,7 @@ GT_FUNCTION(0x08B61540u, open_descriptor_stream_slot, Word, (Game &game, Ptr<Obj
 }
 
 GT_FUNCTION(0x08B61664u, func_08B61664, Word, (Game &game, Ptr<Object_08B61664> self)) {
-    return get_file_descriptor(game, self->f0);
+    return get_file_descriptor(game, self->file);
 }
 
 GT_FUNCTION(0x08B6166Cu, func_08B6166C, Word, (Game &game, Ptr<Object_08B6166C> self)) {
@@ -206,7 +206,7 @@ GT_FUNCTION(0x08B61E98u, allocate_exception, Word, (Game &game, u32 size)) {
         const u32 state = platform::cpu_suspend_intr(game);
         g_pool_interrupt_state = state;
         if (total < 0x201u) {
-            const u32 mask = g_pool_used_mask->f0;
+            const u32 mask = g_pool_used_mask->used_mask;
             u32 remaining = mask;
             u32 bit = 0u;
             while ((remaining & 1u) != 0u) {
@@ -215,7 +215,7 @@ GT_FUNCTION(0x08B61E98u, allocate_exception, Word, (Game &game, u32 size)) {
                 remaining >>= 1;
             }
             if (bit != 0x20u) {
-                g_pool_used_mask->f0 = mask | (1u << bit);
+                g_pool_used_mask->used_mask = mask | (1u << bit);
                 block = data_exception_pool + (bit << 9);
             }
         }
@@ -253,19 +253,19 @@ GT_FUNCTION(0x08B62198u, begin_catch, Word, (Game &game, u32 argument_value)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B62198_list> list = get_exception_globals(game);
     const Ptr<Object_08B62198_block> block = argument_value - 0x30u;
-    const Ptr<Object_08B62198_block> head = list->f0;
-    if (block->f30 == 0x432B2B00u && block->f34 == 0x474E5543u) {
-        const s32 count = signed_of(block->f14);
-        block->f14 = count < 0 ? 1u - static_cast<u32>(count) : static_cast<u32>(count) + 1u;
-        list->f4 -= 1u;
+    const Ptr<Object_08B62198_block> head = list->head;
+    if (block->magic_0 == 0x432B2B00u && block->magic_1 == 0x474E5543u) {
+        const s32 count = signed_of(block->count);
+        block->count = count < 0 ? 1u - static_cast<u32>(count) : static_cast<u32>(count) + 1u;
+        list->count -= 1u;
         if (head != block) {
             block->f10 = head;
-            list->f0 = block;
+            list->head = block;
         }
         return block->f28;
     }
     if (head == 0u) {
-        list->f0 = block;
+        list->head = block;
         return 0u;
     }
     return static_cast<u32>(func_08B6459C(game));
@@ -285,11 +285,11 @@ GT_FUNCTION(0x08B62260u, end_catch, Void, (Game &game)) {
             // Another language's exception: it cannot be stacked, so the stack is empty now.
             top->f0 = 0u;
         } else {
-            const s32 handlers = static_cast<s32>(header->f14);
+            const s32 handlers = static_cast<s32>(header->handler_count);
             if (handlers < 0) {
                 // It was rethrown: count towards zero, and only leave the stack; the new throw owns the object.
                 const s32 left = handlers + 1;
-                header->f14 = static_cast<u32>(left);
+                header->handler_count = static_cast<u32>(left);
                 if (left == 0) {
                     const Ptr<Object_08B62260_header> next = header->f10;
                     top->f0 = next;
@@ -302,12 +302,12 @@ GT_FUNCTION(0x08B62260u, end_catch, Void, (Game &game)) {
                 return;
             }
             if (left > 0) {
-                header->f14 = static_cast<u32>(left);
+                header->handler_count = static_cast<u32>(left);
                 return;
             }
             top->f0 = header->f10;
         }
-        exception = address_of(header->f30);
+        exception = address_of(header->exception);
     }
     run_exception_cleanup(game, exception);
 }
@@ -318,7 +318,7 @@ GT_FUNCTION(0x08B62318u, has_uncaught_exception, Word, (Game &game)) {
         GT_FRAME(0x10u);
         answer = get_exception_globals(game);
     }
-    return answer->f4 != 0u ? 1u : 0u;
+    return answer->uncaught_exception_count != 0u ? 1u : 0u;
 }
 
 GT_FUNCTION(0x08B6233Cu, func_08B6233C, Word, (Game &game, u32 self)) {
@@ -502,13 +502,13 @@ GT_FUNCTION(0x08B6278Cu, TypeInfo_do_catch, Word, (Game &game, Ptr<Object_08B625
 GT_FUNCTION(0x08B627A0u, ClassTypeInfo_do_catch, Word, (Game &game, Ptr<Object_08B627A0> left, Ptr<Object_08B627A0_1> right, u32 a2, u32 a3)) {
     GT_FRAME(0x10u);
     const bool small = a3 < 4u;
-    if (left->f4 == right->f4) {
+    if (left->key == right->key) {
         return 1u;
     }
     if (!small) {
         low_word_before(game, 0u); return 0u;
     }
-    return call_pointer(game, right->f0->f14, {right, left, a2}).v0;
+    return call_pointer(game, right->vtable->f14, {right, left, a2}).v0;
 }
 
 // 0x08B63574 (lead = a format byte, object = the object): 0x20 / 0x30 / 0x40 hand object to a reader; 0xFF, 0x00, 0x10 and 0x50
@@ -568,7 +568,7 @@ GT_FUNCTION(0x08B637DCu, parse_exception_table_header, Word, (Game &game, Ptr<Ob
     u32 first = 0u;
     if (text != 0u) first = func_08B726FC(game, text);
     dest->f0 = first;
-    const u32 lead = static_cast<u32>(src->f0);
+    const u32 lead = static_cast<u32>(src->lead_byte);
     Ptr<Object_08B636A0_result> pos = src_next;
     if (lead != 0xFFu) {
         const u32 mid = get_encoded_value_base(game, lead, text);
@@ -578,7 +578,7 @@ GT_FUNCTION(0x08B637DCu, parse_exception_table_header, Word, (Game &game, Ptr<Ob
     }
     const u32 nb = static_cast<u32>(pos->f0);
     const Ptr<Object_08B637DC_cursor> pos1 = pos + 1u;
-    dest->f14 = nb;
+    dest->count = nb;
     Ptr<Object_08B637DC_cursor> cursor = pos1;
     if (nb == 0xFFu) {
         dest->fC = 0u;
@@ -589,7 +589,7 @@ GT_FUNCTION(0x08B637DCu, parse_exception_table_header, Word, (Game &game, Ptr<Ob
     }
     dest->f15 = static_cast<u32>(cursor->f0);
     const u32 last = read_unsigned_varint(game, address_of(cursor->f1), address_of(local_0));
-    dest->f10 = last + local_0;
+    dest->end = last + local_0;
     return last;
 }
 

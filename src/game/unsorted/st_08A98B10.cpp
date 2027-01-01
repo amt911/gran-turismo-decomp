@@ -86,7 +86,7 @@ GT_FUNCTION(0x08A9D0D4u, load_and_run_script, Void, (Game &game, u32 object, Ptr
         put(game, frame.at(0x1Cu), expected_length);
         const Ptr<Object_08A9D0D4_shorter> shorter = expected_length < suffix_length ? frame.at(0x1Cu) : frame.at(0x18u);
         s32 order = signed_of(suffix_length - expected_length);
-        const u32 compared = gt_libc_memcmp(game, suffix, expected, shorter->f0);
+        const u32 compared = gt_libc_memcmp(game, suffix, expected, shorter->length);
         if (compared != 0u) order = signed_of(compared);
         if (release_string_600(game.rt, game.ctx, expected, frame.at(0x1u))) suffix = local_10.string_data;
         release_string_600(game.rt, game.ctx, suffix, frame.at(0x0u));
@@ -137,17 +137,17 @@ GT_FUNCTION(0x08A9E0F4u, Class_08CD48E0_construct, Word, (Game &game, Ptr<Object
 
 // Stores the third argument at object+0x24 and tail-calls the virtual method at vtable slot 0x20.
 GT_FUNCTION(0x08A9E20Cu, func_08A9E20C, Void, (Game &game, Ptr<Object_08A9E20C> object, u32 value, u32 arguments)) {
-    const Ptr<Object_08A9E20C_table> table = object->f0;
+    const Ptr<Object_08A9E20C_table> table = object->table;
     object->f24 = arguments;
-    const u32 target = table->f20;
+    const u32 target = table->target;
     call_address(game, target, {object, value, arguments});
 }
 
 // Takes the next word of the stream (cursor at stream+0x24) and hands it to 0x08B85EB8 with `object`; returns object.
 GT_FUNCTION(0x08A9E268u, Class_08CD48E0_read_next_string, Word, (Game &game, Ptr<Object_08A9E0F4> object, Ptr<Object_08A9E268_1> stream)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08A9E268_cursor> cursor = stream->f24;
-    stream->f24 = cursor + 4u;
+    const Ptr<Object_08A9E268_cursor> cursor = stream->cursor;
+    stream->cursor = cursor + 4u;
     String_from_text(game, pointer_cast<Object_08B85EB8>(object), cursor->f0, frame.at(0u));
     return object;
 }
@@ -155,14 +155,14 @@ GT_FUNCTION(0x08A9E268u, Class_08CD48E0_read_next_string, Word, (Game &game, Ptr
 // Forwards to 0x08BEED1C on the member at object+0x20; returns object.
 GT_FUNCTION(0x08A9E300u, append_text, Word, (Game &game, Ptr<Object_08A9E300> object, Ptr<u8> text, u32 count)) {
     GT_FRAME(0x10u);
-    String_append_text(game, object->f20, text, count);
+    String_append_text(game, object->text_buffer, text, count);
     return object;
 }
 
 // Forwards to 0x08B89054 on the member at object+0x20; returns object.
 GT_FUNCTION(0x08A9E3FCu, append_to_member_string, Word, (Game &game, Ptr<Object_08A9E3FC> object, u32 a1)) {
     GT_FRAME(0x10u);
-    append_byte_string_in_place(game, object->f20, a1);
+    append_byte_string_in_place(game, object->text_buffer, a1);
     return object;
 }
 
@@ -184,8 +184,8 @@ GT_FUNCTION(0x08AA0800u, copy_keyed_global_string, Word, (Game &game, Ptr<u8> ob
 
 // Tail-calls the virtual method at vtable slot 0x110 with 1 as third argument.
 GT_FUNCTION(0x08AA1988u, func_08AA1988, Void, (Game &game, Ptr<Object_08AA1988> object, u32 a1)) {
-    const Ptr<Object_08AA1988_table> table = object->f0;
-    const u32 target = table->f110;
+    const Ptr<Object_08AA1988_table> table = object->method_table;
+    const u32 target = table->target;
     call_address(game, target, {object, a1, 1u});
 }
 

@@ -26,8 +26,8 @@ GT_FUNCTION(0x08908098u, relocate_rep4_resource_entry, Void, (Game &game, Ptr<Ob
 // of self, points pointer at self+0xC). f0 and f6 = that distance, the largest float when there are none; v0 = the pointer
 // past the last point.
 GT_FUNCTION(0x08908DD0u, get_min_squared_distance, Float, (Game &game, Ptr<Object_08908DD0> self, Ptr<Vector3> point)) {
-    const u32 count = self->f2;
-    const Ptr<Vector3> points = self->fC;
+    const u32 count = self->count;
+    const Ptr<Vector3> points = self->points;
     float best = float_of(0x7F7FFFFFu);
     Ptr<Vector3> cursor = points;
     if (static_cast<s32>(count) > 0) {

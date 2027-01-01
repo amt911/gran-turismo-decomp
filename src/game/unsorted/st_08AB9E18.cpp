@@ -45,7 +45,7 @@ GT_FUNCTION(0x08ABB550u, query_held_object, Word, (Game &game, Ptr<Object_08ABB5
     if (holder == 0u) {
         return 0u;
     }
-    const Ptr<Object_08ABB550_object> object = holder->f0;
+    const Ptr<Object_08ABB550_object> object = holder->held_object;
     if (object == 0u) {
         return 0u;
     }
@@ -61,9 +61,9 @@ GT_FUNCTION(0x08ABB5E4u, func_08ABB5E4, Void, (Game &game)) {
 // holder: if *holder is an object, tail-calls its vtable slot +0x44 with (object, holder); otherwise returns untouched.
 GT_FUNCTION(0x08ABB678u, stop_started_voice, Void, (Game &game, Ptr<Object_08ABB678> holder)) {
     if (holder == 0u) return;
-    const Ptr<Object_08ABB678_object> object = holder->f0;
+    const Ptr<Object_08ABB678_object> object = holder->started_voice;
     if (object == 0u) return;
-    const Ptr<Object_08ABB678_vtable> vtable = object->f0;
+    const Ptr<Object_08ABB678_vtable> vtable = object->method_table;
     call_address(game, vtable->f44, {object, holder});
 }
 
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08ABBEF8u, set_held_object_flag, Void, (Game &game, Ptr<Object_08A
     const Ptr<Object_08ABBEF8_object> object = holder->held_object;
     if (object == 0u) return;
     const Ptr<Object_08ABBEF8_vtable> vtable = object->method_table;
-    call_address(game, vtable->f78, {object, holder, value});
+    call_address(game, vtable->set_flag_method, {object, holder, value});
 }
 
 } // namespace gt::game

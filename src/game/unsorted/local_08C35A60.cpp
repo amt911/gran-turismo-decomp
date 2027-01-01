@@ -42,7 +42,7 @@ GT_FUNCTION(0x08C35A60u, insertion_sort_by_rank_and_text, Void, (Game &game, Ptr
             rank = Ptr<Object_08C35A60_given_v3>(object_of(game, copy))->f14;
             head = object_of(game, first + 4u);
             if (!(static_cast<s32>(head->rank) < static_cast<s32>(rank))) {
-                to_front = static_cast<s32>(gt_libc_strcmp(game, key, first->f0)) < 0;
+                to_front = static_cast<s32>(gt_libc_strcmp(game, key, first->text)) < 0;
             }
         }
         if (to_front) {
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08C35A60u, insertion_sort_by_rank_and_text, Void, (Game &game, Ptr
                 source -= 12u;
                 destination -= 12u;
             }
-            first->f0 = word(game, key_slot);
+            first->text = word(game, key_slot);
             gt_core_holder_reset(game, first + 4u, word(game, copy));
             first->f8 = u8_at(game, copy_byte);
         } else {

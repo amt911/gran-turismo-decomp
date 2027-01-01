@@ -53,7 +53,7 @@ using namespace st_08A71844;
 GT_FUNCTION(0x08A736A8u, multiply_signed_half_by_boxed, Word, (Game &game, Ptr<Object_08A736A8> source, u32 holder, u32, Ptr<Object_08A736A8_3> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 list = object->f0;
+    const u32 list = object->list;
     const s32 field = source->f14;
     if (list == 0u) gt_core_null_object_check(game);
     const u32 value = call_virtual(game, list, 0x38u, {list}).v0;
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08A7481Cu, Class_08CD3A18_build_description_text, Word, (Game &gam
     const u32 label = func_08A5D454(game, pointer_cast<Object_08A5D454>(object));
     const u32 stream = append_c_string_3(game, address_of(builder), label);
     append_c_string_3(game, stream, table_build_description_stream_text);
-    const u32 member = object->f14;
+    const u32 member = object->member;
     if (member == 0u) {
         append_c_string_3(game, address_of(builder), text_08CB0C54);
     } else {

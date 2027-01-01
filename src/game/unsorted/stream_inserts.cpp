@@ -34,14 +34,14 @@ u32 insert_number(Game &game, u32 stream, u32 method, std::initializer_list<u32>
     if (u8_at(game, sentry) != 0u) {
         catching(game, [&] {
             const Ptr<Object_08C71D00_ios> state = stream_state(game, stream);
-            const u32 facet = state->f80;
+            const u32 facet = state->facet;
             if (facet == 0u) return void(func_08B5A9FC(game));  // throws std::bad_cast
-            const u32 buffer = state->f78;
+            const u32 buffer = state->position;
             if (state->f75 == 0u) {
-                state->f74 = func_08C5477C(game, state, ' ');
+                state->fill_char = func_08C5477C(game, state, ' ');
                 state->f75 = 1u;
             }
-            const u32 fill = static_cast<u32>(static_cast<s32>(state->f74));
+            const u32 fill = static_cast<u32>(static_cast<s32>(state->fill_char));
             put8(game, place + 4u, buffer == 0u ? 1u : 0u);
             put(game, place, buffer);
             const u32 low = *value.begin();

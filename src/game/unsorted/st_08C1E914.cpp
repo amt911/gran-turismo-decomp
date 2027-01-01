@@ -58,15 +58,15 @@ using namespace st_08C1E914;
 // Calls the object's pointer to member at +0x14 on base (argument 1), then the one at +0x1C on what the first returns.
 GT_FUNCTION(0x08C1E914u, Class_08CD22D0_call_chained_member_pointers, Word, (Game &game, Ptr<Object_08C1E914> object, u32 base)) {
     GT_FRAME(0x10u);
-    const u32 encoded = object->f18;
+    const u32 encoded = object->encoded;
     const u32 function = object->f14;
     u32 adjusted = 0u;
     const u32 target = member_target_202(game, base, function, encoded, adjusted);
     low_word_before(game, (encoded & 1u) != 0u ? *Ptr<u32>{adjusted} + function : 0u);
     const u32 result = call_address(game, target, {adjusted, base, function, target}).v0;
 
-    const u32 next_encoded = object->f20;
-    const u32 next_function = object->f1C;
+    const u32 next_encoded = object->next_encoded;
+    const u32 next_function = object->next_function;
     u32 next_adjusted = 0u;
     const u32 next_target = member_target_202(game, result, next_function, next_encoded, next_adjusted);
     return call_pointer(game, next_target, {next_adjusted, result}).v0;
@@ -139,8 +139,8 @@ GT_FUNCTION(0x08C23080u, Class_08CD2BD8_push_key_scope_with_default_name, Word, 
     resolve_or_create_path_2(game, converted, &local_4, address_of(self->symbol));
     const Ptr<Object_08C23080_object> object = local_4.f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_08C23080_vtable> vtable = object->f0;
-    const u32 method = vtable->f1C;
+    const Ptr<Object_08C23080_vtable> vtable = object->method_table;
+    const u32 method = vtable->method;
     Holder_make_empty(game, address_of(local_0));
     call_address(game, method, {object, address_of(local_8), address_of(local_0)});
     gt_core_holder_destroy(game, &local_0);
@@ -194,15 +194,15 @@ GT_FUNCTION(0x08C267E8u, Class_08CD3F60_get_chained_member_value, Word, (Game &g
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    const u32 encoded = self->f18;
-    const u32 base = source->f0;
-    const u32 function = self->f14;
+    const u32 encoded = self->encoded;
+    const u32 base = source->base;
+    const u32 function = self->function;
     u32 adjusted = 0u;
     const u32 target = member_target_202(game, base, function, encoded, adjusted);
     const u32 result = call_pointer(game, target, {adjusted, function, base, encoded}).v0;
 
     const u32 next_encoded = self->f20;
-    const u32 next_function = self->f1C;
+    const u32 next_function = self->next_function;
     u32 next_adjusted = 0u;
     const u32 next_target = member_target_202(game, result, next_function, next_encoded, next_adjusted);
     call_pointer(game, next_target, {address_of(local_0), next_adjusted});
@@ -219,16 +219,16 @@ GT_FUNCTION(0x08C268C0u, Class_08CD3ED0_call_chained_method_with_argument, Word,
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     Holder_copy_3(game, address_of(local_8), input);
-    const u32 encoded = self->f18;
-    const u32 base = source->f0;
-    const u32 function = self->f14;
+    const u32 encoded = self->encoded;
+    const u32 base = source->base;
+    const u32 function = self->function;
     u32 adjusted = 0u;
     const u32 target = member_target_202(game, base, function, encoded, adjusted);
     if ((encoded & 1u) != 0u) low_word_before(game, *Ptr<u32>{adjusted} + function);
     const u32 result = call_address(game, target, {adjusted, encoded, function, target}).v0;
 
-    const u32 next_encoded = self->f20;
-    const u32 next_function = self->f1C;
+    const u32 next_encoded = self->next_encoded;
+    const u32 next_function = self->next_function;
     u32 next_adjusted = 0u;
     const u32 next_target = member_target_202(game, result, next_function, next_encoded, next_adjusted);
     call_pointer(game, next_target, {address_of(local_0), next_adjusted, address_of(local_8)});
@@ -245,16 +245,16 @@ GT_FUNCTION(0x08C269C8u, Class_08CD3E88_call_bool_method_chain_with_argument, Wo
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     Holder_copy_3(game, address_of(local_4), input);
-    const u32 encoded = self->f18;
-    const u32 base = source->f0;
-    const u32 function = self->f14;
+    const u32 encoded = self->encoded;
+    const u32 base = source->base;
+    const u32 function = self->function;
     u32 adjusted = 0u;
     const u32 target = member_target_202(game, base, function, encoded, adjusted);
     if ((encoded & 1u) != 0u) low_word_before(game, *Ptr<u32>{adjusted} + function);
     const u32 result = call_address(game, target, {adjusted, encoded, function, target}).v0;
 
-    const u32 next_encoded = self->f20;
-    const u32 next_function = self->f1C;
+    const u32 next_encoded = self->next_encoded;
+    const u32 next_function = self->next_function;
     u32 next_adjusted = 0u;
     const u32 next_target = member_target_202(game, result, next_function, next_encoded, next_adjusted);
     const u32 produced = call_pointer(game, next_target, {next_adjusted, address_of(local_4)}).v0;
@@ -270,20 +270,20 @@ GT_FUNCTION(0x08C280A0u, assign_tree_2, Void, (Game &game, Ptr<Object_08C00860> 
     if (self != other) {
         erase_subtree(game, self, pointer_cast<Object_08B5F174>(self->tree.parent.root));
         const Ptr<Object_08B5F174> header = address_of(self->tree);
-        self->tree.leftmost.f0 = header;
+        self->tree.leftmost.leftmost = header;
         self->tree.parent.root = 0u;
         self->tree.rightmost.f0 = header;
-        const u32 other_root = other->f8;
+        const u32 other_root = other->root;
         self->tree.entry.f0 = 0u;
         if (other_root != 0u) {
             Ptr<Object_08B5F174> node = clone_subtree_2(game, self, other_root, header);
             self->tree.parent.root = pointer_cast<Object_08B5F2B8_1>(node);
-            while (node->leftmost.f0 != 0u) node = node->leftmost.f0;
-            self->tree.leftmost.f0 = node;
+            while (node->leftmost.leftmost != 0u) node = node->leftmost.leftmost;
+            self->tree.leftmost.leftmost = node;
             node = pointer_cast<Object_08B5F174>(self->tree.parent.root);
             while (node->rightmost.f0 != 0u) node = node->rightmost.f0;
             self->tree.rightmost.f0 = node;
-            self->tree.entry.f0 = other->f14;
+            self->tree.entry.f0 = other->tree_entry;
         }
     }
 }

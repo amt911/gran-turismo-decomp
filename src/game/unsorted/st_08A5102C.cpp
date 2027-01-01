@@ -24,7 +24,7 @@ using namespace structured;
 // 0x400 limit at +0x1C, then calls the member at +0x30; v0 = that call's result.
 GT_FUNCTION(0x08A5102Cu, func_08A5102C, Word, (Game &game, Ptr<Object_08A5102C> self)) {
     GT_FRAME(0x10u);
-    const Ptr<Object_08A5102C_flags> flags = address_of(self->f14);
+    const Ptr<Object_08A5102C_flags> flags = address_of(self->flags);
     self->f0 = 0u;
     self->f4 = 0u;
     self->f8 = 0u;
@@ -57,7 +57,7 @@ GT_FUNCTION(0x08A527D8u, func_08A527D8, Word, (Game &game, Ptr<stType> self)) {
     const Ptr<Object_08A527D8_table> table = self->f0;
       // v0 holds the table when the callee starts
     low_word_before(game, table);
-    return call_address(game, table->f12C, {self}).v0;
+    return call_address(game, table->function_address, {self}).v0;
 }
 
 // Builds a counted value from x with the optional count (0x44-byte block when count >= 0),
@@ -157,7 +157,7 @@ GT_FUNCTION(0x08A54104u, stStructure_set_value, Word, (Game &game, Ptr<stStructu
         call_virtual(game, element, 0xCu, {element});
         const Ptr<Object_08A54104_item> item = local_10;
         if (item == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_08A54104_member> member = item->f14;
+        const Ptr<Object_08A54104_member> member = item->member;
         Holder_copy_3(game, address_of(local_14), address_of(member->f4));
         const u32 first_item = local_14;
         if (first_item == 0u) gt_core_null_object_check(game);
@@ -209,9 +209,9 @@ GT_FUNCTION(0x08A55B48u, stShort_set_value, Void, (Game &game, Ptr<stShort>, Ptr
     GT_FRAME(0x10u);
     Ptr<u16> dest = owner->f1C;
     if (dest == 0u) {
-        const Ptr<Object_08A55B48_block> block = owner->f18;
+        const Ptr<Object_08A55B48_block> block = owner->block;
         if (block == 0u) gt_core_null_object_check(game);
-        dest = block->fC;
+        dest = block->destination;
     }
     const u32 object = handle->f0;
     if (object != 0u) {

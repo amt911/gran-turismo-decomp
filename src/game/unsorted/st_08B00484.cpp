@@ -43,14 +43,14 @@ GT_FUNCTION(0x08B03E1Cu, visit_nodes_matching_key, Void, (Game &game, Ptr<Object
     GT_FRAME(0x60u);
     const s32 head = object->fEC;
     if (head < 0) return;
-    Ptr<Object_08B03CE4_3> node = owner->links.f0 + static_cast<u32>(head) * 8u;
+    Ptr<Object_08B03CE4_3> node = owner->links.records + static_cast<u32>(head) * 8u;
     while (node != 0u) {
         if (static_cast<u32>(node->key) == key) visit_chain_for_element(game, owner, key, object, node, extra);
         const s32 next = node->next;
         if (next < 0) {
             break;
         }
-        const Ptr<Object_08B03CE4_3> nodes = pointer_cast<Object_08B03CE4_3>(owner->links.f0);
+        const Ptr<Object_08B03CE4_3> nodes = pointer_cast<Object_08B03CE4_3>(owner->links.records);
         node = nodes + static_cast<u32>(next) * 8u;
     }
 }

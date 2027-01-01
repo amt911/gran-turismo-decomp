@@ -29,8 +29,8 @@ GT_FUNCTION(0x08C78278u, close_or_set_fail_state, Word, (Game &game, Ptr<Object_
         }
         if (answer != 0u) return returned;
     }
-    const Ptr<Object_08C78278_base> base = object + word(game, object->f0 - 0xCu);
-    return Ios_clear(game, pointer_cast<Object_08C54CFC>(base), base->f14 | 4u);
+    const Ptr<Object_08C78278_base> base = object + word(game, object->method_table - 0xCu);
+    return Ios_clear(game, pointer_cast<Object_08C54CFC>(base), base->flags | 4u);
 }
 
 // 0x08C782C4 (a0 = object): 0x08C78130(a0 + 4); a non-zero answer is the result, otherwise the object's subobject
@@ -41,7 +41,7 @@ GT_FUNCTION(0x08C782C4u, close_or_set_fail_state_2, Word, (Game &game, Ptr<u32> 
     if (found != 0u) return found;
     const Ptr<Object_08C782C4_whole> whole = self + word(game, *self - 0xCu);
     frame.close();
-    return Ios_clear(game, pointer_cast<Object_08C54CFC>(whole), whole->f14 | 4u);
+    return Ios_clear(game, pointer_cast<Object_08C54CFC>(whole), whole->flags | 4u);
 }
 
 // Forwards to the base at this + 0x8 (see forward_to_base).
@@ -57,8 +57,8 @@ GT_FUNCTION(0x08C78310u, close_or_set_fail_state_3, Word, (Game &game, Ptr<Objec
         }
         if (answer != 0u) return returned;
     }
-    const Ptr<Object_08C78310_base> base = object + word(game, object->f0 - 0xCu);
-    return Ios_clear(game, pointer_cast<Object_08C54CFC>(base), base->f14 | 4u);
+    const Ptr<Object_08C78310_base> base = object + word(game, object->method_table - 0xCu);
+    return Ios_clear(game, pointer_cast<Object_08C54CFC>(base), base->flags | 4u);
 }
 
 // opens the buffer in `self->f4` with `mode` and 0x10u added; the virtual base gets 0 on success, else its f14 with bit 4 added
@@ -68,10 +68,10 @@ GT_FUNCTION(0x08C78574u, open_output_file, Word, (Game &game, Ptr<Object_08C7857
         {
             const u32 open_mode = mode | 0x10u;
             const bool opened = open_file_buffer(game, address_of(self->f4), name, open_mode) != 0u;
-            const u32 vtable = self->f0;
+            const u32 vtable = self->method_table;
             const Ptr<Object_08C78574_object> base = self + word(game, vtable - 0xCu);
             frame.close();
-            return Ios_clear(game, pointer_cast<Object_08C54CFC>(base), opened ? 0u : (base->f14 | 4u));
+            return Ios_clear(game, pointer_cast<Object_08C54CFC>(base), opened ? 0u : (base->flags | 4u));
         }
     }
 }
@@ -82,11 +82,11 @@ GT_FUNCTION(0x08C785D8u, open_input_file, Word, (Game &game, Ptr<Object_08C785D8
         GT_FRAME(0x10u);
         {
             const u32 open_mode = mode | 0x8u;
-            const bool opened = open_file_buffer(game, address_of(self->f8), name, open_mode) != 0u;
-            const u32 vtable = self->f0;
+            const bool opened = open_file_buffer(game, address_of(self->file_buffer), name, open_mode) != 0u;
+            const u32 vtable = self->method_table;
             const Ptr<Object_08C785D8_object> base = self + word(game, vtable - 0xCu);
             frame.close();
-            return Ios_clear(game, pointer_cast<Object_08C54CFC>(base), opened ? 0u : (base->f14 | 4u));
+            return Ios_clear(game, pointer_cast<Object_08C54CFC>(base), opened ? 0u : (base->flags | 4u));
         }
     }
 }
@@ -154,7 +154,7 @@ GT_FUNCTION(0x08C78E68u, Filebuf_imbue, Word, (Game &game, Ptr<Object_08C76AFC> 
         const u32 index = LocaleId_index_of(game, &g_locale_facet_1);
         const Ptr<Object_08C78E68_table> table = source->f0;
         found = false;
-        if (index >= table->f8) return 0u;
+        if (index >= table->count) return 0u;
         const u32 value = table->f4[index];
         found = value != 0u;
         return value;
@@ -335,7 +335,7 @@ GT_FUNCTION(0x08C7978Cu, func_08C7978C, Word, (Game &game, Ptr<Object_08C7978C> 
     const u32 primary_displacement = word(game, primary - 0xCu);
     self->f0 = primary;
     put(game, self + primary_displacement, source_sub);
-    Filebuf_destroy(game, address_of(self->f8));
+    Filebuf_destroy(game, address_of(self->file_buffer));
     const u32 secondary = source->f4;
     const u32 last = source->f8;
     const u32 displacement = word(game, secondary - 0xCu);
@@ -509,19 +509,19 @@ GT_FUNCTION(0x08C7A274u, construct_open_stream_record_pointers, Word, (Game &gam
     const Ptr<Object_08C7A274_dst_b> dst_b = (self + 0x8u) + off_b;
     const u32 off_c = word(game, p4 - 0xCu);
     const Ptr<Object_08C7A274_dst_c> dst_c = self + off_c;
-    const u32 vtable_for_a = x->fC;
-    const u32 vtable_for_b = x->f14;
-    const u32 vtable_for_c = x->f18;
-    dst_a->f0 = vtable_for_a;
-    dst_b->f0 = vtable_for_b;
+    const u32 vtable_for_a = x->vtable_for_a;
+    const u32 vtable_for_b = x->vtable_for_b;
+    const u32 vtable_for_c = x->vtable_for_c;
+    dst_a->vtable_for_a = vtable_for_a;
+    dst_b->vtable_for_b = vtable_for_b;
     self->f0 = p4;
-    dst_c->f0 = vtable_for_c;
+    dst_c->vtable_for_c = vtable_for_c;
     local_0 = x + 0x4u;
 
     const u32 current_vtable = self->f0;
-    const u32 member_vtable = x->f1C;
+    const u32 member_vtable = x->member_vtable;
     const u32 base_offset = word(game, current_vtable - 0xCu);
-    self->f8 = member_vtable;
+    self->member_vtable = member_vtable;
     Ios_init(game, self + base_offset, 0u);
 
     const u32 xv = x->f0;
@@ -531,7 +531,7 @@ GT_FUNCTION(0x08C7A274u, construct_open_stream_record_pointers, Word, (Game &gam
     self->f0 = xv;
     const Ptr<Object_08C7A274_dst_e> dst_e = self + vb;
     dst_e->f0 = a0_x20;
-    self->f8 = a1_x24;
+    self->member_vtable = a1_x24;
     construct_with_lookup_3(game, address_of(self->fC));
 
     const u32 v0_again = self->f0;

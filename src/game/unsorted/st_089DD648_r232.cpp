@@ -88,7 +88,7 @@ GT_FUNCTION(0x089DD648u, mImageShape_draw, Word, (Game &game, Ptr<mImageShape> s
         u32 exact = 0u;
         if (self->image_holder != 0u) {
             const Ptr<Object_089DD648_range> range = self + bit_field(flags, 8u, 1u) * 12u + 0x100u;
-            const u32 first = range->f4;
+            const u32 first = range->begin_index;
             const s32 size = signed_of(range->f8 - first) >> 3;
             if (count == size) exact = first;
         }
@@ -172,7 +172,7 @@ GT_FUNCTION(0x089E7F74u, move_selection_right, Word, (Game &game, Ptr<mIconBox> 
     const u32 span = compute_vertical_cursor_position(game, pointer_cast<Object_089E4EC8>(self));
     while (remaining > 0 && index >= 0) {
         index += 1;
-        if (index == signed_of(self->column_count)) index = (self->f150 & 2u) != 0u ? 0 : -1;
+        if (index == signed_of(self->column_count)) index = (self->flags & 2u) != 0u ? 0 : -1;
         if (index < 0) continue;
         const u32 entry = get_cell_index(game, self, static_cast<u32>(index), span);
         if (has_item_flag_bit20(game, pointer_cast<Object_089699D8>(self), entry) == 0u && has_item_flag_bit17(game, pointer_cast<Object_089699D8>(self), entry) != 0u) {

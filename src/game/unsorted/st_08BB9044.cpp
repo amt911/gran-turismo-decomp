@@ -84,8 +84,8 @@ static void assign_member_string_r268(Game &game, u32 self, u32 output, u32 hold
 // Tail-calls the virtual method at slot 8 of the object in a1, if not null; otherwise returns with v0 untouched.
 GT_FUNCTION(0x08BB9044u, Class_08CC3B78_call_third_virtual, Void, (Game &game, u32, Ptr<Object_08BB9044_1> object)) {
     if (object == 0u) return;
-    const Ptr<Object_08BB9044_table> table = object->f0;
-    call_address(game, table->f8, {object});
+    const Ptr<Object_08BB9044_table> table = object->table;
+    call_address(game, table->third_virtual_method, {object});
 }
 
 // Calls the member at self+0x14/+0x18 on holder[0], then the member at self+0x1C/+0x20 on its answer to fill a temporary,
@@ -105,23 +105,23 @@ GT_FUNCTION(0x08C053E8u, Class_08CCF610_call_member_chain_with_int_float, Word, 
         GT_FRAME(0x30u);
         first_result = get_held_integer(game, arg);
         value = get_held_float(game, arg + 4u);
-        const u32 adjust = binding->f18;
+        const u32 adjust = binding->adjust;
         const u32 object = holder->f0;
-        const u32 function = binding->f14;
+        const u32 function = binding->function;
         const Ptr<Object_08C053E8_receiver> receiver = object + static_cast<u32>(signed_of(adjust) >> 1);
         u32 target = function;
         if ((adjust & 1u) != 0u) {
-            const Ptr<Object_08C053E8_slot> slot = receiver->f0 + function;
-            target = slot->f0;
+            const Ptr<Object_08C053E8_slot> slot = receiver->method_table + function;
+            target = slot->target;
             low_word_before(game, slot.address);
         }
         const u32 answer = call_address(game, target, {receiver, adjust, function, target}).v0;
 
-        const u32 second_adjust = binding->f20;
+        const u32 second_adjust = binding->second_adjust;
         second_receiver = answer + static_cast<u32>(signed_of(second_adjust) >> 1);
-        second_target = member_target_r268(game, second_receiver, second_adjust, binding->f1C);
+        second_target = member_target_r268(game, second_receiver, second_adjust, binding->second_function);
         // v0 at the jump: 0, or the address of the table slot of a virtual member.
-        low_word_before(game, (second_adjust & 1u) != 0u ? word(game, second_receiver) + binding->f1C : 0u);
+        low_word_before(game, (second_adjust & 1u) != 0u ? word(game, second_receiver) + binding->second_function : 0u);
     }
     // A tail jump in the original; a call here, so that the float argument reaches f12.
     return call_address(game, second_target, {second_receiver, first_result}, {value}).v0;

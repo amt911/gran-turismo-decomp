@@ -274,10 +274,10 @@ GT_FUNCTION(0x0892381Cu, Class_08CC5EE0_apply_driver_view_sway, Void, (Game &gam
 GT_FUNCTION(0x08B20DB0u, Class_08CD94F8_load_packet_with_flags, Word, (Game &game, Ptr<Object_08B20D10> result, Ptr<Object_08B20DB0_1> source)) {
     GT_FRAME(0x6C0u);
     const auto at = [&](u32 offset) { return frame.at(offset); };
-    u32 reader = source->f4;
+    u32 reader = source->reader;
     if (reader == 0u) {
         reader = find_first_accepting(game, source->fC);
-        source->f4 = reader;
+        source->reader = reader;
     }
     call_virtual(game, reader, 8u, {at(0x2D0u), reader});
     const Ptr<Object_08B218A4> base = at(0xEEu);
@@ -298,7 +298,7 @@ GT_FUNCTION(0x08B20DB0u, Class_08CD94F8_load_packet_with_flags, Word, (Game &gam
         const u32 other = flag_set(0x08B20A78u, at(0x4B0u));
         for (Ptr<Object_08B20DB0_entry> entry = &g_packet_entry_table; u32(entry->f0) != 0xFFFFu; ++entry) {
             const u32 key = entry->f0;
-            set_bit_value_2(game, flags, key, is_bit_set_2(game, other, entry->f2));
+            set_bit_value_2(game, flags, key, is_bit_set_2(game, other, entry->bit_index));
         }
         if (has(other, 0x17u) && has(other, 0x18u)) set_bit_value_2(game, flags, 0xAu, 1u);
         if (has(other, 8u) && has(other, 0x1Au) && has(other, 0x1Bu) && has(other, 0x1Cu))

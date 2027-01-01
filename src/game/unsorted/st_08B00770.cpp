@@ -81,7 +81,7 @@ GT_FUNCTION(0x08B00770u, collide_with_listed_objects, Word, (Game &game, Ptr<Obj
             const Ptr<Object_08B00770_listed> listed = slot->f0;
             const u32 object = word(game, list->begin + which * 4u);
             s32 index = -1;
-            if (listed != 0u) index = listed->f4;
+            if (listed != 0u) index = listed->index;
 
             u32 processed = 0u;
             for (s32 part = 0; part < units; ++part) {
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08B00770u, collide_with_listed_objects, Word, (Game &game, Ptr<Obj
                 made->f28 = middle_x;
                 made->f2C = psp_mul(self->collision_shape->z_coordinate, float_at(game, hit_point + 0x18u));
                 const Ptr<Object_08B00770_listed> target = slot->f0;
-                target->f0 |= 1u;
+                target->flags |= 1u;
             }
             if (index < 0) continue;
 
@@ -169,7 +169,7 @@ GT_FUNCTION(0x08B00770u, collide_with_listed_objects, Word, (Game &game, Ptr<Obj
                         node->y = y;
                         node->z = z;
                         const Ptr<Object_08B00770_listed> target = slot->f0;
-                        target->f0 |= 1u;
+                        target->flags |= 1u;
                     }
                 }
                 const s32 next = node->f52;
@@ -209,7 +209,7 @@ GT_FUNCTION(0x08B014BCu, append_to_list, Void, (Game &game, Ptr<Object_08AFD994_
 // virtual function at +8 with self.
 GT_FUNCTION(0x08B01680u, add_object_and_notify, Word, (Game &game, Ptr<Object_08B01680> self, Ptr<Object_08B01680_1> value)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_089AFA10_2> vector = address_of(self->fA8);
+    const Ptr<Object_089AFA10_2> vector = address_of(self->vector);
     GT_LOCAL(u32, slot, 0u);
     Ptr<Object_08C46F94_1> end = vector->end;
     const u32 limit = vector->capacity;
@@ -240,7 +240,7 @@ GT_FUNCTION(0x08B03124u, find_lowest_entry, Word, (Game &game, Ptr<Object_08B031
 
 // Address of element `index` (0xF0 bytes each) of the table that object->+0 points to.
 GT_FUNCTION(0x08B03B98u, get_element_2, Word, (Game &game, Ptr<Object_08B03B98> self, u32 index)) {
-    const Ptr<Object_08B03B98_holder> holder = self->f0;
+    const Ptr<Object_08B03B98_holder> holder = self->holder;
     return holder->f0 + index * 0xF0u;
 }
 
@@ -251,9 +251,9 @@ GT_FUNCTION(0x08B03C78u, clear_element_flags, Void, (Game &game, Ptr<Object_088A
     const Ptr<Object_08B03C78_object> object = get_element_3(game, pointer_cast<Object_08B03BB4>(self), a1);
     if ((object->fE2 & 0x4000u) != 0u) {
         const Ptr<Object_08AFD994_1> owner = self->list;
-        const s32 index = object->fEA;
+        const s32 index = object->index;
         const Ptr<Object_08B03C78_entry> entry = owner->node_array.f1C + static_cast<u32>(index) * 6u;
-        entry->f2 &= ~0x4000u;
+        entry->flags &= ~0x4000u;
     }
     const u32 flags = object->fE2 & ~4u;
     object->fE2 = flags;
@@ -263,10 +263,10 @@ GT_FUNCTION(0x08B03C78u, clear_element_flags, Void, (Game &game, Ptr<Object_088A
 // self+0x1FC, read again after every call.
 GT_FUNCTION(0x08B05370u, draw_line_pairs, Void, (Game &game, Ptr<Object_08B05370> self)) {
     GT_FRAME(0x10u);
-    Ptr<Object_08B05370_pair> pair = address_of(self->f1C0);
-    for (s32 done = 0; done < signed_of(bit_field(self->f1FC, 25u, 5u)); ++done, ++pair) {
-        const u32 first = pair->f0;
-        const u32 second = pair->f1;
+    Ptr<Object_08B05370_pair> pair = address_of(self->pairs);
+    for (s32 done = 0; done < signed_of(bit_field(self->flags, 25u, 5u)); ++done, ++pair) {
+        const u32 first = pair->first_index;
+        const u32 second = pair->second_index;
         render::draw_line(game, self + first * 16u, self + second * 16u);
     }
 }
@@ -276,17 +276,17 @@ GT_FUNCTION(0x08B05370u, draw_line_pairs, Void, (Game &game, Ptr<Object_08B05370
 GT_FUNCTION(0x08B05500u, draw_element_chain, Word, (Game &game, Ptr<Object_08B05500> self)) {
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_0, 0u);
-    const s32 first_index = self->f1C;
-    const Ptr<Object_08B05500_table> table = self->f24;
+    const s32 first_index = self->first_index;
+    const Ptr<Object_08B05500_table> table = self->table;
     Ptr<Object_08AFD524> element = 0u;
-    if (first_index >= 0) element = self->f24->f0 + static_cast<u32>(first_index) * 0xF0u;
+    if (first_index >= 0) element = self->table->elements + static_cast<u32>(first_index) * 0xF0u;
     Ptr<Object_08AFD524> result = local_0;  // what v0 holds when the chain is empty
     while (element != 0u) {
         draw_element_lines(game, element);
         const s32 next = element->next_index;
         result = static_cast<u32>(next);
         if (next < 0) break;
-        const Ptr<Object_08AFD524> elements = table->f0;
+        const Ptr<Object_08AFD524> elements = table->elements;
         result = elements;
         element = elements + static_cast<u32>(next) * 0xF0u;
     }
@@ -306,14 +306,14 @@ GT_FUNCTION(0x08B084F0u, call_all_handlers, Void, (Game &game, Ptr<Object_08B084
 // When `value` is non-zero, goes on into 0x08B088F0 with the word at holder+0 and the value.
 GT_FUNCTION(0x08B089BCu, func_08B089BC, Void, (Game &game, Ptr<Object_08B089BC> holder, Ptr<Object_08B088F0_1> value)) {
     if (value == 0u) return;
-    copy_192_byte_block(game, holder->f0, value);
+    copy_192_byte_block(game, holder->destination, value);
 }
 
 // Word +0x40 of the object's table (at object+0) when the byte flag is set, else 0.
 GT_FUNCTION(0x08B08A3Cu, get_table_word_if_flagged, Word, (Game &game, Ptr<Object_08B08A3C> object, u32 flag_word)) {
     const u32 flag = flag_word & 0xFFu;
     u32 value = 0u;
-    if (flag != 0u) value = object->f0->f40;
+    if (flag != 0u) value = object->table->f40;
     return value;
 }
 

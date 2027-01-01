@@ -352,7 +352,7 @@ GT_FUNCTION(0x08B82764u, set_channel_data, Word, (Game &game, u32 index, u32 fir
     record->fC = 0x1000u;
     record->f10 = 0u;
     record->f14 = 0u;
-    record->f18 = flags;
+    record->flags = flags;
     record->f1C = 0u;
     record->f20 = 0u;
     record->f24 = 0u;
@@ -374,8 +374,8 @@ GT_FUNCTION(0x08B828ACu, set_channel_volume, Word, (Game &game, u32 channel, u32
         result = 0x8044000Au;
     } else {
         const Ptr<Object_08B828AC_entry> entry = table_sound_channel_state + (channel << 6);
-        entry->fC = static_cast<u32>(static_cast<s32>(second << 12) / 127);
-        entry->f8 = static_cast<u32>(static_cast<s32>(first << 12) / 127);
+        entry->second_volume = static_cast<u32>(static_cast<s32>(second << 12) / 127);
+        entry->first_volume = static_cast<u32>(static_cast<s32>(first << 12) / 127);
     }
     return result;
 }
@@ -393,7 +393,7 @@ GT_FUNCTION(0x08B82940u, get_channel_volume, Word, (Game &game, u32 index, Ptr<u
     s32 head_blocks = 0;
     if (head > 0) head_blocks = head < 0x80 ? head / 32 : (head - 1) / 32;
     *first = static_cast<u32>(head_blocks);
-    const s32 tail = static_cast<s32>(entry->fC);
+    const s32 tail = static_cast<s32>(entry->tail_volume);
     s32 tail_blocks = 0;
     if (tail > 0) tail_blocks = tail < 0x80 ? tail / 32 : (tail - 1) / 32;
     *second = static_cast<u32>(tail_blocks);
@@ -407,7 +407,7 @@ GT_FUNCTION(0x08B82A1Cu, set_channel_volume_raw, Word, (Game &game, u32 slot, u3
         result = 0x8044000Au;
         if (first < 0x1001u && second < 0x1001u) {
             const Ptr<Object_08B82A1C_entry> entry = table_sound_channel_state + (slot << 6);
-            entry->fC = second;
+            entry->second_raw_volume = second;
             result = 0u;
             entry->f8 = first;
         }
@@ -423,8 +423,8 @@ GT_FUNCTION(0x08B82A70u, get_channel_volume_raw, Word, (Game &game, u32 slot, Pt
         if (first != 0u && second != 0u) {
             const Ptr<Object_08B82A70_entry> entry = table_sound_channel_state + (slot << 6);
             result = 0u;
-            first->f0 = entry->f8;
-            second->f0 = entry->fC;
+            first->first_raw_volume = entry->f8;
+            second->second_raw_volume = entry->fC;
         }
     }
     return result;
@@ -437,11 +437,11 @@ GT_FUNCTION(0x08B82AC4u, get_channel_consumed_bytes, Word, (Game &game, u32 inde
         const Ptr<Object_08B82AC4_entry> entry = (index << 6) + table_sound_channel_state;
         status = 0x8044000Cu;
         if (out != 0u) {
-            if (entry->f1C == 0u || (entry->f18 & 0x400u) != 0u) {
+            if (entry->f1C == 0u || (entry->flags & 0x400u) != 0u) {
                 *out = 0u;
             } else {
                 const u32 start = entry->f20;
-                const u32 end = entry->f4;
+                const u32 end = entry->end;
                 *out = end - start;
             }
             status = 0u;
@@ -477,7 +477,7 @@ GT_FUNCTION(0x08B82B54u, play_channel, Word, (Game &game, u32 index, u32 x, u32 
         twin->f32 = 0u;
         cell->f18 |= 0x00110000u;
         twin->f8 = static_cast<u32>(scaled_coord(x));
-        twin->fC = static_cast<u32>(scaled_coord(y));
+        twin->y_coord = static_cast<u32>(scaled_coord(y));
         twin->f28 = 0u;
         return 0u;
     }
@@ -487,8 +487,8 @@ GT_FUNCTION(0x08B82B54u, play_channel, Word, (Game &game, u32 index, u32 x, u32 
     cell->f2C = 0u;
     cell->f20 = 0u;
     cell->f32 = 0u;
-    cell->f8 = static_cast<u32>(scaled_coord(x));
-    cell->fC = static_cast<u32>(scaled_coord(y));
+    cell->x_coord = static_cast<u32>(scaled_coord(x));
+    cell->y_coord = static_cast<u32>(scaled_coord(y));
     cell->f28 = 0u;
     platform::set_event_flag(game, owner, 1u);
     return 0u;
@@ -507,13 +507,13 @@ GT_FUNCTION(0x08B82CCCu, play_channel_raw_volume, Word, (Game &game, u32 channel
     if (entry->f0 == 0u && (entry->f18 & 0x400u) == 0u) {
         return 0x80440006u;
     }
-    const u32 waiting = entry->f1C;
+    const u32 waiting = entry->waiting;
     const Ptr<Object_08B82CCC_request> request = table_sound_channel_requests + (channel << 6);
     if (waiting != 0u) {
         const u32 flags = entry->f18;
-        request->f8 = buffer;
+        request->buffer = buffer;
         request->f1C = 1u;
-        request->fC = size;
+        request->size = size;
         entry->f18 = flags | 0x00110000u;
         request->f2C = 0u;
         request->f20 = 0u;
@@ -523,9 +523,9 @@ GT_FUNCTION(0x08B82CCCu, play_channel_raw_volume, Word, (Game &game, u32 channel
     } else {
         const u32 semaphore = g_mixer_event_flag;
         entry->f30 = 0u;
-        entry->f1C = 1u;
-        entry->f8 = buffer;
-        entry->fC = size;
+        entry->waiting = 1u;
+        entry->buffer = buffer;
+        entry->size = size;
         entry->f2C = 0u;
         entry->f20 = 0u;
         entry->f32 = 0u;
@@ -546,7 +546,7 @@ GT_FUNCTION(0x08B82DD4u, stop_channel, Void, (Game &game, u32 index)) {
     if (busy != 0) {
         const u32 flags = channel->f18;
         shadow->f2C = 0;
-        shadow->f1C = 0;
+        shadow->busy = 0;
         channel->f18 = flags | 0x120000u;
         shadow->f20 = 0;
         shadow->f30 = 0;
@@ -635,9 +635,9 @@ GT_FUNCTION(0x08B83080u, set_channel_mode, Word, (Game &game, u32 slot, u32 valu
         const Ptr<Object_08B83080_entry> entry = table_sound_channel_state + (slot << 6);
         result = 0x80440008u;
         if (value - 1u < 2u) {
-            const u32 flags = entry->f18;
+            const u32 flags = entry->flags;
             result = 0u;
-            entry->f18 = (flags & ~0xFFu) | value;
+            entry->flags = (flags & ~0xFFu) | value;
         }
     }
     return result;
@@ -655,9 +655,9 @@ GT_FUNCTION(0x08B830D0u, set_slot_record_flags, Word, (Game &game, u32 slot)) {
         result = 0u;
         const Ptr<Object_08B830D0_record> record = kRecords + offset;
         if (record->f1C != 0u) {
-            const u32 flags = record->f18;
+            const u32 flags = record->flags;
             put(game, kCompanions + offset + 0x1Cu, 0u);
-            record->f18 = flags | 0x00140000u;
+            record->flags = flags | 0x00140000u;
         }
     }
     return result;
@@ -735,7 +735,7 @@ GT_FUNCTION(0x08B83234u, run_mixer_thread, Word, (Game &game, u32, u32 output)) 
                 const Ptr<Object_08B83234_channel> channel = kMixerChannels + slot * 0x40u;
                 if (channel->f1C != 0u) {
                     const u32 playing = playing_slot;
-                    const u32 flags = channel->f18;
+                    const u32 flags = channel->flags;
                     playing_slot = playing + 1u;
                     if ((flags & 0x400u) == 0u) {
                         if ((flags & 0x100u) != 0u) {

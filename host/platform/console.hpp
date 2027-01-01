@@ -1,6 +1,7 @@
 // What the answers of the host know about the console: its memory, its time and the numbers that it hands out.
 #pragma once
 
+#include "gt/memory_access.hpp"
 #include "gt/memory.hpp"
 #include "psprecomp/runtime.hpp"
 
@@ -13,7 +14,7 @@ namespace gt::host {
 void start_console(psprecomp::Runtime &runtime);
 
 psprecomp::Runtime &console();
-psprecomp::GuestMemory &memory();
+gt::Memory &memory();
 std::string text_at(u32 address);
 
 // Of the console since its start: it only moves when the game waits or works (gt_kernel.cpp).

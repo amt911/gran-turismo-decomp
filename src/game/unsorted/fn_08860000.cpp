@@ -350,8 +350,8 @@ GT_FUNCTION(0x088612C0u, release_race_slot, Word, (Game &game, Ptr<Object_088612
             const Ptr<Object_088F89FC_result> object = func_088F89FC(game, self->member, index, view);
             if (object == 0u) continue;
             set_slot_object(game, self->member, 0u, index, view);
-            call_pointer(game, object->f0->fC, {object});
-            call_pointer(game, object->f0->f4, {object});
+            call_pointer(game, object->method_table->fC, {object});
+            call_pointer(game, object->method_table->f4, {object});
         }
         release_mapped_record(game, self->mapped_records, index);
         if (slot->f18 == 0u) {

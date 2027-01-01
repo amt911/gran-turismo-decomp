@@ -56,7 +56,7 @@ GT_FUNCTION(0x08C6FEE4u, set_fill_character, Word, (Game &game, Ptr<Object_08C6F
     const u32 value = value_word & 0xFFu;
     Frame frame(game, 0x10u);
     Saved(game.rt, game.ctx, frame, {{31u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
-    const u32 vtable = self->f0;
+    const u32 vtable = self->method_table;
     const Ptr<Object_08C6FEE4_object> object = self + word(game, vtable - 0xCu);
     if (object->f75 == 0u) {
         const u32 result = func_08C5477C(game, object, 0x20u);

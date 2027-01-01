@@ -102,9 +102,9 @@ GT_FUNCTION(0x08A17C48u, construct_layout_transform, Void, (Game &game, Ptr<Obje
 GT_FUNCTION(0x08A9E1B0u, Class_08CD48E0_forward_next_double_word, Word, (Game &game, Ptr<Object_08A9E0F4> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08A9E1B0_entry> entry = (self->cursor + 7u) & ~7u;
-    self->cursor = address_of(entry->f8);
-    const u32 low = entry->f0;
-    const u32 high = entry->f4;
+    self->cursor = address_of(entry->next_cursor);
+    const u32 low = entry->low;
+    const u32 high = entry->high;
     return call_address(game, 0x08B71EC8u, {low, high}).v0;
 }
 

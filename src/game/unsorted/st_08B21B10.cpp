@@ -105,8 +105,8 @@ GT_FUNCTION(0x08B23E50u, has_newer_path_match, Word, (Game &game, u32 value)) {
         const u32 answer_v0 = static_cast<u32>(both);
         const u32 answer_v1 = static_cast<u32>(both >> 32);
         u32 answer = 0u;
-        for (Ptr<Object_08B23E50_node> node = g_path_match_node_head; node != 0u; node = node->f8) {
-            const u32 answer_2 = is_newer_path_match(game, node->f0, value, answer_v0, answer_v1);
+        for (Ptr<Object_08B23E50_node> node = g_path_match_node_head; node != 0u; node = node->next) {
+            const u32 answer_2 = is_newer_path_match(game, node->container, value, answer_v0, answer_v1);
             if (answer_2 != 0u) {
                 answer = 1u;
                 break;

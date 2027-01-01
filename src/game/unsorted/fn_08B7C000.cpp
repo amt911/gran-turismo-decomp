@@ -241,11 +241,11 @@ GT_FUNCTION(0x08B7EE5Cu, grow_pushback_buffer, Word, (Game &game, Ptr<Object_08B
     if (self->ungetc_pointer != self + 0x40u) {
         const u32 count = self->pushback_capacity;
         const u32 first = libc_reent(game);
-        const Ptr<Object_08B789A4_base_release_ungetc> buffer = func_08B35EB8(game, first, address_of(self->ungetc_pointer->f0[0u]), count * 2u);
+        const Ptr<Object_08B789A4_base_release_ungetc> buffer = func_08B35EB8(game, first, address_of(self->ungetc_pointer->pushback_buffer[0u]), count * 2u);
         if (buffer == 0u) {
             return 0xFFFFFFFFu;
         }
-        gt_libc_memcpy(game, buffer + count, address_of(buffer->f0[0u]), count);
+        gt_libc_memcpy(game, buffer + count, address_of(buffer->pushback_buffer[0u]), count);
         self->pushback_capacity = count * 2u;
         self->cursor = buffer + count;
         self->ungetc_pointer = buffer;
@@ -258,7 +258,7 @@ GT_FUNCTION(0x08B7EE5Cu, grow_pushback_buffer, Word, (Game &game, Ptr<Object_08B
     }
     self->pushback_capacity = 0x400u;
     self->ungetc_pointer = buffer;
-    for (s32 k = 2; k != -1; --k) buffer->f3FD.f0[k] = self->ungetc_buffer.f0[k];
+    for (s32 k = 2; k != -1; --k) buffer->f3FD.f0[k] = self->ungetc_buffer.pushback_buffer[k];
     self->cursor = address_of(buffer->f3FD);
     return 0u;
 }
@@ -299,10 +299,10 @@ GT_FUNCTION(0x08B7F148u, build_scanset_table, Word, (Game &game, Ptr<u8> table, 
             store_member = false;
         }
         // the byte after the member and the position after it
-        const u32 next = static_cast<u32>(s8(cursor->f0));
+        const u32 next = static_cast<u32>(s8(cursor->next_char));
         const Ptr<Object_08B7F148_result> advanced = cursor + 1u;
         if (next == 0x2Du) {  // '-'
-            const u32 last = static_cast<u32>(static_cast<s32>(static_cast<s8>(cursor->f1)));
+            const u32 last = static_cast<u32>(static_cast<s32>(static_cast<s8>(cursor->last_char)));
             if (last == 0x5Du || static_cast<s32>(last) < static_cast<s32>(current)) {
                 current = 0x2Du;  // a malformed range: '-' itself, then the scan continues
                 cursor = advanced;

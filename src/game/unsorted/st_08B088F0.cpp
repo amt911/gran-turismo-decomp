@@ -61,7 +61,7 @@ using namespace st_08B088F0;
 // Copies 0xC0 bytes from source (a1) to destination (self) + 0xE4, 16 bytes per step, word by word when both are 4-aligned and
 // byte by byte otherwise; leaves the end addresses in a2/a3, the end in t0 and the last words in v0/v1/self/a1.
 GT_FUNCTION(0x08B088F0u, copy_192_byte_block, Void, (Game &game, Ptr<Object_08B088F0> self, Ptr<Object_08B088F0_1> source)) {
-    Ptr<Object_08B088F0_destination> destination = address_of(self->fE4);
+    Ptr<Object_08B088F0_destination> destination = address_of(self->destination);
     const u32 end = source + 0xC0u;
     const bool aligned = ((source | destination) & 3u) == 0u;
     u32 from = source;
@@ -133,7 +133,7 @@ GT_FUNCTION(0x08B093D4u, call_method_on_all_objects_2, Void, (Game &game)) {
     {
         GT_FRAME(0x10u);
         gt_libc_page_heap_heap_lock(game, data_all_objects_heap_lock);
-        for (Ptr<Object_08B093D4_node> node = g_object_node_list_head; node != 0u; node = node->f8) {
+        for (Ptr<Object_08B093D4_node> node = g_object_node_list_head; node != 0u; node = node->next) {
             const u32 object = node->f0;
             call_virtual(game, object, 8u, {object});
         }
@@ -203,7 +203,7 @@ GT_FUNCTION(0x08B0A340u, clear_flag_and_send_event, Void, (Game &game, Ptr<Objec
 GT_FUNCTION(0x08B0A5F0u, get_object_if_flagged, Word, (Game &game, Ptr<Object_08B0A5F0> self)) {
     GT_FRAME(0x10u);
     gt_libc_page_heap_heap_lock(game, &g_session_mutex);
-    const Ptr<Object_08B0A5F0_result> object = self->f0->f110;
+    const Ptr<Object_08B0A5F0_result> object = self->owner->f110;
     Ptr<Object_08B0A5F0_result> result = 0u;
     if (object != 0u && object->is_flagged != 0u) result = object;
     gt_libc_page_heap_heap_unlock(game, &g_session_mutex);
@@ -215,10 +215,10 @@ GT_FUNCTION(0x08B0A5F0u, get_object_if_flagged, Word, (Game &game, Ptr<Object_08
 GT_FUNCTION(0x08B0B154u, copy_into_new_buffer, Void, (Game &game, Ptr<Object_08B0B154> self, Ptr<u8> source, u32 size)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0880D054_2> block = allocate_aligned_with_retry(game, 0x10u, size);
-    self->fC = block;
+    self->block = block;
     gt_libc_memcpy(game, block, source, size);
     self->f8 = 1u;
-    self->f10 = size;
+    self->size = size;
 }
 
 } // namespace gt::game

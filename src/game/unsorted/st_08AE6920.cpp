@@ -47,7 +47,7 @@ GT_FUNCTION(0x08AE91CCu, merge_voice_group_flags, Void, (Game &game, Ptr<Object_
 // index = record index: returns the signed byte at record+4 (record = table[index], 56 bytes each).
 GT_FUNCTION(0x08AE9EB8u, get_record_signed_byte, Word, (Game &game, u32 index)) {
     const Ptr<Object_08AE9EB8_record> record = g_level_record_table + index * 56u;
-    return static_cast<u32>(record->f4);
+    return static_cast<u32>(record->signed_byte);
 }
 
 // index = record index: returns the 64-bit field at record+0x28 (record = table[index], 56 bytes each).
@@ -62,10 +62,10 @@ GT_FUNCTION(0x08AEA0A4u, release_global_buffer, Void, (Game &game)) {
     const Ptr<Object_08AEA0A4_slot> slot = &g_global_buffer_slot;
     const u32 value = slot->f0;
     if (value != 0u) {
-        call_hook_if_non_null(game, slot->f4);
+        call_hook_if_non_null(game, slot->hook);
         slot->f0 = 0u;
         slot->f8 = 0u;
-        slot->f4 = 0u;
+        slot->hook = 0u;
     }
 }
 

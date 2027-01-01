@@ -117,20 +117,20 @@ GT_FUNCTION(0x08B059D0u, update_chain_resting_flags, Void, (Game &game, Ptr<Obje
     bool keep = true;
     while (local_20[2] != 0u) {
         const Ptr<Object_08B059D0_first_point> first_point = local_20[2] + 0x38u;
-        const float first_limit = func_08BBBEC4(game, address_of(first_point->f0), address_of(first_point->f0));
+        const float first_limit = func_08BBBEC4(game, address_of(first_point->point), address_of(first_point->point));
         bool clear = self->rest_limit <= first_limit;
         if (!clear) {
             const Ptr<Object_08B059D0_second_point> second_point = local_20[2] + 0x50u;
-            const float second_limit = func_08BBBEC4(game, address_of(second_point->f0), address_of(second_point->f0));
+            const float second_limit = func_08BBBEC4(game, address_of(second_point->point), address_of(second_point->point));
             clear = float_at(game, self + 0x48u) <= second_limit;
         }
         const Ptr<Object_08B059D0_node> node = local_20[2];
         if (clear) {
             keep = false;
             visible.set(2u, 0u);
-            node->fE2 &= ~4u;
+            node->flags &= ~4u;
         } else {
-            node->fE2 |= 4u;
+            node->flags |= 4u;
         }
         const Ptr<Object_08AFD524> current = local_20[2];
         local_20[3] = current;

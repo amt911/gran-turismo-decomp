@@ -136,8 +136,8 @@ GT_FUNCTION(0x08C194B8u, call_method_with_looked_up_float, Void, (Game &game, u3
     const Ptr<Object_08C194B8_self> self = base + static_cast<u32>(signed_of(adjustment) >> 1);
     u32 target = function;
     if ((adjustment & 1u) != 0u) {
-        const Ptr<Object_08C194B8_entry> entry = self->f0 + function;
-        target = entry->f0;
+        const Ptr<Object_08C194B8_entry> entry = self->method_table + function;
+        target = entry->target;
     }
     construct_entry_and_assign(game, &local_0, key);
     const Ptr<Object_08A87824> object = local_0;
@@ -154,7 +154,7 @@ GT_FUNCTION(0x08C1A114u, set_bool_value, Void, (Game &game, Ptr<Object_08C1A114>
     const u32 flag = flag_word & 0xFFu;
     if (object == 0u) return;
     const Ptr<Object_08C1A114_table> table = object->f0;
-    call_address(game, table->fC, {object, flag});
+    call_address(game, table->method, {object, flag});
 }
 
 // Forwards to virtual +8 of the object at +0x14 for its float; 0.0 without an object.

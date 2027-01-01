@@ -68,14 +68,14 @@ GT_FUNCTION(0x08A50198u, close_and_destroy_file, Word, (Game &game, u32, u32 obj
 
 // Forwards to 0x08A50FCC with the member at self+0xC, if there is one.
 GT_FUNCTION(0x08A503C8u, flush_fonts, Word, (Game &game, Ptr<Object_08A503C8> self)) {
-    const Ptr<Object_08A50FCC> member = self->fC;
+    const Ptr<Object_08A50FCC> member = self->member;
     if (member != 0u) return flush_held_fonts(game, member);
     return member;
 }
 
 // Forwards to 0x08A50F50 with the member at self+0xC, if there is one.
 GT_FUNCTION(0x08A503E4u, signal_member_waiter_if_pending, Word, (Game &game, Ptr<Object_08A503E4> self)) {
-    const Ptr<Object_08A50F50> member = self->fC;
+    const Ptr<Object_08A50F50> member = self->member;
     if (member != 0u) return signal_waiter_if_pending(game, member);
     return member;
 }
@@ -83,7 +83,7 @@ GT_FUNCTION(0x08A503E4u, signal_member_waiter_if_pending, Word, (Game &game, Ptr
 // Writes the two size bytes of the font a0 to the words a2 and a3: from the link at +0xC (bytes +8, +9) when the halfword at a1+4
 // is set, else from the link at +0x10 (bytes +4, +5); a missing link falls back to bytes +4, +5 of the one at +8.
 GT_FUNCTION(0x08A50634u, get_size_bytes, Void, (Game &game, Ptr<Object_08A50288> font, Ptr<Object_08A50634_1> key, Ptr<u32> first_out, Ptr<Object_08A50634_3> second_out)) {
-    const bool wide = key->f4 != 0u;
+    const bool wide = key->is_wide != 0u;
     const Ptr<Object_08A50634_slot> slot = font + (wide ? 0xCu : 0x10u);
     const u32 offset = wide ? 8u : 4u;
     const Ptr<u8> link = slot->f0;
@@ -108,7 +108,7 @@ GT_FUNCTION(0x08A50F50u, signal_waiter_if_pending, Word, (Game &game, Ptr<Object
     const u32 pending = u8_at(game, self + 0x5Du);
     if (pending == 0u) return pending;
     put8(game, self + 0x5Du, 0u);
-    return signal_waiter_locked(game, address_of(self->f30));
+    return signal_waiter_locked(game, address_of(self->lock));
 }
 
 // Calls 0x08A50F70 with the fixed arguments 1 and 0xFFFF.

@@ -34,10 +34,10 @@ GT_FUNCTION(0x08C1A70Cu, Class_08CD1DE8_clone, Word, (Game &game, Ptr<Object_08C
 // Writes into the 0x100-byte ring buffer of the record (a0, buffer at +0x10, write offset at +4, fill count at +0xC) at
 // most a2 bytes from a1, limited by the free space and wrapping at 0x100; returns the number of bytes written.
 GT_FUNCTION(0x08C1B60Cu, write_to_ring_buffer, Void, (Game &game, Ptr<Object_08C1B60C> record, Ptr<u8> source, u32 requested)) {
-    const u32 space = 0x100u - record->fC;
+    const u32 space = 0x100u - record->used_count;
     const u32 limit = requested < space ? requested : space;
     if (limit != 0u) {
-        const u32 offset = record->f4;
+        const u32 offset = record->offset;
         u32 remaining = limit + offset;
         Ptr<u8> write = record + 0x10u + offset;
         if (remaining >= 0x100u) {
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08C1B60Cu, write_to_ring_buffer, Void, (Game &game, Ptr<Object_08C
                 ++write;
             }
             remaining -= 0x100u;
-            write = address_of(record->f10);
+            write = address_of(record->write_buffer);
             if (remaining != 0u) {
                 for (u32 i = 0u; i != remaining; ++i) {
                     *write = *source;
@@ -63,15 +63,15 @@ GT_FUNCTION(0x08C1B60Cu, write_to_ring_buffer, Void, (Game &game, Ptr<Object_08C
                 ++write;
             }
         }
-        record->f4 = remaining;
-        record->fC += limit;
+        record->offset = remaining;
+        record->used_count += limit;
     }
 }
 
 // Tail-calls the virtual method at vtable offset 0xC of the object at *a0.
 GT_FUNCTION(0x08C1F5E8u, func_08C1F5E8, Word, (Game &game, Ptr<Object_08C1F5E8> object)) {
-    const Ptr<Object_08C1F5E8_table> table = object->f0;
-    const u32 method = table->fC;
+    const Ptr<Object_08C1F5E8_table> table = object->table;
+    const u32 method = table->method;
     low_word_before(game, table);
     return call_address(game, method, {object}).v0;
 }
@@ -88,8 +88,8 @@ GT_FUNCTION(0x08C2016Cu, Class_08CD29D0_forward_value_to_object, Word, (Game &ga
     if (object == 0u) {
         return holder;
     }
-    const u32 method = object->f0->fC0;
-    low_word_before(game, object->f0);
+    const u32 method = object->method_table->fC0;
+    low_word_before(game, object->method_table);
     return call_address(game, method, {object, holder}).v0;
 }
 
@@ -142,7 +142,7 @@ GT_FUNCTION(0x08C2626Cu, Class_08CD4038_call_member_chain_with_string, Word, (Ga
     const u32 adjust2 = self->f20;
     const Ptr<Object_08C2626C_target2> target2 = result + static_cast<u32>(signed_of(adjust2) >> 1);
     const u32 pointer2 = self->f1C;
-    const u32 function2 = (adjust2 & 1u) != 0u ? word(game, target2->f0 + pointer2) : pointer2;
+    const u32 function2 = (adjust2 & 1u) != 0u ? word(game, target2->base + pointer2) : pointer2;
     call_pointer(game, function2, {target2, address_of(local_0)});
     return gt_core_holder_destroy(game, &local_0);
 }

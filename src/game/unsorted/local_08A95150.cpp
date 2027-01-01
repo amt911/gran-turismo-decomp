@@ -53,16 +53,16 @@ GT_FUNCTION(0x08AD5B80u, Class_08CD6EA0_construct, Word, (Game &game, Ptr<Object
 // signed key at object+0x134 and then the order word, the first range winning ties. Returns the end of the output.
 GT_FUNCTION(0x08BF9F3Cu, merge_sorted_runs_2, Word, (Game &game, Ptr<Object_08BF93C8_4> first, Ptr<Object_08BF9C34_1> first_end, Ptr<Object_08BF9ECC_2> second, u32 second_end, Ptr<Object_08BF9ECC_4> out)) {
     while (second != second_end && first != first_end) {
-        const Ptr<Object_08BF93C8_first_element> first_object = first->elements[0u].f0, second_object = second->f0;
-        const s32 first_key = first_object->f134, second_key = second_object->f134;
+        const Ptr<Object_08BF93C8_first_element> first_object = first->elements[0u].f0, second_object = second->low;
+        const s32 first_key = first_object->key, second_key = second_object->key;
         const u32 first_order = first->elements[0u].f4, second_order = second->f4;
         if (second_key < first_key || (second_key == first_key && signed_of(second_order) < signed_of(first_order))) {
-            out->f0 = second_object;
-            out->f4 = second_order;
+            out->low = second_object;
+            out->high = second_order;
             ++second;
         } else {
-            out->f0 = first_object;
-            out->f4 = first_order;
+            out->low = first_object;
+            out->high = first_order;
             ++first;
         }
         ++out;
@@ -70,16 +70,16 @@ GT_FUNCTION(0x08BF9F3Cu, merge_sorted_runs_2, Word, (Game &game, Ptr<Object_08BF
     for (s32 count = static_cast<s32>(first_end - first) >> 3; count > 0; --count) {
         const u32 low = first->elements[0u].f0;
         const u32 high = first->elements[0u].f4;
-        out->f0 = low;
-        out->f4 = high;
+        out->low = low;
+        out->high = high;
         ++first;
         ++out;
     }
     for (s32 count = static_cast<s32>(second_end - second) >> 3; count > 0; --count) {
-        const u32 low = second->f0;
+        const u32 low = second->low;
         const u32 high = second->f4;
-        out->f0 = low;
-        out->f4 = high;
+        out->low = low;
+        out->high = high;
         ++second;
         ++out;
     }

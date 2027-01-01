@@ -56,7 +56,7 @@ GT_FUNCTION(0x089AB5D8u, MRenderContext_finish, Void, (Game &game, u32, u32 sour
     mRenderContext_holder_from(game, &local_0, source);
     const Ptr<Object_089AB5D8_handle> handle = local_0;
     if (handle == 0u) gt_core_null_object_check(game);
-    reset_event_state(game, handle->f14);
+    reset_event_state(game, handle->event_state);
     gt_core_holder_destroy(game, &local_0);
 }
 

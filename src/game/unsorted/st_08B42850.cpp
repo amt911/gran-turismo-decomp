@@ -45,15 +45,15 @@ GT_FUNCTION(0x08B42850u, send_timing_reply, Void, (Game &game, Ptr<Object_08B084
     record->f1C = 0u;
     record->f0 = 0u;
     record->f4 = 0u;
-    const u32 start_low = bounds->f8;
-    const u32 start_high = bounds->fC;
+    const u32 start_low = bounds->start_low;
+    const u32 start_high = bounds->start_high;
     record->f10 = now_low;
     record->f14 = now_high;
     record->f8 = start_low;
     record->fC = start_high;
     // 64-bit now - bounds, read again after the stores.
-    const u32 base_low = bounds->f8;
-    const u32 base_high = bounds->fC;
+    const u32 base_low = bounds->start_low;
+    const u32 base_high = bounds->start_high;
     const u32 difference_low = now_low - base_low;
     const u32 borrow = now_low < difference_low ? 1u : 0u;
     const u32 difference_high = now_high - base_high - borrow;
@@ -86,21 +86,21 @@ GT_FUNCTION(0x08B4341Cu, handle_entry_release_message, Void, (Game &game, Ptr<Ob
         if (size != 0xCu) {
             return;
         }
-        if (record->f8 >= 0x20u) {
+        if (record->index >= 0x20u) {
             return;
         }
-        const s32 requested = record->fA;
+        const s32 requested = record->requested;
         if (requested < 0) {
             return;
         }
         const Ptr<Object_08B42618_1> selection = find_element_by_word_pair(game, address_of(object->slot_map), selector, wanted_first, wanted_second);
         if (selection == 0u) return;
-        const u32 index = record->f8;
+        const u32 index = record->index;
         const u32 selected = selection->id;
         if (selected != static_cast<u32>(object->table_entries[index])) return;
         set_table_entry(game, object, static_cast<u32>(static_cast<s16>(index)), 0u);
-        value = static_cast<u32>(record->fA);
-        entry = static_cast<u32>(s16(record->f8));
+        value = static_cast<u32>(record->requested);
+        entry = static_cast<u32>(s16(record->index));
     }
     send_indexed_value_command(game, object, entry, value);
 }

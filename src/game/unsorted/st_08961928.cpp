@@ -40,14 +40,14 @@ GT_FUNCTION(0x08965A80u, mWidgetEvent_destroy, Word, (Game &game, Ptr<Object_089
 GT_FUNCTION(0x089660A0u, func_089660A0, Word, (Game &game, Ptr<Object_089660A0> self, u32 a1)) {
     const Ptr<Object_089660A0_table> table = self->method_table;
     low_word_before(game, table);
-    return call_address(game, table->f20C, {self, a1}).v0;
+    return call_address(game, table->method, {self, a1}).v0;
 }
 
 // Tail-calls the virtual +0x214 of `self`; v0 holds the vtable on entry to the callee, as the original leaves it.
 GT_FUNCTION(0x089660C0u, func_089660C0, Word, (Game &game, Ptr<Object_089660C0> self)) {
-    const Ptr<Object_089660C0_table> table = self->f0;
+    const Ptr<Object_089660C0_table> table = self->method_table;
     low_word_before(game, table);
-    return call_address(game, table->f214, {self}).v0;
+    return call_address(game, table->method, {self}).v0;
 }
 
 // Returns 1 (in v0 and v1) when 0x08966168(self) is nonzero, else 1 when 0x08965CE8(self) is nonzero, else 0.
@@ -79,7 +79,7 @@ GT_FUNCTION(0x08966B20u, get_padding, Void, (Game &game, Ptr<Object_08808D54> se
 
 // Tail-calls the virtual +0x1B4 of `self`; v0 holds the vtable on entry to the callee, as the original leaves it.
 GT_FUNCTION(0x089674D8u, func_089674D8, Word, (Game &game, Ptr<Object_089674D8> self)) {
-    const Ptr<Object_089674D8_table> table = self->f0;
+    const Ptr<Object_089674D8_table> table = self->method_table;
     low_word_before(game, table);
     return call_address(game, table->f1B4, {self}).v0;
 }
@@ -91,7 +91,7 @@ GT_FUNCTION(0x08968F98u, destroy_widget_member_and_free, Void, (Game &game, Ptr<
     {
         GT_FRAME(0x10u);
         Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
-        gt_core_holder_destroy(game, address_of(self->f24));
+        gt_core_holder_destroy(game, address_of(self->holder));
     }
     free_memory(game, self);
 }

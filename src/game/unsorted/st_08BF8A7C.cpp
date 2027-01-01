@@ -75,8 +75,8 @@ GT_FUNCTION(0x08BF8B64u, clear_circular_holder_list, Void, (Game &game, Ptr<Obje
 GT_FUNCTION(0x08BF913Cu, destroy_list_holder_tree_nodes, Void, (Game &game, Ptr<Object_08BF913C> tree, Ptr<Object_08BF913C_1> node)) {
     GT_FRAME(0x10u);
     while (node != 0u) {
-        destroy_list_holder_tree_nodes(game, tree, node->fC);
-        const Ptr<Object_08BF913C_1> next = node->f8;
+        destroy_list_holder_tree_nodes(game, tree, node->child);
+        const Ptr<Object_08BF913C_1> next = node->next;
         free_memory(game, node);
         node = next;
     }
@@ -90,7 +90,7 @@ GT_FUNCTION(0x08BF933Cu, construct_pair_container, Void, (Game &game, Ptr<Object
     u32 high;
     {
         GT_FRAME(0x30u);
-        self->f0 = count;
+        self->count = count;
         self->f4 = 0u;
         self->f8 = 0u;
         const u64 result = allocate_temporary_buffer(game, count);
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08BF981Cu, insert_tree_node_by_key, Word, (Game &game, Ptr<Object_
     const u32 header = self + 4u;
     GT_FRAME(0x20u);
     u32 left = 1u;
-    if (force_left == 0u && position != header) left = *source < position->f10 ? 1u : 0u;
+    if (force_left == 0u && position != header) left = *source < position->key ? 1u : 0u;
     const Ptr<Object_08B5F2B8_1> node = allocate_memory(game, 0x18u, 4u);
     if (node + 0x10u != 0u) copy_pair_440(game, source, node + 0x10u);
     tree_insert_and_rebalance(game, left, node, pointer_cast<Object_08B5F2B8_1>(position), header);
@@ -161,23 +161,23 @@ GT_FUNCTION(0x08BFA134u, rotate_with_buffer, Word, (Game &game, Ptr<Object_08BF8
 GT_FUNCTION(0x08BFDF44u, Class_08CCEE80_call_chained_members, Word, (Game &game, Ptr<Object_08BFDF44> self, u32 base)) {
     GT_FRAME(0x10u);
     const u32 adjust = self->f18;
-    const u32 method = self->f14;
+    const u32 method = self->method;
     const Ptr<Object_08BFDF44_object> object = base + static_cast<u32>(signed_of(adjust) >> 1);
     u32 target = method;
     u32 leftover = 0u;
     if ((adjust & 1u) != 0u) {
-        const Ptr<Object_08BFDF44_slot> slot = object->f0 + method;
-        target = slot->f0;
+        const Ptr<Object_08BFDF44_slot> slot = object->method_table + method;
+        target = slot->target;
         leftover = slot.address;
     }
     low_word_before(game, leftover);
     const u32 value = call_address(game, target, {object, base, method, target}).v0;
-    const u32 next_adjust = self->f20;
+    const u32 next_adjust = self->next_adjustment;
     const Ptr<Object_08BFDF44_next_object> next_object = value + static_cast<u32>(signed_of(next_adjust) >> 1);
     u32 next_target;
     if ((next_adjust & 1u) != 0u) {
         const u32 next_method = self->f1C;
-        next_target = word(game, next_object->f0 + next_method);
+        next_target = word(game, next_object->method_table + next_method);
     } else {
         next_target = self->f1C;
     }
@@ -189,24 +189,24 @@ GT_FUNCTION(0x08BFDF44u, Class_08CCEE80_call_chained_members, Word, (Game &game,
 GT_FUNCTION(0x08BFE018u, Class_08CCEEC8_get_indexed_bool, Word, (Game &game, Ptr<Object_08BFE018> self, u32 destination, Ptr<Object_08BFE018_2> source, u32, u32 input)) {
     GT_FRAME(0x30u);
     const u32 converted = get_held_integer(game, input);
-    const u32 adjust = self->f18;
+    const u32 adjust = self->adjustment;
     const u32 base = source->f0;
-    const u32 method = self->f14;
+    const u32 method = self->method;
     const Ptr<Object_08BFE018_object> object = base + static_cast<u32>(signed_of(adjust) >> 1);
     u32 target = method;
     if ((adjust & 1u) != 0u) {
-        const Ptr<Object_08BFE018_slot> slot = object->f0 + method;
-        target = slot->f0;
+        const Ptr<Object_08BFE018_slot> slot = object->method_table + method;
+        target = slot->target;
     }
     const u32 value = call_address(game, target, {object, adjust, method, target}).v0;
-    const u32 next_adjust = self->f20;
+    const u32 next_adjust = self->next_adjustment;
     const Ptr<Object_08BFE018_next_object> next_object = value + static_cast<u32>(signed_of(next_adjust) >> 1);
     u32 next_target;
     if ((next_adjust & 1u) != 0u) {
-        const u32 next_method = self->f1C;
-        next_target = word(game, next_object->f0 + next_method);
+        const u32 next_method = self->next_method;
+        next_target = word(game, next_object->method_table + next_method);
     } else {
-        next_target = self->f1C;
+        next_target = self->next_method;
     }
     const u32 picked = call_pointer(game, next_target, {next_object, converted}).v0;
     GT_LOCAL(u32, text, 0u);
@@ -220,10 +220,10 @@ GT_FUNCTION(0x08BFE018u, Class_08CCEEC8_get_indexed_bool, Word, (Game &game, Ptr
 GT_FUNCTION(0x08BFEDA4u, destroy_tree_nodes, Void, (Game &game, Ptr<Object_08BFEDA4> tree, Ptr<Object_08BFEDA4_1> node)) {
     GT_FRAME(0x20u);
     while (node != 0u) {
-        destroy_tree_nodes(game, tree, node->fC);
-        const Ptr<Object_08BFEDA4_1> next = node->f8;
+        destroy_tree_nodes(game, tree, node->child);
+        const Ptr<Object_08BFEDA4_1> next = node->next;
         gt_core_holder_destroy(game, node + 0x14u);
-        Symbol_release(game, address_of(node->f10));
+        Symbol_release(game, address_of(node->symbol));
         free_memory(game, node);
         node = next;
     }
@@ -235,15 +235,15 @@ GT_FUNCTION(0x08C013ACu, insert_word_keyed_string_node, Word, (Game &game, Ptr<O
     const u32 header = self + 4u;
     GT_FRAME(0x20u);
     u32 left = 1u;
-    if (force_left == 0u && position != header) left = source->f0 < position->f10 ? 1u : 0u;
+    if (force_left == 0u && position != header) left = source->key < position->f10 ? 1u : 0u;
     const Ptr<Object_08C013AC_result> node = allocate_memory(game, 0x18u, 4u);
     if (node + 0x10u != 0u) {
-        node->f10 = source->f0;
-        String_copy(game, node + 0x14u, address_of(source->f4));
+        node->f10 = source->key;
+        String_copy(game, node + 0x14u, address_of(source->string));
     }
     tree_insert_and_rebalance(game, left, pointer_cast<Object_08B5F2B8_1>(node), pointer_cast<Object_08B5F2B8_1>(position), header);
-    const u32 size = self->f14 + 1u;
-    self->f14 = size;
+    const u32 size = self->size + 1u;
+    self->size = size;
     return node;
 }
 

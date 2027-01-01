@@ -55,21 +55,21 @@ GT_FUNCTION(0x08A767ECu, print_indented_format, Word, (Game &game, Ptr<Object_08
 GT_FUNCTION(0x08B79E68u, get_current_thread_data, Word, (Game &game)) {
     const Ptr<Object_08B79E68_kernel> kernel = thread_block(game);
     GT_FRAME(0x10u);
-    const Ptr<Object_08B79E68_thread> thread = kernel != 0u ? Ptr<Object_08B79E68_thread>(kernel->f4) : nullptr;
+    const Ptr<Object_08B79E68_thread> thread = kernel != 0u ? Ptr<Object_08B79E68_thread>(kernel->thread) : nullptr;
     u32 message = text_08CB5E9C;
     if (thread != 0u) {
         const u32 token = platform::cpu_suspend_intr(game);
-        const u32 key = thread->f37C;
+        const u32 key = thread->key;
         const u32 offset = static_cast<u32>(signed_of(key) % 32) * 4u;
         Ptr<Object_08B79E68_chain> chain = &g_thread_record_chain;
         do {
             const Ptr<Object_08B79E68_entry> entry = chain + offset;
             if (entry->f84 == key) {
-                const u32 record = entry->f4;
+                const u32 record = entry->record;
                 platform::cpu_resume_intr(game, token);
                 return record;
             }
-            chain = chain->f0;
+            chain = chain->next;
         } while (chain != 0u);
         platform::cpu_resume_intr(game, token);
         message = text_08CB5EBC;

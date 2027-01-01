@@ -197,7 +197,7 @@ GT_FUNCTION(0x08BD48FCu, Class_08CC54A8_append_selected_entry_values, Word, (Gam
     if (static_cast<s32>(index) >= 0) {
         if ((result = is_entry_allowed_for_kind(game, object, key, index)) == 0u) return result;
         const Ptr<Object_08BD4724_end> record = object->entries + index * 48u;
-        const float formatted = evaluate_plane_at_point(game, formatter, address_of(record->f4));
+        const float formatted = evaluate_plane_at_point(game, formatter, address_of(record->position));
         return append_weighted_value(game, argument_value, self, formatted);
     }
     const Ptr<Object_08BA61DC_block> entries = object->entries;
@@ -224,32 +224,32 @@ GT_FUNCTION(0x08BD5108u, Class_08CC5570_destroy, Word, (Game &game, Ptr<Object_0
     GT_FRAME(0x20u);
     const Ptr<Object_08BD5108_holder> holder = self->holder;
     self->f0 = methods_08CC5570;
-    RecursiveLock_acquire(game, address_of(holder->f0));
-    if (holder->f0.node.f0 == 0u) {
-        RecursiveLock_release(game, address_of(holder->f0));
-        const u32 held = holder->f0.node.f8.interrupt_state;
+    RecursiveLock_acquire(game, address_of(holder->recursive_lock));
+    if (holder->recursive_lock.node.f0 == 0u) {
+        RecursiveLock_release(game, address_of(holder->recursive_lock));
+        const u32 held = holder->recursive_lock.node.f8.interrupt_state;
         if (held != 0u) {
-            call_virtual(game, held, 0u, {held, holder->f0.node.f8.count});
-            holder->f0.node.f8.interrupt_state = 0u;
-            holder->f0.node.f8.count = 0u;
+            call_virtual(game, held, 0u, {held, holder->recursive_lock.node.f8.count});
+            holder->recursive_lock.node.f8.interrupt_state = 0u;
+            holder->recursive_lock.node.f8.count = 0u;
         }
         func_08B28BE0(game);
         operator_delete(game, holder);
     } else {
         u32 first = 0u;
         u32 second = 0u;
-        holder->f0.node.f0 -= 1u;
-        if (holder->f0.node.f0 == 0u) {
-            const u32 held = holder->f0.node.f8.count;
+        holder->recursive_lock.node.f0 -= 1u;
+        if (holder->recursive_lock.node.f0 == 0u) {
+            const u32 held = holder->recursive_lock.node.f8.count;
             if (held != 0u) {
-                second = holder->f0.node.f8.interrupt_state;
+                second = holder->recursive_lock.node.f8.interrupt_state;
                 first = held;
-                holder->f0.node.f8.count = 0u;
-                holder->f0.node.f8.interrupt_state = 0u;
+                holder->recursive_lock.node.f8.count = 0u;
+                holder->recursive_lock.node.f8.interrupt_state = 0u;
             }
-            if (u8_at(game, holder + 0x30u) != 0u) pulse_first_waiter(game, address_of(holder->f0));
+            if (u8_at(game, holder + 0x30u) != 0u) pulse_first_waiter(game, address_of(holder->recursive_lock));
         }
-        RecursiveLock_release(game, address_of(holder->f0));
+        RecursiveLock_release(game, address_of(holder->recursive_lock));
         if (first != 0u) call_virtual(game, first, 8u, {first});
         if (second != 0u) call_virtual(game, second, 0u, {second, first});
     }
@@ -328,22 +328,22 @@ GT_FUNCTION(0x08BD5E00u, bind_target_callbacks_2, Word, (Game &game, Ptr<Object_
     if (enable != 0u) {
         target->f6C = 0x08BD7070u;
         target->f74 = 0x08BD6E64u;
-        target->f70 = self;
-        target->f78 = self;
+        target->callback_context = self;
+        target->second_context = self;
         return target;
     }
-    target->f78 = self;
+    target->second_context = self;
     target->f74 = 0x08BD6E64u;
     target->f6C = 0u;
-    target->f70 = 0u;
+    target->callback_context = 0u;
     return 0x08BD6E64u;
 }
 
 GT_FUNCTION(0x08BD5E54u, bind_callbacks_2, Word, (Game &game, Ptr<Object_08BD5E54> self)) {
-    const Ptr<Object_08BD5E54_target> target = self->f8;
-    self->f10 = 0x08BD6F70u;
+    const Ptr<Object_08BD5E54_target> target = self->target;
+    self->callback = 0x08BD6F70u;
     self->f14 = self;
-    target->f78 = self;
+    target->callback_context = self;
     target->f74 = 0x08BD6E64u;
     target->f6C = 0u;
     target->f70 = 0u;
@@ -383,7 +383,7 @@ GT_FUNCTION(0x08BD5EFCu, Class_08CC55C8_call_child_virtual, Word, (Game &game, P
     if (child == 0u) return child;
     {
         const Ptr<Object_08BD5EFC_table> table = child->method_table;
-        const u32 method = table->f4;
+        const u32 method = table->method;
         low_word_before(game, table);
         return call_address(game, method, {child}).v0;
     }
@@ -393,7 +393,7 @@ GT_FUNCTION(0x08BD5EFCu, Class_08CC55C8_call_child_virtual, Word, (Game &game, P
 // Takes a use on the control block (its count at +4) only while that count is nonzero: an ll/sc loop, read again when it changed.
 GT_FUNCTION(0x08BD7468u, lock_request_shared_pointer, Void, (Game &game, Ptr<Object_08BD7468> out, Ptr<Object_088AFBA4> source)) {
     const Ptr<Object_08BAF680_control> control = source->control;
-    out->f4 = control;
+    out->control = control;
     if (control != 0u) {
         for (;;) {
             const u32 uses = control->use_count;
@@ -412,7 +412,7 @@ GT_FUNCTION(0x08BD7468u, lock_request_shared_pointer, Void, (Game &game, Ptr<Obj
 // Takes a use on the control block (its count at +4) only while that count is nonzero: an ll/sc loop, read again when it changed.
 GT_FUNCTION(0x08BD7828u, lock_state_machine_shared_pointer, Void, (Game &game, Ptr<Object_08BD7828> out, Ptr<Object_088AFBA4> source)) {
     const Ptr<Object_08BAF680_control> control = source->control;
-    out->f4 = control;
+    out->control = control;
     if (control != 0u) {
         for (;;) {
             const u32 uses = control->use_count;

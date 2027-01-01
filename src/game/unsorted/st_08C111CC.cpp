@@ -30,7 +30,7 @@ GT_FUNCTION(0x08C1C0A4u, insert_string_keyed_node_2, Word, (Game &game, Ptr<Obje
     u32 left = 1u;
     if (force == 0u && neighbour != header) {
         const Ptr<Object_08838DA8_1> text = *key;
-        const Ptr<Object_08838DA8_1> other_text = neighbour->f10;
+        const Ptr<Object_08838DA8_1> other_text = neighbour->text;
         const u32 length = word(game, text - 0xCu);
         const u32 other_length = word(game, other_text - 0xCu);
         local_0 = length;
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08C2FC7Cu, insert_text_node, Word, (Game &game, Ptr<Object_08C2FC7
     const u32 end = owner + 4u;
     u32 left = 1u;
     if (force == 0u && node != end) {
-        const Ptr<Object_08838DA8_1> text = holder->f0;
+        const Ptr<Object_08838DA8_1> text = holder->text;
         const Ptr<Object_08838DA8_1> other = node->f10;
         const u32 length = word(game, text - 0xCu);
         const u32 other_length = word(game, other - 0xCu);
@@ -75,11 +75,11 @@ GT_FUNCTION(0x08C2FC7Cu, insert_text_node, Word, (Game &game, Ptr<Object_08C2FC7
     const Ptr<Object_08C2FC7C_result> made = allocate_memory(game, 0x18u, 4u);
     const Ptr<Object_08C2FC7C_value> value = address_of(made->f10);
     if (value != 0u) {
-        String_copy(game, pointer_cast<Object_08B88F44>(value), address_of(holder->f0));
+        String_copy(game, pointer_cast<Object_08B88F44>(value), address_of(holder->text));
         value->f4 = holder->f4;
     }
     tree_insert_and_rebalance(game, left, pointer_cast<Object_08B5F2B8_1>(made), pointer_cast<Object_08B5F2B8_1>(node), end);
-    owner->f14 += 1u;
+    owner->node_count += 1u;
     return made;
 }
 

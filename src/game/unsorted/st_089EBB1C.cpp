@@ -175,8 +175,8 @@ GT_FUNCTION(0x089EFEB4u, refresh_path_holder_from_string, Void, (Game &game, Ptr
     const u32 holder = object + 0x240u;
     if (holder != address_of(built)) gt_core_holder_reset(game, holder, built);
     gt_core_holder_destroy(game, &built);
-    const u32 flags = with_bit_field(object->f60, 0u, 7u, 1u);
-    object->f60 = flags;
+    const u32 flags = with_bit_field(object->flags, 0u, 7u, 1u);
+    object->flags = flags;
 }
 
 // (target, object): lets the object's virtual +8 fill a request on the stack, formats it with 0x089ECF44 and hands the text to 0x089EFEB4.
@@ -185,14 +185,14 @@ GT_FUNCTION(0x089F0450u, mGraphFace_load_head_image_path, Void, (Game &game, Ptr
     GT_LOCAL(u32, text, 4u);
     GT_LOCAL(u32, value, 8u);
     const u32 request = frame.at(0xCu);
-    const Ptr<Object_089F0450_table> table = object->f0;
+    const Ptr<Object_089F0450_table> table = object->method_table;
     const u32 empty_text = kEmptyStringBlock_353 + 0xCu;
     put(game, frame.at(0x14u), 0xFFFFFFFFu);
     put(game, frame.at(0x10u), empty_text);
     value = empty_text;
     put(game, request, methods_08CCD9D8);
     put(game, frame.at(0x18u), address_of(value));
-    call_pointer(game, table->f8, {object, request, table});
+    call_pointer(game, table->method, {object, request, table});
     const u32 request_text = word(game, frame.at(0x10u));
     put(game, request, methods_08CCD990);
     release_string_353(game.rt, game.ctx, request_text, frame.at(0x2u));

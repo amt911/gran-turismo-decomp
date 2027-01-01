@@ -136,7 +136,7 @@ GT_FUNCTION(0x08B0BCBCu, unpack_archive_to_directory, Word, (Game &game, Ptr<Obj
 
                 const u32 name_field = word(game, frame.at(0x4D0u)) * 16u + 0x20u;
                 const Ptr<Object_08B0BCBC_name> name = __builtin_bswap32(word(game, object->table + name_field));
-                if (name->f0 != '.' || name->f1 != '.') {
+                if (name->first_char != '.' || name->f1 != '.') {
                     const Ptr<u8> prefix_now = word(game, frame.at(0x4E0u));
                     put(game, path, address_of(name_buffer));
                     put(game, path + 4u, 0x80u);

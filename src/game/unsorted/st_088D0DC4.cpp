@@ -62,7 +62,7 @@ GT_FUNCTION(0x088D2B34u, get_value_with_override, Word, (Game &game, Ptr<Object_
         const u32 answer = call_virtual(game, probe, 8u, {probe, 0u}).v0;
         if (answer == 0u) return fallback;
         object = func_088B1330(game);
-        method = object->f0->f8;
+        method = object->method_table->f8;
     }
     return call_pointer(game, method, {object, 0u}).v0;
 }
@@ -71,7 +71,7 @@ GT_FUNCTION(0x088D2B34u, get_value_with_override, Word, (Game &game, Ptr<Object_
 GT_FUNCTION(0x088D2D2Cu, get_point_beside_course, Word, (Game &game, Ptr<Object_088D2D2C> self, Ptr<Object_088D2D2C_1> source, float first, float second)) {
     GT_FRAME(0x30u);
     GT_LOCAL(Object_088FB5D8_2, local_0, 0u);
-    const Ptr<Object_088FB5D8_1> value = func_088DB5C4(game, source->f0);
+    const Ptr<Object_088FB5D8_1> value = func_088DB5C4(game, source->course);
     local_0.lateral = second;
     local_0.position = first;
     get_point_beside_track_3(game, self, value, &local_0);
@@ -269,10 +269,10 @@ GT_FUNCTION(0x088D4508u, reset_and_copy_record_block, Void, (Game &game, Ptr<Obj
 
 // Clears the byte +0x4E of the object *self and sets its four halfwords from +0x40 to 0xFFFF; v0 is the last one's address.
 GT_FUNCTION(0x088D59B8u, clear_grid_list, Word, (Game &game, Ptr<Object_088D59B8> self)) {
-    self->f0->f4E = 0u;
+    self->grid_list->f4E = 0u;
     Ptr<u16> address = 0u;
     for (u32 index = 0u; index < 4u; ++index) {
-        address = address_of(self->f0->f40[index]);
+        address = address_of(self->grid_list->f40[index]);
         *address = 0xFFFFu;
     }
     return address;
@@ -292,8 +292,8 @@ GT_FUNCTION(0x088D5FA4u, set_course_code_from_string, Void, (Game &game, Ptr<Obj
 GT_FUNCTION(0x088D6928u, set_getting_pilot_flag, Void, (Game &game, Ptr<Object_088D6928> self, u32 value, u32 byte_word)) {
     const u32 byte = byte_word & 0xFFu;
     GT_FRAME(0x10u);
-    const Ptr<Object_088D6928_found> found = get_selected_slot_object(game, self->f14C, value);
-    if (found != 0u) found->fC = byte;
+    const Ptr<Object_088D6928_found> found = get_selected_slot_object(game, self->slot_list, value);
+    if (found != 0u) found->getting_pilot_flag = byte;
 }
 
 } // namespace gt::game

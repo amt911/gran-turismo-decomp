@@ -15,7 +15,7 @@ using namespace structured;
 GT_FUNCTION(0x08945F2Cu, get_scaled_value_or_difference, Float, (Game &game, Ptr<Car> self, u32 index)) {
     GT_FRAME(0x10u);
     float value = get_value_or_difference(game, self, index);
-    if (g_unit_system->f0 == 1u) value = value * 0.625f;
+    if (g_unit_system->state == 1u) value = value * 0.625f;
     return value;
 }
 

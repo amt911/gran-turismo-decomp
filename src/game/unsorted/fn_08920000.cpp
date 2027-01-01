@@ -264,7 +264,7 @@ GT_FUNCTION(0x08920E78u, Class_08CC5EE0_construct_2, Void, (Game &game, Ptr<Obje
     self->f30[2u] = 0u;
     const auto announce = [&](u32 offset, u32 name) {
         const Ptr<Object_08920E78_sub> sub = self + offset;
-        call_address(game, sub->f0->f8, {sub, name, 1u});
+        call_address(game, sub->table_pointer->f8, {sub, name, 1u});
     };
     announce(0x40u, data_08CDDCC0);
     announce(0x6Cu, data_08CDDCC0);
@@ -290,7 +290,7 @@ GT_FUNCTION(0x08921088u, Class_08CC5EE0_reset_vectors_and_filters, Void, (Game &
         for (u32 i = 0u; i < 3u; ++i) {
             for (const u32 base : {64u, 196u, 328u}) {
                 const Ptr<Object_08921088_filter> filter = self + base + i * 44u;
-                (void)call_address(game, filter->f0->f10, {filter}, {0.0f});
+                (void)call_address(game, filter->table_pointer->f10, {filter}, {0.0f});
             }
         }
     }
@@ -370,23 +370,23 @@ GT_FUNCTION(0x08921584u, update_from_input, Void, (Game &game, Ptr<Object_089204
     Ptr<Object_08921584_object> object = func_089260EC(game, pointer_cast<Object_089260EC>(self->f8));  // s0
     // Slot 0x30: two rate queries; each answer arrives in f0 and is moved into f23/f22 in the *next* call's delay slot,
     // so f23 holds the first answer and f22 the second.
-    const float answer_5 = call_pointer(game, object->f0->f30, {object, 0u}).f0;
+    const float answer_5 = call_pointer(game, object->table_pointer->f30, {object, 0u}).f0;
     const float answer_first = answer_5;   // f23
-    const float answer_6 = call_pointer(game, object->f0->f30, {object, 4u}).f0;
+    const float answer_6 = call_pointer(game, object->table_pointer->f30, {object, 4u}).f0;
     const float answer_second = answer_6;  // f22
     // Slot 0x1C: the four signs (1, 2, 3, 4) become +-0.5 or 0 into f21/f20, then the two flags at 0x13/0x12.
     float scale_x = float_of(0xBF000000u);  // f21 = -0.5
-    const u32 answer = call_pointer(game, object->f0->f1C, {object, 1u}).v0;
+    const u32 answer = call_pointer(game, object->table_pointer->f1C, {object, 1u}).v0;
     if (answer == 0u) scale_x = 0.0f;
-    const u32 answer_2 = call_pointer(game, object->f0->f1C, {object, 2u}).v0;
+    const u32 answer_2 = call_pointer(game, object->table_pointer->f1C, {object, 2u}).v0;
     if (answer_2 != 0u) scale_x = float_of(0x3F000000u);
     float scale_y = float_of(0xBF000000u);  // f20 = -0.5, set before the query below
-    const u32 answer_3 = call_pointer(game, object->f0->f1C, {object, 3u}).v0;
+    const u32 answer_3 = call_pointer(game, object->table_pointer->f1C, {object, 3u}).v0;
     if (answer_3 == 0u) scale_y = 0.0f;
-    const u32 answer_4 = call_pointer(game, object->f0->f1C, {object, 4u}).v0;
+    const u32 answer_4 = call_pointer(game, object->table_pointer->f1C, {object, 4u}).v0;
     if (answer_4 != 0u) scale_y = float_of(0x3F000000u);
-    const u32 flag_13 = call_pointer(game, object->f0->f1C, {object, 0x13u}).v0;  // s2
-    const u32 flag_12 = call_pointer(game, object->f0->f1C, {object, 0x12u}).v0;  // v1
+    const u32 flag_13 = call_pointer(game, object->table_pointer->f1C, {object, 0x13u}).v0;  // s2
+    const u32 flag_12 = call_pointer(game, object->table_pointer->f1C, {object, 0x12u}).v0;  // v1
     if (self->f34 == 0u) {
         if (flag_13 != 0u) {
             // 0x089216B4: the height at +0x30 follows the rate, clamped into [1e-6, 180]; +0x14 drifts by 0.01 * scale_y.
@@ -423,10 +423,10 @@ GT_FUNCTION(0x08921584u, update_from_input, Void, (Game &game, Ptr<Object_089204
         }
     }
     // 0x0892189C: slot 0x28 with 0x1C toggles the flag at +0x34; with 0x1B it resets both vectors, the angles and the flag.
-    if (call_pointer(game, object->f0->f28, {object, 0x1Cu}).v0 != 0u) {
+    if (call_pointer(game, object->table_pointer->f28, {object, 0x1Cu}).v0 != 0u) {
         self->f34 = self->f34 ^ 1u;
     }
-    if (call_pointer(game, object->f0->f28, {object, 0x1Bu}).v0 != 0u) {
+    if (call_pointer(game, object->table_pointer->f28, {object, 0x1Bu}).v0 != 0u) {
         for (u32 offset = 0xCu; offset < 0x2Cu; offset += 4u) put(game, self + offset, 0u);
         self->f30 = float_of(0x42480000u);  // 50
         self->speed = float_of(0x40A00000u);  // 5
@@ -503,7 +503,7 @@ GT_FUNCTION(0x08921D18u, Class_08CC5FA0_handle_view_buttons, Void, (Game &game, 
     GT_FRAME(0x10u);
     const Ptr<Object_08921D18_input> input = func_089260EC(game, pointer_cast<Object_089260EC>(self->f8));
     for (const auto [button, action] : {std::pair{8u, 10u}, std::pair{16u, 11u}}) {
-        if (call_pointer(game, input->f0->f8, {input, button}).v0 == 0u) continue;
+        if (call_pointer(game, input->table_pointer->f8, {input, button}).v0 == 0u) continue;
         (void)update_second_view_record(game, self->f8, action);
         self->f8->f24C[1u] = 1u;
     }
@@ -534,7 +534,7 @@ GT_FUNCTION(0x08921E24u, Class_08CC5F00_update_replay_view, Void, (Game &game, P
         }
         self->fC = 1u;
     }
-    if (self->fC != before) camera->fB0 = 1u;
+    if (self->fC != before) camera->view_changed_flag = 1u;
     if (self->fC != 0u) self->f8->f24C[0u] = 1u;
 }
 
@@ -731,11 +731,11 @@ GT_FUNCTION(0x08922EB8u, Class_08CC5E20_build_matrix_from_node_pose, Void, (Game
     // Builds a translation matrix from +0x40 of the node in a1, then applies the rotations at +0x50.
     GT_FRAME(0x50u);
     const u32 matrix = frame.at(0u);
-    const Ptr<Object_08922EB8_position> position = address_of(node->f40);
+    const Ptr<Object_08922EB8_position> position = address_of(node->position);
     const Ptr<Object_08922EB8_angles> angles = address_of(node->f50);
-    const float x = node->f40.f0;
-    const float z = position->f8;
-    const float y = position->f4;
+    const float x = node->position.f0;
+    const float z = position->position_z;
+    const float y = position->position_y;
     put_float(game, matrix + 0x30u, x);
     put_float(game, matrix + 0x34u, y);
     put_float(game, matrix + 0x38u, z);
@@ -753,9 +753,9 @@ GT_FUNCTION(0x08922EB8u, Class_08CC5E20_build_matrix_from_node_pose, Void, (Game
     put(game, matrix + 0x1Cu, 0u);
     put(game, matrix + 0x2Cu, 0u);
     func_08B4E9D4(game, node, matrix);
-    rotate_about_y(game, node, angles->f4);
+    rotate_about_y(game, node, angles->rotation_y);
     rotate_about_x(game, node, node->f50.f0);
-    rotate_about_z(game, node, -angles->f8);
+    rotate_about_z(game, node, -angles->rotation_z);
 }
 
 GT_FUNCTION(0x08922F70u, Class_08CC5E40_build_matrix_from_object_pose, Word, (Game &game, Ptr<u32>, Ptr<Object_0886CBE8_1> object)) {
@@ -862,7 +862,7 @@ GT_FUNCTION(0x089230A4u, Class_08CC5E80_build_camera_view_matrix, Void, (Game &g
     if ((flags & 0x20u) != 0u) {
         const float focal = 1.0f / self->position->f18;
         const float half_angle = compute_arctangent_2(game, focal);
-        obj->f70 = hot::psp_mul(half_angle + half_angle, std::bit_cast<float>(0x42652EE1u));
+        obj->view_angle_degrees = hot::psp_mul(half_angle + half_angle, std::bit_cast<float>(0x42652EE1u));
     } else {
           // the andi v0, v1, 0x20 of the asm: the last call sees v0 = 0
     }
@@ -894,8 +894,8 @@ GT_FUNCTION(0x0892331Cu, Class_08CC5EC0_apply_body_tilt, Void, (Game &game, Ptr<
     put(game, at(0x80u), table->f10);
     put(game, at(0x84u), table->f14);
     put(game, at(0x78u), tuning->f8);
-    const float lift = tuning->f18;
-    const float pitch_gain = tuning->f28;
+    const float lift = tuning->lift;
+    const float pitch_gain = tuning->pitch_gain;
     put(game, at(0x70u), tuning->f0);
     put(game, at(0x74u), tuning->f4);
     set_values_and_notify(game, word(game, at(0xD0u)), at(0x70u), 0u);
@@ -983,8 +983,8 @@ GT_FUNCTION(0x08923E0Cu, Class_08CC5F20_update_camera_orientation, Word, (Game &
     g_camera_shared_scale_50 = shared_scale;
     g_camera_third_scale_30 = third_scale;
     g_camera_shared_scale_20 = shared_scale;
-    const float source_x = src->f50;
-    const float source_y = src->f54;
+    const float source_x = src->orientation_x;
+    const float source_y = src->orientation_y;
     const u32 flag = obj->f2C;
     put_float(game, at(0x60u), source_x);
     put_float(game, at(0x64u), source_y);
@@ -1092,10 +1092,10 @@ GT_FUNCTION(0x08923E0Cu, Class_08CC5F20_update_camera_orientation, Word, (Game &
     } else if (angle_y < kMinusPi) {
         angles->y = angle_y + kTwoPi;
     }
-    const Ptr<Object_08923E0C_v0> position = address_of(src->f40);
-    const float position_x = src->f40.f0;
-    const float position_z = position->f8;
-    const float position_y = position->f4;
+    const Ptr<Object_08923E0C_v0> position = address_of(src->position);
+    const float position_x = src->position.f0;
+    const float position_z = position->position_z;
+    const float position_y = position->position_y;
     const u32 matrix = src + 0xC0u;
     // an identity matrix with the position as its last row
     put_float(game, at(0xB0u), position_x);

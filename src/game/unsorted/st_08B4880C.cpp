@@ -66,7 +66,7 @@ GT_FUNCTION(0x08B48944u, relocate_record_list, Void, (Game &game, Ptr<Object_08B
     if (pointer != 0u) list->f0 = delta + pointer;
     const Ptr<Object_08B4891C> records = list->f8;
     if (records != 0u) list->f8 = delta + records;
-    const s32 count = list->f4;
+    const s32 count = list->count;
     if (count <= 0) {
         return;
     }
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08B48944u, relocate_record_list, Void, (Game &game, Ptr<Object_08B
     do {
         relocate_record_two_pointers(game, list->f8 + static_cast<u32>(index) * 8u, delta);
         ++index;
-    } while (index < list->f4);
+    } while (index < list->count);
 }
 
 // (object, x): converts x by the mode at object+0x10: modes 1 and 2 scale it, modes 3 and 4 give 100 / x, others keep it.
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08B48FA0u, convert_fuel_value, Float, (Game &game, Ptr<Object_08B4
 
 // (setting, x): x scaled by 0.000625 when the word at setting is 1, by 0.001 otherwise.
 GT_FUNCTION(0x08B49150u, convert_metres_to_distance_unit, Float, (Game &game, Ptr<Object_08B49150> kUnitSettings, float metres)) {
-    const u32 mode = kUnitSettings->f0;
+    const u32 mode = kUnitSettings->mode;
     const float factor = float_of(mode == 1u ? 0x3A22E4C7u : 0x3A83126Fu);
     return metres * factor;
 }

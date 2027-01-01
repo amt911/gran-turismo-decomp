@@ -36,14 +36,14 @@ GT_FUNCTION(0x08927EACu, has_entry_data_field, Word, (Game &game, Ptr<Object_089
     GT_FRAME(0x10u);
     const u32 key = object->f1FB0;
     const Ptr<Object_08927EAC_found> found = get_entry_data(game, target, key);
-    return found->f54 != 0u ? 1u : 0u;
+    return found->has_entry_data != 0u ? 1u : 0u;
 }
 
 // Reciprocal of the integer at +0x94 of the block 0x089277B4 returns for argument 0.
 GT_FUNCTION(0x08928124u, get_reciprocal_record_value, Float, (Game &game, Ptr<Object_0891FC34_3> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08928124_block> block = func_089277B4(game, self);
-    return 1.0f / static_cast<float>(block->f94);
+    return 1.0f / static_cast<float>(block->record_value);
 }
 
 // When the predicates on the record (argument 1) and on the object (argument 0) all answer and the record's entry that
@@ -58,7 +58,7 @@ GT_FUNCTION(0x089289D0u, reset_mode_if_entry_idle, Word, (Game &game, Ptr<Object
         const u32 index = func_089275A8(game, object);
         if (signed_of(index) < 0) return index;
         const Ptr<Object_089289D0_entry> entry = find_selected_object_in_range(game, record, index);
-        if (entry == 0u || entry->f10 != 0u) return entry;
+        if (entry == 0u || entry->mode != 0u) return entry;
     }
     return set_mode_and_apply(game, object, 0u);
 }
@@ -67,7 +67,7 @@ GT_FUNCTION(0x089289D0u, reset_mode_if_entry_idle, Word, (Game &game, Ptr<Object
 GT_FUNCTION(0x08928D44u, get_angle_in_radians, Float, (Game &game, Ptr<Object_0891FC34_3> self)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08928D44_block> block = func_08927120(game, self);
-    return block->f80 * float_of(0x3C8EFA35u);
+    return block->angle_degrees * float_of(0x3C8EFA35u);
 }
 
 // Resets the pair at argument 0: word +0 to zero and float +4 to 0.1.

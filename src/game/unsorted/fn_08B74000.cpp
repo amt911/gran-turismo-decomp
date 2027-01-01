@@ -69,15 +69,15 @@ GT_FUNCTION(0x08B7450Cu, update_unwind_context, Void, (Game &game, Ptr<Object_08
     for (u32 index = 0u; index < 0x133u; ++index) {
         const Ptr<Object_08B7450C_entry> entry = address_of(table->entries[index]);
         const Ptr<Object_08B7450C_output> output = address_of(object->outputs[index]);
-        const u32 tag = entry->f4;
+        const u32 tag = entry->tag;
         if (tag == 2u) {
-            const Ptr<u8> slot = entry->f0;
+            const Ptr<u8> slot = entry->slot;
             output->f0 = word(game, copy + slot * 4u);
         } else if (tag == 3u) {
-            const Ptr<Object_08B73D9C> start = read_unsigned_varint_2(game, entry->f0, address_of(length_out));
+            const Ptr<Object_08B73D9C> start = read_unsigned_varint_2(game, entry->slot, address_of(length_out));
             output->f0 = evaluate_bytecode(game, start, start + length_out, copy, built);
         } else if (tag == 1u) {
-            output->f0 = built + entry->f0;
+            output->f0 = built + entry->slot;
         }
     }
 }
@@ -91,9 +91,9 @@ GT_FUNCTION(0x08B75204u, update_unwind_return_address, Void, (Game &game, Ptr<Ob
         const u32 kind = u8_at(game, kKindTable + static_cast<u32>(index));
         const Ptr<Object_08B75204_record> record = table->outputs[index].f0;
         if (kind == 4u) {
-            const u32 value = record->f0 & ~1u;
+            const u32 value = record->return_address & ~1u;
             table->index = value;
-            record->f0 = value;
+            record->return_address = value;
             return;
         }
     }
@@ -140,8 +140,8 @@ GT_FUNCTION(0x08B75D48u, read_signed_varint_3, Word, (Game &game, u32 source, Pt
 
 // Unsigned three-way comparison of the keys at +8.
 GT_FUNCTION(0x08B76080u, compare_entry_keys, Word, (Game &game, u32, Ptr<Object_08B76080_1> object, Ptr<Object_08B76080_2> other)) {
-    const u32 left = object->f8;
-    const u32 right = other->f8;
+    const u32 left = object->key;
+    const u32 right = other->key;
     u32 result = 0u;
     if (right < left) {
         result = 1u;
@@ -183,11 +183,11 @@ GT_FUNCTION(0x08B76638u, collect_frame_records, Void, (Game &game, Ptr<Object_08
                 take = (decoded & mask) != 0u;
             }
             if (take) {
-                const Ptr<Object_08B76638_list> list = list_slot->f0;
+                const Ptr<Object_08B76638_list> list = list_slot->list;
                 if (list != 0u) {
-                    const u32 count = list->f4;
-                    list->f4 = count + 1u;
-                    list->f8[count] = record;
+                    const u32 count = list->count;
+                    list->count = count + 1u;
+                    list->records[count] = record;
                 }
             }
         }
@@ -249,12 +249,12 @@ GT_FUNCTION(0x08B76A8Cu, unregister_and_free_record, Void, (Game &game, Ptr<Obje
 // 0x08B75DA0, word(node+0x10) bits 3..10 and the entry at +8. v0 = the entry, 0 when nothing was found.
 GT_FUNCTION(0x08B7721Cu, find_frame_record, Word, (Game &game, u32 key, Ptr<Object_08B7721C_1> output)) {
     const u32 lock = platform::cpu_suspend_intr(game);
-    g_lock_word->f0 = lock;
+    g_lock_word->token = lock;
     Ptr<Object_08B76150> node = g_frame_record_root;
     Ptr<Object_08B7634C_1> entry = 0u;
     if (node != 0u) {
         while (key < node->key) {
-            node = node->link.f0;
+            node = node->link.next;
             if (node == 0u) break;
         }
         if (node != 0u) entry = find_frame_record_in_object(game, node, key);
@@ -262,7 +262,7 @@ GT_FUNCTION(0x08B7721Cu, find_frame_record, Word, (Game &game, u32 key, Ptr<Obje
     while (entry == 0u) {
         const Ptr<Object_08B76150> candidate = g_record_list_head;
         if (candidate == 0u) break;
-        const Ptr<Object_08B76150> next = candidate->link.f0;
+        const Ptr<Object_08B76150> next = candidate->link.next;
         g_record_list_head = next;  // before the call, as the original (the store is in its delay slot)
         entry = find_frame_record_in_object(game, candidate, key);
         node = candidate;
@@ -270,30 +270,30 @@ GT_FUNCTION(0x08B7721Cu, find_frame_record, Word, (Game &game, u32 key, Ptr<Obje
         Ptr<Object_08B76150> root = g_frame_record_root;
         Ptr<Object_08B7721C_link> link = pointer_cast<Object_08B7721C_link>(&g_frame_record_root);
         if (root == 0u) {
-            candidate->link.f0 = 0u;
+            candidate->link.next = 0u;
         } else if (root->key < node_key) {
-            candidate->link.f0 = root;
+            candidate->link.next = root;
             link = pointer_cast<Object_08B7721C_link>(&g_frame_record_root);
         } else {
             link = address_of(root->link);
             for (;;) {
-                const Ptr<Object_08B76150> child = root->link.f0;
+                const Ptr<Object_08B76150> child = root->link.next;
                 if (child == 0u) {
-                    candidate->link.f0 = 0u;
+                    candidate->link.next = 0u;
                     break;
                 }
                 if (child->key < node_key) {
-                    candidate->link.f0 = child;
+                    candidate->link.next = child;
                     break;
                 }
                 root = child;
                 link = address_of(child->link);
             }
         }
-        link->f0 = candidate;
+        link->next = candidate;
         if (entry != 0u) break;
     }
-    platform::cpu_resume_intr(game, g_lock_word->f0);
+    platform::cpu_resume_intr(game, g_lock_word->token);
     if (entry == 0u) {
         return 0u;
     }

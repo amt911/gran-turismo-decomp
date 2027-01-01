@@ -106,10 +106,10 @@ GT_FUNCTION(0x08A3B160u, mMusic_crossfade_time, Word, (Game &game, u32 holder, u
 GT_FUNCTION(0x08A6079Cu, shift_left_word_field_by_boxed, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08A6079C_3> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_08A6079C_box> box = object->f0;
+    const Ptr<Object_08A6079C_box> box = object->box;
     const u32 field = operand_at(game, self + 0x14u, Operand::Word);
     if (box == 0u) gt_core_null_object_check(game);
-    const u32 value = call_pointer(game, box->f0->f4C, {box}).v0;
+    const u32 value = call_pointer(game, box->method_table->f4C, {box}).v0;
     hUInt_new_object_for_2(game, &local_0, apply_binary(Binary::ShiftLeft, field, value));
     if (holder != address_of(local_0)) gt_core_holder_reset(game, holder, local_0);
     return gt_core_holder_destroy(game, &local_0);
@@ -118,7 +118,7 @@ GT_FUNCTION(0x08A6079Cu, shift_left_word_field_by_boxed, Word, (Game &game, u32 
 GT_FUNCTION(0x08A735A8u, add_boxed_to_signed_half, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08A735A8_3> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_08A735A8_box> box = object->f0;
+    const Ptr<Object_08A735A8_box> box = object->boxed_value;
     const u32 field = operand_at(game, self + 0x14u, Operand::SignedHalf);
     if (box == 0u) gt_core_null_object_check(game);
     const u32 value = call_pointer(game, box->f0->f38, {box}).v0;

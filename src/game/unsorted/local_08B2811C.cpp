@@ -105,9 +105,9 @@ GT_FUNCTION(0x08B2811Cu, compress_lz77_step, Word, (Game &game, Ptr<Object_08B27
     while (true) {
         middle = static_cast<s8>((low + high) >> 1);
         const Ptr<Object_08B2811C_range> range = data_compression_ranges + static_cast<u32>(middle) * 2u;
-        if (distance < u32(range->f0)) {
+        if (distance < u32(range->first_limit)) {
             high = middle;
-        } else if (distance < u32(range->f2)) {
+        } else if (distance < u32(range->second_limit)) {
             break;
         } else {
             low = static_cast<s8>(middle + 1);

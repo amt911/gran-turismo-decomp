@@ -40,13 +40,13 @@ does not change: it needs the original.
 - [x] `GT_RECOMPILED` (default ON). OFF: no `gt_generated`, `GT_WITHOUT_RECOMPILED` defined, `gt_native` and `gt_play` linked with the file of ours.
 - [x] `--decomp off` and `diff` refused there. Test of both messages.
 - [x] The boot, the garage, a race and the saved game reach the same screens as the other build. Memory, pictures and saves are compared with `tools/both_forms.sh`.
-- [ ] Fault on purpose: one function taken out of its file: the run stops and names it.
+- [x] Fault on purpose: one function taken out of its file: the run stops and names it. `08A5176C` (`render_glyphs`): "no function at 0x08A5176C", exit 3.
 
 ### Task 3: every route
 
-- [ ] All the routes with both builds: the same pictures, saves and order of files. What stops, is a function that is missing: written and compared.
-- [ ] The start of a released build does not recompile. `docs/COMPILAR.md`, README, ROADMAP.
+- [x] All the routes with both builds: the same pictures, saves and order of files (22 routes; one copy of the memory differed once, by a fault of the copy: FINDINGS). What stops, is a function that is missing: written and compared.
+- [x] The start of a released build does not recompile (it checks the ISO and decrypts the executable: `2027-01-01-game-from-the-iso.md`). `docs/COMPILAR.md`, README, ROADMAP.
 
 ### Task 4: no `GuestMemory` in the played game
 
-- [ ] The host's files take pointers. Its own plan once task 3 is done: the comparison build still needs the emulated memory, and both must share the sources.
+- [ ] The host's files take pointers. Its own plan, `2026-12-31-no-emulated-memory.md`: the comparison build still needs the emulated memory, and both must share the sources.

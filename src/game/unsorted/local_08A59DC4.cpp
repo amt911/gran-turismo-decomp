@@ -37,14 +37,14 @@ GT_FUNCTION(0x08A59DC4u, stFloat_set_value, Word, (Game &game, Ptr<stFloat>, Ptr
     GT_FRAME(0x10u);
     Ptr<float> slot = holder->f1C;
     if (slot == 0u) {
-        const Ptr<Object_08A59DC4_source> source = holder->f18;
+        const Ptr<Object_08A59DC4_source> source = holder->source;
         if (source == 0u) gt_core_null_object_check(game);
         slot = source->fC;
     }
     const Ptr<Object_08A59DC4_object> object = out->f0;
     if (object == 0u) return 0u;
-    const Ptr<Object_08A59DC4_table> table = object->f0;
-    const u32 method = table->f54;
+    const Ptr<Object_08A59DC4_table> table = object->method_table;
+    const u32 method = table->method;
     low_word_before(game, table);
     high_word_before(game, method);
     low_word_before(game, table);
@@ -57,8 +57,8 @@ GT_FUNCTION(0x08A59DC4u, stFloat_set_value, Word, (Game &game, Ptr<stFloat>, Ptr
 GT_FUNCTION(0x08AD3A8Cu, get_record_from_table, Word, (Game &game, Ptr<Object_08AD393C> self, u32 key, u32 index)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08AD3A8C_table> table = get_table_word_by_index(game, self, key);
-    if (table == 0u || static_cast<s32>(index) < 0 || index >= table->f10) return 0u;
-    const u32 entry = table->f14[index];
+    if (table == 0u || static_cast<s32>(index) < 0 || index >= table->count) return 0u;
+    const u32 entry = table->entries[index];
     frame.close();
     return get_record_by_index(game, self, entry);
 }

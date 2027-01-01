@@ -252,7 +252,7 @@ GT_FUNCTION(0x08A993B4u, concatenate_or_append, Word, (Game &game, u32 self, Ptr
         if (own_count != 0u) {
             u32 index = 0u;
             do {
-                const Ptr<Object_08A993B4_target> target = checked(game, list->f0, message);
+                const Ptr<Object_08A993B4_target> target = checked(game, list->target, message);
                 const u32 store = target->f0->f88;
                 call_virtual(game, self, 0x84u, {address_of(scratch), self, index});
                 call_address(game, store, {target, index, address_of(scratch)});
@@ -264,7 +264,7 @@ GT_FUNCTION(0x08A993B4u, concatenate_or_append, Word, (Game &game, u32 self, Ptr
             GT_LOCAL(u32, built, 8u);
             u32 index = 0u;
             do {
-                const Ptr<Object_08A993B4_target_v2> target = checked(game, list->f0, message);
+                const Ptr<Object_08A993B4_target_v2> target = checked(game, list->target, message);
                 const u32 base = index + own_count;
                 const u32 source = word(game, word(game, frame.at(0x20u)));
                 const u32 store = target->f0->f88;
@@ -286,7 +286,7 @@ GT_FUNCTION(0x08A993B4u, concatenate_or_append, Word, (Game &game, u32 self, Ptr
         GT_LOCAL(u32, scratch, 0u);
         u32 index = 0u;
         do {
-            const Ptr<Object_08A993B4_target_v3> target = checked(game, list->f0, message);
+            const Ptr<Object_08A993B4_target_v3> target = checked(game, list->target, message);
             const u32 store = target->f0->f88;
             call_virtual(game, self, 0x84u, {address_of(scratch), self, index});
             call_address(game, store, {target, index, address_of(scratch)});
@@ -294,7 +294,7 @@ GT_FUNCTION(0x08A993B4u, concatenate_or_append, Word, (Game &game, u32 self, Ptr
             gt_core_holder_destroy(game, &scratch);
         } while (own_count != index);
     }
-    object = checked(game, list->f0, message);
+    object = checked(game, list->target, message);
     return call_virtual(game, object, 0x88u, {object, own_count, local_20}).v0;
 }
 
@@ -306,12 +306,12 @@ GT_FUNCTION(0x08BB2CFCu, destroy_binary_tree_subtree, Void, (Game &game, Ptr<Obj
     GT_FRAME(0x40u);
     if (node == 0u) return;
     for (;;) {
-        destroy_binary_tree_subtree(game, tree, node->fC);
-        const Ptr<Object_08BB2CFC_payload> payload = node->f10;
-        const Ptr<Object_08BB2CFC_1> left = node->f8;
+        destroy_binary_tree_subtree(game, tree, node->right);
+        const Ptr<Object_08BB2CFC_payload> payload = node->payload;
+        const Ptr<Object_08BB2CFC_1> left = node->left;
         if (payload != 0u) {
-            const u32 count = payload->f10 - 1u;
-            payload->f10 = count;
+            const u32 count = payload->reference_count - 1u;
+            payload->reference_count = count;
             if (count == 0u) {
                 const u32 chain = payload->fC;
                 return_to_class(game, 4u, chain, frame.at(0u));
@@ -349,7 +349,7 @@ GT_FUNCTION(0x08C23158u, Class_08CD29A8_open_or_define_class, Word, (Game &game,
     if (is_held_object_alive(game, &b) != 0u) {
         const Ptr<Object_08C23158_target> target = checked(game, b, text_08CB028C);
         GT_LOCAL(u32, temporary, 4u);
-        const Ptr<Object_08C23158_vtable> vtable = target->f0;
+        const Ptr<Object_08C23158_vtable> vtable = target->method_table;
         const u32 method = vtable->f1C;  // read before the call (its delay slot)
         Holder_make_empty(game, address_of(temporary));
         call_address(game, method, {target, address_of(a), address_of(temporary)});

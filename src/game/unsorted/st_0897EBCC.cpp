@@ -40,7 +40,7 @@ GT_FUNCTION(0x0897FFA4u, mToolTipFace_localized_text_page, Word, (Game &game, u3
         mToolTipFace_holder_from(game, address_of(slot), source);
         const Ptr<Object_0897E6A4> handle = slot;
         if (handle == 0u) gt_core_null_object_check(game);
-        const u32 entry = pointer->f0;
+        const u32 entry = pointer->entry;
         if (entry == 0u) gt_core_null_object_check(game);
         call_virtual(game, entry, 0xCu, {address_of(local_4), entry});
         func_0897E6A4(game, handle, &local_4);
@@ -76,9 +76,9 @@ GT_FUNCTION(0x0898037Cu, mToolTipFace_velocity, Word, (Game &game, u32 object, u
         mToolTipFace_holder_from(game, address_of(slot), source);
         const Ptr<Object_0898037C_handle_v2> handle = slot;
         if (handle == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_0898037C_entry> entry = pointer->f0;
+        const Ptr<Object_0898037C_entry> entry = pointer->entry;
         if (entry == 0u) gt_core_null_object_check(game);
-        const float value = call_pointer(game, entry->f0->f54, {entry}).f0;
+        const float value = call_pointer(game, entry->method_table->f54, {entry}).f0;
         handle->f200 = value;
         return gt_core_holder_destroy(game, &slot);
     } else {
@@ -98,7 +98,7 @@ GT_FUNCTION(0x0898071Cu, mToolTipFace_font, Word, (Game &game, u32 object, u32 s
         const Ptr<Object_0898071C_handle> handle = value_slot;
         if (handle == 0u) gt_core_null_object_check(game);
         GT_LOCAL(u32, pending, 0x10u);
-        StringObject_make(game, &pending, address_of(handle->f120));
+        StringObject_make(game, &pending, address_of(handle->font_name));
         if (object != address_of(pending)) gt_core_holder_reset(game, object, pending);
         gt_core_holder_destroy(game, &pending);
         return gt_core_holder_destroy(game, &value_slot);
@@ -110,8 +110,8 @@ GT_FUNCTION(0x0898071Cu, mToolTipFace_font, Word, (Game &game, u32 object, u32 s
         const u32 pointer = slot->f0;
         if (pointer == 0u) gt_core_null_object_check(game);
         call_virtual(game, pointer, 0xCu, {address_of(local_4), pointer});
-        String_assign(game, address_of(self->f120), &local_4);
-        self->f1B4 = mode;
+        String_assign(game, address_of(self->font_name), &local_4);
+        self->mode = mode;
         const u32 data = local_4;
         const u32 header = data - 0xCu;
         if (header != &g_empty_string_sentinel) {

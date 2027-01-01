@@ -133,7 +133,7 @@ GT_FUNCTION(0x08AA3850u, Math_min, Word, (Game &game, u32 target, s32 count, Ptr
         for (s32 index = 0; index != count; ++index) {
             const Ptr<Object_08AA3850_object> object = list[index];
             if (object == 0u) gt_core_null_object_check(game);
-            const float value = call_pointer(game, object->f0->f54, {object}).f0;
+            const float value = call_pointer(game, object->method_table->f54, {object}).f0;
             if (!(smallest < value)) smallest = value;
         }
     }
@@ -153,7 +153,7 @@ GT_FUNCTION(0x08AA3928u, Math_max, Word, (Game &game, u32 target, s32 count, Ptr
         for (s32 index = 0; index != count; ++index) {
             const Ptr<Object_08AA3928_object> object = list[index];
             if (object == 0u) gt_core_null_object_check(game);
-            const float value = call_pointer(game, object->f0->f54, {object}).f0;
+            const float value = call_pointer(game, object->method_table->f54, {object}).f0;
             if (largest < value) largest = value;
         }
     }
@@ -180,22 +180,22 @@ GT_FUNCTION(0x08AA6B80u, read_string_vector, Void, (Game &game, Ptr<Object_08AA6
     GT_FRAME(0x30u);
     const u32 count = read_variable_length_integer(game, self);
     if (count == 0u) return;
-    const Ptr<Object_08C30F28> strings = address_of(self->f1C);
+    const Ptr<Object_08C30F28> strings = address_of(self->string_vector);
     const Ptr<u32> end = strings->end;
-    const Ptr<u32> begin = pointer_cast<u32>(self->f1C.begin);
+    const Ptr<u32> begin = pointer_cast<u32>(self->string_vector.begin);
     const u32 size = static_cast<u32>(signed_of(end - begin) >> 2);
     GT_LOCAL(u32, filler, 4u);
     filler = &g_empty_string_table;
     if (count < size) {
-        erase_string_range(game, strings, begin + count * 4u, self->f1C.end);
+        erase_string_range(game, strings, begin + count * 4u, self->string_vector.end);
     } else {
-        fill_insert_strings(game, strings, self->f1C.end, count - size, &filler);
+        fill_insert_strings(game, strings, self->string_vector.end, count - size, &filler);
     }
     release_string_103(game.rt, game.ctx, filler, frame.at(1u));
     GT_LOCAL(Object_08AA6908, text, 8u);
     u32 index = 0u;
     do {
-        const Ptr<u32> entries = pointer_cast<u32>(self->f1C.begin);
+        const Ptr<u32> entries = pointer_cast<u32>(self->string_vector.begin);
         func_08AA6908(game, &text, self);
         String_assign(game, entries + index * 4u, &text.string);
         const u32 text_data = text.string;
@@ -254,7 +254,7 @@ GT_FUNCTION(0x08AA9BECu, get_or_assign_key_stamp, Word, (Game &game, Ptr<Object_
         put(game, frame.at(8u), node_length);
         const Ptr<Object_08AA9BEC_shorter> shorter = node_length < key_length ? frame.at(8u) : frame.at(4u);
         s32 order = signed_of(key_length - node_length);
-        const u32 compared = shorter->f0;
+        const u32 compared = shorter->key_stamp;
         const s32 difference = signed_of(gt_libc_memcmp(game, key_data, node->entry.f0, compared));
         if (difference != 0) order = difference;
         if (order >= 0) {

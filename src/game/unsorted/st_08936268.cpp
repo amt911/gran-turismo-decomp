@@ -36,7 +36,7 @@ using namespace st_08936268;
 
 // Forwards the signed byte at object+0x10 to 0x08936238 with the object, unless the byte is -1 (then answers 0).
 GT_FUNCTION(0x08936268u, get_selected_color_name, Word, (Game &game, Ptr<Object_08936238> object)) {
-    const s32 value = object->f10;
+    const s32 value = object->color_name;
     if (value == -1) return 0u;
     return get_entry_fourth_string(game, object, static_cast<u32>(value));
 }
@@ -50,7 +50,7 @@ GT_FUNCTION(0x089363BCu, destroy_global_object, Word, (Game &game)) {
     if (object != 0u) {
         const Ptr<Object_089363BC_vtable> vtable = object->method_table;
         low_word_before(game, vtable);
-        result = call_address(game, vtable->f4, {object}).v0;
+        result = call_address(game, vtable->destroy_method, {object}).v0;
     }
     global->f0 = 0u;
     return result;
@@ -172,8 +172,8 @@ GT_FUNCTION(0x08939AE8u, set_section_pointers, Void, (Game &game, Ptr<Object_089
 GT_FUNCTION(0x0893A13Cu, increment_entry_counter, Void, (Game &game, Ptr<Object_08939F4C> table, u32 index)) {
     GT_FRAME(0x10u);
     const Ptr<Object_0893A13C_counter> counter = get_element_at_offset_four(game, table, index);
-    const u32 value = counter->f0;
-    if (value != 0x7FFFFFFFu) counter->f0 = value + 1u;
+    const u32 value = counter->count;
+    if (value != 0x7FFFFFFFu) counter->count = value + 1u;
 }
 
 } // namespace gt::game

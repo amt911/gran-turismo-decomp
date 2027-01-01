@@ -174,8 +174,8 @@ GT_FUNCTION(0x08BB0C78u, clear_pool_pointer_array, Void, (Game &game, Ptr<u32> p
 // [word(argument) + function] when the stride's low bit is set. v0 = the function, v1 = the stride.
 GT_FUNCTION(0x08BB0D40u, call_method_on_each_block, DoubleWord, (Game &game, Ptr<Object_088B4740> begin, Ptr<Object_088B4740> end, Ptr<Object_08BB0D40_2> descriptor)) {
     GT_FRAME(0x40u);
-    const u32 function = descriptor->f0;
-    const u32 stride = descriptor->f4;
+    const u32 function = descriptor->function;
+    const u32 stride = descriptor->stride;
     if (begin == end) {
         return pair(function, stride);
     }
@@ -306,7 +306,7 @@ GT_FUNCTION(0x08BB1750u, func_08BB1750, Float, (Game &)) {
 
 // func_08A06EAC with other constants:
 GT_FUNCTION(0x08BB1758u, func_08BB1758, Word, (Game &game, Ptr<Object_08BB1758> self)) {
-    const Ptr<Object_08BB1758_vtable> vtable = self->f0;
+    const Ptr<Object_08BB1758_vtable> vtable = self->method_table;
     const u32 method = vtable->f20;
     low_word_before(game, method);
     return call_pointer(game, method, {self, 0u}).v0;
@@ -471,11 +471,11 @@ GT_FUNCTION(0x08BB1B8Cu, func_08BB1B8C, Void, (Game &, Ptr<Object_08BB1B8C> curs
 GT_FUNCTION(0x08BB1B9Cu, erase_word_range, Word, (Game &game, Ptr<Object_08BB1B9C> self, Ptr<u8> dest, Ptr<u8> source)) {
     GT_FRAME(0x30u);
     const u32 count = (source - dest) & ~3u;
-    const u32 n = self->f4 - source;
+    const u32 n = self->end - source;
     gt_libc_memmove(game, dest, source, n);
-    const u32 remaining = self->f4;
+    const u32 remaining = self->end;
     func_08BB1B8C(game, n + dest, remaining);
-    self->f4 -= count;
+    self->end -= count;
     return dest;
 }
 
@@ -527,7 +527,7 @@ GT_FUNCTION(0x08BB2620u, copy_counted_pointers, Word, (Game &game, Ptr<Object_08
             if (destination != 0u) {
                 const Ptr<Object_08BB2620_object> object = at->f0;
                 *destination = object;
-                if (object != 0u) object->f10 += 1u;
+                if (object != 0u) object->reference_count += 1u;
             }
             ++destination;
         } while (source != last);
@@ -544,7 +544,7 @@ GT_FUNCTION(0x08BB2620u, copy_counted_pointers, Word, (Game &game, Ptr<Object_08
 // v0 = a1.
 GT_FUNCTION(0x08BB2B00u, erase_handle_range, Void, (Game &game, Ptr<Object_08BB2B00> self, Ptr<u32> current, Ptr<u32> source)) {
     GT_FRAME(0x50u);
-    const s32 count = signed_of(self->f4 - source) >> 2;
+    const s32 count = signed_of(self->end - source) >> 2;
     put(game, frame.at(0x10u), source);
     put(game, frame.at(0x14u), self + 4u);
     Ptr<u32> slot = current;
@@ -599,7 +599,7 @@ GT_FUNCTION(0x08BB2B00u, erase_handle_range, Void, (Game &game, Ptr<Object_08BB2
         } while (count != index);
     }
     release_range_2(game, slot, word(game, word(game, frame.at(0x14u))));  // a0 = s2, advanced once per entry
-    self->f4 -= ((word(game, frame.at(0x10u)) - current) & ~3u);
+    self->end -= ((word(game, frame.at(0x10u)) - current) & ~3u);
 }
 
 // Returns a block to the free list of a heap, merging it with its neighbours.
@@ -610,7 +610,7 @@ GT_FUNCTION(0x08BB3490u, free_heap_block, Void, (Game &game, Ptr<Object_08BB3490
     if (block == 0u) {
         return;
     }
-    if (g_pool_state_is_ready->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_pool_state_is_ready))) != 0u) {
+    if (g_pool_state_is_ready->is_initialized == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_pool_state_is_ready))) != 0u) {
         g_08D75F74 = 0x1001u;
         g_pool_list_sentinel = &g_pool_list_sentinel;
         g_08D75F6C = 0u;
@@ -627,31 +627,31 @@ GT_FUNCTION(0x08BB3490u, free_heap_block, Void, (Game &game, Ptr<Object_08BB3490
     Ptr<Object_08BB3490_after> previous = g_pool_list_head;
     block -= 8u;
     for (;;) {
-        const Ptr<Object_08BB3490_after> next = previous->f0;
+        const Ptr<Object_08BB3490_after> next = previous->next;
         if (previous < block && block < next) break;
         if (previous >= next && (previous < block || block < next)) break;
         previous = next;
     }
     const u32 total = g_08D75F7C;
-    g_08D75F7C = total - Ptr<Object_08BB3490_after>(block)->f4;
-    const u32 size = Ptr<Object_08BB3490_after>(block)->f4;
-    const Ptr<Object_08BB3490_after> next = previous->f0;
+    g_08D75F7C = total - Ptr<Object_08BB3490_after>(block)->size;
+    const u32 size = Ptr<Object_08BB3490_after>(block)->size;
+    const Ptr<Object_08BB3490_after> next = previous->next;
     if (block + (size << 3) == next) {
-        const u32 next_size = next->f4;
-        const Ptr<Object_08BB3490_after> after = next->f0;
-        Ptr<Object_08BB3490_after>(block)->f4 = size + next_size;
-        Ptr<Object_08BB3490_after>(block)->f0 = after;
+        const u32 next_size = next->size;
+        const Ptr<Object_08BB3490_after> after = next->next;
+        Ptr<Object_08BB3490_after>(block)->size = size + next_size;
+        Ptr<Object_08BB3490_after>(block)->next = after;
     } else {
-        Ptr<Object_08BB3490_after>(block)->f0 = next;
+        Ptr<Object_08BB3490_after>(block)->next = next;
     }
-    const u32 previous_size = previous->f4;
+    const u32 previous_size = previous->size;
     if (block == previous + (previous_size << 3)) {
-        const u32 block_size = Ptr<Object_08BB3490_after>(block)->f4;
-        const Ptr<Object_08BB3490_after> after = Ptr<Object_08BB3490_after>(block)->f0;
-        previous->f4 = previous_size + block_size;
-        previous->f0 = after;
+        const u32 block_size = Ptr<Object_08BB3490_after>(block)->size;
+        const Ptr<Object_08BB3490_after> after = Ptr<Object_08BB3490_after>(block)->next;
+        previous->size = previous_size + block_size;
+        previous->next = after;
     } else {
-        previous->f0 = block;
+        previous->next = block;
     }
     g_pool_list_head = previous;
 }

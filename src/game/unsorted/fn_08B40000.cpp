@@ -103,15 +103,15 @@ GT_FUNCTION(0x08B40514u, Class_08CDA9A0_reload_parameter_block, Word, (Game &gam
     if (call_pointer(game, self->method_table->f9C, {self}).v0 == 0u) {
         return 0u;
     }
-    self->search_flag = block->f0;
-    const bool reload = block->f4 != 0u;
+    self->search_flag = block->search_flag;
+    const bool reload = block->reload_flag != 0u;
     if (reload) {
         const Ptr<Object_08B46270> owner = self->owner;
         if (static_cast<s32>(call_pointer(game, owner->method_table->f54, {owner, 0x4E9Bu, 0u, 1u}).v0) < 0) {
             return 0u;
         }
         gt_libc_memset(game, address_of(self->f990), 0u, 0x348u);
-        libc_strncpy(game, address_of(self->string_buffer), address_of(block->f5), 0x20u);
+        libc_strncpy(game, address_of(self->string_buffer), address_of(block->string), 0x20u);
         u32 source_address = block + 0x25u;
         for (Ptr<Object_08B40514_destination_address> destination_address = address_of(self->destination_buffer); source_address != block + 0x225u;
              source_address += 0x10u, ++destination_address) {
@@ -142,9 +142,9 @@ GT_FUNCTION(0x08B4080Cu, is_entry_reported_value, Word, (Game &game, Ptr<Object_
     GT_FRAME(0x10u);
     u32 result = 0u;
     if (index < 0x20) {
-        const Ptr<Object_08B4080C_table> table = self->f0;
-        const s32 stored = static_cast<s16>(self->f948[index]);
-        const u32 reported = call_pointer(game, table->f90, {self, 1u}).v0;
+        const Ptr<Object_08B4080C_table> table = self->method_table;
+        const s32 stored = static_cast<s16>(self->reported_values[index]);
+        const u32 reported = call_pointer(game, table->report_callback, {self, 1u}).v0;
         result = static_cast<u32>(stored) == reported ? 1u : 0u;
     }
     return result;
@@ -158,10 +158,10 @@ GT_FUNCTION(0x08B40DD0u, func_08B40DD0, Void, (Game &)) {
 GT_FUNCTION(0x08B413F0u, update_time_offset_2, Void, (Game &game, Ptr<Object_08B413F0> object, u32 first, u32, u32 block, u32 kind, u32, u32 argument_a, u32 argument_b)) {
     GT_FRAME(0x20u);
     if (kind != 0x20u) return;
-    const Ptr<Object_08B42618_1> record = find_element_by_word_pair(game, address_of(object->f8DC), first, argument_a, argument_b);
+    const Ptr<Object_08B42618_1> record = find_element_by_word_pair(game, address_of(object->element_list), first, argument_a, argument_b);
     if (record == 0u) return;
     if (record->f4 == 0u) return;
-    const u32 handle = object->fB0;
+    const u32 handle = object->handle;
     const GuestResult current = call_virtual(game, handle, 0x1Cu, {handle});
     const u64 reference = pair(current.v0, current.v1);
     const auto pair_at = [&](u32 offset) {
@@ -171,13 +171,13 @@ GT_FUNCTION(0x08B413F0u, update_time_offset_2, Void, (Game &game, Ptr<Object_08B
     const u64 magnitude = static_cast<u64>(difference < 0 ? -difference : difference);
     const u32 sign = difference < 0 ? 0xFFFFFFFFu : 0u;
     const u32 borrow = (static_cast<u32>(difference) ^ sign) < static_cast<u32>(magnitude) ? 1u : 0u;
-    add_entry_and_sort(game, object->f930, borrow, static_cast<u32>(magnitude), static_cast<u32>(magnitude >> 32));
-    const u64 limit = get_entry_at_percent(game, object->f930, 0x14);
+    add_entry_and_sort(game, object->entry_list, borrow, static_cast<u32>(magnitude), static_cast<u32>(magnitude >> 32));
+    const u64 limit = get_entry_at_percent(game, object->entry_list, 0x14);
     if (static_cast<s64>(limit) < static_cast<s64>(magnitude)) return;
     const s64 sum = static_cast<s64>(pair_at(0x18u) + (pair_at(0x10u) - reference));
     const u64 half = static_cast<u64>(sum / 2);
-    object->f920 = static_cast<u32>(half);
-    object->f924 = static_cast<u32>(half >> 32);
+    object->time_offset_low = static_cast<u32>(half);
+    object->time_offset_high = static_cast<u32>(half >> 32);
 }
 
 GT_FUNCTION(0x08B41560u, Class_08CDA9A0_find_value_by_key, Word, (Game &game, Ptr<Object_08B08450> owner, u32 key)) {
@@ -218,11 +218,11 @@ GT_FUNCTION(0x08B41FACu, remove_group_by_record_key, Void, (Game &game, Ptr<Obje
     }
     Ptr<Object_08B41FAC_record> record = 0u;
     for (;;) {
-        record = current->f0;
+        record = current->record;
         const Ptr<Object_08838DA8_1> field = record + 0x12u;
         if (is_sixteen_byte_key_equal(game, field, key) != 0u) break;
         if (is_four_byte_key_equal(game, pointer_cast<Object_08B3F7CC>(field), key) != 0u) break;
-        current = current->f8;
+        current = current->next;
         if (current == 0u) {
             return;
         }
@@ -276,7 +276,7 @@ GT_FUNCTION(0x08B4235Cu, Class_08CDA9A0_start_job, Word, (Game &game, Ptr<Object
     gt_libc_page_heap_heap_lock(game, lock);
     reset_and_clear_handlers(game, object);
     reset_state_record(game, object);
-    const u32 limit = setup->f2;
+    const u32 limit = setup->limit;
     object->group_limit = limit != 0u ? limit : 0x20u;
     const Ptr<Object_08B2C2E0> heap = address_of(object->allocator);
     const Ptr<Object_08B46270> previous = object->owner;
@@ -308,7 +308,7 @@ GT_FUNCTION(0x08B4235Cu, Class_08CDA9A0_start_job, Word, (Game &game, Ptr<Object
     }
     u32 result = 0u;
     if (ready) {
-        const u32 timeout = setup->f0;
+        const u32 timeout = setup->timeout;
         object->fB4 = timeout != 0u ? timeout : 0x4E20u;
         reset_record_2(game, &local_0);
         const Ptr<Object_08B46270> record = object->owner;
@@ -365,7 +365,7 @@ GT_FUNCTION(0x08B43B3Cu, refill_and_send_buffer, Void, (Game &game, Ptr<Object_0
         }
         head_address = list + index * 4u;
     }
-    Ptr<Object_08B42618_1> node = Ptr<Object_08B3E6BC_result>(head_address)->f0;
+    Ptr<Object_08B42618_1> node = Ptr<Object_08B3E6BC_result>(head_address)->item;
     result = head_address;
     while (node != 0u) {
         const Ptr<Object_08B3E65C> entry = word(game, node);
@@ -427,7 +427,7 @@ GT_FUNCTION(0x08B43B3Cu, refill_and_send_buffer, Void, (Game &game, Ptr<Object_0
                                     if (result != 0u) {
                                         Ptr<Object_08B3E6BC_result> link = result;
                                         for (;;) {
-                                            const Ptr<Object_08B42618_1> item = link->f0;
+                                            const Ptr<Object_08B42618_1> item = link->item;
                                             const u32 item_tag = item->id;
                                             const GuestResult tag_call = call_virtual(game, holder, 0x90u, {holder});
                                             result = tag_call.v0;

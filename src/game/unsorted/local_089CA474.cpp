@@ -274,7 +274,7 @@ GT_FUNCTION(0x08C57080u, read_until_delimiter, Word, (Game &game, Ptr<Object_08C
     if (self->f4 == 0u) state |= 4u;
     if (state != 0u) {
         const Ptr<Object_08C57080_derived> derived = self + word(game, self->method_table - 0xCu);
-        Ios_clear(game, pointer_cast<Object_08C54CFC>(derived), derived->f14 | state);
+        Ios_clear(game, pointer_cast<Object_08C54CFC>(derived), derived->flags | state);
     }
     return self;
 }

@@ -37,8 +37,8 @@ GT_FUNCTION(0x08B5FB4Cu, get_line, Word, (Game &game, Ptr<Object_08B5FB4C> self,
         catching(game, [&] {
             const Ptr<Object_08B5FB4C_streambuf> streambuf = word(game, self + word(game, self->f0 - 0xCu) + 0x78u);
             u32 pending;
-            if (streambuf->f8 < streambuf->fC) {
-                pending = streambuf->f8->f0;
+            if (streambuf->current < streambuf->end) {
+                pending = streambuf->current->f0;
             } else {
                 pending = call_virtual(game, streambuf, 0x24u, {streambuf}).v0;
             }
@@ -51,18 +51,18 @@ GT_FUNCTION(0x08B5FB4Cu, get_line, Word, (Game &game, Ptr<Object_08B5FB4C> self,
                         break;
                     }
                     if (delimiter == pending) {  // the delimiter is consumed, not stored
-                        const Ptr<Object_08B5FB4C_char_ptr> gptr = streambuf->f8;
-                        if (gptr < streambuf->fC) {
+                        const Ptr<Object_08B5FB4C_char_ptr> gptr = streambuf->current;
+                        if (gptr < streambuf->end) {
                             self->f4 = next_count;
-                            streambuf->f8 = gptr + 1u;
+                            streambuf->current = gptr + 1u;
                         } else {
                             call_virtual(game, streambuf, 0x28u, {streambuf, gptr, count});
                         }
                         flags = 0u;
                         break;
                     }
-                    const Ptr<Object_08B5FB4C_char_ptr> gptr = streambuf->f8;
-                    const u32 available = streambuf->fC - gptr;
+                    const Ptr<Object_08B5FB4C_char_ptr> gptr = streambuf->current;
+                    const u32 available = streambuf->end - gptr;
                     const u32 room = static_cast<u32>(size) - count - 1u;
                     put(game, frame.at(8u), available);
                     put(game, frame.at(4u), room);
@@ -73,15 +73,15 @@ GT_FUNCTION(0x08B5FB4Cu, get_line, Word, (Game &game, Ptr<Object_08B5FB4C> self,
                         ++buffer;
                         const u32 stored = self->f4 + 1u;
                         self->f4 = stored;
-                        const Ptr<Object_08B5FB4C_char_ptr> char_ptr = streambuf->f8;
-                        if (char_ptr < streambuf->fC) {
-                            streambuf->f8 = char_ptr + 1u;
+                        const Ptr<Object_08B5FB4C_char_ptr> char_ptr = streambuf->current;
+                        if (char_ptr < streambuf->end) {
+                            streambuf->current = char_ptr + 1u;
                             const u32 next = char_ptr->f0 + 1u;
                             if (next == 0u) {
                                 pending = 0xFFFFFFFFu;
                             } else {
-                                const Ptr<Object_08B5FB4C_char_ptr> ptr = streambuf->f8;
-                                if (ptr < streambuf->fC) pending = ptr->f0;
+                                const Ptr<Object_08B5FB4C_char_ptr> ptr = streambuf->current;
+                                if (ptr < streambuf->end) pending = ptr->f0;
                                 else pending = call_virtual(game, streambuf, 0x24u, {streambuf}).v0;
                             }
                         } else {
@@ -89,8 +89,8 @@ GT_FUNCTION(0x08B5FB4Cu, get_line, Word, (Game &game, Ptr<Object_08B5FB4C> self,
                             if (pending + 1u == 0u) {
                                 pending = 0xFFFFFFFFu;
                             } else {
-                                const Ptr<Object_08B5FB4C_char_ptr> ptr = streambuf->f8;
-                                if (ptr < streambuf->fC) pending = ptr->f0;
+                                const Ptr<Object_08B5FB4C_char_ptr> ptr = streambuf->current;
+                                if (ptr < streambuf->end) pending = ptr->f0;
                                 else pending = call_virtual(game, streambuf, 0x24u, {streambuf}).v0;
                             }
                         }
@@ -98,14 +98,14 @@ GT_FUNCTION(0x08B5FB4Cu, get_line, Word, (Game &game, Ptr<Object_08B5FB4C> self,
                     }
                     const u32 found = find_byte_in_memory(game, address_of(gptr->f0), delimiter_arg, take);
                     u32 copied = take;
-                    if (found != 0u) copied = found - streambuf->f8;
-                    gt_libc_memcpy(game, pointer_cast<Object_0880D054_2>(buffer), address_of(streambuf->f8->f0), copied);
-                    const Ptr<Object_08B5FB4C_char_ptr> next_ptr = streambuf->f8 + copied;
+                    if (found != 0u) copied = found - streambuf->current;
+                    gt_libc_memcpy(game, pointer_cast<Object_0880D054_2>(buffer), address_of(streambuf->current->f0), copied);
+                    const Ptr<Object_08B5FB4C_char_ptr> next_ptr = streambuf->current + copied;
                     const u32 new_count = self->f4 + copied;
                     buffer += copied;
-                    streambuf->f8 = next_ptr;
+                    streambuf->current = next_ptr;
                     self->f4 = new_count;
-                    if (!(next_ptr < streambuf->fC)) {
+                    if (!(next_ptr < streambuf->end)) {
                         pending = call_virtual(game, streambuf, 0x24u, {streambuf}).v0;
                         continue;
                     }
@@ -121,10 +121,10 @@ GT_FUNCTION(0x08B5FB4Cu, get_line, Word, (Game &game, Ptr<Object_08B5FB4C> self,
                     flags = 4u;
                     break;
                 }
-                const Ptr<Object_08B5FB4C_char_ptr> gptr = streambuf->f8;
-                if (gptr < streambuf->fC) {
+                const Ptr<Object_08B5FB4C_char_ptr> gptr = streambuf->current;
+                if (gptr < streambuf->end) {
                     self->f4 = next_count;
-                    streambuf->f8 = gptr + 1u;
+                    streambuf->current = gptr + 1u;
                 } else {
                     call_virtual(game, streambuf, 0x28u, {streambuf, gptr, 4u});
                 }
@@ -200,7 +200,7 @@ GT_FUNCTION(0x08B6283Cu, ClassTypeInfo_do_dyncast, Word, (Game &game, Ptr<Object
             return 0u;
         }
     }
-    if (key == node->f4) {
+    if (key == node->key) {
         out->fC = 1u;
         out->f0 = position;
         out->f4 = value;
@@ -212,7 +212,7 @@ GT_FUNCTION(0x08B6283Cu, ClassTypeInfo_do_dyncast, Word, (Game &game, Ptr<Object
 // pointer from the record's result words (falling back on the hint or the source type's virtual +0x20).
 GT_FUNCTION(0x08B62CD4u, dynamic_cast_object, Word, (Game &game, Ptr<Object_08B62CD4> object, u32 target, Ptr<Object_08B62CD4_2> source, u32 hint)) {
     Frame frame(game, 0x40u);
-    const u32 vtable = object->f0;
+    const u32 vtable = object->vtable;
     const Ptr<Object_08B62CD4_info> info = word(game, vtable - 4u);
     const u32 top = word(game, vtable - 8u);
     put(game, frame.at(4u), 0u);
@@ -242,7 +242,7 @@ GT_FUNCTION(0x08B62CD4u, dynamic_cast_object, Word, (Game &game, Ptr<Object_08B6
         } else if (hint == 0xFFFFFFFEu) {
             result = 1u;
         } else {
-            result = call_pointer(game, source->f0->f20, {source, hint, found, target, object}).v0;
+            result = call_pointer(game, source->vtable->f20, {source, hint, found, target, object}).v0;
         }
         put(game, frame.at(0xCu), result);
     }

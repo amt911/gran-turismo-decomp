@@ -47,7 +47,7 @@ GT_FUNCTION(0x088E9614u, sort_and_assign_entry_order, Void, (Game &game, Ptr<Obj
     sort_entry_indices(game, self, 0u);
     for (u32 index = 0u; static_cast<s32>(index) < static_cast<s32>(func_088D9F80(game, self)); ++index) {
         const Ptr<Object_088DA1C8_list> address = (index << 1) + word(game, self + 0x138u);
-        const Ptr<Object_088D0924> object = get_slot_subobject(game, self, address->f0);
+        const Ptr<Object_088D0924> object = get_slot_subobject(game, self, address->slot_index);
         func_088D0924(game, object, index);
     }
 }
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08A65444u, destroy_class_08cd29a8, Word, (Game &game, Ptr<Object_0
     put_table(game, self, methods_08CD29A8);
     gt_core_holder_destroy(game, address_of(self->f18));
     destroy_symbol_vector(game, self + 0xCu);
-    Symbol_release(game, address_of(self->f8));
+    Symbol_release(game, address_of(self->symbol));
     return put_table(game, self, methods_08CD3638);
 }
 
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08A65844u, destroy_class_08cd2a48, Word, (Game &game, Ptr<Object_0
     put_table(game, self, methods_08CD2A48);
     Symbol_release(game, self + 0x18u);
     Symbol_release(game, self + 0x14u);
-    destroy_symbol_vector(game, address_of(self->f8));
+    destroy_symbol_vector(game, address_of(self->symbol_vector));
     return put_table(game, self, methods_08CD3638);
 }
 

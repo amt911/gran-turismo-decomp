@@ -25,16 +25,16 @@ using namespace structured;
 
 // Finds in the list at +0x10 the item whose first word is a1; 0 without one.
 GT_FUNCTION(0x08B48078u, find_item_by_key_2, Word, (Game &game, Ptr<Object_08B48078> self, u32 key)) {
-    Ptr<Object_08B48078_node> node = self->f10;
+    Ptr<Object_08B48078_node> node = self->head;
     Ptr<Object_08B48078_result> found = 0u;
     while (node != 0u) {
-        const Ptr<Object_08B48078_result> item = node->f0;
+        const Ptr<Object_08B48078_result> item = node->item;
         const u32 first = item->f0;
         if (first == key) {
             found = item;
             break;
         }
-        node = node->f8;
+        node = node->next;
     }
     return found;
 }
@@ -47,15 +47,15 @@ GT_FUNCTION(0x08B480C0u, find_entry_id_by_name, Word, (Game &game, Ptr<Object_08
     call_virtual(game, self, 0x14u, {self, name, other, raw_mode});
 
     u32 found = 0xFFFFFFFFu;
-    for (Ptr<Object_08B480C0_node> node = self->f30; node != 0u; node = node->f8) {
-        const Ptr<Object_08B480C0_entry> entry = node->f0;
+    for (Ptr<Object_08B480C0_node> node = self->head; node != 0u; node = node->next) {
+        const Ptr<Object_08B480C0_entry> entry = node->entry;
         if (entry->f30 == 0u) continue;
-        if (static_cast<s32>(entry->f0) < 0) continue;
+        if (static_cast<s32>(entry->id) < 0) continue;
         if (name == 0u && other == 0u) continue;
         const u32 compare = mode != 0u ? kCompareMode1 : kCompareMode0;
         if (name != 0u && call_pointer(game, compare, {name, entry + 4u}).v0 == 0u) continue;
         if (other != 0u && call_pointer(game, compare, {other, entry + 0x1Au}).v0 == 0u) continue;
-        found = entry->f0;
+        found = entry->id;
         break;
     }
 
@@ -92,20 +92,20 @@ GT_FUNCTION(0x08B48398u, create_record_with_buffer, Word, (Game &game, Ptr<Objec
 // 0x08B1FC48 and released; a -1 key keeps walking, any other key stops. Tail call: virtual slot +0x18.
 GT_FUNCTION(0x08B484CCu, remove_entries_by_key, Word, (Game &game, Ptr<Object_08B484CC> self, u32 key)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08B484CC_list> list = address_of(self->f2C);
-    call_pointer(game, self->f0->f14, {self});
+    const Ptr<Object_08B484CC_list> list = address_of(self->list);
+    call_pointer(game, self->method_table->f14, {self});
     Ptr<Object_08B484CC_next> node = list->f4;
     while (node != 0u) {
-        const Ptr<Object_08B484CC_item> item = node->f0;
-        if (item->f0 != key && key != 0xFFFFFFFFu) {
-            node = node->f8;
+        const Ptr<Object_08B484CC_item> item = node->item;
+        if (item->key != key && key != 0xFFFFFFFFu) {
+            node = node->next;
             continue;
         }
-        call_pointer(game, self->f0->fAC, {self, item});
-        const u32 extra = item->f40;
+        call_pointer(game, self->method_table->fAC, {self, item});
+        const u32 extra = item->extra;
         if (extra != 0u) free_block_3(game, self->f28, extra);
         free_block_3(game, self->f28, item);
-        const Ptr<Object_08B484CC_next> next = node->f8;  // read in the unlink call's delay slot
+        const Ptr<Object_08B484CC_next> next = node->next;  // read in the unlink call's delay slot
         remove_node(game, pointer_cast<Object_08B1FC48>(list), pointer_cast<Object_08B1FC48_1>(node));
         free_block_3(game, self->f28, node);
         node = next;
@@ -207,8 +207,8 @@ GT_FUNCTION(0x08B48848u, lookup_named_table_value, Word, (Game &game, Ptr<Object
     if (name == 0u || *name == 0u) {
         return 0u;
     }
-    const u32 count = self->f4;
-    const Ptr<Object_08B48848_entry> entry = gt_libc_bsearch(game, name, self->f8, count, 8u, 0x08B48840u);
+    const u32 count = self->count;
+    const Ptr<Object_08B48848_entry> entry = gt_libc_bsearch(game, name, self->entries, count, 8u, 0x08B48840u);
     return entry != 0u ? u32(entry->f4) : 0u;
 }
 
@@ -244,7 +244,7 @@ GT_FUNCTION(0x08B48BFCu, UnitSystem_get_unit_of_velocity, Word, (Game &game, Ptr
 // ---- 0x08B48CB8: the word at this + 8 selects a string: 1 -> 0x08CB56A0, 2 -> 0x08CB5690,
 // 0 -> 0x08CB5698, anything else -> 0x08CB5694. ----
 GT_FUNCTION(0x08B48CB8u, UnitSystem_get_unit_of_torque, Word, (Game &game, Ptr<Object_08B48CB8> self)) {
-    switch (self->f8) {
+    switch (self->torque_unit) {
     case 1u: return text_08CB56A0;
     case 2u: return text_08CB5690;
     case 0u: return text_08CB5698;
@@ -254,7 +254,7 @@ GT_FUNCTION(0x08B48CB8u, UnitSystem_get_unit_of_torque, Word, (Game &game, Ptr<O
 
 // --- 0x08B48CFC: a name string chosen by a state word -------------------------------------------------------------------------
 GT_FUNCTION(0x08B48CFCu, UnitSystem_get_unit_of_rpm, Word, (Game &game, Ptr<Object_08B48C30> self)) {
-    const u32 state = self->fC;
+    const u32 state = self->state;
     if (state == 1u) {
         return text_08CB56B4;
     } else if (state == 0u) {
@@ -271,7 +271,7 @@ GT_FUNCTION(0x08B48CFCu, UnitSystem_get_unit_of_rpm, Word, (Game &game, Ptr<Obje
 // 0x08B48D68 (kUnitSettings = the object; v0 = a rodata address): the object's code at +0x10 (0..4) indexes the five-entry table at 0x08C95448, whose
 // handlers each return one rodata address: 0 -> 0x08CB56D4, 1 and 2 -> 0x08CB56DC, 3 -> 0x08CB56E0, 4 -> 0x08CB56C4; any other code returns 0x08CB56D0.
 GT_FUNCTION(0x08B48D68u, get_fuel_unit_text, Word, (Game &game, Ptr<Object_08B48D68> kUnitSettings)) {
-    const u32 code = kUnitSettings->f10;
+    const u32 code = kUnitSettings->fuel_unit_code;
     if (code >= 5u) {
         return text_08CB56D0;
     }
@@ -283,7 +283,7 @@ GT_FUNCTION(0x08B48D68u, get_fuel_unit_text, Word, (Game &game, Ptr<Object_08B48
 // ---- 0x08B48DCC: the same table read at this + 0x14: 1 -> 0x08CB56F4, 2 -> 0x08CB56E8, 0 -> 0x08CB56F0,
 // anything else -> 0x08CB5694. ----
 GT_FUNCTION(0x08B48DCCu, UnitSystem_get_unit_of_temperature, Word, (Game &game, Ptr<Object_08B48DCC> self)) {
-    switch (self->f14) {
+    switch (self->temperature_unit) {
     case 1u: return text_08CB56F4;
     case 2u: return text_08CB56E8;
     case 0u: return data_temperature_unit_0;
@@ -302,7 +302,7 @@ GT_FUNCTION(0x08B48E10u, func_08B48E10, Word, (Game &game, Ptr<Object_08B48E10> 
 
 // Maps the state word read from *kUnitSettings to one of three constant addresses: 0 -> 0x08CB5710, 1 -> 0x08CB570C, else 0x08CB5704.
 GT_FUNCTION(0x08B48E44u, func_08B48E44, Word, (Game &game, Ptr<Object_08B48E44> kUnitSettings)) {
-    const u32 state = kUnitSettings->f0;
+    const u32 state = kUnitSettings->state;
     u32 result = text_08CB5704;
     if (state == 0u) result = data_08CB5710;
     else if (state == 1u) result = text_08CB570C;
@@ -311,7 +311,7 @@ GT_FUNCTION(0x08B48E44u, func_08B48E44, Word, (Game &game, Ptr<Object_08B48E44> 
 
 // Maps the state word read from *self to one of three constant addresses: 0 -> 0x08CB5710, 1 -> 0x08CB56FC, else 0x08CB5704.
 GT_FUNCTION(0x08B48E78u, func_08B48E78, Word, (Game &game, Ptr<Object_08B48E78> self)) {
-    const u32 state = self->f0;
+    const u32 state = self->state;
     u32 result = text_08CB5704;
     if (state == 0u) result = data_08CB5710;
     else if (state == 1u) result = text_08CB56FC;
@@ -465,7 +465,7 @@ GT_FUNCTION(0x08B49814u, set_language_by_name, Void, (Game &game, Ptr<Object_08B
         GT_FRAME(0x10u);
         found = UnitSystem_get_language_index(game, key);
         if (found < 0xEu) {
-            self->f0 = found;
+            self->language_index = found;
         }
     }
 }
@@ -474,7 +474,7 @@ GT_FUNCTION(0x08B49814u, set_language_by_name, Void, (Game &game, Ptr<Object_08B
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): value >= 14 (no store; v1 = 0 from the delay slot, v0 = v1 at the jr).
 GT_FUNCTION(0x08B49858u, set_language_index, Void, (Game &game, Ptr<Object_08B49858> self, u32 value)) {
     const bool ok = value < 14u;
-    if (ok) self->f0 = value;
+    if (ok) self->language_index = value;
 }
 
 // 0x08B49874 (f12 = x): value = +0 for a zero magnitude, else copysign(1.0, x) built bit by bit as the asm does.
@@ -667,20 +667,20 @@ GT_FUNCTION(0x08B4A430u, compute_arctangent2, Float, (Game &game, float a, float
 
 // Adds the scalar to both floats of the pair.
 GT_FUNCTION(0x08B4A528u, add_scalar_to_vector2, Void, (Game &game, Ptr<Object_08B4A528> pair_value, float scalar)) {
-    const float x = pair_value->f0;
-    const float y = pair_value->f4;
+    const float x = pair_value->x;
+    const float y = pair_value->y;
     const float new_x = x + scalar;
     const float new_y = scalar + y;
-    pair_value->f0 = new_x;
-    pair_value->f4 = new_y;
+    pair_value->x = new_x;
+    pair_value->y = new_y;
 }
 
 // Subtracts the scalar from both floats of the pair.
 GT_FUNCTION(0x08B4A544u, subtract_scalar_from_vector2, Void, (Game &game, Ptr<Object_08B4A544> pair_value, float scalar)) {
-    const float x = pair_value->f0 - scalar;
-    const float y = pair_value->f4 - scalar;
-    pair_value->f0 = x;
-    pair_value->f4 = y;
+    const float x = pair_value->x - scalar;
+    const float y = pair_value->y - scalar;
+    pair_value->x = x;
+    pair_value->y = y;
 }
 
 // scale_vector2(v2, s): v2 *= s.
@@ -690,10 +690,10 @@ GT_FUNCTION(0x08B4A560u, scale_vector2, Void, (Game &game, Ptr<float> vector, fl
 
 // Divides both floats of the pair by the scalar.
 GT_FUNCTION(0x08B4A57Cu, divide_vector2_by_scalar, Void, (Game &game, Ptr<Object_08B4A57C> pair_value, float divisor)) {
-    const float x = pair_value->f0 / divisor;
-    const float y = pair_value->f4 / divisor;
-    pair_value->f0 = x;
-    pair_value->f4 = y;
+    const float x = pair_value->x / divisor;
+    const float y = pair_value->y / divisor;
+    pair_value->x = x;
+    pair_value->y = y;
 }
 
 // Adds f12 to the three components.
@@ -908,9 +908,9 @@ GT_FUNCTION(0x08B4AAD0u, divide_vector3_componentwise, Void, (Game &game, Ptr<Ve
 GT_FUNCTION(0x08B4AB98u, transform_vector3_copy, Void, (Game &game, u32 a0, u32 matrix, Ptr<Object_08B4AB98_2> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Vector3, local, 0u);
-    bits(local.x) = source->f0;
-    bits(local.y) = source->f4;
-    bits(local.z) = source->f8;
+    bits(local.x) = source->x;
+    bits(local.y) = source->y;
+    bits(local.z) = source->z;
     multiply_matrix3_by_vector3(game, a0, matrix, &local);
 }
 
@@ -943,20 +943,20 @@ GT_FUNCTION(0x08B4AC30u, subtract_vector2, Void, (Game &game, Ptr<float> out, Pt
 
 // multiply_vector2_componentwise(out, a, b): out = (a.x * b.x, a.y * b.y); each component is stored before the next is loaded.
 GT_FUNCTION(0x08B4AC54u, multiply_vector2_componentwise, Void, (Game &game, Ptr<Object_08B4AC54> out, Ptr<Object_08B4AC54_1> a, Ptr<Object_08B4AC54_2> b)) {
-    out->f0 = hot::psp_mul(a->f0, b->f0);
-    const float y_multiplier = b->f4;
-    const float y_product = hot::psp_mul(a->f4, y_multiplier);
-    out->f4 = y_product;
+    out->f0 = hot::psp_mul(a->x, b->f0);
+    const float y_multiplier = b->y;
+    const float y_product = hot::psp_mul(a->y, y_multiplier);
+    out->y = y_product;
 }
 
 // Divides a pair by the pair at a2.
 GT_FUNCTION(0x08B4AC78u, divide_vector2_componentwise, Void, (Game &game, Ptr<Object_08B4AC78> out, Ptr<Object_08B4AC78_1> in, Ptr<Object_08B4AC78_2> divisor)) {
-    float below = divisor->f0;
-    float above = in->f0;
-    out->f0 = above / below;
+    float below = divisor->x;
+    float above = in->x;
+    out->x = above / below;
     above = in->f4;
     below = divisor->f4;
-    out->f4 = above / below;
+    out->y = above / below;
 }
 
 // Two dot products against a2: a1.x * a2.x + a1.z * a2.y at a0 + 0, a1.y * a2.x + a1.w * a2.y at a0 + 4.
@@ -988,12 +988,12 @@ GT_FUNCTION(0x08B4ACE0u, transform_point_by_matrix4, Void, (Game &game, u32 out,
 // is stored, as the original does). f0 = y.
 GT_FUNCTION(0x08B4AD10u, transform_point2_by_matrix3, Void, (Game &game, Ptr<Object_08B4AD10> out, Ptr<Object_08B4AD10_1> vec, Ptr<Object_08B4AD10_2> mat)) {
     float x = hot::psp_mul(vec->f0, mat->x);
-    x = x + hot::psp_mul(vec->fC, mat->y);
-    x = x + vec->f18;
+    x = x + hot::psp_mul(vec->m01, mat->y);
+    x = x + vec->m02;
     out->x = x;
-    float y = hot::psp_mul(vec->f4, mat->x);
-    y = y + hot::psp_mul(vec->f10, mat->y);
-    y = y + vec->f1C;
+    float y = hot::psp_mul(vec->m10, mat->x);
+    y = y + hot::psp_mul(vec->m11, mat->y);
+    y = y + vec->m12;
     out->y = y;
 }
 
@@ -1070,15 +1070,15 @@ GT_FUNCTION(0x08B4B074u, convert_quaternion_to_matrix3, Void, (Game &game, Ptr<V
     const float wy = hot::psp_mul(w, y2);
     const float xz = hot::psp_mul(x2, z);
     const float yz = hot::psp_mul(z, y2);
-    out->f20 = (1.0f - xx) - yy;
+    out->m22 = (1.0f - xx) - yy;
     out->f0 = (1.0f - yy) - zz;
-    out->fC = xy - wz;
-    out->f18 = xz + wy;
-    out->f4 = xy + wz;
-    out->f10 = (1.0f - zz) - xx;
-    out->f1C = yz - wx;
-    out->f8 = xz - wy;
-    out->f14 = wx + yz;
+    out->m10 = xy - wz;
+    out->m20 = xz + wy;
+    out->m01 = xy + wz;
+    out->m11 = (1.0f - zz) - xx;
+    out->m21 = yz - wx;
+    out->m02 = xz - wy;
+    out->m12 = wx + yz;
 }
 
 // The 4x4 matrix of the quaternion {x, y, z, w} with the translation in the last row, written to `out` (the fourth column is 0, 0, 0, 1).
@@ -1099,21 +1099,21 @@ GT_FUNCTION(0x08B4B114u, build_matrix4_from_quaternion_translation, Void, (Game 
     const float m01 = xy + zw, m02 = xz - yw, m12 = xw + yz;
     const float m22 = one_xx - yy, m00 = one_yy - zz, m11 = one_zz - xx;
     const float m10 = xy - zw, m20 = xz + yw, m21 = yz - xw;
-    out->f3C = one;
-    out->f0 = m00;
-    out->f10 = m10;
-    out->f20 = m20;
-    out->f30 = translation_x;
-    out->f4 = m01;
-    out->f14 = m11;
+    out->m33 = one;
+    out->m00 = m00;
+    out->m10 = m10;
+    out->m20 = m20;
+    out->translation_x = translation_x;
+    out->m01 = m01;
+    out->m11 = m11;
     out->f24 = m21;
     out->f34 = translation_y;
-    out->f8 = m02;
-    out->f18 = m12;
+    out->m02 = m02;
+    out->m12 = m12;
     out->f28 = m22;
-    out->f38 = translation_z;
+    out->translation_z = translation_z;
     out->fC = 0u;
-    out->f1C = 0u;
+    out->m13 = 0u;
     out->f2C = 0u;
 }
 
@@ -1134,22 +1134,22 @@ GT_FUNCTION(0x08B4B1D0u, build_matrix4_from_quaternion_translation_alt, Void, (G
     const float m01 = xy + zw, m02 = xz - yw, m12 = xw + yz;
     const float m22 = one_xx - yy, m00 = one_yy - zz, m11 = one_zz - xx;
     const float m10 = xy - zw, m20 = xz + yw, m21 = yz - xw;
-    out->f3C = one;
-    out->f0 = m00;
-    out->f10 = m10;
-    out->f20 = m20;
-    out->f30 = translation_x;
-    out->f4 = m01;
-    out->f14 = m11;
-    out->f24 = m21;
+    out->m33 = one;
+    out->m00 = m00;
+    out->m10 = m10;
+    out->m20 = m20;
+    out->translation_x = translation_x;
+    out->m01 = m01;
+    out->m11 = m11;
+    out->m21 = m21;
     out->f34 = translation_y;
     out->f8 = m02;
-    out->f18 = m12;
-    out->f28 = m22;
-    out->f38 = translation_z;
-    out->fC = 0u;
-    out->f1C = 0u;
-    out->f2C = 0u;
+    out->m12 = m12;
+    out->m22 = m22;
+    out->translation_z = translation_z;
+    out->m03 = 0u;
+    out->m13 = 0u;
+    out->m23 = 0u;
 }
 
 // Quaternion to a 4x4 matrix whose fourth row is (0, 0, 0, 1).
@@ -1160,22 +1160,22 @@ GT_FUNCTION(0x08B4B28Cu, build_matrix4_with_translation_column, Void, (Game &gam
     const float zz = hot::psp_mul(z, two_z), yy = hot::psp_mul(y, two_y), xx = hot::psp_mul(x, two_x);
     const float xw = hot::psp_mul(two_x, w), zw = hot::psp_mul(w, two_z), xy = hot::psp_mul(two_x, y);
     const float yw = hot::psp_mul(w, two_y), xz = hot::psp_mul(two_x, z), yz = hot::psp_mul(z, two_y);
-    out->f3C = 1.0f;
-    out->f0 = (1.0f - yy) - zz;
-    out->f4 = xy - zw;
-    out->f8 = xz + yw;
-    out->fC = fourth_x;
-    out->f10 = xy + zw;
-    out->f14 = (1.0f - zz) - xx;
-    out->f18 = yz - xw;
+    out->m33 = 1.0f;
+    out->m00 = (1.0f - yy) - zz;
+    out->m01 = xy - zw;
+    out->m02 = xz + yw;
+    out->translation_x = fourth_x;
+    out->m10 = xy + zw;
+    out->m11 = (1.0f - zz) - xx;
+    out->m12 = yz - xw;
     out->f1C = fourth_y;
-    out->f20 = xz - yw;
-    out->f24 = xw + yz;
-    out->f28 = (1.0f - xx) - yy;
-    out->f2C = fourth_z;
-    out->f30 = 0u;
-    out->f34 = 0u;
-    out->f38 = 0u;
+    out->m20 = xz - yw;
+    out->m21 = xw + yz;
+    out->m22 = (1.0f - xx) - yy;
+    out->translation_z = fourth_z;
+    out->m30 = 0u;
+    out->m31 = 0u;
+    out->m32 = 0u;
 }
 
 // Quaternion to a 3x3 rotation with the translation in the fourth words.
@@ -1186,18 +1186,18 @@ GT_FUNCTION(0x08B4B348u, build_matrix4x3_from_quaternion_translation, Void, (Gam
     const float zz = hot::psp_mul(z, two_z), yy = hot::psp_mul(y, two_y), xx = hot::psp_mul(x, two_x);
     const float xw = hot::psp_mul(two_x, w), zw = hot::psp_mul(w, two_z), xy = hot::psp_mul(two_x, y);
     const float yw = hot::psp_mul(w, two_y), xz = hot::psp_mul(two_x, z), yz = hot::psp_mul(z, two_y);
-    out->f2C = translation_z;
-    out->f0 = (1.0f - yy) - zz;
+    out->translation_z = translation_z;
+    out->m00 = (1.0f - yy) - zz;
     out->fC = xy - zw;
-    out->f18 = xz + yw;
-    out->f24 = translation_x;
-    out->f4 = xy + zw;
-    out->f10 = (1.0f - zz) - xx;
-    out->f1C = yz - xw;
+    out->m20 = xz + yw;
+    out->translation_x = translation_x;
+    out->m01 = xy + zw;
+    out->m11 = (1.0f - zz) - xx;
+    out->m21 = yz - xw;
     out->f28 = translation_y;
-    out->f8 = xz - yw;
+    out->m02 = xz - yw;
     out->f14 = xw + yz;
-    out->f20 = (1.0f - xx) - yy;
+    out->m22 = (1.0f - xx) - yy;
 }
 
 // Writes a 4x4 matrix derived from a quaternion (x, y, z, w) to the output.
@@ -1208,18 +1208,18 @@ GT_FUNCTION(0x08B4B3F4u, build_matrix3x4_from_quaternion_translation, Void, (Gam
     const float xw = hot::psp_mul(two_x, w), yw = hot::psp_mul(w, two_y), xy = hot::psp_mul(two_x, y);
     const float zw = hot::psp_mul(w, two_z), xz = hot::psp_mul(two_x, z), yz = hot::psp_mul(z, two_y);
     const float one = std::bit_cast<float>(0x3F800000u);
-    out->f2C = fourth_z;
-    out->f0 = one - yy - zz;
+    out->translation_z = fourth_z;
+    out->m00 = one - yy - zz;
     out->f4 = xy - zw;
-    out->f8 = xz + yw;
-    out->fC = fourth_x;
+    out->m02 = xz + yw;
+    out->translation_x = fourth_x;
     out->f10 = xy + zw;
-    out->f14 = one - zz - xx;
-    out->f18 = yz - xw;
-    out->f1C = fourth_y;
-    out->f20 = xz - yw;
-    out->f24 = xw + yz;
-    out->f28 = one - xx - yy;
+    out->m11 = one - zz - xx;
+    out->m12 = yz - xw;
+    out->translation_y = fourth_y;
+    out->m20 = xz - yw;
+    out->m21 = xw + yz;
+    out->m22 = one - xx - yy;
 }
 
 // A row of the rotation matrix of a quaternion, fourth element given.

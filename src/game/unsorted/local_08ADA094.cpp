@@ -61,8 +61,8 @@ GT_FUNCTION(0x08ADA094u, create_block_entry, Word, (Game &game, u32 handle_arg, 
     };
 
     if (handle >= 0 && signed_of(get_buffer_size(game, owner)) < size) {
-        if ((g_log_flags->f0 & 1u) != 0u)
-            log_formatted_message(game, g_logger->f0, text_08C90B68, 0xB0u, text_08C90C18);
+        if ((g_log_flags->flags & 1u) != 0u)
+            log_formatted_message(game, g_logger->log_handle, text_08C90B68, 0xB0u, text_08C90C18);
         return unwind();
     }
     call_enter_hook(game);
@@ -71,7 +71,7 @@ GT_FUNCTION(0x08ADA094u, create_block_entry, Word, (Game &game, u32 handle_arg, 
     if (found != 0u) unlink_node_r25(game, found);
     call_leave_hook(game);
     if (found == 0u) {
-        if ((g_log_flags->f0 & 2u) != 0u)
+        if ((g_log_flags->flags & 2u) != 0u)
             log_formatted_message(game, g_log_target, text_08C90B68, 0xC2u, text_08C90BFC, spare, bytes);
         return unwind();
     }
@@ -80,13 +80,13 @@ GT_FUNCTION(0x08ADA094u, create_block_entry, Word, (Game &game, u32 handle_arg, 
         const s32 state = signed_of(get_filled_size(game, owner));
         taken = true;
         if (state > 0) {
-            if ((g_log_flags->f0 & 1u) != 0u)
-                log_formatted_message(game, g_logger->f0, text_08C90B68, 0xD7u, text_08C90BA0);
+            if ((g_log_flags->flags & 1u) != 0u)
+                log_formatted_message(game, g_logger->log_handle, text_08C90B68, 0xD7u, text_08C90BA0);
             return unwind();
         }
         if (signed_of(get_buffer_size(game, owner)) < size) {
-            if ((g_log_flags->f0 & 1u) != 0u)
-                log_formatted_message(game, g_logger->f0, text_08C90B68, 0xDFu, text_08C90BC0, bytes);
+            if ((g_log_flags->flags & 1u) != 0u)
+                log_formatted_message(game, g_logger->log_handle, text_08C90B68, 0xDFu, text_08C90BC0, bytes);
             return unwind();
         }
         const Ptr<Object_08ADA094_source> source = get_active_entry(game, owner, 0u);
@@ -99,33 +99,33 @@ GT_FUNCTION(0x08ADA094u, create_block_entry, Word, (Game &game, u32 handle_arg, 
         spare = base + remaining;
         source->length = remaining;
         if (hook != 0u || source->rounding != 0u)
-            align_buffer_range(game, owner, found->f30, found->f34);
+            align_buffer_range(game, owner, found->range_start, found->range_end);
     } else if (spare == 0u) {
         filled = allocate_aligned_block_2(game, bytes, 0u);
         spare = filled;
         if (filled == 0u) {
-            if ((g_log_flags->f0 & 2u) != 0u)
+            if ((g_log_flags->flags & 2u) != 0u)
                 log_formatted_message(game, g_log_target, text_08C90B68, 0xF9u, text_08C90BE0, bytes);
             return unwind();
         }
     }
     found->f10 = 1u;
-    found->f12 = owner;
+    found->owner = owner;
     found->f18 = filled;
-    found->f28 = spare;
-    found->f2C = bytes;
-    found->f44 = tag;
+    found->spare_2 = spare;
+    found->bytes_3 = bytes;
+    found->tag = tag;
     found->f54 = 0xFFFFFFFFu;
     found->fC = 1u;
     found->f14 = 0u;
     found->f15 = 0u;
     found->f16 = 0u;
     found->f17 = 0u;
-    found->f1C = spare;
-    found->f20 = bytes;
-    found->f24 = bytes;
-    found->f30 = 0u;
-    found->f34 = 0u;
+    found->spare_1 = spare;
+    found->bytes_1 = bytes;
+    found->bytes_2 = bytes;
+    found->range_start = 0u;
+    found->range_end = 0u;
     found->f38 = 0u;
     found->f3C = 0u;
     found->f40 = 0u;

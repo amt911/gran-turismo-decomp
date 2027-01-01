@@ -110,8 +110,8 @@ GT_FUNCTION(0x08C74B68u, replace_with_gap, Word, (Game &game, Ptr<Object_08C74B6
         // The asm loads self's data word again after each call (the callees may write it), so every use below reads it
         // at the same point the asm does; the value is the one the caller had unless a callee changed it.
         if (position != 0u) {
-            if (position == 1u) block->fC.buffer[0u] = self->f0->buffer[0u];
-            else gt_libc_memcpy(game, address_of(block->fC), address_of(self->f0->buffer[0u]), position);
+            if (position == 1u) block->buffer.buffer[0u] = self->f0->buffer[0u];
+            else gt_libc_memcpy(game, address_of(block->buffer), address_of(self->f0->buffer[0u]), position);
         }
         const Ptr<Object_0880D054_2> text = self->f0;
         if (tail != 0u) {
@@ -125,7 +125,7 @@ GT_FUNCTION(0x08C74B68u, replace_with_gap, Word, (Game &game, Ptr<Object_08C74B6
                 func_08C74884(game, old_rep);
             }
         }
-        self->f0 = address_of(block->fC);
+        self->f0 = address_of(block->buffer);
         put(game, block + 0xCu - 4u, 0u);
         put(game, block + 0xCu - 0xCu, new_length);
         put8(game, block + 0xCu + new_length, g_text_terminator);
@@ -176,30 +176,30 @@ GT_FUNCTION(0x08C7506Cu, func_08C7506C, Word, (Game &game, Ptr<Object_08C7506C> 
 GT_FUNCTION(0x08C750C0u, insert_character, Word, (Game &game, Ptr<Object_08C750C0> self, u32 end, u32 fill_byte)) {
     const u32 extra = static_cast<u32>(static_cast<s8>((fill_byte)));
     GT_FRAME(0x10u);
-    const u32 base = self->f0;
+    const u32 base = self->base;
     const u32 count = end - base;
     func_08C74FAC(game, self, count, 0u, 1u, extra);
-    const u32 pointer = self->f0;
+    const u32 pointer = self->base;
     put(game, pointer - 4u, 0xFFFFFFFFu);
     return pointer + count;
 }
 
 GT_FUNCTION(0x08C751C8u, erase_string_range_2, Word, (Game &game, Ptr<Object_08C751C8> holder, u32 position, u32 end)) {
     u32 length = end - position; GT_FRAME(0x10u);
-    const u32 base = holder->f0;
+    const u32 base = holder->base;
     const u32 offset = position - base;
     replace_with_gap(game, pointer_cast<Object_08C74B68>(holder), offset, length, 0u);
-    const u32 refreshed = holder->f0;
+    const u32 refreshed = holder->base;
     put(game, refreshed - 4u, 0xFFFFFFFFu);
     return refreshed + offset;
 }
 
 GT_FUNCTION(0x08C75218u, erase_string_char, Word, (Game &game, Ptr<Object_08C75218> holder, u32 position)) {
     GT_FRAME(0x10u);
-    const u32 base = holder->f0;
+    const u32 base = holder->base;
     const u32 offset = position - base;
     replace_with_gap(game, pointer_cast<Object_08C74B68>(holder), offset, 1u, 0u);
-    const u32 refreshed = holder->f0;
+    const u32 refreshed = holder->base;
     put(game, refreshed - 4u, 0xFFFFFFFFu);
     return refreshed + offset;
 }
@@ -257,7 +257,7 @@ GT_FUNCTION(0x08C752BCu, insert_characters, Word, (Game &game, Ptr<Object_08C752
 
 // 0x08C75504: jumps to 0x08C752BC with the data that `holder` points to and, as the count, the word 0xC bytes before that data.
 GT_FUNCTION(0x08C75504u, func_08C75504, Word, (Game &game, u32 self, u32 position, Ptr<Object_08C75504_2> holder)) {
-    const Ptr<u8> source = holder->f0;
+    const Ptr<u8> source = holder->source;
     return insert_characters(game, self, position, source, word(game, source - 0xCu));
 }
 
@@ -291,14 +291,14 @@ GT_FUNCTION(0x08C75580u, make_string_unshareable_2, Word, (Game &game, Ptr<Objec
 // calls 0x08C75524(a1, table) and reloads table from *a1. Returns v0 = a0, v1 = the sum.
 GT_FUNCTION(0x08C755A0u, get_end_iterator, Word, (Game &game, Ptr<Object_08C755A0> self, Ptr<Object_08C755A0_1> slot)) {
     GT_FRAME(0x10u);
-    const u32 table = slot->f0;
+    const u32 table = slot->table;
     u32 base = table;
     if (static_cast<s32>(word(game, table - 4u)) >= 0) {
         mark_string_unshareable_2(game, pointer_cast<Object_08C75524>(slot));
-        base = slot->f0;
+        base = slot->table;
     }
     const u32 total = base + word(game, base - 0xCu);
-    self->f0 = total;
+    self->total = total;
     return self;
 }
 
@@ -336,7 +336,7 @@ GT_FUNCTION(0x08C75684u, get_mutable_end, Word, (Game &game, Ptr<Object_08C75684
 GT_FUNCTION(0x08C75770u, release_string_data_2, Void, (Game &game, Ptr<Object_08C75770> self)) {
     GT_FRAME(0x20u);
     {
-        const u32 characters = self->f0;
+        const u32 characters = self->characters;
         const u32 rep = characters - 0xCu;
         if (rep != &g_empty_string_rep) {
             if (static_cast<s32>(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu)) <= 0) func_08C74884(game, rep);
@@ -347,7 +347,7 @@ GT_FUNCTION(0x08C75770u, release_string_data_2, Void, (Game &game, Ptr<Object_08
 GT_FUNCTION(0x08C757D8u, release_string_data_3, Void, (Game &game, Ptr<Object_08C757D8> self)) {
     GT_FRAME(0x20u);
     {
-        const u32 characters = self->f0;
+        const u32 characters = self->characters;
         const u32 rep = characters - 0xCu;
         if (rep != &g_empty_string_rep) {
             if (static_cast<s32>(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu)) <= 0) func_08C74884(game, rep);
@@ -405,10 +405,10 @@ GT_FUNCTION(0x08C765E8u, construct_string_storage_from_range, Word, (Game &game,
         return table_shared_empty_string;
     }
     const Ptr<Object_08C765E8_storage> storage = func_08C74398(game, length, 0u);
-    const Ptr<Object_0880D054_2> chars = address_of(storage->fC);
+    const Ptr<Object_0880D054_2> chars = address_of(storage->chars);
     if (length == 1u) chars->buffer[0u] = *begin;
     else gt_libc_memcpy(game, chars, begin, length);
-    storage->f0 = length;
+    storage->length = length;
     storage->f8 = 0u;
     chars->buffer[length] = g_text_terminator;
     return chars;
@@ -426,7 +426,7 @@ GT_FUNCTION(0x08C766E8u, swap_string_data_2, Void, (Game &game, Ptr<Object_08C76
 }
 
 GT_FUNCTION(0x08C76A6Cu, call_on_member, Word, (Game &game, Ptr<Object_08C76A6C> self)) {
-    const Ptr<u32> member_object = address_of(self->f24);
+    const Ptr<u32> member_object = address_of(self->member_object);
     {
                      GT_FRAME(0x10u);
                      {
@@ -488,7 +488,7 @@ GT_FUNCTION(0x08C76B7Cu, terminate_output, Word, (Game &game, Ptr<Object_08C76AF
     if (host == 0u) {
         return static_cast<u32>(func_08B5A9FC(game));
     }
-    if (call_pointer(game, host->f0->f18, {host}).v0 != 0u) {
+    if (call_pointer(game, host->method_table->f18, {host}).v0 != 0u) {
         return succeeded;
     }
     if (succeeded == 0u) {
@@ -499,7 +499,7 @@ GT_FUNCTION(0x08C76B7Cu, terminate_output, Word, (Game &game, Ptr<Object_08C76AF
     const u32 source = frame.at(0x84u);
     for (;;) {
         const Ptr<Object_08C76B7C_current> current = self->host;
-        const u32 status = call_pointer(game, current->f0->fC, {current, destination, buffer, source, address_of(local_0)}).v0;
+        const u32 status = call_pointer(game, current->method_table->fC, {current, destination, buffer, source, address_of(local_0)}).v0;
         if (status > 2u) break;
         if (status == 2u) {
             succeeded = 0u;
@@ -528,73 +528,73 @@ GT_FUNCTION(0x08C76B7Cu, terminate_output, Word, (Game &game, Ptr<Object_08C76AF
 // (a0, -1) and -1 is returned when it returns -1 (0 otherwise); without that condition the function returns 0 at once.
 GT_FUNCTION(0x08C76D1Cu, Filebuf_sync, Word, (Game &game, Ptr<Object_08C76D1C> object)) {
     GT_FRAME(0x10u);
-    if (object->f10 >= object->f14) {
+    if (object->next >= object->f14) {
         low_word_before(game, 0u); return 0u;
     }
-    const u32 result = call_pointer(game, object->f0->f34, {object, 0xFFFFFFFFu}).v0;
+    const u32 result = call_pointer(game, object->method_table->f34, {object, 0xFFFFFFFFu}).v0;
     return result == 0xFFFFFFFFu ? 0xFFFFFFFFu : 0u;
 }
 
 // Sets up the one-character buffer of a stream once.
 GT_FUNCTION(0x08C76D70u, create_putback_buffer, Void, (Game &game, Ptr<Object_08C76D70> self)) {
-    const u32 done = self->f8C;
+    const u32 done = self->done;
     if (done != 0u) return;
     const u32 first = self->f8;
     const u32 end = self->fC;
-    self->f8C = 0x1u;
+    self->done = 0x1u;
     self->f84 = first;
     self->f88 = end;
     self->f8 = self + 0x83u;
     self->fC = self + 0x84u;
-    self->f4 = self + 0x83u;
+    self->putback_buffer = self + 0x83u;
 }
 
 // Commits the pending position, if the pending flag is set.
 GT_FUNCTION(0x08C76DB0u, destroy_putback_buffer, Word, (Game &game, Ptr<Object_08C76DB0> self)) {
-    const u32 pending = self->f8C;
+    const u32 pending = self->pending;
     u32 result = pending;
     if (pending != 0u) {
-        const u32 current = self->f8;
-        const u32 start = self->f4;
-        const u32 base = self->f84;
-        const u32 limit = self->f88;
-        const u32 source = self->f78;
+        const u32 current = self->current;
+        const u32 start = self->start;
+        const u32 base = self->base;
+        const u32 limit = self->saved_limit;
+        const u32 source = self->source;
         result = ((current ^ start) != 0u ? 1u : 0u) + base;
-        self->f4 = source;
-        self->f8 = result;
-        self->fC = limit;
-        self->f8C = 0u;
-        self->f84 = result;
+        self->start = source;
+        self->current = result;
+        self->limit = limit;
+        self->pending = 0u;
+        self->base = result;
     }
     return result;
 }
 
 // Rewinds a stream window: start/current/end from the base at +0x78, and the loop bounds.
 GT_FUNCTION(0x08C76DF8u, set_stream_buffer_window, Void, (Game &game, Ptr<Object_08C76DF8> self, s32 length)) {
-    const u32 flags = self->f2C;
+    const u32 flags = self->flags;
     const bool looping = (flags & 0x10u) != 0u;
     u32 base = 0u;
     if ((flags & 0x8u) != 0u && length > 0) {
-        base = self->f78;
-        self->fC = base + static_cast<u32>(length);
+        base = self->base;
+        self->limit = base + static_cast<u32>(length);
         self->f4 = base;
         self->f8 = base;
     } else {
-        base = self->f78;
+        base = self->base;
         self->f4 = base;
         self->f8 = base;
-        self->fC = base;
+        self->limit = base;
     }
     if (looping && length == 0) {
-        const u32 size = self->f7C;
+        const u32 size = self->size;
         if (size >= 2u) {
-            self->f18 = base + size - 1u;
+            self->last = base + size - 1u;
             self->f14 = base;
             self->f10 = base;
             return;
         }
     }
-    self->f18 = 0u;
+    self->last = 0u;
     self->f14 = 0u;
     self->f10 = 0u;
 }
@@ -614,17 +614,17 @@ GT_FUNCTION(0x08C76E74u, Filebuf_pbackfail, Word, (Game &game, Ptr<Object_08C76E
     GT_LOCAL(u32[8], local_20, 0x20u);
     const Saved saved(game, frame, {{17u, 0x44u}, {16u, 0x40u}, {31u, 0x50u}, {19u, 0x4Cu}, {18u, 0x48u}});
     constexpr u32 failure = 0xFFFFFFFFu;
-    if ((self->f2C & 8u) == 0u || self->f82 != 0u) return failure;
+    if ((self->flags & 8u) == 0u || self->f82 != 0u) return failure;
     VisibleRegisters visible(game);
     visible.set(0u, self);
     visible.set(1u, character);
     const Ptr<u8> begin = self->f4;
-    const Ptr<u8> position = self->f8;
-    const u32 pushback_active = self->f8C;
+    const Ptr<u8> position = self->position;
+    const u32 pushback_active = self->pushback_active;
     visible.set(3u, pushback_active);
     u32 previous;
     if (begin < position) {
-        self->f8 = position - 1u;
+        self->position = position - 1u;
         previous = u8_at(game, position - 1u);
     } else {
         call_slot(game, self, 0x10u, {address_of(local_20[0]), self, failure, failure, 1u, 0x18u});
@@ -647,21 +647,21 @@ GT_FUNCTION(0x08C76E74u, Filebuf_pbackfail, Word, (Game &game, Ptr<Object_08C76E
     if (character == failure) return 0u;
     if (character == previous) return character;
     if (pushback_active != 0u) return failure;
-    if (self->f8C != 0u) {
-        const Ptr<u8> target = self->f8;
+    if (self->pushback_active != 0u) {
+        const Ptr<u8> target = self->position;
         self->f81 = 1u;
         *target = character;
         return character;
     }
-    const Ptr<u8> read_position = self->f8;
-    const u32 saved_limit = self->fC;
-    const Ptr<u8> buffer = address_of(self->f83);
+    const Ptr<u8> read_position = self->position;
+    const u32 saved_limit = self->limit;
+    const Ptr<u8> buffer = address_of(self->buffer);
     self->f88 = saved_limit;
-    self->f84 = read_position;
-    self->fC = self + 0x84u;
-    self->f8C = 1u;
+    self->read_position = read_position;
+    self->limit = self + 0x84u;
+    self->pushback_active = 1u;
     self->f4 = buffer;
-    self->f8 = buffer;
+    self->position = buffer;
     self->f81 = 1u;
     *buffer = character;
     return character;
@@ -674,57 +674,57 @@ GT_FUNCTION(0x08C779C8u, Filebuf_overflow, Word, (Game &game, Ptr<Object_08C779C
     const u32 failure = 0xFFFFFFFFu;
     const u32 result = flush_only ? 0u : character;
     GT_FRAME(0x20u);
-    if ((object->f2C & 0x10u) == 0u) return failure;
+    if ((object->flags & 0x10u) == 0u) return failure;
     if (object->f81 != 0u) return failure;
-    const Ptr<Object_08C779C8_area> next = object->f10;
-    Ptr<Object_08C779C8_area> end = object->f14;
+    const Ptr<Object_08C779C8_area> next = object->next;
+    Ptr<Object_08C779C8_area> end = object->end;
     if (next < end) {
         if (!flush_only) {
             end->f0 = character;
-            end = object->f14 + 1u;
-            object->f14 = end;
-            const Ptr<Object_08C779C8_area> start = object->f10;
+            end = object->end + 1u;
+            object->end = end;
+            const Ptr<Object_08C779C8_area> start = object->next;
             if (func_08C773A4(game, object, start, end - start) == 0u) return failure;
         } else if (func_08C773A4(game, object, next, end - next) == 0u) {
             return failure;
         }
-        const Ptr<Object_08C779C8_area> area = object->f78;
-        const u32 has_mode = object->f2C & 0x10u;
+        const Ptr<Object_08C779C8_area> area = object->area;
+        const u32 has_mode = object->flags & 0x10u;
         object->f4 = area;
         object->f8 = area;
         object->fC = area;
         if (has_mode != 0u) {
-            const u32 size = object->f7C;
+            const u32 size = object->size;
             if (size >= 2u) {
-                object->f18 = area + size - 1u;
-                object->f14 = area;
-                object->f10 = area;
+                object->last = area + size - 1u;
+                object->end = area;
+                object->next = area;
                 return result;
             }
         }
-        object->f18 = 0u;
-        object->f14 = 0u;
-        object->f10 = 0u;
+        object->last = 0u;
+        object->end = 0u;
+        object->next = 0u;
         return result;
     }
-    const u32 size = object->f7C;
+    const u32 size = object->size;
     if (size < 2u) {
         put8(game, frame.at(0u), character);
         if (!flush_only && func_08C773A4(game, object, frame.at(0u), 1u) == 0u) return failure;
         object->f82 = 1u;
         return result;
     }
-    const Ptr<Object_08C779C8_area> area = object->f78;
+    const Ptr<Object_08C779C8_area> area = object->area;
     object->f82 = 1u;
-    object->f18 = area + size - 1u;
+    object->last = area + size - 1u;
     object->f4 = area;
     object->f8 = area;
     object->fC = area;
-    object->f14 = area;
-    object->f10 = area;
+    object->end = area;
+    object->next = area;
     if (!flush_only) {
         area->f0 = character;
-        object->f14 = object->f14 + 1u;
+        object->end = object->end + 1u;
     }
     return result;
 }
@@ -843,7 +843,7 @@ GT_FUNCTION(0x08C77F9Cu, Filebuf_xsputn, Word, (Game &game, Ptr<Object_08C5457C>
     if (holder == 0u) {
         return static_cast<u32>(func_08B5A9FC(game));
     }
-    const u32 yes = call_pointer(game, holder->f0->f18, {holder}).v0;
+    const u32 yes = call_pointer(game, holder->method_table->f18, {holder}).v0;
     bool buffered = (yes == 0u) || (converting == 0u);
     if (!buffered) buffered = self->is_buffered != 0u;
     if (!buffered) {

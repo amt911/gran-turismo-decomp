@@ -298,7 +298,7 @@ GT_FUNCTION(0x08B3B900u, insert_range_into_list, Void, (Game &game, Ptr<Object_0
         }
         put(game, new_pieces, new_pieces);
         put(game, new_pieces + 4u, new_pieces);
-        for (Ptr<Object_08B3B900_new_node> new_node = word(game, pending_new); new_node != pending_new; new_node = new_node->f0) {
+        for (Ptr<Object_08B3B900_new_node> new_node = word(game, pending_new); new_node != pending_new; new_node = new_node->next) {
             put(game, old_pieces, old_pieces);
             put(game, old_pieces + 4u, old_pieces);
             split_pass(game, address_of(pending_old[0]), old_pieces, new_pieces, finished, new_node);

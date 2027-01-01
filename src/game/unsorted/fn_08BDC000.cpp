@@ -939,7 +939,7 @@ GT_FUNCTION(0x08BDD9DCu, func_08BDD9DC, Void, (Game &game, Ptr<Object_08BDD9DC> 
 
 GT_FUNCTION(0x08BDDA10u, fill_byte_pair_range, Void, (Game &game, Ptr<Object_08BDDA10> dest, u32 end, Ptr<Object_08BDDA10_2> source)) {
     while (dest != end) {
-        const u32 answer = source->f0;
+        const u32 answer = source->answer;
         dest->f0 = answer;
         const u32 value = source->f1;
         dest->f1 = value;
@@ -964,8 +964,8 @@ GT_FUNCTION(0x08BDDA3Cu, func_08BDDA3C, Void, (Game &game, Ptr<Object_08BDDA3C> 
 
 GT_FUNCTION(0x08BDDA74u, fill_byte_pair_range_2, Void, (Game &game, Ptr<Object_08BDDA74> dest, u32 end, Ptr<Object_08BDDA74_2> source)) {
     while (dest != end) {
-        const u32 answer = source->f0;
-        dest->f0 = answer;
+        const u32 answer = source->answer;
+        dest->answer = answer;
         const u32 value = source->f1;
         dest->f1 = value;
         ++dest;
@@ -1018,7 +1018,7 @@ GT_FUNCTION(0x08BDF434u, insert_28byte_record_copies, Void, (Game &game, Ptr<Obj
         local_10 = value->f0;
         local_18 = 0u;
         local_1C = 0u;
-        const u32 half_count = static_cast<u32>(signed_of(value->f8 - value->f4) >> 1);
+        const u32 half_count = static_cast<u32>(signed_of(value->first_span_end - value->f4) >> 1);
         u32 bytes = 0u;
         Ptr<Object_08BDD8D8_2> block = 0u;
         if (half_count != 0u) {
@@ -1028,12 +1028,12 @@ GT_FUNCTION(0x08BDF434u, insert_28byte_record_copies, Void, (Game &game, Ptr<Obj
         local_14 = block;
         local_18 = block;
         local_1C = block + bytes;
-        const u32 copied = copy_first_pair_vector(game, value->f4, value->f8, block);
+        const u32 copied = copy_first_pair_vector(game, value->f4, value->first_span_end, block);
         local_20 = 0u;
         local_18 = copied;
         local_24 = 0u;
         local_28 = 0u;
-        const u32 second_count = static_cast<u32>(signed_of(value->f14 - value->f10) >> 1);
+        const u32 second_count = static_cast<u32>(signed_of(value->second_span_end - value->second_span_begin) >> 1);
         u32 second_bytes = 0u;
         Ptr<Object_08BDD910_2> second_block = 0u;
         if (second_count != 0u) {
@@ -1044,7 +1044,7 @@ GT_FUNCTION(0x08BDF434u, insert_28byte_record_copies, Void, (Game &game, Ptr<Obj
         local_20 = second_block;
         local_24 = second_block;
         const u32 second_copied =
-            copy_second_pair_vector(game, value->f10, value->f14, second_block);
+            copy_second_pair_vector(game, value->second_span_begin, value->second_span_end, second_block);
         const u32 end = vector->end;
         const u32 after_raw = static_cast<u32>(signed_of(end - position) >> 2);
         local_24 = second_copied;
@@ -1119,12 +1119,12 @@ GT_FUNCTION(0x08BDF848u, assign_28byte_record_vector, Void, (Game &game, Ptr<Obj
         return;
     }
     const s32 magic = static_cast<s32>((0xB6DBu << 16) | 0x6DB7u);  // `lui` and `ori` into different registers
-    const u32 capacity_count = static_cast<u32>(static_cast<s64>((static_cast<s32>((static_cast<s32>(self->f8 - self->f0)) >> 2))) * static_cast<s64>(magic));
-    const u32 other_count = static_cast<u32>(static_cast<s64>((static_cast<s32>((static_cast<s32>(other->f4 - other->f0)) >> 2))) * static_cast<s64>(magic));
+    const u32 capacity_count = static_cast<u32>(static_cast<s64>((static_cast<s32>((static_cast<s32>(self->capacity_end - self->begin)) >> 2))) * static_cast<s64>(magic));
+    const u32 other_count = static_cast<u32>(static_cast<s64>((static_cast<s32>((static_cast<s32>(other->end - other->begin)) >> 2))) * static_cast<s64>(magic));
     if (capacity_count < other_count) {
         // Not enough room: construct the whole source in a fresh buffer and destroy the old one.
-        const Ptr<Object_08BDF848_other_begin> other_begin = other->f0;
-        const Ptr<Object_08BDDCC8> other_end = other->f4;
+        const Ptr<Object_08BDF848_other_begin> other_begin = other->begin;
+        const Ptr<Object_08BDDCC8> other_end = other->end;
         u32 bytes = 0u;
         Ptr<Object_08BDDCC8> buffer = 0u;
         if (other_count != 0u) {
@@ -1132,19 +1132,19 @@ GT_FUNCTION(0x08BDF848u, assign_28byte_record_vector, Void, (Game &game, Ptr<Obj
             buffer = static_cast<u32>(gt_libc_malloc(game, bytes));
         }
         relocate_records_4(game, other_begin, other_end, buffer);
-        destroy_records(game, pointer_cast<Object_08BDD7D8>(self->f0), self->f4);
-        const Ptr<Object_08BDDCC8> old = pointer_cast<Object_08BDDCC8>(self->f0);  // read again: the destroy call may have written it
+        destroy_records(game, pointer_cast<Object_08BDD7D8>(self->begin), self->end);
+        const Ptr<Object_08BDDCC8> old = pointer_cast<Object_08BDDCC8>(self->begin);  // read again: the destroy call may have written it
         if (old != 0u) gt_libc_free(game, old);
-        self->f8 = buffer + bytes;
-        self->f0 = pointer_cast<Object_08BDF848_other_begin>(buffer);
-        self->f4 = self->f0 + bytes;
+        self->capacity_end = buffer + bytes;
+        self->begin = pointer_cast<Object_08BDF848_other_begin>(buffer);
+        self->end = self->begin + bytes;
         return;
     }
     // In place: the elements the two vectors share are copy-assigned from the source's start.
-    const u32 in_use = static_cast<u32>(static_cast<s64>((static_cast<s32>((static_cast<s32>(self->f4 - self->f0)) >> 2))) * static_cast<s64>(magic));
-    u32 target = self->f0;
+    const u32 in_use = static_cast<u32>(static_cast<s64>((static_cast<s32>((static_cast<s32>(self->end - self->begin)) >> 2))) * static_cast<s64>(magic));
+    u32 target = self->begin;
     const u32 shared = in_use < other_count ? in_use : other_count;
-    Ptr<Object_08BDF848_other_begin> source = other->f0;
+    Ptr<Object_08BDF848_other_begin> source = other->begin;
     for (s32 copied = 0; copied < static_cast<s32>(shared); ++copied) {
         {
             // The first word is stored before the calls (the asm's `jal` delay slot), then the two sub-objects are copied.
@@ -1157,13 +1157,13 @@ GT_FUNCTION(0x08BDF848u, assign_28byte_record_vector, Void, (Game &game, Ptr<Obj
     }
     if (in_use < other_count) {
         // The source has more elements: construct its remainder after the ones just assigned.
-        const u32 destination = other->f0 + ((self->f4 - self->f0) & ~3u);
-        relocate_records_4(game, destination, other->f4, self->f4);
+        const u32 destination = other->begin + ((self->end - self->begin) & ~3u);
+        relocate_records_4(game, destination, other->end, self->end);
     } else {
         // The source is not longer: destroy whatever the destination held beyond it.
-        destroy_records_2(game, target, self->f4);
+        destroy_records_2(game, target, self->end);
     }
-    self->f4 = self->f0 + 0x1Cu * other_count;
+    self->end = self->begin + 0x1Cu * other_count;
 }
 
 // 0x08BDFA4C (a0 = a vector with the end pointer at +4, a1 = destination, a2 = source; elements of 0x10 bytes): erase-shaped move:

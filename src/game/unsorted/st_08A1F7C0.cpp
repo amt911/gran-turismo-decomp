@@ -76,13 +76,13 @@ GT_FUNCTION(0x08A1F7C0u, MAX_LAPTIME1000_GetNumberString, Void, (Game &game, u32
     u32 middle = 0u;
     if (count >= 2) {
         const Ptr<Object_08A1F7C0_second> second = checked_object_r07(game.rt, game.ctx, list->f4, text_08CAA480);
-        const Ptr<Object_08A1F7C0_second_table> second_table = second->f0;
+        const Ptr<Object_08A1F7C0_second_table> second_table = second->method_table;
         const u32 second_method = second_table->f3C;
         high_word_before(game, second_table);
         middle = call_pointer(game, second_method, {second}).v0;
     }
     const Ptr<Object_08A1F7C0_first> first = checked_object_r07(game.rt, game.ctx, list->f0, text_08CAA480);
-    const Ptr<Object_08A1F7C0_first_table> first_table = first->f0;
+    const Ptr<Object_08A1F7C0_first_table> first_table = first->method_table;
     const u32 first_method = first_table->f40;
     high_word_before(game, first_table);
     const GuestResult both = call_pointer(game, first_method, {first});
@@ -104,16 +104,16 @@ GT_FUNCTION(0x08A1FBA0u, MAX_LAPTIME1000_GetDateTimeString, Void, (Game &game, u
     const u32 type = hLong_the_class(game);
     const bool is_instance = gt_game_isInstanceOf(game, value, type) != 0u;
     const Ptr<Object_08A1FBA0_object> object = checked_object_r07(game.rt, game.ctx, slot->f0, text_08CAA480);
-    const Ptr<Object_08A1FBA0_table> table = object->f0;
+    const Ptr<Object_08A1FBA0_table> table = object->method_table;
     u32 low = 0u;
     u32 high = 0u;
     if (is_instance) {
-        const u32 method = table->f40;
+        const u32 method = table->second_method;
         high_word_before(game, table);
         low = (both = call_pointer(game, method, {object})).v0;
         high = both.v1;
     } else {
-        const u32 method = table->f3C;
+        const u32 method = table->first_method;
         low = call_pointer(game, method, {object}).v0;
         high = static_cast<u32>(signed_of(low) >> 31);
     }
@@ -132,7 +132,7 @@ GT_FUNCTION(0x08A1FCECu, MAX_LAPTIME1000_GetDiffTimeString, Void, (Game &game, u
     const u32 type = hLong_the_class(game);
     const bool is_instance = gt_game_isInstanceOf(game, value, type) != 0u;
     const Ptr<Object_08A1FCEC_object> object = checked_object_r07(game.rt, game.ctx, slot->f0, text_08CAA480);
-    const u32 table = object->f0;
+    const u32 table = object->method_table;
     const u32 method = word(game, table + (is_instance ? 0x40u : 0x3Cu));
     const u32 number = call_pointer(game, method, {object}).v0;
     format_signed_time(game, number, &local_C, 0x80u);
@@ -153,7 +153,7 @@ GT_FUNCTION(0x08A235F8u, mSoundContext_spu_effect_type, Void, (Game &game, u32 o
         GT_LOCAL(u32, text_holder, 0xCu);
         const Ptr<Object_08A235F8_object> object = checked_object_r07(game.rt, game.ctx, *args, text_08CAAA48);
         const Ptr<Object_08A235F8_table> table = object->f0;
-        const u32 method = table->fC;
+        const u32 method = table->method;
         low_word_before(game, table);
         call_address(game, method, {address_of(text_holder), object});
         const u32 found = get_value_or_default(game, pointer_cast<Object_08B209C4>(&g_m_sound_context_spu_effect_type_map), text_holder, 0xFFFFFFFFu);

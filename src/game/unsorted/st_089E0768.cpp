@@ -227,7 +227,7 @@ GT_FUNCTION(0x089FB3A4u, resize_vector_and_clear_tree, Word, (Game &game, u32 si
     erase_string_key(game, tree, tree->string_tree.parent.root);
     tree->string_tree.rightmost.f0 = address_of(tree->string_tree);
     tree->string_tree.entry.f0 = 0u;
-    tree->string_tree.leftmost.f0 = address_of(tree->string_tree);
+    tree->string_tree.leftmost.leftmost = address_of(tree->string_tree);
     tree->string_tree.parent.root = 0u;
     return tree + 4u;
 }

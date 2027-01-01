@@ -1,4 +1,5 @@
 // GT_TEXTURE_DUMP (texture_dump.hpp): PNGs under PPSSPP 1.20.4's texture pack names.
+#include "gt/memory_access.hpp"
 #include "texture_dump.hpp"
 
 #include "ge_renderer.hpp"
@@ -35,13 +36,13 @@ constexpr std::uint32_t combined_address(std::uint32_t low, std::uint32_t upper)
 }
 
 bool in_vram(std::uint32_t address) noexcept {
-    const std::uint32_t canonical = psprecomp::GuestMemory::canonical(address);
+    const std::uint32_t canonical = gt::Memory::canonical(address);
     return canonical >= 0x04000000u && canonical < 0x04800000u;
 }
 
 // TextureReplacer::WillSave: PPSSPP never dumps textures in kernel memory (its own PPGe dialogs).
 bool in_kernel_memory(std::uint32_t address) noexcept {
-    const std::uint32_t canonical = psprecomp::GuestMemory::canonical(address);
+    const std::uint32_t canonical = gt::Memory::canonical(address);
     return canonical > 0x05000000u && canonical < 0x08400000u;
 }
 
@@ -118,7 +119,7 @@ struct Dumper {
     bool is_video(std::uint32_t address) {
         const auto now = std::chrono::steady_clock::now();
         std::erase_if(videos, [&](const Video &v) { return now - v.last > std::chrono::seconds(2); });
-        const std::uint32_t canonical = psprecomp::GuestMemory::canonical(address);
+        const std::uint32_t canonical = gt::Memory::canonical(address);
         for (const Video &v : videos)
             if (canonical >= v.begin && canonical < v.end) return true;
         return false;
@@ -183,7 +184,7 @@ struct Dumper {
     }
 
     // Returns true when the picture went into the pack's own folder (not vram/).
-    bool write(const psprecomp::GuestMemory &memory, const std::array<std::uint32_t, 256> &commands,
+    bool write(const gt::Memory &memory, const std::array<std::uint32_t, 256> &commands,
                const std::string &stem, bool vram, const std::vector<std::array<float, 4>> &rects, bool whole) {
         std::vector<std::byte> rgba;
         std::uint32_t width = 0, height = 0;
@@ -246,7 +247,7 @@ bool enabled() noexcept {
     return on;
 }
 
-void on_clut_load(const psprecomp::GuestMemory &memory, const std::array<std::uint32_t, 256> &commands) {
+void on_clut_load(const gt::Memory &memory, const std::array<std::uint32_t, 256> &commands) {
     Dumper *d = dumper();
     if (d == nullptr) return;
     std::lock_guard lock(d->mutex);
@@ -256,7 +257,7 @@ void on_clut_load(const psprecomp::GuestMemory &memory, const std::array<std::ui
     texture_name::load_clut(d->clut, source, source != nullptr ? bytes : 0u, bytes);
 }
 
-void on_textured_draw(const psprecomp::GuestMemory &memory, const std::array<std::uint32_t, 256> &commands,
+void on_textured_draw(const gt::Memory &memory, const std::array<std::uint32_t, 256> &commands,
                       std::uint32_t vertex_address, std::uint32_t index_address, std::uint32_t primitive_data) {
     Dumper *d = dumper();
     if (d == nullptr) return;
@@ -323,7 +324,7 @@ void note_video(std::uint32_t address, std::size_t bytes) {
     Dumper *d = dumper();
     if (d == nullptr) return;
     std::lock_guard lock(d->mutex);
-    const std::uint32_t begin = psprecomp::GuestMemory::canonical(address);
+    const std::uint32_t begin = gt::Memory::canonical(address);
     const auto end = static_cast<std::uint32_t>(begin + bytes);
     const auto now = std::chrono::steady_clock::now();
     for (auto &v : d->videos)

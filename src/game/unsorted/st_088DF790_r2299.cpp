@@ -45,11 +45,11 @@ GT_FUNCTION(0x088E0B78u, forward_value_to_entry_manager, Void, (Game &game, Ptr<
         GT_FRAME(0x10u);
         // The caller's s2, s1, s0 and ra: the callees find them in the dead stack.
         const Saved saved(game.rt, game.ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
-        if (self->f5D0 == 0u || self->f5D4 == 0u) {
+        if (self->f5D0 == 0u || self->entry_manager == 0u) {
             gt_libc_page_heap_heap_lock(game, member);
             gt_libc_page_heap_heap_unlock(game, member);
         }
-        target = self->f5D4;
+        target = self->entry_manager;
     }
     erase_list_entry_by_key(game, target, value);
 }

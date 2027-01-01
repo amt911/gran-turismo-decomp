@@ -16,14 +16,14 @@ using namespace structured;
 // Seeds the 624-word Mersenne Twister state at a0 with seed a1, stores the seed at +0x9C4 and 624 at +0x9C0, and
 // returns the last state word computed.
 GT_FUNCTION(0x08B1ED7Cu, seed_mersenne_twister, Word, (Game &game, Ptr<Object_08B1ED7C> state, u32 seed)) {
-    state->f0[0u] = seed;
+    state->state[0u] = seed;
     state->f9C4 = seed;
     state->f9C0 = 1u;
     u32 mixed = 0u;
     for (u32 index = 1u; index < 624u; ++index) {
         const u32 previous = word(game, state + index * 4u - 4u);
         mixed = previous ^ (previous >> 30);
-        state->f0[index] = index + 0x6C078965u * mixed;
+        state->state[index] = index + 0x6C078965u * mixed;
     }
     state->f9C0 = 624u;
     return mixed;

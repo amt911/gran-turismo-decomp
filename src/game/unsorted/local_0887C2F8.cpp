@@ -84,7 +84,7 @@ GT_FUNCTION(0x08973898u, mWidget_load_rotate, Void, (Game &game, Ptr<mWidget> se
 
 GT_FUNCTION(0x08985238u, MTextSetting_load_shadow, Void, (Game &game, Ptr<Object_08985238> self, u32 stream)) {
     const u32 value = extract_value(game, stream, methods_08CCD9F0);
-    self->f48 = value;
+    self->shadow_value = value;
 }
 
 GT_FUNCTION(0x0898D328u, mTextFace_load_blend, Word, (Game &game, Ptr<mTextFace> self, u32 stream)) {
@@ -101,7 +101,7 @@ GT_FUNCTION(0x0899942Cu, mScrollClip_load_scroll_mode, Word, (Game &game, Ptr<mS
 
 GT_FUNCTION(0x0899A838u, read_integer_property_2, Word, (Game &game, Ptr<Object_0899A838> self, u32 stream)) {
     const u32 value = extract_value(game, stream, methods_08CCD978);
-    self->f120 = value;
+    self->property_value = value;
     return value;
 }
 

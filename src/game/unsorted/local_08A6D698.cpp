@@ -30,13 +30,13 @@ void release(Game &game, u32 chars, u32 allocator) {
 GT_FUNCTION(0x08A6D698u, remove_substring, Void, (Game &game, Ptr<Object_08A6D698> self, u32 holder, u32, Ptr<Object_08A6D698_3> argument_value)) {
     constexpr u32 kRangeText = text_08CB0740;
     GT_FRAME(0x30u);
-    const Ptr<Object_08B8D750> text = address_of(self->f14);
+    const Ptr<Object_08B8D750> text = address_of(self->text);
     Ptr<Object_08A6D698_object> object = argument_value->f0;
     if (object == 0u) gt_core_null_object_check(game);
     {
         u32 out = frame.at(0xCu);
         const Ptr<Object_08A6D698_table> table = object->f0;
-        const u32 slot = table->fC;
+        const u32 slot = table->method_slot;
         call_address(game, slot, {out, object});
     }
     u32 needle = word(game, frame.at(0xCu));
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08A6D698u, remove_substring, Void, (Game &game, Ptr<Object_08A6D69
         {
             u32 out = frame.at(4u);
             const Ptr<Object_08A6D698_table> table = object->f0;
-            const u32 slot = table->fC;
+            const u32 slot = table->method_slot;
             call_address(game, slot, {out, object});
         }
         const u32 size = word(game, text->f0 - 0xCu);

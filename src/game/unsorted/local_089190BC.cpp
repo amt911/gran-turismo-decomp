@@ -19,7 +19,7 @@ using namespace structured;
 GT_FUNCTION(0x089190BCu, find_entry_at_wrapped_position, Word, (Game &game, Ptr<Object_08918B40> object, Ptr<Object_08865F04_2> first, u32 second, Ptr<float> out)) {
     GT_FRAME(0x10u);
     const Ptr<Object_089190BC_found> found = get_entry_data(game, first, second);
-    const float value = get_wrapped_step_position(game, object, found->f18, found->f0);
+    const float value = get_wrapped_step_position(game, object, found->step, found->position);
     *out = value;
     const Ptr<Object_08907AA0> member = object->first_table;
     frame.close();

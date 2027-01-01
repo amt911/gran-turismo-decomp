@@ -85,12 +85,12 @@ GT_FUNCTION(0x08BABCA0u, func_08BABCA0, Void, (Game &game, Ptr<Object_08894B70> 
 // Finds the string key at *a1 in the tree map in self (root at +8, end node at +4): the node whose key is equal, else the end
 // node. Each string keeps its length 0xC bytes before its characters; node: +8 / +0xC children, +0x10 key.
 GT_FUNCTION(0x08BAED18u, find_equal_string_key, Word, (Game &game, Ptr<Object_08BAED18> self, Ptr<Object_08BAED18_1> key_ref)) {
-    const Ptr<Object_08BAED18_result> end = address_of(self->f4);
+    const Ptr<Object_08BAED18_result> end = address_of(self->end);
     GT_FRAME(0x30u);
     Ptr<Object_08BAED18_result> found = end;
-    Ptr<Object_08BAED18_result> node = self->f4.f4;
+    Ptr<Object_08BAED18_result> node = self->end.f4;
     if (node != 0u) {
-        const Ptr<Object_08838DA8_1> key = key_ref->f0;
+        const Ptr<Object_08838DA8_1> key = key_ref->key;
         do {
             const Ptr<Object_08838DA8_1> data = node->f10;
             const u32 node_length = word(game, data - 0xCu);
@@ -112,7 +112,7 @@ GT_FUNCTION(0x08BAED18u, find_equal_string_key, Word, (Game &game, Ptr<Object_08
     }
     Ptr<Object_08BAED18_result> result = end;
     if (found != end) {
-        const Ptr<Object_08838DA8_1> key = key_ref->f0;
+        const Ptr<Object_08838DA8_1> key = key_ref->key;
         const u32 key_length = word(game, key - 0xCu);
         put(game, frame.at(0u), key_length);
         const Ptr<Object_08838DA8_1> data = found->f10;
@@ -215,13 +215,13 @@ GT_FUNCTION(0x08BB8C5Cu, Class_08CC3B00_destroy, Void, (Game &game, Ptr<u32>, Pt
     {
         GT_FRAME(0x10u);
         if (object == 0u) return;
-        const u32 upper = object->f8;
+        const u32 upper = object->upper;
         if (upper != 0u) operator_delete_array(game, upper);
         object->fC = 0u;
-        const u32 lower = object->f0;
-        object->f8 = 0u;
+        const u32 lower = object->lower;
+        object->upper = 0u;
         if (lower != 0u) operator_delete_array(game, lower);
-        object->f0 = 0u;
+        object->lower = 0u;
         object->f4 = 0u;
     }
     operator_delete(game, object);

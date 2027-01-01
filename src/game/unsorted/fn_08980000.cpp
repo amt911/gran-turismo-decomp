@@ -39,14 +39,14 @@ GT_FUNCTION(0x08982BE8u, mToolTipFace_handle_event, Word, (Game &game, Ptr<mTool
         if (child != 0u) {
             const Ptr<Object_08982BE8_vtable> vtable = child->method_table;
             low_word_before(game, vtable);
-            next = vtable->f8;
+            next = vtable->next;
             receiver = child;
         } else {
             const s32 state = s8_at(game, self + 0x206u);
             const float difference = float_at(game, self + 0x218u) - self->second_pair.z_position;
             if (state >= 4 && std::bit_cast<float>(0xBDCCCCCDu) < difference && difference < std::bit_cast<float>(0x3DCCCCCDu)) {
-                const u32 flags = event->f70;
-                const Ptr<Object_089771F4> pad = event->f14;
+                const u32 flags = event->flags;
+                const Ptr<Object_089771F4> pad = event->pad;
                 const bool held = (flags & 1u) != 0u && (func_08977270(game, pad, 0u) & 0x400u) != 0u;
                 if ((flags & 2u) != 0u && (func_08977270(game, pad, 1u) & 0x400u) != 0u) return 0x400u;
                 if (held) return 0u;
@@ -150,7 +150,7 @@ GT_FUNCTION(0x089833FCu, func_089833FC, Void, (Game &game, Ptr<Object_089833FC> 
 GT_FUNCTION(0x08983404u, is_flag_active_in_mode, Word, (Game &game, Ptr<Object_08983404> self)) {
     u32 result = 0u;
     if (self->f37 != 0u) {
-        const u32 mode = g_language_setting->f0;
+        const u32 mode = g_language_setting->language_index;
         const bool excluded = mode < 0xEu && ((1u << (mode & 31u)) & 0x3801u) != 0u;
         if (!excluded) result = 1u;
     }
@@ -164,8 +164,8 @@ GT_FUNCTION(0x08983440u, fetch_renderer_floats, Void, (Game &game, Ptr<Object_08
     const Ptr<Object_08983440_renderer> renderer = word(game, kRenderer);
     self->fAC = renderer->f34;
     self->fB0 = renderer->f38;
-    const u32 flags = renderer->f58 & ~0x2000u;
-    renderer->f58 = flags;
+    const u32 flags = renderer->flags & ~0x2000u;
+    renderer->flags = flags;
 }
 
 GT_FUNCTION(0x08983468u, Class_08CCE158_invoke_member_pointer, Word, (Game &game, Ptr<Object_0897D5D0> self, Ptr<Object_08983468_1> pointer, u32 argument_value)) {
@@ -175,7 +175,7 @@ GT_FUNCTION(0x08983468u, Class_08CCE158_invoke_member_pointer, Word, (Game &game
     u32 method = 0u;
     if ((packed & 1u) != 0u) {
         const u32 offset = pointer->f4;
-        const Ptr<Object_08983468_slot> slot = object->f0 + offset;
+        const Ptr<Object_08983468_slot> slot = object->slots + offset;
         method = slot->f0;
         low_word_before(game, slot);
     } else {
@@ -243,45 +243,45 @@ GT_FUNCTION(0x08983B2Cu, fill_text_draw_record, Void, (Game &game, Ptr<Object_08
     const auto colour = [&](u32 at) { return pack_color_scaled_alpha(game, self + at, 1.0f); };
     const auto bit = [&](u32 flags, u32 at, unsigned shift) {
         flags = (flags & ~(1u << shift)) | ((self->f0[at] & 1u) << shift);
-        out->f58 = flags;
+        out->flags = flags;
         return flags;
     };
-    (void)select_entry_with_scale(game, pointer_cast<Object_08A4CDD8>(out), self->f30);
+    (void)select_entry_with_scale(game, pointer_cast<Object_08A4CDD8>(out), self->scale);
     out->f20 = self->fBC;
     out->f24 = self->fC0;
     out->f5C = self->f48;
-    out->f40 = colour(80u);
+    out->colour_80 = colour(80u);
     out->f60 = self->f70;
-    out->f44 = colour(128u);
+    out->colour_128 = colour(128u);
     out->f68 = self->fA0;
     out->f64 = self->fA4;
-    u32 flags = out->f58;
+    u32 flags = out->flags;
     flags = bit(flags, 52u, 10u);
     flags = bit(flags, 53u, 11u);
     flags = bit(flags, 57u, 14u);
     (void)bit(flags, 54u, 9u);
-    out->f3C = colour(16u);
-    (void)bit(out->f58, 168u, 12u);
+    out->colour_16 = colour(16u);
+    (void)bit(out->flags, 168u, 12u);
     if (layout != 0u) {
         (void)get_screen_box(game, pointer_cast<Object_08965BE0>(layout), &local_0, &local_4, &local_8, &local_C);
         const float x = local_0, y = local_4;
-        out->f48 = x;
-        out->f4C = y;
+        out->x = x;
+        out->y = y;
         out->f50 = x + local_8;
         out->f54 = y + local_C;
     } else {
-        out->f48 = 0.0f;
-        out->f4C = 0.0f;
+        out->x = 0.0f;
+        out->y = 0.0f;
         out->f50 = g_default_width + 0.0f;
         out->f54 = g_default_height + 0.0f;
     }
     if (self->f38 != 0u) {
-        put8(game, out + 88u, static_cast<u8>(static_cast<u8>((get_table_entry_or_default(game, out, self->f3C)))));
-        out->f58 |= 256u;
+        put8(game, out + 88u, static_cast<u8>(static_cast<u8>((get_table_entry_or_default(game, out, self->table_index)))));
+        out->flags |= 256u;
     } else {
         (void)set_position_2(game, pointer_cast<Object_08A4CDD8>(out), 0.0f, 0.0f);
     }
-    (void)bit(out->f58, 169u, 16u);
+    (void)bit(out->flags, 169u, 16u);
 }
 
 } // namespace gt::game

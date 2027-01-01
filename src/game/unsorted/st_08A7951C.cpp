@@ -60,7 +60,7 @@ GT_FUNCTION(0x08A7951Cu, Object_call, Void, (Game &game, u32 owner, Ptr<Object_0
     if (mode != 1u) {
         return;
     }
-    const u32 source = holder->f0;
+    const u32 source = holder->source;
     if (source == 0u) gt_core_null_object_check(game);
     const u32 count = call_virtual(game, source, 0x7Cu, {source}).v0;
     if (count == 0u) {
@@ -84,10 +84,10 @@ GT_FUNCTION(0x08A7951Cu, Object_call, Void, (Game &game, u32 owner, Ptr<Object_0
     spare[2] = begin + bytes;
     for (u32 index = 0u; index != count; ++index) {
         const u32 element = begin + index * 4u;
-        u32 current = holder->f0;
+        u32 current = holder->source;
         if (current == 0u) {
             gt_core_null_object_check(game);
-            current = holder->f0;
+            current = holder->source;
         }
         call_virtual(game, current, 0x84u, {address_of(spare[0]), current, index});
         if (element != address_of(spare[0])) gt_core_holder_reset(game, element, spare[0]);

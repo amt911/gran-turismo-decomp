@@ -149,7 +149,7 @@ GT_FUNCTION(0x089FAFD4u, register_named_entry, Void, (Game &game, u32 slot, Ptr<
     const Ptr<Object_08C0DCF0> table = Ptr<Object_08C0E874>(get_static_three_words(game))->begin;
     const Ptr<Object_089FAFD4_element> element = word(game, table + offset);
     copy_vec4_over_default_2(game, frame.at(0x40u), record);
-    const u32 extra = record->f10;
+    const u32 extra = record->extra;
     put(game, frame.at(0x50u), extra);
     if (element != frame.at(0x40u)) {
         Vector4_assign(game, element, frame.at(0x40u));

@@ -192,7 +192,7 @@ GT_FUNCTION(0x089BF568u, set_audio_level, Void, (Game &game, Ptr<Object_089BF568
     {
         GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, base);
-        self->f244 = scale;
+        self->audio_level = scale;
         const u32 held = self->f264;
         if (held != 0u) call_virtual(game, held, 0x6Cu, {held}, {scale});
     }

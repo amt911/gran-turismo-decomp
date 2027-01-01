@@ -232,8 +232,8 @@ void convert_field(Game &game, const TimeExtractor &state, s32 conversion) {
 GT_FUNCTION(0x08C5FBACu, parse_time_by_format, DoubleWord, (Game &game, u32 self, Ptr<Object_08C5FBAC_1> first, Ptr<Object_08C5FBAC_2> last, Ptr<Object_08C5FBAC_3> io, Ptr<u32> err, u32 tm, u32 format)) {
     GT_FRAME(0x240u);
     TimeExtractor state{io, err, 0u, 0u, frame.at(0x28u), frame.at(0x20u), frame.at(0u)};
-    const u32 first_buffer = first->f0;
-    const u32 first_cached = first->f4;
+    const u32 first_buffer = first->buffer;
+    const u32 first_cached = first->cached;
     const u32 last_buffer = last->last_buffer;
     const u32 last_cached = last->last_cached;
     put(game, frame.at(0x1F8u), self);

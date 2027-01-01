@@ -27,9 +27,9 @@ GT_FUNCTION(0x088DC128u, write_slot_record, Word, (Game &game, u32 slot_index, P
     for (u32 i = 0u; i < 8u; ++i) bytes[i] = record[i];
     bytes[0] = 1u;
     GT_FRAME(0x10u);
-    const Ptr<u8> slot = address_of(owner->f598[offset]);
+    const Ptr<u8> slot = address_of(owner->slot_buffer[offset]);
     for (u32 i = 0u; i < 8u; ++i) slot[i] = static_cast<u8>(bytes[i]);
-    const Ptr<u8> table = owner->f598;
+    const Ptr<u8> table = owner->slot_buffer;
     table[offset] = 0u;
     return table;
 }
@@ -222,7 +222,7 @@ GT_FUNCTION(0x088DCDF8u, count_entries_by_object_value, Word, (Game &game, Ptr<O
         if (slot->f4 != 1u) continue;
         const Ptr<Object_088DCDF8_object> object = slot->fC;
         if (object == 0u) continue;
-        if (call_pointer(game, object->f0->f4C, {object}).v0 == x) ++count;
+        if (call_pointer(game, object->vtable->f4C, {object}).v0 == x) ++count;
     }
     return count;
 }
@@ -230,7 +230,7 @@ GT_FUNCTION(0x088DCDF8u, count_entries_by_object_value, Word, (Game &game, Ptr<O
 // get_entry_object_value(this, i) -> virtual +0x4C of slot i's object (760-byte slots at +0xC0), 0 without one.
 GT_FUNCTION(0x088DCEACu, get_entry_object_value, Word, (Game &game, Ptr<Object_08865F04_2> self, u32 id)) {
     const Ptr<Object_088DCEAC_object> object = pointer_cast<Object_088DCEAC_object>(self->slot_table->entries[id].linked_object);
-    if (object != 0u) return call_pointer(game, object->f0->f4C, {object}).v0;
+    if (object != 0u) return call_pointer(game, object->vtable->f4C, {object}).v0;
     return 0u;
 }
 
@@ -550,7 +550,7 @@ GT_FUNCTION(0x088DEA1Cu, queue_race_event, Word, (Game &game, Ptr<Object_08865F0
     func_088E7E94(game, table + offset, word1, word2);
     const Ptr<Object_088DEA1C_entry> entry = self->slot_table + offset;
     entry->f13 = 0u;
-    entry->f1FC = previous;
+    entry->previous = previous;
     if (word3 != 0u) set_mirrored_word(game, self->slot_table + offset, word3->f10);
     if (previous != 0xFFFFFFFFu) {
         const Ptr<Object_088E7E94> other = address_of(self->slot_table->entries[previous]);
@@ -676,7 +676,7 @@ GT_FUNCTION(0x088DF180u, get_first_masked_entry_value, Word, (Game &game, Ptr<Ob
             continue;
         }
         const Ptr<Object_088DF180_entry> entry = get_entry_data(game, self, index);
-        return entry->f7C;
+        return entry->masked_value;
     }
 }
 

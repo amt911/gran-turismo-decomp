@@ -3,7 +3,7 @@
 // factors are 2*A (not clamped: the sum is) and 1 - min(2*A, 1), not min(1, 2*(1 - A)).
 #include "ge_renderer.hpp"
 
-#include "psprecomp/guest_memory.hpp"
+#include "gt/memory_access.hpp"
 
 #include <array>
 #include <cstdio>
@@ -25,7 +25,7 @@ constexpr std::uint32_t kVertices = 0x08900000u;
 // One 8x8 through-mode rectangle of colour `source` (0xAABBGGRR) over a framebuffer filled with `destination`, blended
 // with `mode` (0xDF: A in bits 0-3, B in 4-7, equation 8-10); returns the pixel at (2, 2).
 std::uint32_t draw(std::uint32_t source, std::uint32_t destination, std::uint32_t mode, std::uint32_t fix_b = 0u) {
-    psprecomp::GuestMemory memory;
+    gt::Memory memory;
     for (std::uint32_t y = 0; y < 16u; ++y)
         for (std::uint32_t x = 0; x < 16u; ++x) memory.store32(kFramebuffer + (y * 512u + x) * 4u, destination);
     // Vertex: colour 8888, position s16 x/y/z (vtype 0x80011C: through mode), 12 bytes.

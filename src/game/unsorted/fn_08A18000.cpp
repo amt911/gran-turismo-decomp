@@ -242,17 +242,17 @@ GT_FUNCTION(0x08A197F0u, func_08A197F0, Word, (Game &game, Ptr<Object_0897D5D0> 
 }
 
 GT_FUNCTION(0x08A197F8u, Class_08CD0658_invoke_member_pointer, Word, (Game &game, Ptr<Object_08A19688> self, Ptr<Object_08A197F8_1> pointer, u32 argument_value)) {
-    const u32 packed = pointer->f8;
+    const u32 packed = pointer->packed;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_08A197F8_object> object = self + adjustment;
     u32 method = 0u;
     if ((packed & 1u) != 0u) {
-        const u32 offset = pointer->f4;
-        const Ptr<Object_08A197F8_slot> slot = object->f0 + offset;
+        const u32 offset = pointer->offset;
+        const Ptr<Object_08A197F8_slot> slot = object->base_address + offset;
         method = slot->f0;
         low_word_before(game, slot);
     } else {
-        method = pointer->f4;
+        method = pointer->offset;
         low_word_before(game, adjustment);
     }
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
@@ -291,11 +291,11 @@ GT_FUNCTION(0x08A19BA0u, set_value_and_cache_answers, Void, (Game &game, Ptr<Obj
     self->f28 = value;
     const Ptr<Object_08A19BA0_first> first = holder->f0;
     if (first == 0u) gt_core_null_object_check(game);
-    self->f2C = call_virtual(game, first, 0xDCu, {first, 0u}).v0;
+    self->cached_result = call_virtual(game, first, 0xDCu, {first, 0u}).v0;
     const Ptr<Object_08A19BA0_first> second = holder->f0;
     if (second == 0u) gt_core_null_object_check(game);
-    const u32 answer = second->f1C;
-    self->f30 = answer;
+    const u32 answer = second->answer;
+    self->answer = answer;
 }
 
 // 0x08A19C28 (a0 = this): constructor. Fields at +4..+0x34 set (0x08D74FD0 + 0xC at +4, 0x1E0 / 0x110, 1.0f at +0x18),
@@ -374,7 +374,7 @@ GT_FUNCTION(0x08A19F24u, clear_static_string_tree, Word, (Game &game)) {
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
     list->string_tree.rightmost.f0 = address_of(list->string_tree);
     list->string_tree.entry.f0 = 0u;
-    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.leftmost.leftmost = address_of(list->string_tree);
     list->string_tree.parent.root = 0u;
     return list + 4u;
 }
@@ -653,8 +653,8 @@ GT_FUNCTION(0x08A1BE70u, mVoucher_construct_2, Void, (Game &game, Ptr<mVoucher> 
     self->method_table = methods_of_mVoucher;
     const Ptr<Object_08A1B34C> member = static_cast<u32>(operator_new(game, 0xCu));
     initialize_static_pair_and_slot_2(game, member);
-    self->handle.f0 = member;
-    if (g_m_voucher_is_ready->f0 == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_m_voucher_is_ready))) != 0) {
+    self->handle.member = member;
+    if (g_m_voucher_is_ready->is_initialized == 0 && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_m_voucher_is_ready))) != 0) {
         g_m_voucher_methods = methods_08CD0D58;
         cxa_guard_release(game, &g_m_voucher_is_ready);
     }
@@ -672,7 +672,7 @@ GT_FUNCTION(0x08A1BF20u, mVoucher_construct, Void, (Game &game, Ptr<mVoucher> se
     self->method_table = methods_of_mVoucher;
     const Ptr<Object_08A1B34C> member = static_cast<u32>(operator_new(game, 0xCu));
     initialize_static_pair_and_slot_2(game, member);
-    self->handle.f0 = member;
+    self->handle.member = member;
     const Ptr<Object_08A1BF20_handle> handle = address_of(self->handle);
     const Ptr<s8> guard = pointer_cast<s8>(&g_m_voucher_is_ready);
     const Ptr<u32> object = &g_m_voucher_methods;

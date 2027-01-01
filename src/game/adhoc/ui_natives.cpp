@@ -247,7 +247,7 @@ GT_FUNCTION(0x089B6CE8u, MOptionMenu_getItem, Void, (Game &game, u32 result, u32
         GT_LOCAL(u32, holder, 8u);
         mOptionMenu_holder_from_2(game, address_of(holder), self);
         const Ptr<Object_0896F9DC> menu = checked(game, holder);
-        const u32 index = to_int(game, checked(game, argv->f0));
+        const u32 index = to_int(game, checked(game, argv->index));
         GT_LOCAL(u32, item, 0xCu);
         get_child_holder_at(game, &item, menu, index);
         hand_back(game, result, address_of(item));
@@ -300,7 +300,7 @@ GT_FUNCTION(0x089E9AC8u, MIconBox_getItemVisible, Void, (Game &game, u32 result,
     GT_LOCAL(u32, holder, 4u);
     mIconBox_holder_from_2(game, address_of(holder), self);
     const u32 box = checked(game, holder);
-    const u32 index = to_int(game, checked(game, argv->f0));
+    const u32 index = to_int(game, checked(game, argv->index));
     const u32 visible = is_item_visible(game, box, index);
     return_bool(game, result, frame.at(0x0u), visible);
     gt_core_holder_destroy(game, &holder);
@@ -390,8 +390,8 @@ GT_FUNCTION(0x089E8894u, MIconBox_setItemCount, Void, (Game &game, u32, u32 self
     GT_LOCAL(u32, holder, 0u);
     mIconBox_holder_from_2(game, address_of(holder), self);
     const Ptr<mIconBox> box = checked(game, holder);
-    const u32 columns = to_int(game, checked(game, argv->f0));
-    const u32 rows = to_int(game, checked(game, argv->f4));
+    const u32 columns = to_int(game, checked(game, argv->columns));
+    const u32 rows = to_int(game, checked(game, argv->rows));
     set_item_count(game, box, columns, rows);
     gt_core_holder_destroy(game, &holder);
 }
@@ -445,7 +445,7 @@ GT_FUNCTION(0x08979174u, MUpdateContext_getPadButtonState, Void, (Game &game, u3
     GT_LOCAL(u32, holder, 4u);
     mUpdateContext_holder_from(game, &holder, self);
     const Ptr<Object_089771F4> update = checked(game, holder);
-    const u32 button = to_int(game, checked(game, argv->f0));
+    const u32 button = to_int(game, checked(game, argv->button));
     const u32 state = func_08977270(game, update, button);
     return_integer(game, result, frame.at(0x0u), state);
     gt_core_holder_destroy(game, &holder);

@@ -107,8 +107,8 @@ GT_FUNCTION(0x089C4810u, set_blend_mode, Word, (Game &game, Ptr<Object_08809BB0_
 GT_FUNCTION(0x089C4BB0u, clear_caches_recursively, Void, (Game &game, Ptr<Object_089675A0> object)) {
     {
         GT_FRAME(0x10u);
-        for (Ptr<Object_089C4BB0_group> group = word(game, object + 0x44u); group != 0u; group = group->f18) {
-            for (Ptr<Object_089675A0> item = group->fC; item != 0u; item = word(game, item + 0x54u)) {
+        for (Ptr<Object_089C4BB0_group> group = word(game, object + 0x44u); group != 0u; group = group->next_group) {
+            for (Ptr<Object_089675A0> item = group->first_item; item != 0u; item = word(game, item + 0x54u)) {
                 clear_caches_recursively(game, item);
             }
         }

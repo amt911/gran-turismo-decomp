@@ -56,7 +56,7 @@ GT_FUNCTION(0x088FA60Cu, Class_08CC4160_find_crossed_wall_segment, Word, (Game &
     subtract_vectors(game, &local_2C.x, motion_low, motion_high);
 
     const float minus_x = -local_2C.x;
-    const Ptr<Object_088FAD1C_1> segments = self->f4;
+    const Ptr<Object_088FAD1C_1> segments = self->segments;
     const float motion_z = local_2C.z;
     put_float(game, frame.at(0x40u), motion_z);
     put_float(game, frame.at(0x44u), minus_x);
@@ -78,16 +78,16 @@ GT_FUNCTION(0x088FA60Cu, Class_08CC4160_find_crossed_wall_segment, Word, (Game &
         const s32 index = *cursor;
         ++cursor;
         const u32 first = points + static_cast<u32>(index) * 16u;
-        const s32 wrap = points->f0[index].fC;
+        const s32 wrap = points->points[index].fC;
         u32 second = first + 0x10u;
         if (wrap < 0) second += static_cast<u32>(wrap) * 16u;  // a negative link leads back to the start of the loop
 
         const float origin_z = origin->f8;
-        const float origin_x = origin->f0;
-        const float first_z = points->f0[index].f8;
+        const float origin_x = origin->origin_x;
+        const float first_z = points->points[index].f8;
         const float second_x = float_at(game, second);
         const float second_z = float_at(game, second + 8u);
-        const float first_x = points->f0[index].f0;
+        const float first_x = points->points[index].f0;
         put_float(game, frame.at(0x4Cu), first_z - origin_z);
         put_float(game, frame.at(0x48u), first_x - origin_x);
         put_float(game, frame.at(0x50u), second_x - origin_x);
@@ -113,9 +113,9 @@ GT_FUNCTION(0x088FA60Cu, Class_08CC4160_find_crossed_wall_segment, Word, (Game &
         if (cross + difference < 0.0f) continue;
 
         const float end_x = float_at(game, second);
-        const float start_z = points->f0[index].f8;
+        const float start_z = points->points[index].f8;
         const float end_z = float_at(game, second + 8u);
-        const float start_x = points->f0[index].f0;
+        const float start_x = points->points[index].f0;
         local_2C.y = 0.0f;
         local_2C.x = end_z - start_z;
         local_2C.z = start_x - end_x;
@@ -126,18 +126,18 @@ GT_FUNCTION(0x088FA60Cu, Class_08CC4160_find_crossed_wall_segment, Word, (Game &
         const float normal_z = local_2C.z;
         const float normal_x = local_2C.x;
         const float normal_y = local_2C.y;
-        out->f8 = normal_z;
-        out->f0 = normal_x;
-        out->f4 = normal_y;
-        const float point_z = points->f0[index].f8;
-        const float point_x = points->f0[index].f0;
+        out->normal_z = normal_z;
+        out->normal_x = normal_x;
+        out->normal_y = normal_y;
+        const float point_z = points->points[index].f8;
+        const float point_x = points->points[index].f0;
         out->f18 = 0.0f;
         const float along_z = psp_mul(normal_z, point_z);
         const float along_x = psp_mul(normal_x, point_x);
         out->f14 = 0.5f;
         const float distance = along_x + along_z;
         out->f10 = 0.5f;
-        out->fC = -distance;
+        out->negative_distance = -distance;
         result = answer;
         break;
     }

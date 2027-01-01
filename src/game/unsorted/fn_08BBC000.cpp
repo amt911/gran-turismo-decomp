@@ -80,8 +80,8 @@ GT_FUNCTION(0x08BBC0A0u, free_ring_nodes, Void, (Game &game, Ptr<Object_08961310
 }
 
 GT_FUNCTION(0x08BBC0E4u, func_08BBC0E4, Word, (Game &game, u32, Ptr<Object_08BBC0E4_1> object)) {
-    const u32 count = object->f8 + 1u;
-    object->f8 = count;
+    const u32 count = object->reference_count + 1u;
+    object->reference_count = count;
     return count;
 }
 
@@ -110,8 +110,8 @@ GT_FUNCTION(0x08BBC168u, func_08BBC168, DoubleWord, (Game &game, u32, Ptr<Object
 }
 
 GT_FUNCTION(0x08BBC17Cu, func_08BBC17C, Word, (Game &game, u32, Ptr<Object_08BBC17C_1> object)) {
-    const u32 count = object->f4 + 1u;
-    object->f4 = count;
+    const u32 count = object->reference_count + 1u;
+    object->reference_count = count;
     return count;
 }
 
@@ -122,8 +122,8 @@ GT_FUNCTION(0x08BBC1B4u, func_08BBC1B4, Word, (Game &game, u32, Ptr<Object_08BBC
 }
 
 GT_FUNCTION(0x08BBC1C0u, func_08BBC1C0, Word, (Game &game, u32, Ptr<Object_08BBC1C0_1> object)) {
-    const u32 count = object->f4 + 1u;
-    object->f4 = count;
+    const u32 count = object->reference_count + 1u;
+    object->reference_count = count;
     return count;
 }
 
@@ -135,8 +135,8 @@ GT_FUNCTION(0x08BBC1F8u, func_08BBC1F8, Word, (Game &game, u32, Ptr<u16> destina
 }
 
 GT_FUNCTION(0x08BBC204u, func_08BBC204, Word, (Game &game, u32, Ptr<Object_08BBC204_1> object)) {
-    const u32 count = object->f4 + 1u;
-    object->f4 = count;
+    const u32 count = object->reference_count + 1u;
+    object->reference_count = count;
     return count;
 }
 
@@ -148,8 +148,8 @@ GT_FUNCTION(0x08BBC23Cu, func_08BBC23C, Word, (Game &game, u32, Ptr<u16> destina
 }
 
 GT_FUNCTION(0x08BBC248u, func_08BBC248, Word, (Game &game, u32, Ptr<Object_08BBC248_1> object)) {
-    const u32 count = object->f4 + 1u;
-    object->f4 = count;
+    const u32 count = object->reference_count + 1u;
+    object->reference_count = count;
     return count;
 }
 
@@ -161,8 +161,8 @@ GT_FUNCTION(0x08BBC280u, func_08BBC280, Word, (Game &game, u32, Ptr<u8> destinat
 }
 
 GT_FUNCTION(0x08BBC28Cu, func_08BBC28C, Word, (Game &game, Ptr<Object_08B9BD70>, Ptr<Object_08BBC28C_1> object)) {
-    const u32 count = object->f4 + 1u;
-    object->f4 = count;
+    const u32 count = object->reference_count + 1u;
+    object->reference_count = count;
     return count;
 }
 
@@ -173,8 +173,8 @@ GT_FUNCTION(0x08BBC2C4u, func_08BBC2C4, Word, (Game &game, Ptr<Object_08B9BD70>,
 }
 
 GT_FUNCTION(0x08BBC2D0u, func_08BBC2D0, Word, (Game &game, u32, Ptr<Object_08BBC2D0_1> object)) {
-    const u32 count = object->f4 + 1u;
-    object->f4 = count;
+    const u32 count = object->reference_count + 1u;
+    object->reference_count = count;
     return count;
 }
 
@@ -185,14 +185,14 @@ GT_FUNCTION(0x08BBC308u, func_08BBC308, Word, (Game &game, u32, Ptr<u8> destinat
 }
 
 GT_FUNCTION(0x08BBC314u, func_08BBC314, Word, (Game &game, u32, Ptr<Object_08BBC314_1> object)) {
-    const u32 count = object->f4 + 1u;
-    object->f4 = count;
+    const u32 count = object->reference_count + 1u;
+    object->reference_count = count;
     return count;
 }
 
 GT_FUNCTION(0x08BBC324u, func_08BBC324, Word, (Game &game, u32, Ptr<Object_08BBC324_1> object)) {
-    const u32 count = object->f4 + 1u;
-    object->f4 = count;
+    const u32 count = object->reference_count + 1u;
+    object->reference_count = count;
     return count;
 }
 
@@ -209,8 +209,8 @@ GT_FUNCTION(0x08BBC354u, Class_08CC51E8_release_object, Void, (Game &game, Ptr<u
 }
 
 GT_FUNCTION(0x08BBC374u, func_08BBC374, Word, (Game &game, u32, Ptr<Object_08BBC374_1> object)) {
-    const u32 count = object->f4AC + 1u;
-    object->f4AC = count;
+    const u32 count = object->reference_count + 1u;
+    object->reference_count = count;
     return count;
 }
 
@@ -401,14 +401,14 @@ GT_FUNCTION(0x08BBC55Cu, func_08BBC55C, Void, (Game &)) {
 }
 
 GT_FUNCTION(0x08BBC564u, func_08BBC564, Word, (Game &game, u32, Ptr<Object_08BBC564_1> object)) {
-    const u32 count = object->f4 + 1u;
-    object->f4 = count;
+    const u32 count = object->reference_count + 1u;
+    object->reference_count = count;
     return count;
 }
 
 GT_FUNCTION(0x08BBC574u, func_08BBC574, Word, (Game &game, u32, Ptr<Object_08BBC574_1> object)) {
-    const u32 count = object->f10 + 1u;
-    object->f10 = count;
+    const u32 count = object->reference_count + 1u;
+    object->reference_count = count;
     return count;
 }
 
@@ -453,8 +453,8 @@ GT_FUNCTION(0x08BBC66Cu, func_08BBC66C, Void, (Game &)) {
 }
 
 GT_FUNCTION(0x08BBC674u, func_08BBC674, Word, (Game &game, u32, Ptr<Object_08BBC674_1> object)) {
-    const u32 count = object->f14 + 1u;
-    object->f14 = count;
+    const u32 count = object->reference_count + 1u;
+    object->reference_count = count;
     return count;
 }
 
@@ -474,8 +474,8 @@ GT_FUNCTION(0x08BBC6ACu, Class_08CC4940_copy_five_words, Word, (Game &game, u32,
 }
 
 GT_FUNCTION(0x08BBC6D8u, func_08BBC6D8, Word, (Game &game, u32, Ptr<Object_08BBC6D8_1> object)) {
-    const u32 count = object->f28 + 1u;
-    object->f28 = count;
+    const u32 count = object->reference_count + 1u;
+    object->reference_count = count;
     return count;
 }
 
@@ -502,10 +502,10 @@ GT_FUNCTION(0x08BBC710u, Class_08CC4560_copy_40_byte_record, Void, (Game &game, 
 
 // install_object_target_callbacks with other constants:
 GT_FUNCTION(0x08BBC758u, install_fixed_callbacks, Word, (Game &game, Ptr<Object_08BBC758> self)) {
-    const Ptr<Object_08BBC758_target> target = self->f8;
-    self->f10 = 0x08BC0090u;
-    self->f14 = self;
-    target->f78 = self;
+    const Ptr<Object_08BBC758_target> target = self->target;
+    self->callback = 0x08BC0090u;
+    self->self = self;
+    target->self = self;
     target->f74 = 0x08BBFF84u;
     target->f6C = 0u;
     target->f70 = 0u;
@@ -519,7 +519,7 @@ GT_FUNCTION(0x08BBC788u, func_08BBC788, Word, (Game &)) {
 // Function-local static: cleared on first use.
 GT_FUNCTION(0x08BBC7A0u, func_08BBC7A0, Word, (Game &game)) {
     GT_FRAME(0x10u);
-    if (g_08D762D8->f0 == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D762D8))) != 0u) {
+    if (g_08D762D8->is_initialized == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(&g_08D762D8))) != 0u) {
         g_08D76390 = 0u;
         g_08D7638C = 0u;
         g_08D76388 = 0u;
@@ -545,8 +545,8 @@ GT_FUNCTION(0x08BBC804u, Class_08CC43B8_replace_with_copy, Word, (Game &game, u3
     at->f0 = end->f0;
     at->f4 = end->f4;
     at->f8 = end->f8;
-    const Ptr<Object_08BBE1A4> previous = holder_address->f0;
-    holder_address->f0 = object;
+    const Ptr<Object_08BBE1A4> previous = holder_address->previous;
+    holder_address->previous = object;
     if (previous == 0u) {
         low_word_before(game, end->f8); return end->f8;
     }
@@ -892,7 +892,7 @@ GT_FUNCTION(0x08BBD154u, Class_08CC51D0_call_member_pointer, Word, (Game &game, 
     u32 target = 0u;
     if ((packed & 0x1u) != 0u) {
         const u32 offset = self->function_offset;
-        const Ptr<Object_08BBD154_entry> entry = object->f0 + offset;
+        const Ptr<Object_08BBD154_entry> entry = object->entries + offset;
         low_word_before(game, entry);
         target = entry->f0;
     } else {
@@ -903,11 +903,11 @@ GT_FUNCTION(0x08BBD154u, Class_08CC51D0_call_member_pointer, Word, (Game &game, 
 }
 
 GT_FUNCTION(0x08BBD194u, Class_08CC5240_call_child_virtual, Word, (Game &game, Ptr<Object_08BBD194> self)) {
-    const Ptr<Object_08BBD194_result> child = self->fC;
+    const Ptr<Object_08BBD194_result> child = self->child;
     if (child == 0u) return child;
     {
-        const Ptr<Object_08BBD194_table> table = child->f0;
-        const u32 method = table->f4;
+        const Ptr<Object_08BBD194_table> table = child->table;
+        const u32 method = table->method;
         low_word_before(game, table);
         return call_address(game, method, {child}).v0;
     }
@@ -922,7 +922,7 @@ GT_FUNCTION(0x08BBD210u, Class_08CC4388_call_member_pointer, Word, (Game &game, 
     u32 target = 0u;
     if ((packed & 0x1u) != 0u) {
         const u32 offset = self->function;
-        const Ptr<Object_08BBD210_entry> entry = object->f0 + offset;
+        const Ptr<Object_08BBD210_entry> entry = object->entries + offset;
         low_word_before(game, entry);
         target = entry->f0;
     } else {
@@ -943,7 +943,7 @@ GT_FUNCTION(0x08BBD250u, construct_from_source_3, Void, (Game &game, Ptr<Object_
 // enable_or_remove_target_callbacks with other constants:
 GT_FUNCTION(0x08BBD288u, set_callbacks_by_enable_word, Word, (Game &game, Ptr<Object_08BBD288> self, u32 enable_word)) {
     const u32 enable = enable_word & 0xFFu;
-    const Ptr<Object_08BBD288_result> target = self->f8;
+    const Ptr<Object_08BBD288_result> target = self->target;
     if (enable != 0u) {
         target->f6C = 0x08BC0190u;
         target->f74 = 0x08BBFF84u;
@@ -991,7 +991,7 @@ GT_FUNCTION(0x08BBD51Cu, Class_08CC4370_call_child_virtual, Word, (Game &game, P
     if (child == 0u) return child;
     {
         const Ptr<Object_08BBD51C_table> table = child->method_table;
-        const u32 method = table->f4;
+        const u32 method = table->method;
         low_word_before(game, table);
         return call_address(game, method, {child}).v0;
     }
@@ -1002,7 +1002,7 @@ GT_FUNCTION(0x08BBD540u, Class_08CC52A0_call_child_virtual, Word, (Game &game, P
     if (child == 0u) return child;
     {
         const Ptr<Object_08BBD540_table> table = child->method_table;
-        const u32 method = table->f4;
+        const u32 method = table->method;
         low_word_before(game, table);
         return call_address(game, method, {child}).v0;
     }
@@ -1013,7 +1013,7 @@ GT_FUNCTION(0x08BBD564u, Class_08CC51B8_call_child_virtual, Word, (Game &game, P
     if (object == 0u) return object;
     low_word_before(game, object->method_table);
     const Ptr<Object_08BBD564_answer> answer = object->method_table;
-    const u32 method_address = answer->f4;
+    const u32 method_address = answer->method_address;
     low_word_before(game, answer);
     return call_address(game, method_address, {object}).v0;
 }
@@ -1453,16 +1453,16 @@ GT_FUNCTION(0x08BBE958u, create_and_insert_node, Word, (Game &game, Ptr<Object_0
     const Ptr<Object_08BBE958_result> object = static_cast<u32>(gt_libc_malloc(game, 0x28u));
     const Ptr<Object_08BBE958_slot> slot = address_of(object->slot);
     if (slot != 0u) {
-        copy_construct_string(game, address_of(slot->string), address_of(source->f0));
-        object->slot.string.end = source->f0.end;
-        const Ptr<Object_08BBE958_shared> shared = source->f0.capacity;
+        copy_construct_string(game, address_of(slot->string), address_of(source->string));
+        object->slot.string.end = source->string.end;
+        const Ptr<Object_08BBE958_shared> shared = source->string.capacity;
         object->slot.string.capacity = shared;
-        if (shared != 0u) shared->f8 += 1u;
+        if (shared != 0u) shared->reference_count += 1u;
         put16(game, slot + 0x1Cu, u16_at(game, source + 0x1Cu));
         put8(game, slot + 0xCu, u8_at(game, source + 0xCu));
-        slot->string.f10 = source->f0.f10;
-        slot->string.f14 = source->f0.f14;
-        slot->string.f18 = source->f0.f18;
+        slot->string.f10 = source->string.f10;
+        slot->string.f14 = source->string.f14;
+        slot->string.f18 = source->string.f18;
     }
     ListNode_hook(game, pointer_cast<Object_089613A8>(object), out_arg);
     return object;
@@ -1590,13 +1590,13 @@ GT_FUNCTION(0x08BBF0D0u, insert_record_copies, Void, (Game &game, Ptr<Object_08B
     if (count == 0u) return;
     if (static_cast<u32>(signed_of(vector->capacity - vector->end) >> 4) >= count) {
         const u32 copy = frame.at(0xCu);
-        copy_construct_string(game, copy, address_of(value->f0));
+        copy_construct_string(game, copy, address_of(value->string));
         const Ptr<Object_088B0AA0> end = vector->end;
         const u32 wanted = word(game, frame.at(0x20u));
         u32 after = static_cast<u32>(signed_of(end - position) >> 4);
-        put(game, frame.at(0x10u), value->f0.end);
-        put(game, frame.at(0x14u), value->f0.capacity);
-        put(game, frame.at(0x18u), value->f0.fC);
+        put(game, frame.at(0x10u), value->string.end);
+        put(game, frame.at(0x14u), value->string.capacity);
+        put(game, frame.at(0x18u), value->string.fC);
         if (wanted < after) {
             copy_construct_string_records(game, end - wanted * 16u, end, end);
             const u32 added = word(game, frame.at(0x20u));
@@ -1737,7 +1737,7 @@ GT_FUNCTION(0x08BBF9B8u, uninitialized_copy_records_3, Void, (Game &game, u32 be
                 capacity_end = buffer + (count << 4);
             }
             vector->f4 = buffer;
-            vector->f0 = buffer;
+            vector->buffer = buffer;
             vector->f8 = capacity_end;
             const u32 finish =
                 copy_construct_records_to(game, word(game, source + 4u), word(game, source + 8u), buffer);
@@ -1802,10 +1802,10 @@ GT_FUNCTION(0x08BBFAACu, insert_twenty_byte_elements, Void, (Game &game, Ptr<Obj
         return;
     }
     // Room: build the element to insert in the frame, then move / fill.
-    copy_construct_string(game, element, address_of(value->f0));
+    copy_construct_string(game, element, address_of(value->string));
     const Ptr<Object_08BBFAAC_inner> inner = value + 4u;
-    const Ptr<Object_088B0AA0> source_begin = inner->f0;
-    const u32 source_end = inner->f4;
+    const Ptr<Object_088B0AA0> source_begin = inner->begin;
+    const u32 source_end = inner->end;
     u32 record_bytes = 0u;
     Ptr<Object_088B0AA0> records_block = 0u;
     put(game, frame.at(0x14u), 0u);
@@ -1819,11 +1819,11 @@ GT_FUNCTION(0x08BBFAACu, insert_twenty_byte_elements, Void, (Game &game, Ptr<Obj
     put(game, frame.at(0x14u), records_block);
     put(game, frame.at(0x18u), records_block);
     put(game, frame.at(0x1Cu), records_block + record_bytes);
-    const u32 copied = copy_construct_records_to(game, inner->f0, inner->f4, records_block);
+    const u32 copied = copy_construct_records_to(game, inner->begin, inner->end, records_block);
     const Ptr<Object_088B0AA0> tail_end = vector->end;
     const u32 quarters = static_cast<u32>(signed_of(tail_end - position) >> 2);  // 5 * the elements before position
     const u32 before = quarters * kDivideByFive;                                   // the elements before position
-    put(game, frame.at(0x20u), value->f0.f10);
+    put(game, frame.at(0x20u), value->string.f10);
     put(game, frame.at(0x18u), copied);
     if (count < before) {
         const u32 shift = count * 20u;

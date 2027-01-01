@@ -40,8 +40,8 @@ GT_FUNCTION(0x08A7C054u, dispatch_key_and_destination, Word, (Game &game, Ptr<Ob
     GT_FRAME(0x20u);
     GT_LOCAL(u32, sp, 0u);
     func_08A5D438(game, &sp);
-    call_pointer(game, self->f0->f10C, {self, address_of(sp), key});
-    call_pointer(game, self->f0->f118, {self, address_of(sp), destination});
+    call_pointer(game, self->method_table->f10C, {self, address_of(sp), key});
+    call_pointer(game, self->method_table->f118, {self, address_of(sp), destination});
     const u32 flag = sp;
     gt_core_holder_destroy(game, &sp);
     return (flag != 0u) ? 1u : 0u;
@@ -147,10 +147,10 @@ GT_FUNCTION(0x08A7C424u, hModule_has_key, Word, (Game &game, Ptr<Object_08A7C424
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     (void)func_08A5D438(game, &local_4);
-    const u32 handler = self->f0->f10C;
+    const u32 handler = self->method_table->f10C;
     const Ptr<Object_08A7C424_object> object = holder->f0;
     if (object == 0u) (void)gt_core_null_object_check(game);
-    call_pointer(game, object->f0->f5C, {address_of(local_0), object});
+    call_pointer(game, object->method_table->f5C, {address_of(local_0), object});
     (void)call_address(game, handler, {self, address_of(local_4), address_of(local_0)});
     (void)Symbol_release(game, &local_0);
     const u32 result = local_4;
@@ -353,7 +353,7 @@ GT_FUNCTION(0x08A7D140u, call_module_method_with_key, Void, (Game &game, u32, u3
     (void)convert_to_string(game, &local_4, key);
     const Ptr<Object_08A7D140_target> target = local_0;
     if (target == 0u) (void)gt_core_null_object_check(game);
-    const u32 handler = target->f0->f108;
+    const u32 handler = target->method_table->f108;
     const u32 source = local_4;
     if (source == 0u) (void)gt_core_null_object_check(game);
     const u32 value = func_08A6BF80(game, source);
@@ -392,7 +392,7 @@ GT_FUNCTION(0x08A7D24Cu, clear_entries_and_evict_cache, Void, (Game &game, Ptr<O
     const Ptr<Object_08C00860> collection = self + 0x20u;
     assign_reference_2(game, state, pointer_cast<Object_08A6A23C_1>(&g_empty_symbol));
     const Ptr<Object_08B5F174> sentinel = self + 0x24u;
-    Ptr<Object_08B5F174> node = collection->tree.leftmost.f0;
+    Ptr<Object_08B5F174> node = collection->tree.leftmost.leftmost;
     if (node != sentinel) {
         do {
             Ptr<Object_08A5D460> payload = node->entry.key;
@@ -409,7 +409,7 @@ GT_FUNCTION(0x08A7D24Cu, clear_entries_and_evict_cache, Void, (Game &game, Ptr<O
     erase_subtree(game, collection, root);
     collection->tree.rightmost.f0 = sentinel;
     collection->tree.entry.f0 = 0u;
-    collection->tree.leftmost.f0 = sentinel;
+    collection->tree.leftmost.leftmost = sentinel;
     collection->tree.parent.root = 0u;
     assign_reference_2(game, state, &local_0);
     Symbol_release(game, pointer_cast<u32>(&local_0));
@@ -611,8 +611,8 @@ GT_FUNCTION(0x08A7D710u, evaluate_symbol_path, Void, (Game &game, u32 result, Pt
             hModule_take_if_class(game, address_of(chain), scratch);
             const Ptr<Object_08A7D710_next> next = chain;
             if (next == 0u) gt_core_null_object_check(game);
-            const Ptr<Object_08A7D710_next_table> next_table = next->f0;
-            const u32 append = next_table->f10C;
+            const Ptr<Object_08A7D710_next_table> next_table = next->next_table;
+            const u32 append = next_table->append;
             copy_symbol_at_index(game, &local_0, source, static_cast<u32>(index));
             call_address(game, append, {next, out, address_of(local_0)});
             Symbol_release(game, &local_0);
@@ -709,7 +709,7 @@ GT_FUNCTION(0x08A7DD6Cu, hModule_get_value_or_empty, Void, (Game &game, u32, u32
         (void)Holder_make_empty(game, address_of(local_4));
         const Ptr<Object_08A7DD6C_object> object = holder->f0;
         if (object == 0u) (void)gt_core_null_object_check(game);
-        call_pointer(game, object->f0->f1C, {object, out, address_of(local_4)});
+        call_pointer(game, object->method_table->f1C, {object, out, address_of(local_4)});
         gt_core_holder_destroy(game, &local_4);
     }
 }
@@ -735,7 +735,7 @@ GT_FUNCTION(0x08A7DE18u, remove_registry_entry_by_key, Void, (Game &game, Ptr<Ob
                 (void)clear_key_if_linked_to(game, value, self);
                 const Ptr<Object_08A7DE18_node> node = unlink_tree_node_and_rebalance(game, it, header);
                 (void)gt_core_holder_destroy(game, node + 20u);
-                (void)Symbol_release(game, address_of(node->f10));
+                (void)Symbol_release(game, address_of(node->symbol));
                 (void)free_memory(game, node);
                 map->member_list.key -= 1u;
             }
@@ -750,12 +750,12 @@ GT_FUNCTION(0x08A7DE18u, remove_registry_entry_by_key, Void, (Game &game, Ptr<Ob
 GT_FUNCTION(0x08A7E450u, assign_from_other, Word, (Game &game, Ptr<Object_08A7E450> self, Ptr<Object_08A7E450_1> other)) {
     GT_FRAME(0x10u);
     if (self != other) {
-        assign_reference_2(game, address_of(self->f18), address_of(other->f18));
-        const u32 other_link = other->f18.f4;
+        assign_reference_2(game, address_of(self->f18), address_of(other->reference));
+        const u32 other_link = other->reference.f4;
         if (other_link != 0u) gt_core_object_retain_weak(game, other_link);
-        const u32 self_link = self->f1C;
+        const u32 self_link = self->self_link;
         if (self_link != 0u) gt_core_object_release_weak(game, self_link);
-        self->f1C = other->f18.f4;
+        self->self_link = other->reference.f4;
         assign_tree_2(game, self + 0x20u, other + 0x20u);
     }
     return self;
@@ -768,8 +768,8 @@ GT_FUNCTION(0x08A7E5E8u, hModule_construct_3, Word, (Game &game, Ptr<hModule> se
     hObject_construct_2(game, pointer_cast<Object_0881C378>(self), src);
     self->method_table = methods_of_hModule;
     const Ptr<Object_08A7E5E8_counter> counter = &g_module_id_counter;
-    const u32 old = counter->f0;
-    counter->f0 = old + 1u;
+    const u32 old = counter->count;
+    counter->count = old + 1u;
     self->id = old;
     u32 result = Symbol_copy(game, address_of(self->interned_member_name), address_of(src->f18));
     const u32 a0v = src->f1C;
@@ -782,14 +782,14 @@ GT_FUNCTION(0x08A7E5E8u, hModule_construct_3, Word, (Game &game, Ptr<hModule> se
     const u32 a1v = source_map->f8;
     map->tree.entry.f0 = 0u;
     map->tree.node_colour = 0u;
-    map->tree.leftmost.f0 = a2v;
+    map->tree.leftmost.leftmost = a2v;
     map->tree.rightmost.f0 = a2v;
     if (a1v != 0u) {
         const Ptr<Object_08B5F174> r = clone_subtree_2(game, map, a1v, a2v);
         put(game, self + 0x28u, r);
         Ptr<Object_08B5F174> node = r;
         for (;;) {
-            const Ptr<Object_08B5F174> nxt = node->leftmost.f0;
+            const Ptr<Object_08B5F174> nxt = node->leftmost.leftmost;
             if (nxt == 0u) break;
             node = nxt;
         }
@@ -817,7 +817,7 @@ GT_FUNCTION(0x08A7E7E8u, hModule_notify_and_set_entry_value, Void, (Game &game, 
     (void)func_08A5D424(game, &local_0, b);
     const Ptr<Object_08A7E7E8_object> object = local_0;
     if (object == 0u) (void)gt_core_null_object_check(game);
-    call_pointer(game, object->f0->f30, {object, self});
+    call_pointer(game, object->method_table->f30, {object, self});
     (void)gt_core_holder_destroy(game, &local_0);
     set_entry_value(game, pointer_cast<Object_08808D54>(self), a, b);
 }
@@ -829,8 +829,8 @@ GT_FUNCTION(0x08A7E88Cu, hModule_construct_2, Void, (Game &game, Ptr<hModule> se
         GT_FRAME(0x10u);
         (void)SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
         self->method_table = methods_of_hModule;
-        const u32 id = g_module_id_counter->f0;
-        g_module_id_counter->f0 = id + 1u;
+        const u32 id = g_module_id_counter->count;
+        g_module_id_counter->count = id + 1u;
         self->id = id;
         (void)Symbol_copy(game, address_of(self->interned_member_name), x);
     }
@@ -849,8 +849,8 @@ GT_FUNCTION(0x08A7E914u, hModule_construct, Void, (Game &game, Ptr<hModule> self
     GT_FRAME(0x10u);
     (void)SlotObject_construct(game, pointer_cast<Object_08A76ACC>(self));
     self->method_table = methods_of_hModule;
-    const u32 id = g_module_id_counter->f0;
-    g_module_id_counter->f0 = id + 1u;
+    const u32 id = g_module_id_counter->count;
+    g_module_id_counter->count = id + 1u;
     self->id = id;
     (void)Symbol_copy(game, address_of(self->interned_member_name), x);
     self->weak_reference = 0u;
@@ -880,7 +880,7 @@ GT_FUNCTION(0x08A7E99Cu, add_missing_entries_from_value, Void, (Game &game, Ptr<
         if (object == 0u) gt_core_null_object_check(game);
         insert_entries_under_lock(game, object, pointer_cast<Object_089BA6E8_2>(&value));
         for (Ptr<Object_08A7E99C_node> node = word(game, header + 8u); node != header;) {
-            add_entry_if_missing(game, result, address_of(node->f10), node + 0x14u);
+            add_entry_if_missing(game, result, address_of(node->key), node + 0x14u);
             node = tree_increment(game, pointer_cast<Object_08B5F100>(node));
         }
         erase_subtree(game, pointer_cast<Object_08C00860>(&value), word(game, header + 4u));
@@ -929,7 +929,7 @@ GT_FUNCTION(0x08A7EB58u, Module_import, Word, (Game &game, u32, u32 first, u32 m
         hModule_holder_from(game, &held, first);
         const Ptr<Object_08808D54> target = held;
         if (target == 0u) gt_core_null_object_check(game);
-        const u32 source = object_at(address_of(pair->f4));
+        const u32 source = object_at(address_of(pair->source));
         call_virtual(game, source, 0x5Cu, {address_of(value), source});
         add_missing_entries_from_value(game, target, &paired, &value, &g_empty_symbol);
         Symbol_release(game, &value);
@@ -947,7 +947,7 @@ GT_FUNCTION(0x08A7EB58u, Module_import, Word, (Game &game, u32, u32 first, u32 m
     hModule_holder_from(game, &held, first);
     const Ptr<Object_08808D54> target = held;
     if (target == 0u) gt_core_null_object_check(game);
-    const u32 source = object_at(address_of(pair->f4));
+    const u32 source = object_at(address_of(pair->source));
     call_virtual(game, source, 0x5Cu, {address_of(value), source});
     const u32 second = object_at(address_of(pair->f8));
     call_virtual(game, second, 0x5Cu, {address_of(other), second});
@@ -971,8 +971,8 @@ GT_FUNCTION(0x08A7F140u, Module_load, Word, (Game &game, u32 output, u32 a1, u32
         if (target == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08A7F140_source> source = values->f0;
         if (source == 0u) gt_core_null_object_check(game);
-        const Ptr<Object_08A7F140_table> table = source->f0;
-        call_pointer(game, table->fC, {address_of(local_8), source});
+        const Ptr<Object_08A7F140_table> table = source->table;
+        call_pointer(game, table->method, {address_of(local_8), source});
         value = require_script_in_object(game, target, address_of(local_8));
         const u32 text = local_8;
         const u32 header = text - 0xCu;

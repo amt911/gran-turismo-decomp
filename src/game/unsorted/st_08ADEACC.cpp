@@ -25,8 +25,8 @@ GT_FUNCTION(0x08ADEACCu, get_table_word, Word, (Game &game, u32 index)) {
     if (index < 0x20u) {
         return word(game, &g_settings_pool + index * 4u + 0x234u);
     }
-    if ((g_log_flags->f0 & 1u) != 0u) {
-        log_formatted_message(game, g_logger->f0, text_08C90FE4, 0x2D4u, text_08C9101C, index);
+    if ((g_log_flags->flags & 1u) != 0u) {
+        log_formatted_message(game, g_logger->log_handle, text_08C90FE4, 0x2D4u, text_08C9101C, index);
     }
     return 0u;
 }
@@ -46,7 +46,7 @@ GT_FUNCTION(0x08AE70C0u, create_voice_group, Word, (Game &game, Ptr<Object_08AE7
     const Ptr<Object_08AE740C> free = g_voice_group_free_head;
     const Ptr<Object_08AE740C> node = static_cast<s32>(free->f8) >= 0 ? free : nullptr;
     if (node == 0u) {
-        if ((g_log_flags->f0 & 0x2u) != 0u)
+        if ((g_log_flags->flags & 0x2u) != 0u)
             log_formatted_message(game, g_log_target, text_08C91908, 0x37Eu, text_08C919F0);
         return 0u;
     }
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08AE70C0u, create_voice_group, Word, (Game &game, Ptr<Object_08AE7
                 value = *scan;
             }
             if (value < 0) {
-                if ((g_log_flags->f0 & 0x2u) != 0u)
+                if ((g_log_flags->flags & 0x2u) != 0u)
                     log_formatted_message(game, g_log_target, text_08C91908, 0x39Eu, text_08C919DC);
                 aborting = true;
             } else {
@@ -164,13 +164,13 @@ GT_FUNCTION(0x08AE70C0u, create_voice_group, Word, (Game &game, Ptr<Object_08AE7
         next->next = current;
         node->next = node;
     }
-    const Ptr<Object_08AE740C> head = owner->f18.next;
-    node->f4 = address_of(owner->f18);
+    const Ptr<Object_08AE740C> head = owner->group_list.next;
+    node->f4 = address_of(owner->group_list);
     head->f4 = node;
-    const u32 flags = owner->fC;
+    const u32 flags = owner->flags;
     const Ptr<Object_08AE740C> back = node->f4;
     node->next = head;
-    owner->fC = flags | 0x2u;
+    owner->flags = flags | 0x2u;
     back->next = node;
     return node;
 }

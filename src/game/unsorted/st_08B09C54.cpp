@@ -32,7 +32,7 @@ GT_FUNCTION(0x08B0A0CCu, reset_and_copy_ten_words_2, Void, (Game &game, Ptr<Obje
 // Tail-calls 0x08B1F9B4(0x08D47414, self + 0x2C) when self is non-null; returns self (v0) otherwise.
 GT_FUNCTION(0x08B0A1CCu, append_node_if_present, Word, (Game &game, Ptr<Object_088E49C8_1> self)) {
     if (self == 0u) return self;
-    return append_node_locked_2(game, &g_global_list, address_of(self->f2C));
+    return append_node_locked_2(game, &g_global_list, address_of(self->node));
 }
 
 // Under the mutex at self+0x48 (guest::heap_lock / guest::heap_unlock), walks the 16-slot ring at self from index +4 toward
@@ -41,7 +41,7 @@ GT_FUNCTION(0x08B0AA7Cu, peek_ring_entry, Word, (Game &game, Ptr<Object_08B0AA7C
     GT_FRAME(0x20u);
     const u32 lock = self + 0x48u;
     gt_libc_page_heap_heap_lock(game, lock);
-    u32 index = self->f4;
+    u32 index = self->tail;
     const u32 head = self->f0;
     u32 result = 0u;
     if (index != head && remaining >= 0) {
@@ -71,11 +71,11 @@ GT_FUNCTION(0x08B0ACD0u, func_08B0ACD0, Word, (Game &game)) {
 // Frees word(self+0xC) through guest::free, clears the byte at self+8 and zeroes self+0x10 and self+0xC.
 GT_FUNCTION(0x08B0B120u, free_buffer_2, Void, (Game &game, Ptr<Object_08B0B120> self)) {
     GT_FRAME(0x10u);
-    const u32 block = self->fC;
+    const u32 block = self->block;
     self->f8 = 0u;
     gt_libc_free(game, block);
     self->f10 = 0u;
-    self->fC = 0u;
+    self->block = 0u;
 }
 
 // Counts up from 0 while the counter is below the byte-swapped word at self+0xC (signed compare); returns v0 = 0, v1 = the

@@ -2029,7 +2029,7 @@ GT_STRUCT(Object_0885DD70, 0x4788) {
     GT_MEMBER(Object_0890F10C, held_shared_block, 0x4518);
     GT_MEMBER(Object_08AF1274_1, name, 0x4524);
     GT_MEMBER(Object_08B8EA8C, f4528, 0x4528);
-    GT_MEMBER(u32, f4534, 0x4534);
+    GT_MEMBER(u32, method_table, 0x4534);
     GT_MEMBER(Object_088884F0, f4538, 0x4538);
     GT_MEMBER(Object_0888832C_1, f4554, 0x4554);
     GT_MEMBER(Object_0888832C_2, f4558, 0x4558);

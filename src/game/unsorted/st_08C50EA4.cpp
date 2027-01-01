@@ -35,10 +35,10 @@ GT_FUNCTION(0x08C50EA4u, Class_08CDA938_destroy, Word, (Game &game, Ptr<Object_0
 // freed (guest::free), walking the ring until the next node is the head again. v0 ends as the last call's result.
 GT_FUNCTION(0x08C52288u, free_circular_list, Void, (Game &game, Ptr<Object_08C52288> head)) {
     GT_FRAME(0x10u);
-    Ptr<Object_08C52288_next> node = head->f0;
+    Ptr<Object_08C52288_next> node = head->next;
     while (node != head) {
         const u32 inner = node->f14;
-        const Ptr<Object_08C52288_next> next = node->f0;
+        const Ptr<Object_08C52288_next> next = node->next;
         if (inner != 0u) operator_delete_array(game, inner);
         gt_libc_free(game, node);
         node = next;
@@ -99,27 +99,27 @@ GT_FUNCTION(0x08C56804u, putback_character, Word, (Game &game, Ptr<Object_08C568
         return object;
     }
     return catching(game, [&]() -> u32 {
-        const u32 vtable = object->f0;
+        const u32 vtable = object->method_table;
         const u32 adjust = word(game, vtable - 0xCu);
         const Ptr<Object_08C56804_stream> stream = word(game, object + adjust + 0x78u);
         const Ptr<Object_08C56804_mark> mark = object + adjust;
         if (stream != 0u) {
-            const u32 position = stream->f4;
-            const u32 end = stream->f8;
+            const u32 position = stream->position;
+            const u32 end = stream->end;
             if (position < end) {
                 if (s8_at(game, end - 1u) == value) {
-                    stream->f8 = end - 1u;
+                    stream->end = end - 1u;
                     return object;
                 }
             }
-            const u32 result = call_pointer(game, stream->f0->f2C, {stream, static_cast<u32>(value) & 0xFFu}).v0;
+            const u32 result = call_pointer(game, stream->method_table->f2C, {stream, static_cast<u32>(value) & 0xFFu}).v0;
             if (result == 0xFFFFFFFFu) {
-                const Ptr<Object_08C56804_mark> failed = object + word(game, object->f0 - 0xCu);  // the call may have changed it
-                Ios_clear(game, pointer_cast<Object_08C54CFC>(failed), failed->f14 | 1u);
+                const Ptr<Object_08C56804_mark> failed = object + word(game, object->method_table - 0xCu);  // the call may have changed it
+                Ios_clear(game, pointer_cast<Object_08C54CFC>(failed), failed->flags | 1u);
                 return object;
             }
         } else {
-            Ios_clear(game, pointer_cast<Object_08C54CFC>(mark), mark->f14 | 1u);
+            Ios_clear(game, pointer_cast<Object_08C54CFC>(mark), mark->flags | 1u);
         }
         return object;
     }, [&](u32 exception) -> u32 {
@@ -143,18 +143,18 @@ GT_FUNCTION(0x08C56CB4u, ignore_character, Word, (Game &game, Ptr<Object_08B5FE6
     }
     return catching(game, [&]() -> u32 {
         const Ptr<Object_08C56CB4_stream> stream = word(game, object + word(game, object->base_pointer - 0xCu) + 0x78u);
-        const Ptr<Object_08C56CB4_current> current = stream->f8;
-        const u32 end = stream->fC;
+        const Ptr<Object_08C56CB4_current> current = stream->current;
+        const u32 end = stream->end;
         u32 byte;
         if (current < end) {
             byte = current->f0;
-            stream->f8 = current + 1u;
+            stream->current = current + 1u;
         } else {
-            byte = call_pointer(game, stream->f0->f28, {stream}).v0;
+            byte = call_pointer(game, stream->method_table->f28, {stream}).v0;
         }
         if (byte == 0xFFFFFFFFu) {
             const Ptr<Object_08C56CB4_base> base = object + word(game, object->base_pointer - 0xCu);
-            Ios_clear(game, pointer_cast<Object_08C54CFC>(base), base->f14 | 2u);
+            Ios_clear(game, pointer_cast<Object_08C54CFC>(base), base->flags | 2u);
         } else {
             object->f4 = 1u;
         }

@@ -94,7 +94,7 @@ GT_FUNCTION(0x08C1ED14u, lower_bound_current_thread_map, Word, (Game &game, Ptr<
                 node = node->rightmost.f0;
             } else {
                 bound = node;
-                node = node->leftmost.f0;
+                node = node->leftmost.leftmost;
             }
         } while (node != 0u);
     }

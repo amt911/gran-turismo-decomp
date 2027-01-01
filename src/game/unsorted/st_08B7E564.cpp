@@ -82,8 +82,8 @@ GT_FUNCTION(0x08B80990u, compute_daylight_saving_times, Word, (Game &game, s32 y
         const u32 adjustment = word(game, rule + 0x18u);
         put(game, rule + 0x14u, time_of_day + day * 86400u + adjustment);
     }
-    const s32 first_time = signed_of(rules->f0[0u].f14);
-    const s32 second_time = rules->f30;
+    const s32 first_time = signed_of(rules->first_rule[0u].f14);
+    const s32 second_time = rules->second_time;
     *rules_end = first_time < second_time ? 1u : 0u;
     return 1u;
 }
@@ -171,10 +171,10 @@ GT_FUNCTION(0x08B81B70u, subtract_big_integers, Word, (Game &game, Ptr<Object_08
         subtrahend += 4u;
         const u32 low = (value & 0xFFFFu) - (taken & 0xFFFFu) + static_cast<u32>(borrow);
         const u32 high = (value >> 16) - (taken >> 16) + static_cast<u32>(signed_of(low) >> 16);
-        to->f2 = high;
+        to->high = high;
         from += 4u;
         borrow = signed_of(high) >> 16;
-        to->f0 = low;
+        to->low = low;
         ++to;
     } while (subtrahend < subtrahend_end);
     while (from < from_end) {
@@ -182,9 +182,9 @@ GT_FUNCTION(0x08B81B70u, subtract_big_integers, Word, (Game &game, Ptr<Object_08
         from += 4u;
         const u32 low = (value & 0xFFFFu) + static_cast<u32>(borrow);
         const u32 high = (value >> 16) + static_cast<u32>(signed_of(low) >> 16);
-        to->f2 = high;
+        to->high = high;
         borrow = signed_of(high) >> 16;
-        to->f0 = low;
+        to->low = low;
         ++to;
     }
     // Drop the leading zero words.

@@ -129,7 +129,7 @@ GT_FUNCTION(0x089128E8u, switch_to_strongest_entry, Void, (Game &game, Ptr<Objec
         float largest = 0.0f;
         if (count > 0) {
             for (s32 index = 0; index < count; ++index) {
-                const float weight = self->f4[index];
+                const float weight = self->weights[index];
                 if (largest < weight) {
                     largest = weight;
                     best = static_cast<u32>(index);
@@ -168,7 +168,7 @@ GT_FUNCTION(0x08915970u, get_wheel_factors_by_kind, Void, (Game &game, Ptr<Car> 
         *out_b = 1.0f;
         const Ptr<Object_08915970_entry> entry = data_wheel_factor_table + kind * 4u;
         const u32 type = object->kind;
-        const u32 allowed = entry->f0;
+        const u32 allowed = entry->allowed;
         const u32 bit = 1u << (type & 31u);
         if ((bit & allowed) == 0u) return;
         if (kind == 1u) {
@@ -215,7 +215,7 @@ GT_FUNCTION(0x08915970u, get_wheel_factors_by_kind, Void, (Game &game, Ptr<Car> 
         const float first_b = evaluate_curve_at(game, offset + 0x20u + base_b, object->f104);
         const float second_b = evaluate_curve_at(game, offset + 0x6Cu + base_b, object->f100);
         const Ptr<Object_08915970_row_b> row_b = offset + base_b;
-        const float constant_b = row_b->f78;
+        const float constant_b = row_b->constant;
         const float sum_b = sqrt_or_zero(game, second_b * second_b + first_b * first_b);
         float value_b = constant_b + sum_b;
         const float diff_b = object->f4C - row_b->f7C;

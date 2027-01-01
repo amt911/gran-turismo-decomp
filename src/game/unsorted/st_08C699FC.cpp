@@ -107,8 +107,8 @@ GT_FUNCTION(0x08C699FCu, extract_long, DoubleWord, (Game &game, Ptr<Object_08C59
     const u32 output_slot = frame.at(0x40u);
     end_slot[11] = value;
     end_slot[12] = number_output;
-    Iterator_zr916 end{last->f0, last->f4};
-    Iterator_zr916 beg{first->f0, first->f4};
+    Iterator_zr916 end{last->end_buffer, last->end_char};
+    Iterator_zr916 beg{first->begin_buffer, first->begin_char};
     const auto add_state = [&](u32 bit) {
         const Ptr<u32> state = end_slot[11];
         *state |= bit;

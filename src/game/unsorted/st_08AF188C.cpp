@@ -86,11 +86,11 @@ GT_FUNCTION(0x08AF623Cu, build_node_poses, Void, (Game &game, Ptr<Object_08AF623
     if (overrides != 0u) {
         const Ptr<Object_08AF623C_2> end = overrides + count * 28u;
         for (Ptr<Object_08AF623C_2> entry = overrides; entry != end; ++entry) {
-            const u32 id = entry->f0;
+            const u32 id = entry->id;
             const u32 mask_at = frame.at(0x10u) + static_cast<u32>(signed_of(id) >> 5) * 4u;
             const Ptr<Object_08AF5CE4_1> nodes = object->f9C;
             put(game, mask_at, word(game, mask_at) | 1u << (id & 31u));
-            build_rotation_and_offset(game, out + id * 32u, nodes + id * 128u, address_of(entry->f4));
+            build_rotation_and_offset(game, out + id * 32u, nodes + id * 128u, address_of(entry->offsets));
         }
     }
     const u32 size = object->f98 * 128u;
@@ -140,7 +140,7 @@ GT_FUNCTION(0x08AF92E8u, resolve_named_entries, Void, (Game &game, Ptr<Object_08
         const Ptr<Object_08C40B9C_result> node = look_up_by_name(game, second, count, entry);
         if (node != 0u) {
             const Ptr<Object_08AF92E8_table> table = argument1->handler_table;
-            table->f0[index] = node->f4;
+            table->entries[index] = node->f4;
         }
     }
 }
@@ -163,7 +163,7 @@ GT_FUNCTION(0x08AF9FB0u, run_entries_matching_name, Void, (Game &game, Ptr<Objec
         local_0 = begin;
         local_4 = end;
         for (Ptr<Object_08AF9FB0_begin> entry = begin; entry != end; ++entry) {
-            const u32 answer = run_track_entry_for_mode(game, self, entry->f4, first, second);
+            const u32 answer = run_track_entry_for_mode(game, self, entry->mode, first, second);
             any = (any | answer) != 0u ? 1u : 0u;
         }
     }
@@ -199,8 +199,8 @@ GT_FUNCTION(0x08AFD67Cu, get_orientation_and_origin, Void, (Game &game, Ptr<Obje
     put(game, frame.at(0x30u), static_cast<u32>(found));
     put(game, frame.at(0x34u), entry);
     local_0[3] = entry;
-    const Ptr<Vector3> high = entry->f4;
-    const Ptr<Vector4> low = entry->f0;
+    const Ptr<Vector3> high = entry->high;
+    const Ptr<Vector4> low = entry->low;
     rotate_vector_by_quaternion(game, result, low, high);
     subtract_vectors(game, out, local_0[2], result);
 }

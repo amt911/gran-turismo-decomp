@@ -89,10 +89,10 @@ using namespace st_08C677D4;
 GT_FUNCTION(0x08C6A670u, NumGet_do_get_long, Word, (Game &game, Ptr<Object_08C59B3C> object, Ptr<Object_08C6A670_1> left, Ptr<Object_08C6A670_2> right, Ptr<Object_08C699FC_3> io, u32 value, u32 number_output)) {
     GT_FRAME(0x40u);
     const Saved saved(game.rt, game.ctx, frame, {{31u, 0x38u}, {17u, 0x34u}, {16u, 0x30u}});
-    const u32 right_low = right->f0;
-    const u32 left_high = left->f4;
-    const u32 left_low = left->f0;
-    const u32 right_high = right->f4;
+    const u32 right_low = right->right_low;
+    const u32 left_high = left->left_high;
+    const u32 left_low = left->left_low;
+    const u32 right_high = right->right_high;
     put(game, frame.at(0x14u), left_high);
     put(game, frame.at(0x10u), left_low);
     put(game, frame.at(0xCu), right_high);

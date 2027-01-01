@@ -20,7 +20,7 @@ void copy_tail(Runtime &rt, u32 dst, u32 rec) {
 
 GT_FUNCTION(0x08AB7988u, merge_entry_table, Void, (Game &game, Ptr<Object_08AB7988> self, Ptr<Object_08AB7988_1> src)) {
     GT_FRAME(0x40u);
-    if (static_cast<s32>(src->f1480) <= 0) return;
+    if (static_cast<s32>(src->entry_count) <= 0) return;
     u32 i = 0u;
     do {
         const Ptr<u8> rec = src + i * 0xA4u;
@@ -41,7 +41,7 @@ GT_FUNCTION(0x08AB7988u, merge_entry_table, Void, (Game &game, Ptr<Object_08AB79
             }
         }
         ++i;
-    } while (static_cast<s32>(i) < static_cast<s32>(src->f1480));
+    } while (static_cast<s32>(i) < static_cast<s32>(src->entry_count));
 }
 
 } // namespace gt::game

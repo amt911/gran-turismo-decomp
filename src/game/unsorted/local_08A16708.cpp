@@ -165,7 +165,7 @@ GT_FUNCTION(0x08C16B9Cu, insertion_sort_entries, Void, (Game &game, Ptr<Object_0
     GT_LOCAL(Object_08A15800_1, value, 0x30u);
     for (u32 entry = first + 0x2Cu; entry != last; entry += 0x2Cu) {
         copy_entry(game, address_of(value), entry);
-        if (compare_entries_by_mode(game, order, &value, address_of(first->f0)) != 0u) {
+        if (compare_entries_by_mode(game, order, &value, address_of(first->entry)) != 0u) {
             for (u32 to = entry; to != first; to -= 0x2Cu) copy_entry(game, to, to - 0x2Cu);
             copy_entry(game, first, address_of(value));
             continue;

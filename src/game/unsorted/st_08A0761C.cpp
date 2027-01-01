@@ -20,8 +20,8 @@ using namespace structured;
 // Returns the updated word.
 GT_FUNCTION(0x08A0761Cu, update_both_values_one_flag, Word, (Game &game, Ptr<Object_08A0761C> self)) {
     const bool both = self->umbra_color.fC == 1.0f && self->penumbra_color.fC == 1.0f;
-    const u32 flags = with_bit_field(self->f1A0, both ? 1u : 0u, 4u, 1u);
-    self->f1A0 = flags;
+    const u32 flags = with_bit_field(self->flags, both ? 1u : 0u, 4u, 1u);
+    self->flags = flags;
     return flags;
 }
 
@@ -31,7 +31,7 @@ GT_FUNCTION(0x08A08EF8u, mColorFace_property_map, Word, (Game &game, Ptr<Object_
     {
         GT_FRAME(0x10u);
         const Ptr<Object_08A08EF8_object> object = func_08C12FF8(game);
-        if (object->f14 != 0u) return object;
+        if (object->property_map != 0u) return object;
     }
     return mWidget_property_map(game, pointer_cast<mNode>(self));
 }

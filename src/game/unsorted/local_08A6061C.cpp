@@ -60,15 +60,15 @@ GT_FUNCTION(0x08AEC030u, initialize_sas_system, Word, (Game &game, u32 count, u3
     constexpr Ptr<Object_08AEC030_records_address> records_address = &g_records_address;
     GT_FRAME(0x10u);
     const auto log = [&](u32 line, u32 message) {
-        if ((g_log_flags->f0 & 1u) != 0u) log_formatted_message(game, g_logger->f0, text_08C91F50, line, message);
+        if ((g_log_flags->flags & 1u) != 0u) log_formatted_message(game, g_logger->log_handle, text_08C91F50, line, message);
     };
     const auto cleanup = [&]() -> u32 {
-        if (static_cast<s32>(handle_address->f0) >= 0) platform::delete_semaphore(game, handle_address->f0);
-        if (records_address->f0 != 0u) call_hook_if_non_null(game, records_address->f0);
+        if (static_cast<s32>(handle_address->semaphore) >= 0) platform::delete_semaphore(game, handle_address->semaphore);
+        if (records_address->hook != 0u) call_hook_if_non_null(game, records_address->hook);
         sound::stop_voices(game);
         return 0u;
     };
-    handle_address->f0 = 0xFFFFFFFFu;
+    handle_address->semaphore = 0xFFFFFFFFu;
     const u32 opened = sound::start_voices(game, name);
     if (static_cast<s32>(opened) < 0) {
         log(0x553u, text_08C920BC);
@@ -78,10 +78,10 @@ GT_FUNCTION(0x08AEC030u, initialize_sas_system, Word, (Game &game, u32 count, u3
     sound::set_echo_volume(game, 0u, 0u);
     g_sas_system_count = count;
     const u32 records = allocate_aligned_block_2(game, count * 0x6Cu, 1u);
-    records_address->f0 = records;
+    records_address->hook = records;
     if (records == 0u) return cleanup();
     const s32 handle = platform::create_semaphore(game, text_08C92084, 0u, 1, 1, 0u);
-    handle_address->f0 = handle;
+    handle_address->semaphore = handle;
     if (handle < 0) {
         log(0x569u, text_08C9209C);
         return cleanup();

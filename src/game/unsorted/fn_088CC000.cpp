@@ -79,7 +79,7 @@ GT_FUNCTION(0x088CC114u, draw_colored_trail, Word, (Game &game, Ptr<Object_088CB
     render::set_alpha_test_scaled(game, 6u, 0.0f);
     render::set_blend(game, 0x400u, 0x302u, 0x303u);
     func_08B57104(game);
-    const Ptr<Object_088CC114_head> head = address_of(self->fB50);
+    const Ptr<Object_088CC114_head> head = address_of(self->head);
     func_08B570FC(game);
     render::disable(game, 2u);
     const Ptr<Vector4> buffer = render::take_vertices(game, 0x880u);
@@ -98,17 +98,17 @@ GT_FUNCTION(0x088CC114u, draw_colored_trail, Word, (Game &game, Ptr<Object_088CB
         const u32 index = static_cast<s32>(base) < 0x24 ? base : base - 0x24u;
         const u32 after = index + 1u;
         const u32 next = static_cast<s32>(after) < 0x24 ? after : after - 0x24u;
-        const Ptr<Object_088CC114_current> current = address_of(self->f640[index]);
-        const Ptr<Object_088CC114_current> following = address_of(self->f640[next]);
+        const Ptr<Object_088CC114_current> current = address_of(self->current_array[index]);
+        const Ptr<Object_088CC114_current> following = address_of(self->current_array[next]);
         copy_vec3(frame.at(0x148u), current);
         copy_vec3(frame.at(0x148u) + 0xCu, current + 0xCu);
-        const float current_mid = current->f1C;  // f21
+        const float current_mid = current->midpoint;  // f21
         put_float(game, frame.at(0x160u), current->f18);
         put_float(game, frame.at(0x164u), current_mid);
         put_float(game, frame.at(0x168u), current->f20);
         copy_vec3(frame.at(0x124u), following);
         copy_vec3(frame.at(0x124u) + 0xCu, following + 0xCu);
-        const float following_mid = following->f1C;  // f22
+        const float following_mid = following->midpoint;  // f22
         put_float(game, frame.at(0x13Cu), following->f18);
         put_float(game, frame.at(0x140u), following_mid);
         put_float(game, frame.at(0x144u), following->f20);
@@ -238,8 +238,8 @@ GT_FUNCTION(0x088CC828u, Class_08CC34D8_update_light_enables_and_upload, Void, (
             if ((call_pointer(game, method(b, 92u), {b}).v0 & 4096u) != 0u) on = 0u;
             const u32 id = call_pointer(game, method(b, 100u), {b}).v0;
             const Ptr<Object_088CC828_light> light = func_088CB360(game, i);
-            if ((id ^ light->f2C) != 0u) on = 0u;
-            light->f28 = static_cast<u8>(static_cast<u8>(on));
+            if ((id ^ light->light_id) != 0u) on = 0u;
+            light->enabled = static_cast<u8>(static_cast<u8>(on));
         }
         if (*kGuard == 0u && static_cast<u32>(cxa_guard_acquire(game, pointer_cast<s8>(kGuard))) != 0u) {
             put(game, kTable, methods_08CC3508);
@@ -289,15 +289,15 @@ GT_FUNCTION(0x088CC988u, set_entry_placement, DoubleWord, (Game &game, Ptr<Objec
     const u32 offset = ix * 40u;
     const Ptr<Object_088CC988_entry> entry = obj + offset + 0x30u;
     const Ptr<Object_088CC988_record> record = obj + offset;
-    const Ptr<Vector3> position = address_of(entry->f8);
-    const Ptr<Vector3> direction = address_of(entry->f14);
+    const Ptr<Vector3> position = address_of(entry->position);
+    const Ptr<Vector3> direction = address_of(entry->direction);
     put8(game, frame.at(0x3Cu), 1u);
     put_float(game, matrix + 0x4u, raised);
     put_float(game, matrix, across);
     put_float(game, matrix + 0x8u, mirrored);
     position->x = across;
     position->z = mirrored;
-    record->f58 = scl;
+    record->scale = scl;
     put(game, frame.at(0x40u), tg1);
     put(game, frame.at(0x44u), tg2);
     if (adj != 0u) call_virtual(game, adj, 0x18u, {adj, matrix});
@@ -415,8 +415,8 @@ GT_FUNCTION(0x088CD2FCu, compute_segment_edge_points, Void, (Game &game, Ptr<Obj
     const Ptr<Object_088CD2FC_next> next = address_of(object->next[next_index]);
     const float one = 1.0f;
 
-    const float x = element->f8, y = element->fC, z = element->f10;
-    const float next_x = next->f8, next_y = next->fC, next_z = next->f10;
+    const float x = element->x, y = element->y, z = element->z;
+    const float next_x = next->x, next_y = next->y, next_z = next->z;
     local_48[0] = x;
     local_48[1] = y;
     local_48[2] = z;
@@ -554,7 +554,7 @@ GT_FUNCTION(0x088CDCFCu, read_vectors_and_values, Void, (Game &game, Ptr<Object_
 // Branches: none, the function is straight-line.
 GT_FUNCTION(0x088CDD7Cu, copy_values_from_object, Void, (Game &game, Ptr<Object_088CDD7C> self, Ptr<Object_088CDD7C_1> object)) {
     GT_FRAME(0x10u);
-    GuestResult result = call_pointer(game, object->f0->f8, {object});
+    GuestResult result = call_pointer(game, object->vtable->f8, {object});
     self->f0 = result.f0;
     result = call_slot(game, object, 0x10u, {object});
     self->f4 = result.f0;
@@ -565,8 +565,8 @@ GT_FUNCTION(0x088CDD7Cu, copy_values_from_object, Void, (Game &game, Ptr<Object_
     result = call_slot(game, object, 0x1Cu, {object});
     self->f10 = result.f0;
     call_slot(game, object, 0x18u, {object, self + 0x14u});
-    const Ptr<Object_088CDD7C_vtable> vtable = object->f0;
-    const u32 value = call_pointer(game, vtable->f20, {object, vtable}).v0;
+    const Ptr<Object_088CDD7C_vtable> vtable = object->vtable;
+    const u32 value = call_pointer(game, vtable->method, {object, vtable}).v0;
     self->f20 = static_cast<u8>(value);
 }
 
@@ -578,12 +578,12 @@ GT_FUNCTION(0x088CDE34u, func_088CDE34, Void, (Game &)) {
 // +0x34; a zero answer from the last clears the 16 bytes at +0x34.
 GT_FUNCTION(0x088CDE3Cu, read_vectors_from_object, Void, (Game &game, Ptr<Object_0888233C_1> self, Ptr<Object_088CDE3C_1> object)) {
     GT_FRAME(0x10u);
-    call_pointer(game, object->f0->f14, {object, self});
-    const Ptr<Object_088CDE3C_table> table = object->f0;  // the compiler leaves the table pointer in a2 for the rest
-    call_pointer(game, table->f10, {object, self + 0x10u, table});
-    call_pointer(game, object->f0->f18, {object, self + 0x1Cu, table});
-    call_pointer(game, object->f0->f1C, {object, self + 0x28u, table});
-    if (call_pointer(game, object->f0->f20, {object, self + 0x34u, table}).v0 == 0u) {
+    call_pointer(game, object->table->f14, {object, self});
+    const Ptr<Object_088CDE3C_table> table = object->table;  // the compiler leaves the table pointer in a2 for the rest
+    call_pointer(game, table->method, {object, self + 0x10u, table});
+    call_pointer(game, object->table->f18, {object, self + 0x1Cu, table});
+    call_pointer(game, object->table->f1C, {object, self + 0x28u, table});
+    if (call_pointer(game, object->table->f20, {object, self + 0x34u, table}).v0 == 0u) {
         const Ptr<Object_088CDE3C_state> state = address_of(self->state);
         state->f0 = 0u;
         state->fC = 0u;
@@ -1006,8 +1006,8 @@ GT_FUNCTION(0x088CE734u, Class_08CC3660_call_entry_vehicle_virtual, Word, (Game 
         found = (result = get_entry_vehicle_2(game, self->owner, lookup_key));
     }
     if (found == 0u) return result;
-    const Ptr<Object_088CE734_table> table = found->f0;
-    const u32 method = table->f8;
+    const Ptr<Object_088CE734_table> table = found->table;
+    const u32 method = table->method;
     low_word_before(game, method);
     return call_pointer(game, method, {found}).v0;
 }
@@ -1398,14 +1398,14 @@ GT_FUNCTION(0x088CEF98u, get_scaled_ratio, Float, (Game &game, Ptr<Object_088CEA
 
 // get_value_by_mode(this) -> the float at +0xDC when the mode at +0x12C is 2 or 3, else the one at +0xE4.
 GT_FUNCTION(0x088CEFE8u, get_value_by_mode, Float, (Game &game, Ptr<Object_088CEFE8> self)) {
-    const u32 answer = self->f12C - 2u < 2u ? 1u : 0u;
+    const u32 answer = self->mode - 2u < 2u ? 1u : 0u;
     return float_of(word(game, self + (answer != 0u ? 0xDCu : 0xE4u)));
 }
 
 // get_mean_grade(self) -> a grade 0-4 of the mean of the self->+0x124 floats from self->+0xEC, divided by 0.8: below 0.25,
 // 0.5, 0.75 and 1.0 give 0-3, anything else (NaN included) 4. A leaf.
 GT_FUNCTION(0x088CF00Cu, get_mean_grade, Word, (Game &game, Ptr<Object_088CF00C> self)) {
-    const u32 count = self->f124;
+    const u32 count = self->grade_count;
     float sum = 0.0f;
     for (u32 index = 0u; signed_of(count) > 0 && index != count; ++index) sum = sum + self->fEC[index];
     const float mean = sum / static_cast<float>(signed_of(count));
@@ -1428,7 +1428,7 @@ GT_FUNCTION(0x088CF0C0u, func_088CF0C0, Float, (Game &game, Ptr<Object_088CF0C0>
 
 // func_08AD5F74 with other constants:
 GT_FUNCTION(0x088CF0C8u, func_088CF0C8, Float, (Game &game, Ptr<Object_088CF0C8> self)) {
-    const float factor = self->f120;
+    const float factor = self->factor;
     const float value = self->f11C;
     return hot::psp_mul(value, factor);
 }
@@ -1578,12 +1578,12 @@ GT_FUNCTION(0x088CFEB0u, update_track_progress_measures, Void, (Game &game, Ptr<
     const Ptr<Object_088CFEB0_first> first = get_slot_subobject(game, self->context_object, self->slot_key);
     const Ptr<Object_088C9544_1> task = pointer_cast<Object_088C9544_1>(self->context_object->race_session.channel.tail);
     u32 state = func_088FE518(game, pointer_cast<Object_088FE518>(self->fourth_context));
-    Ptr<Object_088CFEB0_table> table = source->f0;
+    Ptr<Object_088CFEB0_table> table = source->table;
     u32 target = table->f38;
     const Ptr<Vector3> first_key = call_pointer(game, target, {source}).v0;
     cast_down_to_floor(game, state, &local_28, first_key);
     state = func_088FE518(game, pointer_cast<Object_088FE518>(self->fourth_context));
-    table = source->f0;
+    table = source->table;
     target = table->f38;
     const u32 second_key = call_pointer(game, target, {source}).v0;
     locate_point_on_track_pair(game, &local_0, state, second_key, first->f0);
@@ -1606,11 +1606,11 @@ GT_FUNCTION(0x088CFEB0u, update_track_progress_measures, Void, (Game &game, Ptr<
             }
         }
     }
-    table = source->f0;
+    table = source->table;
     target = table->f3C;
     const Ptr<Object_088CFEB0_previous_object> previous_object = call_pointer(game, target, {source}).v0;
-    const float previous = previous_object->f4;
-    table = source->f0;
+    const float previous = previous_object->previous_value;
+    table = source->table;
     target = table->f18;
     const float answer_2 = call_pointer(game, target, {source}).f0;
     const float answer_3 = normalize_angle(game, previous - answer_2);
@@ -1618,10 +1618,10 @@ GT_FUNCTION(0x088CFEB0u, update_track_progress_measures, Void, (Game &game, Ptr<
     if (answer_3 < 0.0f) self->progress_measure = -answer_3;
     self->rate_seed = answer_2;
     state = func_088FE518(game, pointer_cast<Object_088FE518>(self->fourth_context));
-    const float answer_4 = get_wrapped_difference_2(game, state, 0u, first->fC, self->reference_progress);
+    const float answer_4 = get_wrapped_difference_2(game, state, 0u, first->progress, self->reference_progress);
     self->increment = answer_4;
     if (answer_4 < 0.0f) self->increment = zero;
-    const float answer_5 = first->fC;
+    const float answer_5 = first->progress;
     self->reference_progress = answer_5;
 }
 

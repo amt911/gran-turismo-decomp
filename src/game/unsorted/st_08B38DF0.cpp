@@ -141,15 +141,15 @@ GT_FUNCTION(0x08B3E908u, sort_entries_descending, Void, (Game &game, Ptr<Object_
     u32 index = 0u;
     do {
         const Ptr<Object_08B3E908_entries> slot = entries + index * 8u;
-        const u32 low = slot->f0;
-        const u32 high = slot->f4;
+        const u32 low = slot->low;
+        const u32 high = slot->high;
         u32 position = index;
         u32 best_low = low;
         s32 best_high = signed_of(low) >> 31;
         if (signed_of(index + 1u) < signed_of(count)) {
             for (u32 scan = index + 1u; scan != count; ++scan) {
-                const s32 other_high = signed_of(entries[scan].f4);
-                const u32 other_low = entries[scan].f0;
+                const s32 other_high = signed_of(entries[scan].high);
+                const u32 other_low = entries[scan].low;
                 if (best_high < other_high || (best_high == other_high && best_low < other_low)) {
                     best_low = other_low;
                     best_high = signed_of(other_low) >> 31;
@@ -158,10 +158,10 @@ GT_FUNCTION(0x08B3E908u, sort_entries_descending, Void, (Game &game, Ptr<Object_
             }
         }
         const Ptr<Object_08B3E908_entries> target = entries + position * 8u;
-        target->f0 = low;
-        target->f4 = high;
-        slot->f0 = best_low;
-        slot->f4 = static_cast<u32>(best_high);
+        target->low = low;
+        target->high = high;
+        slot->low = best_low;
+        slot->high = static_cast<u32>(best_high);
         ++index;
     } while (signed_of(index) < last);
 }
@@ -202,13 +202,13 @@ GT_FUNCTION(0x08B3F4D0u, unlink_and_free_map_entry, Void, (Game &game, Ptr<Objec
         }
     }
     const Ptr<Object_08B3F4D0_slot> slot = address_of(map->slots[index]);
-    const Ptr<Object_08B3F4D0_node> node = slot->f0;
+    const Ptr<Object_08B3F4D0_node> node = slot->node;
     if (node == 0u) return;
-    const u32 payload = node->f0;
+    const u32 payload = node->payload;
     if (payload == 0u) return;
 
     const u32 used = map->used_count;
-    slot->f0 = 0u;
+    slot->node = 0u;
     map->flags.f0[index] = 0u;
     map->used_count = used - 1u;
 
@@ -217,13 +217,13 @@ GT_FUNCTION(0x08B3F4D0u, unlink_and_free_map_entry, Void, (Game &game, Ptr<Objec
     for (u32 step = 0u; step != index && before == 0u; ++step) {
         const u32 previous = index - 1u - step;
         if (signed_of(previous) < signed_of(count) && map->flags.f0[previous] != 0u) {
-            before = pointer_cast<Object_08B3F4D0_before>(map->slots[previous].f0);
+            before = pointer_cast<Object_08B3F4D0_before>(map->slots[previous].node);
         }
     }
     const Ptr<Object_08B3F4D0_after> after = first_active_after_639(game, map, index, count);
     if (before != 0u) {
         if (after != 0u) after->f4 = before;
-        before->f8 = after;
+        before->next = after;
     } else if (after != 0u) {
         after->f4 = 0u;
     }

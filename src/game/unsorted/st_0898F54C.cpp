@@ -108,7 +108,7 @@ GT_FUNCTION(0x0898F54Cu, mTextBoxFace_scale_y, Word, (Game &game, u32 out, u32 r
         if (holder == 0u) gt_core_null_object_check(game);
         const Ptr<Object_0898F54C_object> object = source->f0;
         if (object == 0u) gt_core_null_object_check(game);
-        const u32 method = object->f0->f54;
+        const u32 method = object->method_table->f54;
         low_word_before(game, method);
         const float value = call_pointer(game, method, {object}).f0;
         holder->f1F4 = 1u;
@@ -143,11 +143,11 @@ GT_FUNCTION(0x0898F95Cu, mTextBoxFace_outline_value, Word, (Game &game, u32 out,
 // the head (+0x84) or the other end (+0x88) for +0x9C; copies +0x94 to +0xA0.
 GT_FUNCTION(0x08992008u, mSequenceActor_choose_sequence_attachment, Word, (Game &game, Ptr<mSequenceActor> object)) {
     GT_FRAME(0x10u);
-    for (Ptr<Object_08991E44_result> node = object->area.fC; node != 0u; node = node->next) {
+    for (Ptr<Object_08991E44_result> node = object->area.head; node != 0u; node = node->next) {
         call_virtual(game, node, 0x1A0u, {node});
     }
     const bool use_head = call_virtual(game, object, 0x1A4u, {object}).v0 != 0u;
-    const Ptr<Object_08991E44_result> chosen = use_head ? Ptr<Object_08991E44_result>(object->area.fC) : Ptr<Object_08991E44_result>(object->area.f10);
+    const Ptr<Object_08991E44_result> chosen = use_head ? Ptr<Object_08991E44_result>(object->area.head) : Ptr<Object_08991E44_result>(object->area.f10);
     object->current_child = chosen;
     const u32 value = object->loop_count;
     object->current_index = value;

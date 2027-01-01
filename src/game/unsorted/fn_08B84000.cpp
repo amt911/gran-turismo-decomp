@@ -811,7 +811,7 @@ GT_FUNCTION(0x08B85EB8u, String_from_text, Void, (Game &game, Ptr<Object_08B85EB
         end = s + gt_libc_strlen(game, s);
     }
     const Ptr<Object_0880D054_2> answer = create_chars_from_range(game, s, end);
-    out->f0 = answer;
+    out->answer = answer;
 }
 
 // func_08A40BF8 with other constants:
@@ -852,11 +852,11 @@ GT_FUNCTION(0x08B864ECu, reserve_byte_string_capacity, Void, (Game &game, Ptr<u3
 // hString_assign_value with other constants:
 GT_FUNCTION(0x08B86708u, hString_assign_value_2, Void, (Game &game, Ptr<hString> self, Ptr<Object_08B86708_1> object)) {
     constexpr u32 kEmptyStringRep = &g_empty_string_sentinel;
-    const Ptr<Object_08B86708_held> held = object->f0;
+    const Ptr<Object_08B86708_held> held = object->held;
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     if (held == 0u) (void)gt_core_null_object_check(game);
-    call_pointer(game, held->f0->fC, {address_of(local_4), held});
+    call_pointer(game, held->method_table->fC, {address_of(local_4), held});
     (void)String_assign(game, address_of(self->string_data), &local_4);
     const u32 data = local_4;
     if (data - 12u == kEmptyStringRep) return;
@@ -877,8 +877,8 @@ GT_FUNCTION(0x08B867C0u, stType_object_size, Word, (Game &)) {
 }
 
 GT_FUNCTION(0x08B867C8u, func_08B867C8, Word, (Game &game, Ptr<Object_08B867C8> self)) {
-    const Ptr<Object_08B867C8_vtable> vtable = self->f0;
-    const u32 method = vtable->f120;
+    const Ptr<Object_08B867C8_vtable> vtable = self->method_table;
+    const u32 method = vtable->method;
     low_word_before(game, method);
     return call_pointer(game, method, {self}).v0;
 }
@@ -1216,7 +1216,7 @@ GT_FUNCTION(0x08B86DFCu, stArray_value_size, Word, (Game &game, Ptr<stArray> sel
     const u32 count = self->count;
     if (object == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08B86DFC_table> table = object->method_table;
-    const u32 size = call_pointer(game, table->f120, {object}).v0;
+    const u32 size = call_pointer(game, table->value_size_method, {object}).v0;
     return count * size;
 }
 
@@ -1715,7 +1715,7 @@ GT_FUNCTION(0x08B87AB0u, destroy_dom_second_member_subtree, Void, (Game &game, P
     if (node != 0u) {
         do {
             destroy_dom_second_member_subtree(game, context, node->rightmost.f0);
-            const Ptr<Object_08B5F174> next = node->leftmost.f0;
+            const Ptr<Object_08B5F174> next = node->leftmost.leftmost;
             gt_core_holder_destroy(game, node + 0x14u);
             {
                 Ptr<Object_08838DA8_1> data = node->entry.f0;
@@ -1735,9 +1735,9 @@ GT_FUNCTION(0x08B87B60u, destroy_dom_first_member_subtree, Void, (Game &game, Pt
     GT_FRAME(0x30u);
     if (node != 0u) {
         do {
-            destroy_dom_first_member_subtree(game, context, node->fC);
-            const Ptr<Object_08B87B60_1> next = node->f8;
-            gt_core_holder_destroy(game, address_of(node->f14));
+            destroy_dom_first_member_subtree(game, context, node->subtree);
+            const Ptr<Object_08B87B60_1> next = node->next;
+            gt_core_holder_destroy(game, address_of(node->holder));
             {
                 u32 data = node->f10;
                 const u32 representation = data - 0xCu;
@@ -2017,7 +2017,7 @@ GT_FUNCTION(0x08B87F7Cu, func_08B87F7C, Word, (Game &game, Ptr<Object_08B87F7C> 
 
 // attach_child_before on the member at +0xE8
 GT_FUNCTION(0x08B87F88u, func_08B87F88, Word, (Game &game, Ptr<Object_08B87F88> self, Ptr<Object_08809BB0_1> flag, Ptr<Object_08808D54> object, Ptr<Object_08808D54> extra)) {
-    return attach_child_before(game, address_of(self->fE8), flag, object, extra);
+    return attach_child_before(game, address_of(self->node), flag, object, extra);
 }
 
 // retain_handle_object_and_grandparent on the member at +0xE8
@@ -2032,11 +2032,11 @@ GT_FUNCTION(0x08B87F98u, func_08B87F98, Word, (Game &game, Ptr<Object_08B87F98> 
 
 // replace_child on the member at +0xE8
 GT_FUNCTION(0x08B87FA0u, func_08B87FA0, Word, (Game &game, Ptr<Object_08B87FA0> self, Ptr<Object_08809BB0_1> flag, Ptr<Object_08808D54> object, Ptr<Object_08808D54> other)) {
-    return replace_child(game, address_of(self->fE8), flag, object, other);
+    return replace_child(game, address_of(self->node), flag, object, other);
 }
 
 GT_FUNCTION(0x08B87FA8u, func_08B87FA8, Void, (Game &game, Ptr<Object_08B87FA8> self, Ptr<Object_08809BB0_1> a1)) {
-    process_list_nodes(game, address_of(self->fE8), a1);
+    process_list_nodes(game, address_of(self->node), a1);
 }
 
 GT_FUNCTION(0x08B87FB0u, mComposite_get_class, Word, (Game &game, Ptr<mComposite> self)) {

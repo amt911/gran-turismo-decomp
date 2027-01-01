@@ -33,9 +33,9 @@ GT_FUNCTION(0x08C471ACu, erase_word_and_return_position, Word, (Game &game, Ptr<
     const Ptr<Object_08C471AC_1> element = answer;
     GT_FRAME(0x10u);
     const Ptr<u8> next = address_of(element->f4);
-    const u32 end = list->f4;
+    const u32 end = list->end;
     if (end != next) gt_libc_memmove(game, address_of(element->f0), next, end - next);
-    list->f4 -= 4u;
+    list->end -= 4u;
     return element;
 }
 
@@ -47,11 +47,11 @@ GT_FUNCTION(0x08C4E950u, find_node_by_string_2, Word, (Game &game, Ptr<Object_08
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    const Ptr<Object_08B5F174> header = address_of(map->f4);
+    const Ptr<Object_08B5F174> header = address_of(map->header);
     Ptr<Object_08B5F174> found = header;
-    Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(map->f4.parent.root);
+    Ptr<Object_08B5F174> node = pointer_cast<Object_08B5F174>(map->header.parent.root);
     if (node != 0u) {
-        const Ptr<Object_08838DA8_1> key = key_ref->f0;
+        const Ptr<Object_08838DA8_1> key = key_ref->key;
         do {
             const u32 node_length = word(game, node->entry.f0 - 0xCu);
             const u32 key_length = word(game, key - 0xCu);
@@ -65,13 +65,13 @@ GT_FUNCTION(0x08C4E950u, find_node_by_string_2, Word, (Game &game, Ptr<Object_08
                 node = node->rightmost.f0;
             } else {
                 found = node;
-                node = node->leftmost.f0;
+                node = node->leftmost.leftmost;
             }
         } while (node != 0u);
     }
     Ptr<Object_08B5F174> result = header;
     if (found != header) {
-        const Ptr<Object_08838DA8_1> key = key_ref->f0;
+        const Ptr<Object_08838DA8_1> key = key_ref->key;
         const u32 key_length = word(game, key - 0xCu);
         const u32 node_length = word(game, found->entry.f0 - 0xCu);
         const u32 shorter = node_length < key_length ? node_length : key_length;

@@ -62,7 +62,7 @@ GT_FUNCTION(0x08C28AC0u, insert_unique_by_comparator, DoubleWord, (Game &game, P
     bool need_compare = descend_done;
     if (!descend_done) {
         // Empty map, or a true result on the last step: insert at once when the parent is the leftmost node.
-        if (parent == map->tree_header.leftmost.f0) {
+        if (parent == map->tree_header.leftmost.leftmost) {
             node = insert_string_pair_node(game, map, 0u, pointer_cast<Object_08B5F2B8_1>(parent), key);
             inserted = 1u;
         } else {

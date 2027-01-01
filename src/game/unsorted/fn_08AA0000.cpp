@@ -194,9 +194,9 @@ GT_FUNCTION(0x08AA18F0u, write_byte_through_vtable, Void, (Game &game, Ptr<Objec
     GT_FRAME(0x20u);
     {
         u32 slot = frame.at(0x0u);
-        const Ptr<Object_08AA18F0_vtable> vtable = self->f0;
+        const Ptr<Object_08AA18F0_vtable> vtable = self->method_table;
         put8(game, slot, byte_value);
-        call_pointer(game, vtable->f10C, {self, slot, 1u});
+        call_pointer(game, vtable->write_byte_method, {self, slot, 1u});
     }
 }
 
@@ -205,16 +205,16 @@ GT_FUNCTION(0x08AA18F0u, write_byte_through_vtable, Void, (Game &game, Ptr<Objec
 GT_FUNCTION(0x08AA195Cu, write_int8, Void, (Game &game, Ptr<Object_08AA195C> self, u32 byte_value)) {
     GT_FRAME(0x20u);
     put8(game, frame.at(0u), static_cast<u8>(byte_value));
-    call_pointer(game, self->f0->f10C, {self, frame.at(0u), 1u});
+    call_pointer(game, self->method_table->f10C, {self, frame.at(0u), 1u});
 }
 
 GT_FUNCTION(0x08AA199Cu, write_byte_via_vtable, Void, (Game &game, Ptr<Object_08AA199C> self, u32 byte_value)) {
     GT_FRAME(0x20u);
     {
         u32 slot = frame.at(0x0u);
-        const Ptr<Object_08AA199C_vtable> vtable = self->f0;
+        const Ptr<Object_08AA199C_vtable> vtable = self->method_table;
         put8(game, slot, byte_value);
-        call_pointer(game, vtable->f10C, {self, slot, 1u});
+        call_pointer(game, vtable->write_byte_method, {self, slot, 1u});
     }
 }
 
@@ -225,7 +225,7 @@ GT_FUNCTION(0x08AA1A8Cu, write_uint16_big_endian, Void, (Game &game, Ptr<Object_
     const u32 value = value_word & 0xFFFFu;
     put8(game, frame.at(0x0u), value >> 8);
     put8(game, frame.at(0x1u), value);
-    call_pointer(game, self->f0->f10C, {self, frame.at(0x0u), 2u});
+    call_pointer(game, self->method_table->f10C, {self, frame.at(0x0u), 2u});
 }
 
 // write_int32_big_endian(this, value) -> the virtual +0x10C (this, value as 4 big-endian bytes, 4).
@@ -233,7 +233,7 @@ GT_FUNCTION(0x08AA1B3Cu, write_int32_big_endian, Void, (Game &game, Ptr<Object_0
     GT_FRAME(0x20u);
     for (u32 i = 0; i < 4u; ++i)
         put8(game, frame.at(i), static_cast<u8>(static_cast<s32>(value) >> (24u - 8u * i)));
-    call_pointer(game, self->f0->f10C, {self, frame.at(0u), 4u});
+    call_pointer(game, self->method_table->f10C, {self, frame.at(0u), 4u});
 }
 
 // write_uint32_big_endian(this, value) -> the virtual +0x10C (this, value as 4 big-endian bytes, 4) — the
@@ -258,7 +258,7 @@ GT_FUNCTION(0x08AA1C8Cu, write_int64_big_endian, Void, (Game &game, Ptr<Object_0
         if ((bit & 0x20u) != 0u) packed = static_cast<u32>(static_cast<s32>(high_word) >> (bit & 31u));
         put8(game, bytes + index, packed);
     }
-    const u32 handler = object->f0->f10C;
+    const u32 handler = object->method_table->f10C;
     call_pointer(game, handler, {object, bytes, 0x8u});
 }
 
@@ -360,7 +360,7 @@ GT_FUNCTION(0x08AA2508u, convert_object_to_ushort_holder, Void, (Game &game, u32
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08AA2508_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 value = call_pointer(game, object->f0->f48, {object}).v0;
+    const u32 value = call_pointer(game, object->method_table->f48, {object}).v0;
     assign_ushort_from_low_halfword(game, &local_0, value);
     Holder_copy_3(game, self, &local_0);
     gt_core_holder_destroy(game, &local_0);
@@ -371,7 +371,7 @@ GT_FUNCTION(0x08AA257Cu, convert_to_short_value, Void, (Game &game, u32 self, Pt
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08AA257C_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 value = call_pointer(game, object->f0->f38, {object}).v0;
+    const u32 value = call_pointer(game, object->method_table->f38, {object}).v0;
     make_short_object_2(game, &local_0, value);
     Holder_copy_3(game, self, &local_0);
     gt_core_holder_destroy(game, &local_0);
@@ -382,7 +382,7 @@ GT_FUNCTION(0x08AA25F0u, func_08AA25F0, Void, (Game &game, u32 self, Ptr<Object_
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08AA25F0_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 value = call_pointer(game, object->f0->f44, {object}).v0;
+    const u32 value = call_pointer(game, object->method_table->f44, {object}).v0;
     construct_byte_value_holder(game, &local_0, value);
     Holder_copy_3(game, self, &local_0);
     gt_core_holder_destroy(game, &local_0);
@@ -393,7 +393,7 @@ GT_FUNCTION(0x08AA2664u, convert_to_byte_value, Void, (Game &game, u32 self, Ptr
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08A95E4C_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 value = call_pointer(game, object->f0->f34, {object}).v0;
+    const u32 value = call_pointer(game, object->method_table->f34, {object}).v0;
     store_new_byte_holder(game, &local_0, value);
     Holder_copy_3(game, self, &local_0);
     gt_core_holder_destroy(game, &local_0);
@@ -404,7 +404,7 @@ GT_FUNCTION(0x08AA26D8u, assign_bool_from_holder, Void, (Game &game, u32 self, P
     GT_LOCAL(u32, local_0, 0u);
     const Ptr<Object_08A977E4_object> object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const u32 value = call_pointer(game, object->f0->f30, {object}).v0;
+    const u32 value = call_pointer(game, object->method_table->f30, {object}).v0;
     adhoc_new_bool_object(game, address_of(local_0), value);
     Holder_copy_3(game, self, &local_0);
     gt_core_holder_destroy(game, &local_0);
@@ -440,7 +440,7 @@ GT_FUNCTION(0x08AA2B40u, get_held_int8, Word, (Game &game, Ptr<Object_08AA2B40> 
     GT_FRAME(0x10u);
     const Ptr<Object_08AA2B40_object> object = self->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_08AA2B40_vtable> vtable = object->f0;
+    const Ptr<Object_08AA2B40_vtable> vtable = object->method_table;
     const u32 answer = call_pointer(game, vtable->f3C, {object}).v0;
     return static_cast<u32>(static_cast<s32>(static_cast<s8>(answer)));
 }
@@ -581,10 +581,10 @@ GT_FUNCTION(0x08AA2F1Cu, assign_string_from_holder, Void, (Game &game, u32 resul
 
 // Appends a node to the list (head at +0, tail at +4).
 GT_FUNCTION(0x08AA2FE4u, append_list_node_2, Word, (Game &game, Ptr<Object_08AA2FE4> list, Ptr<Object_08AA2FE4_1> node)) {
-    if (list->f0 == 0u) list->f0 = node;
-    const Ptr<Object_08AA2FE4_1> last = list->f4;
+    if (list->head == 0u) list->head = node;
+    const Ptr<Object_08AA2FE4_1> last = list->last;
     if (last != 0u) last->f4 = node;
-    list->f4 = node;
+    list->last = node;
     return last;
 }
 
@@ -609,7 +609,7 @@ GT_FUNCTION(0x08AA3034u, func_08AA3034, Void, (Game &game, Ptr<Object_08AA3034> 
 // call_chained_callbacks(list, x): calls each function pointer (+0x0) of the chain {fn, next} from the pointer *list with x.
 GT_FUNCTION(0x08AA3040u, call_chained_callbacks, Void, (Game &game, Ptr<Object_08AA3040> self, u32 x)) {
     GT_FRAME(0x10u);
-    for (Ptr<Object_08AA3040_node> node = self->f0; node != 0u; node = node->f4) (void)call_pointer(game, node->f0, {x});
+    for (Ptr<Object_08AA3040_node> node = self->head; node != 0u; node = node->f4) (void)call_pointer(game, node->f0, {x});
 }
 
 // Wraps value as the head of a two-word record at a0 and tail-calls the handler with (list, record).
@@ -637,7 +637,7 @@ GT_FUNCTION(0x08AA30A0u, assign_pi_float, Void, (Game &game, u32 self)) {
 GT_FUNCTION(0x08AA3568u, Math_sin, Word, (Game &game, u32 out, u32, Ptr<Object_08AA3568_2> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 holder = object->f0;
+    const u32 holder = object->holder;
     if (holder == 0u) gt_core_null_object_check(game);
     const float answer = call_virtual(game, holder, 0x54u, {holder}).f0;
       // the 0x08B66524u call's delay slot
@@ -651,7 +651,7 @@ GT_FUNCTION(0x08AA3568u, Math_sin, Word, (Game &game, u32 out, u32, Ptr<Object_0
 GT_FUNCTION(0x08AA3758u, Math_acos, Word, (Game &game, u32 out, u32, Ptr<Object_08AA3758_2> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 holder = object->f0;
+    const u32 holder = object->holder;
     if (holder == 0u) gt_core_null_object_check(game);
     const float answer = call_virtual(game, holder, 0x54u, {holder}).f0;
       // the 0x08B66D54u call's delay slot
@@ -665,7 +665,7 @@ GT_FUNCTION(0x08AA3758u, Math_acos, Word, (Game &game, u32 out, u32, Ptr<Object_
 GT_FUNCTION(0x08AA37D4u, Math_atan, Word, (Game &game, u32 out, u32, Ptr<Object_08AA37D4_2> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 holder = object->f0;
+    const u32 holder = object->holder;
     if (holder == 0u) gt_core_null_object_check(game);
     const float answer = call_virtual(game, holder, 0x54u, {holder}).f0;
       // the 0x08B65F0Cu call's delay slot
@@ -679,7 +679,7 @@ GT_FUNCTION(0x08AA37D4u, Math_atan, Word, (Game &game, u32 out, u32, Ptr<Object_
 GT_FUNCTION(0x08AA3CD8u, Math_log10, Word, (Game &game, u32 out, u32, Ptr<Object_08AA3CD8_2> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 holder = object->f0;
+    const u32 holder = object->holder;
     if (holder == 0u) gt_core_null_object_check(game);
     const float answer = call_virtual(game, holder, 0x54u, {holder}).f0;
       // the 0x08B6759Cu call's delay slot
@@ -693,7 +693,7 @@ GT_FUNCTION(0x08AA3CD8u, Math_log10, Word, (Game &game, u32 out, u32, Ptr<Object
 GT_FUNCTION(0x08AA3E4Cu, Math_round, Word, (Game &game, u32 out, u32, Ptr<Object_08AA3E4C_2> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const u32 holder = object->f0;
+    const u32 holder = object->holder;
     if (holder == 0u) gt_core_null_object_check(game);
     const float answer = call_virtual(game, holder, 0x54u, {holder}).f0;
       // the 0x08B664A0u call's delay slot

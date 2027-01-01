@@ -5125,3 +5125,15 @@ Two runs of one program gave one different picture out of a hundred (`dealer`, f
 - It was not. The drawing thread shows the pictures too, in order. When it was late, the kernel left one out, and the dump took the next one: vblank 13442 and not 13440. The line `[frame-dump]` of the log has the number: compare it first.
 - With `GT_FRAME_DUMP` no picture is left out now. Proof, on the same route with the drawing thread 15 ms late for each picture: before, 6 left out and that very one (13440) replaced by 13442; now none, 436 of 436 equal. The same delay on `garage` showed nothing: there no picture was late at the moment of a dump.
 - Waiting for the drawing thread there, as the copy of the memory does, would have stopped the game for ever: that code runs in the drawing thread.
+## A copy of the memory that did not wait for the graphics thread (2026-12-31)
+
+- **One copy of the memory had 20 other words, once** (`GT_RAM_DUMP`, vblank 10500 of `save_trialmtn`), with the same pictures, sound and calls to the system: an "o" where the other runs had an "e". 38 more runs did not repeat it.
+- The game draws a text by copying each letter to the same place with a command of the graphics list (`0xEA`), dozens for each list, and the graphics thread does it. The copy of the memory did not wait for that thread, so it could fall in the middle of a
+  text. With the copies written down one by one, that "o" is there, halfway through a list. Now it waits: with the graphics thread 15 ms slower for each list, eleven copies are the same as at its usual speed; before, one of them was not the final one.
+- Rule: whoever reads the whole memory waits for the graphics thread first (`wait_for_ge_idle`), as the comparisons already did.
+- **The first explanation (a letter that arrived late) sounded right and was wrong:** it said which letter the corrected program would leave, and it left another. Say what the experiment has to give before running it.
+
+## Two classes over the same memory hide each other's mistakes in a test (2026-12-31)
+
+- The test of `gt::PlacedMemory` runs each write on the old class and on the new one, and both write in the same bytes. With a `copy_in` one byte short it still passed: the old one had just written the byte that was missing.
+- Between the two, the test puts the bytes back. Then the fault is seen, and a real difference came out: more than 2 MB in the video memory goes round, and `memmove` does not say in which order it writes.

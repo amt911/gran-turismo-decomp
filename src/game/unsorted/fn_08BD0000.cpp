@@ -26,7 +26,7 @@ using namespace structured;
 // Takes a use on the control block (its count at +4) only while that count is nonzero: an ll/sc loop, read again when it changed.
 GT_FUNCTION(0x08BD0310u, lock_current_event_shared_pointer, Void, (Game &game, Ptr<Object_08BD0310> out, Ptr<Object_08AC032C> source)) {
     const Ptr<Object_08BC0DA8_block> control = source->control;
-    out->f4 = control;
+    out->control = control;
     if (control != 0u) {
         for (;;) {
             const u32 uses = control->reference_count;
@@ -44,9 +44,9 @@ GT_FUNCTION(0x08BD0310u, lock_current_event_shared_pointer, Void, (Game &game, P
 // 0x08BD2A58: copies three floats from the object word(source) reads into dest, re-reading that word per element
 // (v0 = the last re-read, f0 = the last float).
 GT_FUNCTION(0x08BD2A58u, copy_three_floats_3, Void, (Game &game, Ptr<Object_08BD2A58> dest, Ptr<Object_08BD2A58_1> source)) {
-    dest->f0 = bits_of(source->f0->x);
-    dest->f4 = bits_of(source->f0->y);
-    const Ptr<Vector3> object = source->f0;
+    dest->x = bits_of(source->vector->x);
+    dest->y = bits_of(source->vector->y);
+    const Ptr<Vector3> object = source->vector;
     const float z = object->z;
     dest->f8 = bits_of(z);
 }
@@ -142,11 +142,11 @@ GT_FUNCTION(0x08BD2C68u, relocate_pointer_by_delta, Void, (Game &game, Ptr<Objec
 // pointer, a1 = delta, a2 = field; relocate_pointer_by_delta passes a1 = 0 and has v0 = the new pointer even when *field is null).
 // Branches the routes do not take (checked against the asm by hand, reading the branch targets): relocate_pointer_by_delta with a non-null *field (the store and the tail call with a1 = 0); the null *field of the others is taken (v0 = 0).
 GT_FUNCTION(0x08BD2C94u, relocate_resource_pointer, Void, (Game &game, Ptr<Object_08BD2C94> field, u32 delta)) {
-    const Ptr<Object_0890815C> old = field->f0;
+    const Ptr<Object_0890815C> old = field->resource_pointer;
     const Ptr<Object_0890815C> sum = old + delta;
     // relocate_pointer_by_delta sets v0 = delta + old before testing old; the others keep v0 = old.
     if (old == 0u) return;
-    field->f0 = sum;
+    field->resource_pointer = sum;
     relocate_resource(game, sum);
 }
 
@@ -182,13 +182,13 @@ GT_FUNCTION(0x08BD2D74u, func_08BD2D74, Word, (Game &, u32 inverted, u32 set_val
 }
 
 GT_FUNCTION(0x08BD2D88u, bind_target_callbacks, Word, (Game &game, Ptr<Object_08BD2D88> self)) {
-    const Ptr<Object_08BD2D88_target> target = self->f8;
+    const Ptr<Object_08BD2D88_target> target = self->target;
     self->f10 = 0x08BD3824u;
-    self->f14 = self;
+    self->callback_context = self;
     target->f78 = self;
-    target->f74 = 0x08BD3718u;
-    target->f6C = 0u;
-    target->f70 = 0u;
+    target->second_callback = 0x08BD3718u;
+    target->callback = 0u;
+    target->callback_context = 0u;
     return 0x08BD3718u;
 }
 
@@ -293,9 +293,9 @@ GT_FUNCTION(0x08BD2F8Cu, run_track_entries, Void, (Game &game, Ptr<Object_08BD2F
 // per halfword in [begin, end) with (word(record->+4), record->+0, record->+8, halfword, record->+4); v0 = out.
 GT_FUNCTION(0x08BD3088u, process_halfword_range, Void, (Game &game, Ptr<Object_08BD3088> out, Ptr<u16> begin, u32 end, Ptr<Object_08BD3088_3> record)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08AF7FF8_1> inner = record->f4;
-    const u32 scale = record->f8;
-    const u32 base = record->f0;
+    const Ptr<Object_08AF7FF8_1> inner = record->inner;
+    const u32 scale = record->scale;
+    const u32 base = record->base;
     if (begin != end) {
         for (Ptr<u16> at = begin; at != end; ++at) run_entry_by_selector(game, inner->header, base, scale, *at, inner);
     }
@@ -317,12 +317,12 @@ GT_FUNCTION(0x08BD319Cu, func_08BD319C, Void, (Game &, Ptr<Object_08BD319C> curs
 
 GT_FUNCTION(0x08BD31ACu, func_08BD31AC, Void, (Game &game, Ptr<Object_08BD31AC> self, Ptr<Object_08BD31AC_1> source)) {
     const Ptr<Object_08BD31AC_answer> answer = source == 0u ? nullptr : Ptr<Object_08BD31AC_answer>(source->answer);
-    self->f4 = answer;
+    self->answer = answer;
 }
 
 GT_FUNCTION(0x08BD31C0u, func_08BD31C0, Void, (Game &game, Ptr<Object_08BD31C0> self, Ptr<Object_08BD31AC_1> source)) {
     const Ptr<Object_08BD31AC_answer> answer = source == 0u ? nullptr : Ptr<Object_08BD31AC_answer>(source->answer);
-    self->f4 = answer;
+    self->answer = answer;
 }
 
 // call_then_flag_record / call_then_flag_record_2(self, object): runs func_08BD31C0 / func_08BD31AC(self, object), then sets bit 1 of the word at +0x28 of the
@@ -351,10 +351,10 @@ GT_FUNCTION(0x08BD3210u, erase_8byte_element_range, Word, (Game &game, Ptr<Objec
     Ptr<Object_08BD319C> target = destination;
     if (count > 0) {
         for (s32 i = 0; i < count; ++i) {
-            const u32 low = source->f0;
-            const u32 high = source->f4;
-            target->f0 = low;
-            target->f4 = high;
+            const u32 low = source->low;
+            const u32 high = source->high;
+            target->low = low;
+            target->high = high;
             ++source;
             ++target;
         }
@@ -402,16 +402,16 @@ GT_FUNCTION(0x08BD35B4u, set_target_callbacks_enabled_2, Word, (Game &game, Ptr<
     const u32 enable = enable_word & 0xFFu;
     const Ptr<Object_08BD35B4_result> target = self->f8;
     if (enable != 0u) {
-        target->f6C = 0x08BD3924u;
+        target->callback = 0x08BD3924u;
         target->f74 = 0x08BD3718u;
-        target->f70 = self;
+        target->callback_context = self;
         target->f78 = self;
         return target;
     }
     target->f78 = self;
     target->f74 = 0x08BD3718u;
-    target->f6C = 0u;
-    target->f70 = 0u;
+    target->callback = 0u;
+    target->callback_context = 0u;
     return 0x08BD3718u;
 }
 
@@ -419,25 +419,25 @@ GT_FUNCTION(0x08BD35B4u, set_target_callbacks_enabled_2, Word, (Game &game, Ptr<
 GT_FUNCTION(0x08BD3608u, Class_08CC5570_call_child_virtual_method, Word, (Game &game, Ptr<Object_08BD3608> self)) {
     const Ptr<Object_08BD3608_result> child = self->child;
     if (child == 0u) return child;
-    const Ptr<Object_08BD3608_table> table = child->f0;
-    const u32 method = table->f4;
+    const Ptr<Object_08BD3608_table> table = child->method_table;
+    const u32 method = table->method;
     low_word_before(game, table);
     return call_address(game, method, {child}).v0;
 }
 
 GT_FUNCTION(0x08BD362Cu, Class_08CC5518_call_child_virtual_method, Word, (Game &game, Ptr<Object_08BD362C> self)) {
-    const Ptr<Object_08BD362C_result> object = self->fC;
+    const Ptr<Object_08BD362C_result> object = self->child;
     if (object == 0u) return object;
-    low_word_before(game, object->f0);
-    const Ptr<Object_08BD362C_answer> answer = object->f0;
-    const u32 method_address = answer->f4;
+    low_word_before(game, object->answer);
+    const Ptr<Object_08BD362C_answer> answer = object->answer;
+    const u32 method_address = answer->method_address;
     low_word_before(game, answer);
     return call_address(game, method_address, {object}).v0;
 }
 
 GT_FUNCTION(0x08BD3C3Cu, lock_task_shared_pointer, Void, (Game &game, Ptr<Object_08BD3C3C> dest, Ptr<Object_08AC032C> source)) {
     const Ptr<Object_08BC0DA8_block> block = source->control;
-    dest->f4 = block;
+    dest->block = block;
     if (block != 0u) {
         const u32 count = block->reference_count;
         if (count != 0u) block->reference_count = count + 1u;

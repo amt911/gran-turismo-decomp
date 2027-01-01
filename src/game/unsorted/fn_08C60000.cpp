@@ -21,9 +21,9 @@ GT_FUNCTION(0x08C60DE8u, TimeGet_do_get_date, DoubleWord, (Game &game, u32 self,
     GT_LOCAL(Object_08C5FBAC_2, local_8, 8u);
     put(game, frame.at(0x30u), status);
     const u32 left_stream = left->f0;
-    const u32 left_character = left->f4;
+    const u32 left_character = left->character;
     const Ptr<Object_08C60DE8_right_stream> right_stream = right->f0;
-    const u32 right_character = right->f4;
+    const u32 right_character = right->character;
     const u32 index = LocaleId_index_of(game, &g_time_format_facet);
     const Ptr<Object_08C5FBAC_locale> table = pointer_cast<Object_08C5FBAC_locale>(context->locale.descriptor);
     Ptr<Object_08C60DE8_entry> entry = 0u;
@@ -33,7 +33,7 @@ GT_FUNCTION(0x08C60DE8u, TimeGet_do_get_date, DoubleWord, (Game &game, u32 self,
         // of its result as the read position, and gives back `context` and `self`.
         const Ptr<u8> position = static_cast<u32>(func_08B5A9FC(game) >> 32);
         u32 last = 0u;
-        if (position < right_stream->fC) {
+        if (position < right_stream->end) {
             last = *position;
         } else {
             last = call_virtual(game, right_stream, 0x24u, {right_stream}).v0;
@@ -89,77 +89,77 @@ GT_FUNCTION(0x08C60DE8u, TimeGet_do_get_date, DoubleWord, (Game &game, u32 self,
 GT_FUNCTION(0x08C61238u, Moneypunct_do_grouping, Word, (Game &game, Ptr<u32> self, Ptr<Object_08C61238_1> object)) {
     GT_FRAME(0x20u);
     const Ptr<Object_08C61238_answer> answer = object->f8;
-    construct_string_from_c_string_2(game, self, answer->f8, frame.at(0u));
+    construct_string_from_c_string_2(game, self, answer->grouping_string, frame.at(0u));
     return self;
 }
 
 GT_FUNCTION(0x08C61274u, Moneypunct_do_curr_symbol, Word, (Game &game, Ptr<u32> self, Ptr<Object_08C61274_1> object)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08C61274_answer> answer = object->f8;
-    construct_string_from_c_string_2(game, self, answer->f14, frame.at(0u));
+    const Ptr<Object_08C61274_answer> answer = object->answer;
+    construct_string_from_c_string_2(game, self, answer->currency_symbol_string, frame.at(0u));
     return self;
 }
 
 GT_FUNCTION(0x08C612B0u, Moneypunct_do_positive_sign, Word, (Game &game, Ptr<u32> self, Ptr<Object_08C612B0_1> object)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08C612B0_answer> answer = object->f8;
-    construct_string_from_c_string_2(game, self, answer->f1C, frame.at(0u));
+    const Ptr<Object_08C612B0_answer> answer = object->answer;
+    construct_string_from_c_string_2(game, self, answer->positive_sign_string, frame.at(0u));
     return self;
 }
 
 GT_FUNCTION(0x08C612ECu, Moneypunct_do_negative_sign, Word, (Game &game, Ptr<u32> self, Ptr<Object_08C612EC_1> object)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08C612EC_answer> answer = object->f8;
+    const Ptr<Object_08C612EC_answer> answer = object->answer;
     construct_string_from_c_string_2(game, self, answer->f24, frame.at(0u));
     return self;
 }
 
 GT_FUNCTION(0x08C61328u, MoneypunctInternational_do_grouping, Word, (Game &game, Ptr<u32> self, Ptr<Object_08C61328_1> object)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08C61328_answer> answer = object->f8;
-    construct_string_from_c_string_2(game, self, answer->f8, frame.at(0u));
+    const Ptr<Object_08C61328_answer> answer = object->answer;
+    construct_string_from_c_string_2(game, self, answer->grouping_string, frame.at(0u));
     return self;
 }
 
 GT_FUNCTION(0x08C61364u, MoneypunctInternational_do_curr_symbol, Word, (Game &game, Ptr<u32> self, Ptr<Object_08C61364_1> object)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08C61364_answer> answer = object->f8;
-    construct_string_from_c_string_2(game, self, answer->f14, frame.at(0u));
+    const Ptr<Object_08C61364_answer> answer = object->answer;
+    construct_string_from_c_string_2(game, self, answer->currency_symbol_string, frame.at(0u));
     return self;
 }
 
 GT_FUNCTION(0x08C613A0u, MoneypunctInternational_do_positive_sign, Word, (Game &game, Ptr<u32> self, Ptr<Object_08C613A0_1> object)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08C613A0_answer> answer = object->f8;
-    construct_string_from_c_string_2(game, self, answer->f1C, frame.at(0u));
+    const Ptr<Object_08C613A0_answer> answer = object->answer;
+    construct_string_from_c_string_2(game, self, answer->positive_sign_string, frame.at(0u));
     return self;
 }
 
 GT_FUNCTION(0x08C613DCu, MoneypunctInternational_do_negative_sign, Word, (Game &game, Ptr<u32> self, Ptr<Object_08C613DC_1> object)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08C613DC_answer> answer = object->f8;
+    const Ptr<Object_08C613DC_answer> answer = object->answer;
     construct_string_from_c_string_2(game, self, answer->f24, frame.at(0u));
     return self;
 }
 
 GT_FUNCTION(0x08C61418u, Numpunct_do_grouping, Word, (Game &game, Ptr<u32> self, Ptr<Object_08C61418_1> object)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08C61418_answer> answer = object->f8;
-    construct_string_from_c_string_2(game, self, answer->f8, frame.at(0u));
+    const Ptr<Object_08C61418_answer> answer = object->answer;
+    construct_string_from_c_string_2(game, self, answer->grouping_string, frame.at(0u));
     return self;
 }
 
 GT_FUNCTION(0x08C61454u, Numpunct_do_truename, Word, (Game &game, Ptr<u32> self, Ptr<Object_08C61454_1> object)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08C61454_answer> answer = object->f8;
-    construct_string_from_c_string_2(game, self, answer->f14, frame.at(0u));
+    const Ptr<Object_08C61454_answer> answer = object->answer;
+    construct_string_from_c_string_2(game, self, answer->true_name_string, frame.at(0u));
     return self;
 }
 
 GT_FUNCTION(0x08C61490u, Numpunct_do_falsename, Word, (Game &game, Ptr<u32> self, Ptr<Object_08C61490_1> object)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_08C61490_answer> answer = object->f8;
-    construct_string_from_c_string_2(game, self, answer->f1C, frame.at(0u));
+    const Ptr<Object_08C61490_answer> answer = object->answer;
+    construct_string_from_c_string_2(game, self, answer->false_name_string, frame.at(0u));
     return self;
 }
 

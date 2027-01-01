@@ -273,7 +273,7 @@ GT_FUNCTION(0x0899D164u, func_0899D164, Float, (Game &game, Ptr<Object_0899D164>
 }
 
 GT_FUNCTION(0x0899D16Cu, func_0899D16C, Void, (Game &game, Ptr<Object_0899D16C> self, float number)) {
-    self->f134 = std::bit_cast<u32>(number);
+    self->number = std::bit_cast<u32>(number);
 }
 
 // mScaleBar_bind_named_members(this): after mNode_set_low_flags_to_one, four named slots (+0x160..+0x16C) bound (lookup_named_value_by_key) to the
@@ -329,17 +329,17 @@ GT_FUNCTION(0x0899D5C0u, mScaleBar_set_horizontal, Word, (Game &game, Ptr<mScale
 }
 
 GT_FUNCTION(0x0899D5D4u, mScaleBar_call_member, Word, (Game &game, Ptr<mScaleBar> self, Ptr<Object_0899D5D4_1> pointer, u32 argument_value)) {
-    const u32 packed = pointer->f8;
+    const u32 packed = pointer->packed;
     const u32 adjustment = static_cast<u32>(static_cast<s32>(packed) >> 1);
     const Ptr<Object_0899D5D4_object> object = self + adjustment;
     u32 method = 0u;
     if ((packed & 1u) != 0u) {
-        const u32 offset = pointer->f4;
-        const Ptr<Object_0899D5D4_slot> slot = object->f0 + offset;
-        method = slot->f0;
+        const u32 offset = pointer->offset;
+        const Ptr<Object_0899D5D4_slot> slot = object->method_table + offset;
+        method = slot->method;
         low_word_before(game, slot);
     } else {
-        method = pointer->f4;
+        method = pointer->offset;
         low_word_before(game, adjustment);
     }
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
@@ -526,7 +526,7 @@ GT_FUNCTION(0x0899E1E8u, func_0899E1E8, Word, (Game &game)) {
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
     list->string_tree.rightmost.f0 = address_of(list->string_tree);
     list->string_tree.entry.f0 = 0u;
-    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.leftmost.leftmost = address_of(list->string_tree);
     list->string_tree.parent.root = 0u;
     return list + 4u;
 }
@@ -656,7 +656,7 @@ GT_FUNCTION(0x0899EFFCu, mScaleBar_range, Word, (Game &game, u32 result, u32 sou
         };
         const auto read_float = [&](Ptr<Object_0899EFFC_temporary_read_float> temporary, u32 selector) {
             const Ptr<Object_0899EFFC_table> table = object->f0;
-            const u32 method = table->f84;
+            const u32 method = table->method;
             low_word_before(game, table);
             high_word_before(game, method);
             call_address(game, method, {temporary, object, selector});

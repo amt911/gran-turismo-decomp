@@ -162,7 +162,7 @@ GT_FUNCTION(0x08BA4830u, find_tree_node_recursively, Word, (Game &game, u32 self
         const u32 result = call_virtual(game, self, 0xCu, {self, node, wanted, extra}).v0;
         return result + extra;
     }
-    Ptr<u32> children = node->f4;
+    Ptr<u32> children = node->children;
     if (children == 0u) {
         return 0u;
     }

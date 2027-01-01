@@ -30,8 +30,8 @@ GT_FUNCTION(0x08ADAA34u, get_read_pointer_at_offset, Word, (Game &game, u32 inde
     if (object == 0u) {
         return 0u;
     }
-    const s32 position = signed_of(object->f3C + offset);
-    const s32 size = signed_of(object->f2C);
+    const s32 position = signed_of(object->position + offset);
+    const s32 size = signed_of(object->size);
     return object->f28 + static_cast<u32>(remainder(position, size));
 }
 

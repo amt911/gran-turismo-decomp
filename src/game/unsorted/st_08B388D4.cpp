@@ -73,8 +73,8 @@ GT_FUNCTION(0x08B3E1A8u, write_buffered_bytes, Word, (Game &game, Ptr<Object_08B
     }
     u32 remaining = total;
     for (;;) {
-        const u32 offset = self->f28;
-        const u32 room = self->f24 - offset;
+        const u32 offset = self->offset;
+        const u32 room = self->capacity - offset;
         u32 amount = remaining;
         if (static_cast<s32>(room) < static_cast<s32>(remaining)) {
             amount = room;
@@ -82,11 +82,11 @@ GT_FUNCTION(0x08B3E1A8u, write_buffered_bytes, Word, (Game &game, Ptr<Object_08B
         } else {
             remaining = 0u;
         }
-        gt_libc_memcpy(game, self->f20 + offset, cursor, amount);
-        const u32 advanced = self->f28 + amount;
-        const u32 length = self->f24;
+        gt_libc_memcpy(game, self->buffer + offset, cursor, amount);
+        const u32 advanced = self->offset + amount;
+        const u32 length = self->capacity;
         cursor += amount;
-        self->f28 = advanced;
+        self->offset = advanced;
         if (advanced == length) {
             if (static_cast<s32>((result = call_virtual(game, self, 0x14u, {self}).v0)) < 0) return result;
         }
@@ -142,7 +142,7 @@ GT_FUNCTION(0x08B3F75Cu, reset_record_and_slot_map_2, Void, (Game &game, Ptr<Obj
     object->flags.f2 = 0u;
     object->count = 4u;
     object->pool = second;
-    object->slots[0u].f0 = 0u;
+    object->slots[0u].node = 0u;
     object->f4 = 0u;
     object->f8 = 0u;
     object->fC = 0u;

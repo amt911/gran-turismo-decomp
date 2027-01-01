@@ -52,13 +52,13 @@ GT_FUNCTION(0x08C18CF4u, Class_08CD05C0_destroy_and_free, Void, (Game &game, Ptr
 GT_FUNCTION(0x08C18D28u, free_list_nodes_2, Void, (Game &game, Ptr<Object_08C18D28> sentinel)) {
     constexpr u32 kEmptyStringRep = &g_empty_string_sentinel;
     GT_FRAME(0x30u);
-    Ptr<Object_08C18D28_following> node = sentinel->f0;
+    Ptr<Object_08C18D28_following> node = sentinel->head;
     if (node == sentinel) return;
     for (;;) {
-        const Ptr<Object_08C18D28_following> following = node->f0;
-        const u32 holder = node->fC;
+        const Ptr<Object_08C18D28_following> following = node->following;
+        const u32 holder = node->holder;
         if (holder != 0u) (void)gt_core_object_release_weak(game, holder);
-        const u32 chars = node->f8;
+        const u32 chars = node->chars;
         const u32 rep = chars - 0xCu;
         if (rep != kEmptyStringRep) {
             const s32 before = static_cast<s32>(exchange_and_add(game, chars - 4u, 0xFFFFFFFFu));
@@ -767,10 +767,10 @@ GT_FUNCTION(0x08C1A0A8u, mRText_get_class, Word, (Game &game, Ptr<mRText> self))
 
 // func_XXXXXXXX (member_virtual_tail): see member_virtual_tail (member offset, vtable offset, slot).
 GT_FUNCTION(0x08C1A0C4u, get_dynres_string_member_value, Word, (Game &game, Ptr<Object_08C1A0C4> self)) {
-    const Ptr<Object_08C1A0C4_member> member = self->f14;
+    const Ptr<Object_08C1A0C4_member> member = self->member;
     if (member == 0u) return 0u;
-    const Ptr<Object_08C1A0C4_vtable> vtable = member->f0;
-    const u32 target = vtable->f8;
+    const Ptr<Object_08C1A0C4_vtable> vtable = member->method_table;
+    const u32 target = vtable->target;
     low_word_before(game, target);
     return call_pointer(game, target, {member}).v0;
 }
@@ -778,23 +778,23 @@ GT_FUNCTION(0x08C1A0C4u, get_dynres_string_member_value, Word, (Game &game, Ptr<
 GT_FUNCTION(0x08C1A0F0u, set_string_value, Void, (Game &game, Ptr<Object_08C1A0F0> self, u32 text)) {
     const Ptr<Object_08C1A0F0_object> object = self->f14;
     if (object == 0u) return;
-    const Ptr<Object_08C1A0F0_answer> answer = object->f0;
-    const u32 method = answer->fC;
+    const Ptr<Object_08C1A0F0_answer> answer = object->answer;
+    const u32 method = answer->method;
     call_address(game, method, {object, text});
 }
 
 GT_FUNCTION(0x08C1A168u, set_float_value, Void, (Game &game, Ptr<Object_08C1A168> self, float amount)) {
     const Ptr<Object_08C1A168_object> object = self->f14;
     if (object == 0u) return;
-    const Ptr<Object_08C1A168_answer> answer = object->f0;
-    const u32 method = answer->fC;
+    const Ptr<Object_08C1A168_answer> answer = object->answer;
+    const u32 method = answer->method;
     call_address(game, method, {object}, {amount});
 }
 
 GT_FUNCTION(0x08C1A1B8u, get_dynres_blob_second_value, Word, (Game &game, Ptr<Object_08C1A1B8> self)) {
-    const Ptr<Object_08C1A1B8_member> member = self->f14;
+    const Ptr<Object_08C1A1B8_member> member = self->member;
     if (member == 0u) return 0u;
-    const Ptr<Object_08C1A1B8_vtable> vtable = member->f0;
+    const Ptr<Object_08C1A1B8_vtable> vtable = member->method_table;
     const u32 target = vtable->f8;
     low_word_before(game, target);
     return call_pointer(game, target, {member}).v0;
@@ -1387,7 +1387,7 @@ GT_FUNCTION(0x08C1BA58u, find_upper_bound_by_string, Word, (Game &game, Ptr<Obje
                 node = node->rightmost.f0;
             } else {
                 result = node;
-                node = node->leftmost.f0;
+                node = node->leftmost.leftmost;
             }
         } while (node != 0u);
     }
@@ -1416,7 +1416,7 @@ GT_FUNCTION(0x08C1BC9Cu, find_upper_bound_by_string_2, Word, (Game &game, Ptr<Ob
                 node = node->rightmost.f0;
             } else {
                 result = node;
-                node = node->leftmost.f0;
+                node = node->leftmost.leftmost;
             }
         } while (node != 0u);
     }

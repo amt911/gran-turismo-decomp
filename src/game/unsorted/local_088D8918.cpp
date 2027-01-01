@@ -102,21 +102,21 @@ GT_FUNCTION(0x08A17818u, create_pending_singleton, Void, (Game &game)) {
         list = get_static_ring(game);
         const Ptr<Object_08A17818_holder> node = list->f0;
         if (node + 8u != &g_pending_singleton_string) {
-            String_assign(game, &g_pending_singleton_string, address_of(node->f8));
+            String_assign(game, &g_pending_singleton_string, address_of(node->text));
             if (node + 0xCu != &g_pending_listener) {
-                const u32 incoming = node->fC;
+                const u32 incoming = node->incoming_value;
                 if (incoming != 0u) gt_core_object_retain_weak(game, incoming);
                 const u32 outgoing = g_pending_listener;
                 if (outgoing != 0u) gt_core_object_release_weak(game, outgoing);
-                g_pending_listener = node->fC;
+                g_pending_listener = node->incoming_value;
             }
         }
         list = get_static_ring(game);
         const Ptr<Object_08A17818_holder> holder = list->f0;
         func_08B5C094(game, pointer_cast<Object_08B5C094>(holder));
-        const u32 stored = holder->fC;
+        const u32 stored = holder->incoming_value;
         if (stored != 0u) gt_core_object_release_weak(game, stored);
-        const u32 value = holder->f8;
+        const u32 value = holder->text;
         if (value - 0xCu != &g_empty_string_sentinel && static_cast<s32>(exchange_and_add(game, value - 0x4u, 0xFFFFFFFFu)) <= 0) {
             String_free_block(game, value - 0xCu);
         }

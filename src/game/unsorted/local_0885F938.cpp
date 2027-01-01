@@ -86,7 +86,7 @@ GT_FUNCTION(0x08A23ABCu, restart_voices, Void, (Game &game, Ptr<Object_08A23838>
         if (second->fD != 0u) {
             const u32 handle = query_held_object(game, pointer_cast<Object_08ABB550>(self->holder));
             self->second_voice_handle = handle;
-            set_voice_buffer_size(game, handle, second->f4);
+            set_voice_buffer_size(game, handle, second->voice_buffer_size);
             func_08ABB7B8(game, self->second_voice_handle, 0u, 3u);
             start_held_voice(game, self->second_voice_handle);
         }

@@ -100,7 +100,7 @@ GT_FUNCTION(0x08B7AD4Cu, get_random_number_2, Word, (Game &game)) {
     GT_FRAME(0x10u);
     const Ptr<Object_08B7AD4C_destination> destination = libc_reent(game);
     const Ptr<Object_08B7AD4C_source> source = libc_reent(game);
-    const u32 low = source->fA8;
+    const u32 low = source->random_low;
     const u32 high = source->fAC;
     const u64 product = static_cast<u64>(low) * 0x4C957F2Du;
     const u32 product_low = static_cast<u32>(product);
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08B7AD4Cu, get_random_number_2, Word, (Game &game)) {
     const u32 carry = next_low < product_low ? 1u : 0u;
     const u32 accumulated = product_high + low * 0x5851F42Du + high * 0x4C957F2Du;
     const u32 next_high = carry + accumulated;
-    destination->fA8 = next_low;
+    destination->random_low = next_low;
     destination->fAC = next_high;
     const Ptr<Object_08B7AD4C_again> again = libc_reent(game);
     return again->fAC & 0x7FFFFFFFu;

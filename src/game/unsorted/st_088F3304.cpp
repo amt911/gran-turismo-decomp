@@ -37,16 +37,16 @@ GT_FUNCTION(0x088F3304u, interpolate_edge_plane_crossing, Float, (Game &game, Pt
     const float dy = next->y - p4;
     const float q = sum / (dx * b0 + dy * b4);
 
-    const float sx = scale_cur->f0;
+    const float sx = scale_cur->x_scale;
     const float sy = scale_cur->f4;
-    const float ex = scale_next->f0 - sx;
+    const float ex = scale_next->x_scale - sx;
     const float ey = scale_next->f4 - sy;
 
-    out->f0 = p0 + dx * q;
-    out->f4 = cur->y + dy * q;
-    out->f8 = cur->z;
-    out->fC = sx + ex * q;
-    out->f10 = sy + ey * q;
+    out->x_coord = p0 + dx * q;
+    out->y_coord = cur->y + dy * q;
+    out->z_coord = cur->z;
+    out->x_scale = sx + ex * q;
+    out->y_scale = sy + ey * q;
 
     return q;
 }

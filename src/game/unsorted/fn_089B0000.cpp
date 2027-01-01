@@ -431,7 +431,7 @@ GT_FUNCTION(0x089B14F0u, close_pages, Void, (Game &game, Ptr<Object_08809BB0_1> 
     for (Ptr<u32> cursor = word(game, vector); cursor != last; ++cursor) {
         gt_core_object_retain(game, *cursor);
         const Ptr<Object_089B14F0_entry> entry = *cursor;
-        entry->f138 |= 0x200u;
+        entry->flags |= 0x200u;
     }
 
     put(game, frame.at(0x40u), mRenderContext_get_cursor_visible(game, self));
@@ -525,13 +525,13 @@ GT_FUNCTION(0x089B1874u, merge_unflagged_entries_into_list, Void, (Game &game, P
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(Object_08BF9240_2, local_8, 8u);
     GT_LOCAL(Object_08BFA998, local_10, 0x10u);
-    const u32 source_count = static_cast<u32>(static_cast<s32>((source->f4 - source->f0)) >> 2);
+    const u32 source_count = static_cast<u32>(static_cast<s32>((source->f4 - source->begin)) >> 2);
     local_10.f4 = 0u;
     local_10.f0 = 0u;
     local_10.f8 = 0u;
     reserve_pointer_vector(game, &local_10, source_count);
     for (u32 i = 0; i != source_count; ++i) {
-        const Ptr<Object_08BFB9D8_2> entry = source->f0 + (i << 2);
+        const Ptr<Object_08BFB9D8_2> entry = source->begin + (i << 2);
         const Ptr<Object_089B1874_element> element = entry->element;
         if ((element->f60 & 0x80u) != 0u) continue;
         const Ptr<Object_089B1874_end> kept_end = local_10.f4;
@@ -539,7 +539,7 @@ GT_FUNCTION(0x089B1874u, merge_unflagged_entries_into_list, Void, (Game &game, P
             insert_word_into_pointer_vector(game, pointer_cast<Object_089AFA10_2>(&local_10), kept_end, entry);
             continue;
         }
-        if (kept_end != 0u) kept_end->f0 = element;
+        if (kept_end != 0u) kept_end->element = element;
         local_10.f4 = kept_end + 4u;
     }
     if (local_10.f0 != local_10.f4) {
@@ -884,12 +884,12 @@ GT_FUNCTION(0x089B3448u, mProject_call_member, Word, (Game &game, Ptr<Object_089
     const Ptr<Object_089B3448_object> object = self + adjustment;
     u32 method = 0u;
     if ((packed & 1u) != 0u) {
-        const u32 offset = pointer->f4;
-        const Ptr<Object_089B3448_slot> slot = object->f0 + offset;
-        method = slot->f0;
+        const u32 offset = pointer->offset;
+        const Ptr<Object_089B3448_slot> slot = object->slots + offset;
+        method = slot->method;
         low_word_before(game, slot);
     } else {
-        method = pointer->f4;
+        method = pointer->offset;
         low_word_before(game, adjustment);
     }
     return call_address(game, method, {object, argument_value, argument_value, self}).v0;
@@ -903,7 +903,7 @@ GT_FUNCTION(0x089B3484u, func_089B3484, Void, (Game &game, u32 self, Ptr<Object_
 // Walks self+0xF4 through func_08968E68 until a node has bit 0x10 of its word +0x60; answers 1 then, 0 when the walk ends.
 GT_FUNCTION(0x089B34F8u, has_flagged_node, Word, (Game &game, Ptr<Object_089B34F8> self)) {
     GT_FRAME(0x10u);
-    Ptr<Object_08808D54> node = self->fF4;
+    Ptr<Object_08808D54> node = self->first_node;
     if (node == 0u) {
         return 0u;
     }
@@ -1073,7 +1073,7 @@ GT_FUNCTION(0x089B3A58u, func_089B3A58, Word, (Game &game)) {
     StringTree_erase_subtree(game, list, pointer_cast<Object_08B5F174>(list->string_tree.parent.root));
     list->string_tree.rightmost.f0 = address_of(list->string_tree);
     list->string_tree.entry.f0 = 0u;
-    list->string_tree.leftmost.f0 = address_of(list->string_tree);
+    list->string_tree.leftmost.leftmost = address_of(list->string_tree);
     list->string_tree.parent.root = 0u;
     return list + 4u;
 }

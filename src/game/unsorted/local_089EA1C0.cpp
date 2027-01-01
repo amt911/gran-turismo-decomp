@@ -117,7 +117,7 @@ GT_FUNCTION(0x089EA1C0u, update_visible_cells, Void, (Game &game, Ptr<Object_089
             const u32 first_slot = get_current_array_element(game, self, index);
             put_float(game, first_slot + 0x18u, psp_mul(self->source.f8[0u].f8, self->horizontal_scroll));
             const Ptr<Object_089EA1C0_second_slot> second_slot = get_current_array_element(game, self, index);
-            second_slot->f1C = psp_mul(self->source.f14, self->vertical_scroll);
+            second_slot->vertical_offset = psp_mul(self->source.f14, self->vertical_scroll);
         }
         self->state_word = 0xFFFFFFFEu;
     }

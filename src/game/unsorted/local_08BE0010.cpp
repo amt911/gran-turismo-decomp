@@ -49,10 +49,10 @@ GT_FUNCTION(0x08BE0010u, Class_08CC6838_destroy, Word, (Game &game, Ptr<Object_0
     const u64 released = release_children_660(game, object, initial);
     const Ptr<Object_08BE0010_last_block> last_block = static_cast<u32>(released >> 32);
     if (last_block != 0u) {
-        const Ptr<Object_08BE0010_vtable> vtable = last_block->f0;
+        const Ptr<Object_08BE0010_vtable> vtable = last_block->method_table;
         frame.close();
         low_word_before(game, vtable);
-        return call_address(game, vtable->fC, {last_block}).v0;
+        return call_address(game, vtable->destroy_method, {last_block}).v0;
     }
     return static_cast<u32>(released);
 }
@@ -68,10 +68,10 @@ GT_FUNCTION(0x08BE03BCu, Class_08CC6850_destroy, Word, (Game &game, Ptr<Object_0
     const u64 released = release_children_660(game, object, initial);
     const Ptr<Object_08BE03BC_last_block> last_block = static_cast<u32>(released >> 32);
     if (last_block != 0u) {
-        const Ptr<Object_08BE03BC_vtable> vtable = last_block->f0;
+        const Ptr<Object_08BE03BC_vtable> vtable = last_block->method_table;
         frame.close();
         low_word_before(game, vtable);
-        return call_address(game, vtable->fC, {last_block}).v0;
+        return call_address(game, vtable->destroy_method, {last_block}).v0;
     }
     return static_cast<u32>(released);
 }

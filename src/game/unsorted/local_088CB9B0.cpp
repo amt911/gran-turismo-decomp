@@ -28,7 +28,7 @@ u32 mips_hi(u32 dividend, u32 divisor) {
 // v0 = self[0x600], v1 = i % self[0x600] (the div's HI).
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (!(j < 0x24)) j = i - 0x23;`; `const bool inside_i = low < xi && xi < high;`; `const bool inside_j = low < xj && xj < high;`; `wi = wi + psp_mul((inside_i ? 0.0f : 1.0f) - wi, rate);`; `wj = wj + psp_mul((inside_j ? 0.0f : 1.0f) - wj, rate);`; `if (wi < 0.0f) wi = 0.0f;`; `if (1.0f < wi) wi = 1.0f;`; `if (wj < 0.0f) wj = 0.0f;`; `if (1.0f < wj) wj = 1.0f;`; `if (n < 0) {`
 GT_FUNCTION(0x088CB9B0u, update_ring_record_weights, Void, (Game &game, Ptr<Object_088CB9B0> self, s32 n)) {
-    s32 i = signed_of(self->window.f0 + static_cast<u32>(n));
+    s32 i = signed_of(self->window.start_index + static_cast<u32>(n));
     if (!(i < 0x24)) i -= 0x24;
     s32 j = i + 1;
     if (!(j < 0x24)) j = i - 0x23;
@@ -36,21 +36,21 @@ GT_FUNCTION(0x088CB9B0u, update_ring_record_weights, Void, (Game &game, Ptr<Obje
     const Ptr<Object_088CB9B0_ri> ri = record(i);
     const Ptr<Object_088CB9B0_ri> rj = record(j);
     const Ptr<Object_088CB9B0_window> window = address_of(self->window);  // t0 of the asm
-    const float low = window->f8, high = window->f4;
+    const float low = window->low, high = window->high;
     const float xi = ri->f18, xj = rj->f18;
     const bool inside_i = low < xi && xi < high;
     const bool inside_j = low < xj && xj < high;
     const float rate = std::bit_cast<float>(0x3CA3D70Au);
-    float wi = ri->f1C;
+    float wi = ri->weight;
     wi = wi + hot::psp_mul((inside_i ? 0.0f : 1.0f) - wi, rate);
-    float wj = rj->f1C;
+    float wj = rj->weight;
     wj = wj + hot::psp_mul((inside_j ? 0.0f : 1.0f) - wj, rate);
     if (wi < 0.0f) wi = 0.0f;
     if (1.0f < wi) wi = 1.0f;
     if (wj < 0.0f) wj = 0.0f;
     if (1.0f < wj) wj = 1.0f;
-    ri->f1C = wi;
-    rj->f1C = wj;
+    ri->weight = wi;
+    rj->weight = wj;
     float scale;
     if (n < 0) {
         scale = hot::psp_mul(hot::psp_mul(static_cast<float>(n) / 0.0f, 0.5f), 0.5f);

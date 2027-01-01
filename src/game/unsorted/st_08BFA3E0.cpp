@@ -30,8 +30,8 @@ GT_FUNCTION(0x08C36114u, sift_down_heap_record, Void, (Game &game, Ptr<Object_08
         if (right_string == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08C36114_left_again> left_string = left->string_holder;
         if (left_string == 0u) gt_core_null_object_check(game);
-        const s32 right_length = signed_of(right_string->f14);
-        const s32 left_length = signed_of(left_string->f14);
+        const s32 right_length = signed_of(right_string->length);
+        const s32 left_length = signed_of(left_string->length);
         u32 chosen_index = left_index;
         Ptr<Object_08C35F34> chosen = left;
         u32 value;
@@ -42,8 +42,8 @@ GT_FUNCTION(0x08C36114u, sift_down_heap_record, Void, (Game &game, Ptr<Object_08
             if (right_again == 0u) gt_core_null_object_check(game);
             const Ptr<Object_08C36114_left_again> left_again = left->string_holder;
             if (left_again == 0u) gt_core_null_object_check(game);
-            const s32 right_again_length = signed_of(right_again->f14);
-            const s32 left_again_length = signed_of(left_again->f14);
+            const s32 right_again_length = signed_of(right_again->length);
+            const s32 left_again_length = signed_of(left_again->length);
             if (left_again_length < right_again_length) {
                 value = right->f0;
                 chosen_index = child;

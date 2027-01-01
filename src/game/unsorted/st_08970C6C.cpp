@@ -197,8 +197,8 @@ GT_FUNCTION(0x08978248u, MUpdateContext_setProjectionArea, Word, (Game &game, u3
     const Ptr<Object_089772E0> target = local_0;
     if (count >= 4) {
         if (target == 0u) gt_core_null_object_check(game);
-        const float x = read_float_341(game.rt, game.ctx, values->f0);
-        const float y = read_float_341(game.rt, game.ctx, values->f4);
+        const float x = read_float_341(game.rt, game.ctx, values->x);
+        const float y = read_float_341(game.rt, game.ctx, values->y);
         const float z = read_float_341(game.rt, game.ctx, values->f8);
         const float w = read_float_341(game.rt, game.ctx, values->fC);
         func_089772E0(game, target, x, y, z, w);
@@ -220,7 +220,7 @@ GT_FUNCTION(0x0897837Cu, MUpdateContext_vibratePad, Word, (Game &game, u32, u32 
     float x = 1.0f, y = 1.0f, z = 1.0f;
     if (count >= 2) x = read_float_341(game.rt, game.ctx, values->f4);
     if (count >= 3) y = read_float_341(game.rt, game.ctx, values->f8);
-    if (count >= 4) z = read_float_341(game.rt, game.ctx, values->fC);
+    if (count >= 4) z = read_float_341(game.rt, game.ctx, values->z);
     mUpdateContext_holder_from(game, &local_0, source);
     const u32 target = local_0;
     if (target == 0u) gt_core_null_object_check(game);

@@ -100,7 +100,7 @@ GT_FUNCTION(0x08A7A0D8u, set_or_erase_entry_2, Void, (Game &game, Ptr<Object_08A
     } else {
         const Ptr<Object_08A7A0D8_removed> removed = unlink_tree_node_and_rebalance(game, found, end);
         gt_core_holder_destroy(game, removed + 0x14u);
-        Symbol_release(game, address_of(removed->f10));
+        Symbol_release(game, address_of(removed->symbol));
         free_memory(game, removed);
         tree->member_list.key -= 1u;
     }

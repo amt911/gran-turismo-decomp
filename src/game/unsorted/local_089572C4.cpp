@@ -35,9 +35,9 @@ GT_FUNCTION(0x089572C4u, compute_slope_force_and_grip, Void, (Game &game, Ptr<Ca
         const Ptr<CarRecord> table = object->record;
         const Ptr<Object_089572C4_params> params = base + 0x37Cu;
         func_0895549C(game, object);
-        const float x_part = ordered_mul(state->velocity.f0[0u], state->up.x);
-        const float y_part = ordered_mul(state->velocity.f0[1u], state->up.y);
-        const float z_factor = state->velocity.f0[2u];
+        const float x_part = ordered_mul(state->velocity.velocity[0u], state->up.x);
+        const float y_part = ordered_mul(state->velocity.velocity[1u], state->up.y);
+        const float z_factor = state->velocity.velocity[2u];
         const float z_value = state->up.z;
         const float speed = state->speed;
         const float ratio = state->first_curve_damping;
@@ -46,7 +46,7 @@ GT_FUNCTION(0x089572C4u, compute_slope_force_and_grip, Void, (Game &game, Ptr<Ca
         const float speed_squared = ordered_mul(speed, speed);
         const float rest = 1.0f - ratio;
         float slip = compute_arctangent2(game, dot, speed);
-        const float low_gain = params->f4;
+        const float low_gain = params->low_gain;
         const float table_gain = table->drag_factor;
         const u32 kind = table->layout;
         const float gain = ordered_add(low_gain, ordered_mul(1.0f - low_gain, rest));
@@ -56,7 +56,7 @@ GT_FUNCTION(0x089572C4u, compute_slope_force_and_grip, Void, (Game &game, Ptr<Ca
         if (0.0f <= state->speed) force = -force;
         state->slope_force = force;
         const bool negative = slip < 0.0f;
-        const float base_grip = params->f8;
+        const float base_grip = params->base_grip;
         float grip = ordered_add(base_grip, ordered_mul(rest, 1.0f - base_grip));
         if (negative) slip = -slip;
         const float limit = float_of(0x3E32B8C2u);
@@ -82,8 +82,8 @@ GT_FUNCTION(0x08961784u, apply_pending_if_flagged, Word, (Game &game, Ptr<Object
     {
         GT_FRAME(0x20u);
         gt_libc_page_heap_heap_lock(game, lock);
-        self->f40 = self->fC;
-        const u32 next = self->f10;
+        self->applied_value = self->pending_value;
+        const u32 next = self->next;
         const Ptr<Object_08961784_slot> slot = address_of(self->f44);
         if (next != slot->f0) {
             retain_block(game, next);
@@ -92,9 +92,9 @@ GT_FUNCTION(0x08961784u, apply_pending_if_flagged, Word, (Game &game, Ptr<Object
         }
         self->f48 = 0u;
         if (call_virtual(game, self, 8u, {self}).v0 == 0u) {
-            const u32 held = self->f10;
-            self->fC = 0u;
-            self->f10 = 0u;
+            const u32 held = self->next;
+            self->pending_value = 0u;
+            self->next = 0u;
             release_block(game, held);
         }
     }

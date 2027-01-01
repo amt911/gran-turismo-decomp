@@ -36,7 +36,7 @@ GT_FUNCTION(0x08AC4050u, set_member_directory_by_id, Word, (Game &game, Ptr<Obje
 GT_FUNCTION(0x08AC406Cu, load_record_from_buffer_2, Word, (Game &game, Ptr<Object_08AC406C> object, Ptr<Object_08AC406C_1> source, u32 length)) {
     GT_FRAME(0x10u);
     u32 result = 0u;
-    if (!(static_cast<s32>(length) < 0x118) && source->f0 == 0x53423031u) {
+    if (!(static_cast<s32>(length) < 0x118) && source->magic == 0x53423031u) {
         const Ptr<Object_08AC406C_destination> destination = address_of(object->fC94);
         const bool unaligned = ((source | destination) & 0x3u) != 0u;
         // a misaligned 32-bit read is the original's `lwl`/`lwr` pair: four bytes, little-endian
@@ -45,7 +45,7 @@ GT_FUNCTION(0x08AC406Cu, load_record_from_buffer_2, Word, (Game &game, Ptr<Objec
         };
         auto copy_word = [&](Ptr<Object_08AC406C_destination> to, Ptr<Object_08AC406C_1> from) {
             if (unaligned) to->f0 = load_word(from);
-            else to->f0 = from->f0;
+            else to->f0 = from->magic;
         };
         Ptr<Object_08AC406C_1> from = source;
         Ptr<Object_08AC406C_destination> to = destination;
@@ -60,7 +60,7 @@ GT_FUNCTION(0x08AC406Cu, load_record_from_buffer_2, Word, (Game &game, Ptr<Objec
         copy_word(to, from);
         copy_word(to + 0x4u, from + 0x4u);
         object->fD2B = 0u;
-        result = set_path_and_check_directory(game, address_of(object->f9DC), object + 0xCACu) != 0u ? 1u : 0u;
+        result = set_path_and_check_directory(game, address_of(object->directory), object + 0xCACu) != 0u ? 1u : 0u;
     }
     return result;
 }
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08AC41F4u, reset_cd6660_object_state, Void, (Game &game, Ptr<Objec
         self->fC = 1.0f;
         const u32 answer = get_time_mixed_random(game);
         func_08B1EDE0(game, self + 0x14u, answer);
-        initialize_embedded_mutex_buffers(game, address_of(self->f9DC));
+        initialize_embedded_mutex_buffers(game, address_of(self->mutex_buffers));
     }
     func_08AC30AC(game, self + 0xC94u);
 }
@@ -250,8 +250,8 @@ GT_FUNCTION(0x08AC4C24u, Class_08CD6690_seek_position, DoubleWord, (Game &game, 
         self->stream.archive_data.file_request.f4 = result_high;
     } else if (operation == 2u) {
         const Ptr<Object_08C3CC4C_result> size = pointer_cast<Object_08C3CC4C_result>(self->stream.stream);
-        const u32 size_low = size->fB8;
-        const u32 size_high = size->fBC;
+        const u32 size_low = size->size_low;
+        const u32 size_high = size->size_high;
         result_low = size_low + low;
         result_high = size_high + high + (result_low < size_low ? 1u : 0u);
         self->stream.archive_data.file_request.method_table = result_low;
@@ -336,8 +336,8 @@ GT_FUNCTION(0x08AC524Cu, run_music_stream_thread, Word, (Game &game, Ptr<Object_
     const auto rva_level = [&]() {
         const Ptr<Object_08AC524C_middle> middle = word(game, frame.at(0x6Cu));
         const u32 flags = byte(data());
-        s32 left_change = static_cast<s32>((byte(address_of(middle->f0)) << 8) | byte(address_of(middle->f1)));
-        s32 right_change = static_cast<s32>((byte(address_of(buffer->f4.f0)) << 8) | byte(address_of(buffer->f4.f1)));
+        s32 left_change = static_cast<s32>((byte(address_of(middle->left_change_high)) << 8) | byte(address_of(middle->left_change_low)));
+        s32 right_change = static_cast<s32>((byte(address_of(buffer->right_change.f0)) << 8) | byte(address_of(buffer->right_change.f1)));
         if ((flags & 1u) == 0u) left_change = -left_change;
         if ((flags & 2u) == 0u) right_change = -right_change;
         return static_cast<float>(((left_change + right_change) >> 1) + 0x10000);
@@ -382,7 +382,7 @@ GT_FUNCTION(0x08AC524Cu, run_music_stream_thread, Word, (Game &game, Ptr<Object_
         func_08B2E0A4(game, get_ranged_priority(game, 1u, 0u));
         if (static_cast<s32>(Class_08CD6690_clear_words_and_forward(game, frame_stream(), word(game, frame.at(0x50u)), 0u, 0u)) < 0) break;
         const auto first_call = [&](u32 slot, u32 a, u32 b, u32 c) {
-            const Ptr<Object_08AC524C_seek_table> table = stream->f0;
+            const Ptr<Object_08AC524C_seek_table> table = stream->seek_table;
             high_word_before(game, table);
             return call_pointer(game, word(game, table + slot), {frame_stream(), a, b, c}).v0;
         };
@@ -394,14 +394,14 @@ GT_FUNCTION(0x08AC524Cu, run_music_stream_thread, Word, (Game &game, Ptr<Object_
 
         // Locates the MP3 data; false rejects the file.
         const auto locate = [&]() -> bool {
-            const Ptr<Object_08AC524C_seek_table> table = stream->f0;
+            const Ptr<Object_08AC524C_seek_table> table = stream->seek_table;
             high_word_before(game, table);
-            if (call_pointer(game, table->f10, {frame_stream(), data(), 0xCu}).v0 != 0xCu) return false;
-            const u32 lead = byte(address_of(buffer->f0));
-            if (lead == 0x52u && byte(address_of(buffer->f1)) == 0x49u && byte(address_of(buffer->f2)) == 0x46u && byte(address_of(buffer->f3)) == 0x46u) {
+            if (call_pointer(game, table->read_callback, {frame_stream(), data(), 0xCu}).v0 != 0xCu) return false;
+            const u32 lead = byte(address_of(buffer->riff_magic_0));
+            if (lead == 0x52u && byte(address_of(buffer->riff_magic_1)) == 0x49u && byte(address_of(buffer->riff_magic_2)) == 0x46u && byte(address_of(buffer->riff_magic_3)) == 0x46u) {
                 const u32 riff_size = little32(word(game, frame.at(0x64u)));
                 const Ptr<Object_08AC524C_form> form = data() + 8u;
-                if (byte(address_of(form->f0)) != 0x52u || byte(address_of(form->f1)) != 0x4Du || byte(address_of(form->f2)) != 0x50u || byte(address_of(form->f3)) != 0x33u)
+                if (byte(address_of(form->rmp3_magic_0)) != 0x52u || byte(address_of(form->f1)) != 0x4Du || byte(address_of(form->rmp3_magic_2)) != 0x50u || byte(address_of(form->rmp3_magic_3)) != 0x33u)
                     return false;
                 if (riff_size < 0xDu) return false;
                 u32 position = 0xCu;
@@ -418,16 +418,16 @@ GT_FUNCTION(0x08AC524Cu, run_music_stream_thread, Word, (Game &game, Ptr<Object_
                 }
             }
 
-            if (lead == 0x49u && byte(address_of(buffer->f1)) == 0x44u && byte(address_of(buffer->f2)) == 0x33u) {
-                const u32 version = byte(address_of(buffer->f3));
+            if (lead == 0x49u && byte(address_of(buffer->riff_magic_1)) == 0x44u && byte(address_of(buffer->riff_magic_2)) == 0x33u) {
+                const u32 version = byte(address_of(buffer->riff_magic_3));
                 if (version == 0xFFu) return false;
-                if (byte(address_of(buffer->f4.f0)) == 0xFFu) return false;
+                if (byte(address_of(buffer->right_change.f0)) == 0xFFu) return false;
                 const u32 raw_size = big32(data() + 6u);
                 if ((raw_size & 0x80808080u) != 0u) return false;
                 const u32 tag_size = syncsafe(raw_size);
-                const Ptr<Object_08AC524C_seek_table> seek_table = stream->f0;
+                const Ptr<Object_08AC524C_seek_table> seek_table = stream->seek_table;
                 high_word_before(game, seek_table);
-                const GuestResult skipped = call_pointer(game, seek_table->f14, {frame_stream(), 0u, 0xAu, 0u});
+                const GuestResult skipped = call_pointer(game, seek_table->seek_callback, {frame_stream(), 0u, 0xAu, 0u});
                 data_start = tag_size + 0xAu;
                 if (skipped.v0 != 0xAu || skipped.v1 != 0u) return false;
 
@@ -466,7 +466,7 @@ GT_FUNCTION(0x08AC524Cu, run_music_stream_thread, Word, (Game &game, Ptr<Object_
                             break;
                         }
                         const Ptr<Object_08AC524C_extra> extra = data() + 8u;
-                        const u32 size = big32(address_of(buffer->f4));
+                        const u32 size = big32(address_of(buffer->right_change));
                         const u32 flags = (byte(address_of(extra->f0)) << 8) | byte(address_of(extra->f1));
                         store_id(4u);
                         put16(game, header + 8u, flags);
@@ -507,7 +507,7 @@ GT_FUNCTION(0x08AC524Cu, run_music_stream_thread, Word, (Game &game, Ptr<Object_
                             volume = 1.0f;
                             break;
                         }
-                        const u32 raw = big32(address_of(buffer->f4));
+                        const u32 raw = big32(address_of(buffer->right_change));
                         store_id(4u);
                         if ((raw & 0x80808080u) != 0u) {
                             volume = 1.0f;
@@ -547,13 +547,13 @@ GT_FUNCTION(0x08AC524Cu, run_music_stream_thread, Word, (Game &game, Ptr<Object_
             }
 
             // Refuse MP4 ("ftyp") and ATRAC ("ea3"/"EA3") containers, judged on what the buffer holds now.
-            if (byte(address_of(buffer->f4.f0)) == 0x66u) {
+            if (byte(address_of(buffer->right_change.f0)) == 0x66u) {
                 const Ptr<Object_08AC524C_kind> kind = data();
-                if (byte(address_of(kind->f5)) == 0x74u && byte(address_of(kind->f6)) == 0x79u && byte(address_of(kind->f7)) == 0x70u) return false;
+                if (byte(address_of(kind->type_magic_0)) == 0x74u && byte(address_of(kind->type_magic_1)) == 0x79u && byte(address_of(kind->type_magic_2)) == 0x70u) return false;
             }
             const Ptr<Object_08AC524C_start_of_data> start_of_data = data();
-            const u32 lead_byte = byte(address_of(start_of_data->f0));
-            if (((lead_byte == 0x65u && byte(address_of(start_of_data->f1)) == 0x61u) || (lead_byte == 0x45u && byte(address_of(start_of_data->f1)) == 0x41u)) &&
+            const u32 lead_byte = byte(address_of(start_of_data->data_magic_0));
+            if (((lead_byte == 0x65u && byte(address_of(start_of_data->data_magic_1)) == 0x61u) || (lead_byte == 0x45u && byte(address_of(start_of_data->data_magic_1)) == 0x41u)) &&
                 byte(address_of(start_of_data->f2)) == 0x33u)
                 return false;
 
@@ -561,11 +561,11 @@ GT_FUNCTION(0x08AC524Cu, run_music_stream_thread, Word, (Game &game, Ptr<Object_
             seek(2u, static_cast<u32>(-0x8A), 0xFFFFFFFFu);
             if (read(0x8Au) != 0x8Au) return false;
             const Ptr<Object_08AC524C_tail> tail = data() + 10u;
-            const bool tagged = byte(address_of(tail->f0)) == 0x54u && byte(address_of(tail->f1)) == 0x41u && byte(address_of(tail->f2)) == 0x47u;
+            const bool tagged = byte(address_of(tail->tag_magic_0)) == 0x54u && byte(address_of(tail->f1)) == 0x41u && byte(address_of(tail->tag_magic_2)) == 0x47u;
             const u32 trailer = tagged ? 0x80u : 0u;
             const u32 object = frame_stream();
             const Ptr<Object_08AC524C_info> info = call_virtual(game, object, 0x1Cu, {object}).v0;
-            data_size = info->fB8 - data_start - trailer;
+            data_size = info->data_end - data_start - trailer;
             return true;
         };
 
@@ -639,7 +639,7 @@ GT_FUNCTION(0x08AC524Cu, run_music_stream_thread, Word, (Game &game, Ptr<Object_
                 }
             }
             queue = word(game, frame.at(slot));
-            block = queue->f10 + queue->f4 * queue->f14;
+            block = queue->base + queue->index * queue->stride;
             RecursiveLock_release(game, ring_lock);
             if (block == 0u) {
                 local_C[2] = 0u;
@@ -790,16 +790,16 @@ GT_FUNCTION(0x08AC6604u, func_08AC6604, Word, (Game &game, Ptr<Object_08AC4ED4> 
 // 0x08AC6928: base constructor, then the flags byte at +0x28, -1 at +0x2C and the words +0x30..+0x44 cleared; v0 = -1.
 GT_FUNCTION(0x08AC6928u, construct_mutex_holder_defaults, Word, (Game &game, Ptr<Object_08AC6928> self)) {
     GT_FRAME(0x10u);
-    LightMutex_create(game, address_of(self->f0));
+    LightMutex_create(game, address_of(self->mutex));
     put8(game, self + 0x28u, 0u);
-    self->f0.channel.f4 = 0xFFFFFFFFu;
-    self->f0.channel.id = 0u;
-    self->f0.channel.head = 0u;
+    self->mutex.channel.f4 = 0xFFFFFFFFu;
+    self->mutex.channel.id = 0u;
+    self->mutex.channel.head = 0u;
     put8(game, self + 0x29u, 0u);
-    self->f0.channel.tail = 0u;
-    self->f0.channel.first_node = 0u;
-    self->f0.channel.last_node = 0u;
-    self->f0.channel.owner_thread = 0u;
+    self->mutex.channel.tail = 0u;
+    self->mutex.channel.first_node = 0u;
+    self->mutex.channel.last_node = 0u;
+    self->mutex.channel.owner_thread = 0u;
     return 0xFFFFFFFFu;
 }
 
@@ -825,7 +825,7 @@ GT_FUNCTION(0x08AC6974u, reset_mutex_holder_fields, Void, (Game &game, Ptr<Objec
 GT_FUNCTION(0x08AC69C0u, wait_for_matching_entry_signal, Void, (Game &game, u32 wanted)) {
     Ptr<Object_08AC69C0_entry> entry = &g_entry_object;
     for (u32 index = 0u; index < 6u; ++index) {
-        if (wanted == entry->f0) {
+        if (wanted == entry->id) {
             wait_for_signal_locked(game, entry->f8);
             return;
         }
@@ -1022,7 +1022,7 @@ GT_FUNCTION(0x08AC6F3Cu, update_fade_level_2, Void, (Game &game, Ptr<Object_08AC
 // block at a0+0x34 is zeroed; v0 = the last callee's, and the two words at +0 and +4 are cleared last.
 GT_FUNCTION(0x08AC7288u, construct_buffer_object, Word, (Game &game, Ptr<Object_08AC7288> self)) {
     GT_FRAME(0x10u);
-    RecursiveLock_reset(game, address_of(self->f8));
+    RecursiveLock_reset(game, address_of(self->recursive_lock));
     Class_08CD7B80_construct(game, address_of(self->f438));
     put8(game, self + 0x565u, 0u);
     self->f438.archive_data.file_request.f4 = std::bit_cast<u32>(1.0f);
@@ -1049,7 +1049,7 @@ GT_FUNCTION(0x08AC7288u, construct_buffer_object, Word, (Game &game, Ptr<Object_
     self->f5B0 = 0u;
     self->f5B4 = 0u;
     self->f5B8 = 0u;  // the delay slot of the jal
-    reset_mutex_holder_fields(game, address_of(self->f5BC));
+    reset_mutex_holder_fields(game, address_of(self->mutex_holder));
     const u32 result = gt_libc_memset(game, self + 0x34u, 0u, 0x400u);
     self->f4 = 0u;
     self->f0 = 0u;
@@ -1149,12 +1149,12 @@ GT_FUNCTION(0x08AC79B0u, dispatch_to_free_worker, Word, (Game &game, Ptr<Object_
             slot->fD = 1u;
             const Ptr<Object_08AC7E5C> second = request->f4;
             const u32 first = request->f0;
-            const Ptr<Object_08ACD404_1> target = slot->f4;
+            const Ptr<Object_08ACD404_1> target = slot->target;
             slot->f14 = second;
             slot->f10 = first;
-            slot->f18 = extra;
+            slot->extra = extra;
             signal_waiter_locked(game, target);
-            const u32 answer = slot->f0;
+            const u32 answer = slot->answer;
             RecursiveLock_release(game, lock);
             return answer;
         }
@@ -1236,20 +1236,20 @@ GT_FUNCTION(0x08AC7EDCu, run_callback_worker_loop, Word, (Game &game, Ptr<Object
     GT_FRAME(0x20u);
     for (;;) {
         raise_thread_priority(game);
-        wait_for_signal_locked(game, self->f4);
+        wait_for_signal_locked(game, self->lock);
         const u32 flag = self->fC;
         if (flag == 0u) {
             return 0u;
         }
-        const Ptr<Object_08ACD404_1> worker = self->f8;
+        const Ptr<Object_08ACD404_1> worker = self->worker;
         RecursiveLock_acquire(game, worker);
-        const u32 callback = self->f10;
+        const u32 callback = self->callback;
         const u32 argument_value = self->f14;
-        const u32 reporter = self->f18;
+        const u32 reporter = self->reporter;
         RecursiveLock_release(game, worker);
         func_08B2E0EC(game, reporter);
         if (callback != 0u) call_pointer(game, callback, {argument_value});
-        const Ptr<Object_08ACD404_1> next_worker = self->f8;  // the original re-reads it after the callback
+        const Ptr<Object_08ACD404_1> next_worker = self->worker;  // the original re-reads it after the callback
         RecursiveLock_acquire(game, next_worker);
         self->fD = 0u;
         pulse_waiter_or_set_pending(game, next_worker);

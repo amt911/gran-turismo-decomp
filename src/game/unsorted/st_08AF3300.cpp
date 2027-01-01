@@ -76,14 +76,14 @@ GT_FUNCTION(0x08AF3300u, fit_camera_to_points, Void, (Game &game, Ptr<Object_08A
                 const float depth = -float_at(game, projected + 8u);
                 const float ratio = float_at(game, projected + axis * 4u) / depth;
                 const Ptr<Object_08AF3300_minimum> minimum = extents + axis * 4u;
-                if (ratio < minimum->f0) {
-                    minimum->f0 = ratio;
+                if (ratio < minimum->minimum_ratio) {
+                    minimum->minimum_ratio = ratio;
                     for (u32 offset = 0u; offset < 12u; offset += 4u) {
                         put(game, extents + 0x10u + axis * 12u + offset, word(game, projected + offset));
                     }
                 }
-                if (minimum->f8 < ratio) {
-                    minimum->f8 = ratio;
+                if (minimum->maximum_ratio < ratio) {
+                    minimum->maximum_ratio = ratio;
                     for (u32 offset = 0u; offset < 12u; offset += 4u) {
                         put(game, extents + 0x28u + axis * 12u + offset, word(game, projected + offset));
                     }
@@ -196,15 +196,15 @@ GT_FUNCTION(0x08AFFA70u, find_contacts_between_objects, Word, (Game &game, Ptr<O
             transform_vertices_to_relative_frame(game, first, first_rows, i, second, word(game, frame.at(0x1FCu)), first_position);
             const u32 kind = bit_field(word(game, word(game, frame.at(0x204u))), 8u, 4u);
             const Ptr<Object_08AFFA70_table> table = word(game, frame.at(0x1F4u));
-            const u32 second_count = table->f7E;
+            const u32 second_count = table->second_count;
             put(game, frame.at(0x1F0u), kind);
             if (second_count > 0u) {
-                Ptr<Object_08AFFA70_second_entry> second_entry = address_of(table->f27C);
+                Ptr<Object_08AFFA70_second_entry> second_entry = address_of(table->second_entry);
                 s32 inner = 0;
                 do {
                     const u32 j = static_cast<u32>(inner);
                     transform_vertices_to_relative_frame(game, second, second_rows, j, first, word(game, frame.at(0x200u)), second_position);
-                    const u32 second_kind = bit_field(second_entry->f0, 8u, 4u);
+                    const u32 second_kind = bit_field(second_entry->kind, 8u, 4u);
                     put(game, frame.at(8u), hit);
                     ++second_entry;
                     put(game, frame.at(4u), j);
@@ -232,7 +232,7 @@ GT_FUNCTION(0x08AFFA70u, find_contacts_between_objects, Word, (Game &game, Ptr<O
             ++outer;
             const Ptr<Object_08AFFA70_table_of_first> table_of_first = word(game, frame.at(0x1F8u));
             const u32 next_entry = word(game, frame.at(0x204u)) + 0x200u;
-            const s32 first_count = signed_of(table_of_first->f7E);
+            const s32 first_count = signed_of(table_of_first->first_count);
             put(game, frame.at(0x204u), next_entry);
             if (outer >= first_count) break;
         } while (true);

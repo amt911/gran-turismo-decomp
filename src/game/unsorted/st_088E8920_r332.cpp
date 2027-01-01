@@ -73,7 +73,7 @@ GT_FUNCTION(0x088E8DE0u, update_progress_from_object, Void, (Game &game, Ptr<Obj
 // result at self + 0x4D8 when the flag at +0x4C8 is 0 (setting it to 3), then calls virtual +0xF4 of word(self + 0x538).
 GT_FUNCTION(0x088ED4BCu, send_time_request, Word, (Game &game, Ptr<Object_088ED4BC> self)) {
     GT_FRAME(0x20u);
-    const u32 state = self->f548;
+    const u32 state = self->state;
     if (state == 0xFFFFFFFFu) {
         return 0xFFFFFFFFu;
     }
@@ -82,12 +82,12 @@ GT_FUNCTION(0x088ED4BCu, send_time_request, Word, (Game &game, Ptr<Object_088ED4
     const GuestResult both = call_virtual(game, self, 0x18u, {self, 0u});
     const u32 low = both.v0;
     const u32 high = both.v1;
-    const Ptr<Object_088ED4BC_entry> entry = address_of(self->f4C0);
-    if (self->f4C0.f8 == 0u) {
-        entry->f18 = low;
-        entry->f1C = high;
+    const Ptr<Object_088ED4BC_entry> entry = address_of(self->entry);
+    if (self->entry.f8 == 0u) {
+        entry->low = low;
+        entry->high = high;
         entry->f4 = 0u;
-        self->f4C0.f8 = 3u;
+        self->entry.f8 = 3u;
     }
     const u32 object = self->f538;
     return call_virtual(game, object, 0xF4u, {object, 2u, state, 6u, frame.at(0u), 8u}).v0;

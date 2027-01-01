@@ -100,7 +100,7 @@ GT_FUNCTION(0x088FAFD8u, get_second_header_float, Float, (Game &game, Ptr<Object
 // Returns element (i, j) of the float matrix at this: row j (8 bytes each) from the table at this+0x14, when
 // j < the u16 count at this+8; otherwise 0.0.
 GT_FUNCTION(0x088FB218u, get_row_value, Float, (Game &game, Ptr<Object_088FB218> self, u32 i, u32 j)) {
-    if (static_cast<s32>(j) >= static_cast<s32>(self->f8)) {
+    if (static_cast<s32>(j) >= static_cast<s32>(self->count)) {
         return 0.0f;
     }
     const Ptr<Object_088FB218_row> row = self->f14 + (j << 3);

@@ -39,7 +39,7 @@ GT_FUNCTION(0x08AEE744u, open_file_with_retry, Void, (Game &game, Ptr<Object_088
         if (matches_six_byte_prefix(game, path) != 0u) {
             if (wait_for_disc_ready(game) == 0u) return;
         }
-        const u32 flags = state->f534;
+        const u32 flags = state->flags;
         const s32 handle = platform::open(game, path, flags | 1u, 0);
         s32 answer = handle;
         if (handle >= 0) {
@@ -59,8 +59,8 @@ GT_FUNCTION(0x08AEE744u, open_file_with_retry, Void, (Game &game, Ptr<Object_088
         }
         *handle_out = static_cast<u32>(answer);
         if (answer >= 0) return;
-        if ((g_log_flags->f0 & 1u) != 0u) {
-            log_formatted_message(game, g_logger->f0, text_08C91F50, 0xBFEu, text_08C924E4, path);
+        if ((g_log_flags->flags & 1u) != 0u) {
+            log_formatted_message(game, g_logger->log_handle, text_08C91F50, 0xBFEu, text_08C924E4, path);
         }
         wait_for_nonzero_word(game, stop);
         const u32 stop_now = stop->stop_flag;
@@ -114,15 +114,15 @@ GT_FUNCTION(0x08AF5A4Cu, build_node_tree_matrices, Word, (Game &game, Ptr<Object
     GT_LOCAL(u8, local_0, 0u);
     GT_LOCAL(u8, local_40, 0x40u);
     const Ptr<Object_08AF5A4C_node> node = tree->nodes + index * 128u;
-    const s32 first_child = node->f8;
+    const s32 first_child = node->first_child;
     const Ptr<Object_08AF5830_1> key = index * 24u + keys;
     if (first_child >= 0) {
         copy_matrix4_vfpu(game, address_of(local_40), work);
         build_node_tree_matrices(game, tree, static_cast<u32>(first_child), &local_40, out, keys);
     }
-    build_transform_matrix_3(game, work, key, address_of(node->f40), key + 0xCu, node->fC);
+    build_transform_matrix_3(game, work, key, address_of(node->vector), key + 0xCu, node->rotation_order);
     const u32 result = gt_libc_memmove(game, address_of(out[index].f0), work, 0x40u);
-    const s32 second_child = node->f6;
+    const s32 second_child = node->second_child;
     if (second_child >= 0) {
         copy_matrix4_vfpu(game, address_of(local_0), work);
         return build_node_tree_matrices(game, tree, static_cast<u32>(second_child), &local_0, out, keys);
@@ -137,25 +137,25 @@ GT_FUNCTION(0x08AF5BF0u, update_node_tree_matrices, Void, (Game &game, Ptr<Objec
     GT_LOCAL(u8, local_0, 0u);
     GT_LOCAL(u8, local_40, 0x40u);
     const Ptr<Object_08AF5BF0_node> node = object->nodes + index * 128u;
-    const s32 first_child = node->f8;
+    const s32 first_child = node->first_child;
     if (first_child >= 0) {
         copy_matrix4_vfpu(game, address_of(local_40), matrix);
         update_node_tree_matrices(game, object, static_cast<u32>(first_child), &local_40);
     }
-    build_transform_matrix_3(game, matrix, address_of(node->f50), address_of(node->f40), node + 0x5Cu, node->fC);
-    const s32 second_child = node->f6;
+    build_transform_matrix_3(game, matrix, address_of(node->position), address_of(node->f40), node + 0x5Cu, node->rotation_order);
+    const s32 second_child = node->second_child;
     if (second_child >= 0) {
         copy_matrix4_vfpu(game, address_of(local_0), matrix);
         update_node_tree_matrices(game, object, static_cast<u32>(second_child), &local_0);
     }
-    const s32 slot = node->fA;
+    const s32 slot = node->slot;
     if (slot < 0) {
         return;
     }
     func_08B507B8(game, pointer_cast<Object_0886CBE8_1>(matrix));
-    const u32 slot_again = static_cast<u32>(node->fA);
+    const u32 slot_again = static_cast<u32>(node->slot);
     const Ptr<Object_08AF5BF0_entry> entry = object->node_entries + slot_again * 0x48u;
-    gt_libc_memmove(game, address_of(entry->f0), matrix, 0x40u);
+    gt_libc_memmove(game, address_of(entry->matrix), matrix, 0x40u);
 }
 
 // Walks node `index` of the object's tree (0x80-byte nodes at +0x9C) with a quaternion `rotation` (4 floats) and a `position` (3 floats):
@@ -176,7 +176,7 @@ GT_FUNCTION(0x08AF5D60u, compose_node_tree_transforms, Void, (Game &game, Ptr<Ob
         for (u32 i = 0u; i < count; ++i) to[i] = words[i];
     };
     const Ptr<Object_08AF5D60_node> node = object->f9C + index * 128u;
-    const s32 first_child = node->f8;
+    const s32 first_child = node->first_child;
     if (first_child >= 0) {
         copy(pointer_cast<u32>(&local_3C), pointer_cast<u32>(rotation), 4u);
         copy(pointer_cast<u32>(&local_14), pointer_cast<u32>(position), 3u);

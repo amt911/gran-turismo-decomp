@@ -61,8 +61,8 @@ GT_FUNCTION(0x08B3FA6Cu, clear_record_and_forward, Word, (Game &game, Ptr<u8> ob
 // Returns the method's v0, and as high word the frame word whose low byte is the method's v1.
 GT_FUNCTION(0x08C5A2B4u, func_08C5A2B4, DoubleWord, (Game &game, Ptr<Object_08C5A2B4> object, Ptr<Object_08C5A2B4_1> record, u32 third, u32 mode, u32 fifth, u32 option, u32 extra)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_08C5A2B4_table> table = object->f0;
-    const u32 tag = record->f4;
+    const Ptr<Object_08C5A2B4_table> table = object->table;
+    const u32 tag = record->tag;
     const u32 value = record->f0;
     const u32 method = table->f8;
     put8(game, frame.at(0xCu), tag);
@@ -82,7 +82,7 @@ GT_FUNCTION(0x08C5A2B4u, func_08C5A2B4, DoubleWord, (Game &game, Ptr<Object_08C5
 GT_FUNCTION(0x08C74B00u, release_string_block, Void, (Game &game, Ptr<Object_08C74B00> block, u32)) {
     GT_FRAME(0x10u);
     if (block == &g_empty_string_rep) return;
-    if (static_cast<s32>(exchange_and_add(game, address_of(block->f8), 0xFFFFFFFFu)) > 0) return;
+    if (static_cast<s32>(exchange_and_add(game, address_of(block->reference_count), 0xFFFFFFFFu)) > 0) return;
     frame.close();
     func_08C74884(game, block);
 }

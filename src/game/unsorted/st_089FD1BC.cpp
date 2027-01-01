@@ -104,7 +104,7 @@ GT_FUNCTION(0x089FFB74u, MCompositeActor_clearChild, Word, (Game &game, u32, u32
         mCompositeActor_holder_from(game, address_of(object_holder), second_argument);
         const Ptr<Object_089FFB74_object> object = object_holder;
         if (object == 0u) gt_core_null_object_check(game);
-        func_089B8BA0(game, address_of(object->f78));
+        func_089B8BA0(game, address_of(object->child));
         return gt_core_holder_destroy(game, &object_holder);
     }
       // the constant the mode is compared with
@@ -123,7 +123,7 @@ GT_FUNCTION(0x089FFB74u, MCompositeActor_clearChild, Word, (Game &game, u32, u32
 GT_FUNCTION(0x08A004F8u, mComposite_scale_bounds_with_children, Word, (Game &game, Ptr<Object_0899AD34> self, float x, float y)) {
     {
         GT_FRAME(0x20u);
-        for (Ptr<Object_08808D54> child = self->fF4; child != 0u; child = func_08968A38(game, child)) {
+        for (Ptr<Object_08808D54> child = self->first_child; child != 0u; child = func_08968A38(game, child)) {
             call_virtual(game, child, 0x22Cu, {child}, {x, y});
         }
     }
@@ -139,7 +139,7 @@ GT_FUNCTION(0x08A00E2Cu, mComposite_adjustSize, Void, (Game &game, Ptr<Object_08
     GT_LOCAL(float, height_slot, 0u);
     const u32 width_slot = frame.at(4u);
     float left = 0.0f, top = 0.0f, width = 0.0f, height = 0.0f;
-    for (Ptr<Object_08808D54> child = object->fF4; child != 0u; child = func_08968A38(game, child)) {
+    for (Ptr<Object_08808D54> child = object->first_child; child != 0u; child = func_08968A38(game, child)) {
         const u32 flags = child->state_flags & 0x1000u;
         if (flags == 0u) continue;
         put(game, frame.at(0x10u), 0u);
@@ -209,7 +209,7 @@ GT_FUNCTION(0x08A03354u, mComposite_load_mask_path, Void, (Game &game, Ptr<Objec
     const u32 sink = frame.at(0xCu);
     const u32 empty_text = &g_empty_string_table;
     const Ptr<u32> target = address_of(self->mask_path);
-    const Ptr<Object_08A03354_vtable> vtable = object->f0;
+    const Ptr<Object_08A03354_vtable> vtable = object->method_table;
     put(game, frame.at(0x14u), 0xFFFFFFFFu);
     put(game, frame.at(0x10u), empty_text);
     format_slot = empty_text;
@@ -246,7 +246,7 @@ GT_FUNCTION(0x08A08384u, get_blend_func_name, Void, (Game &game, u32 result, Ptr
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B20920, names, 4u);
     set_entries_and_count_2(game, &names, data_blend_func_names);
-    const u32 name = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&names), bit_field(record->f1A0, 6u, 2u));
+    const u32 name = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&names), bit_field(record->flags, 6u, 2u));
     String_from_text(game, result, name, frame.at(0u));
 }
 

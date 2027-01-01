@@ -34,11 +34,11 @@ GT_FUNCTION(0x089C1F00u, approach_vector_by_fraction, Void, (Game &game, Ptr<Vec
 // from the end: count(self) - index - 1. Leaves the entry in v0.
 GT_FUNCTION(0x089D8474u, mInterpolator_setSlope, Word, (Game &game, Ptr<Object_089D8474> self, u32 index, float value)) {
     GT_FRAME(0x20u);
-    const Ptr<Object_089D8474_vtable> vtable = self->f0;
-    const u32 reversed = self->f8C;
-    const u32 entry_at = vtable->f1D4;
+    const Ptr<Object_089D8474_vtable> vtable = self->method_table;
+    const u32 reversed = self->reverse_flag;
+    const u32 entry_at = vtable->entry_at_method;
     if (reversed != 0u) {
-        const u32 count = call_pointer(game, vtable->f1C8, {self, index}).v0;
+        const u32 count = call_pointer(game, vtable->count_method, {self, index}).v0;
         index = count - index - 1u;
     }
     const Ptr<Object_089D8474_result> entry = call_pointer(game, entry_at, {self, index}).v0;

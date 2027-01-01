@@ -75,8 +75,8 @@ GT_FUNCTION(0x08AFEAB8u, update_position, Void, (Game &game, Ptr<Object_08AFD67C
     put(game, frame.at(0x40u), result_low);
     put(game, frame.at(0x44u), result_high);
     local_0[3] = result_high;
-    const Ptr<Vector4> pair_low = result_high->f0;
-    const Ptr<Vector3> pair_high = result_high->f4;
+    const Ptr<Vector4> pair_low = result_high->pair_low;
+    const Ptr<Vector3> pair_high = result_high->pair_high;
     rotate_vector_by_quaternion(game, frame.at(0x28u), pair_low, pair_high);
     add_vector3_2(game, frame.at(0x1Cu), local_0[2], frame.at(0x28u));
     const u32 x = word(game, frame.at(0x1Cu));

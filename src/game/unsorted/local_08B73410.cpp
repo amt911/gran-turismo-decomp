@@ -54,7 +54,7 @@ GT_FUNCTION(0x08B73410u, run_timed_bytecode, Void, (Game &game, Ptr<Object_08B73
     if (!(clock < limits->index)) return;
     Ptr<Object_08B73410_block> spare_block = 0u;
     for (;;) {
-        const u32 opcode = position->f0;
+        const u32 opcode = position->opcode;
         const u32 family = opcode & 0xC0u;
         Ptr<Object_08B73410> next = position + 1u;
         if (family == 0x40u) {
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08B73410u, run_timed_bytecode, Void, (Game &game, Ptr<Object_08B73
         } else if (family == 0x80u) {
             const u32 slot = opcode & 0x3Fu;
             locals[0] = slot;
-            next = read_unsigned_varint_2(game, address_of(next->f0), address_of(locals[1]));
+            next = read_unsigned_varint_2(game, address_of(next->opcode), address_of(locals[1]));
             const Ptr<u8> value = state->operand.f0 * locals[1];
             const Ptr<Object_08B73410_entry> entry = address_of(state->locals[locals[0]]);
             entry->f4 = 1u;
@@ -81,15 +81,15 @@ GT_FUNCTION(0x08B73410u, run_timed_bytecode, Void, (Game &game, Ptr<Object_08B73
             case 1u: {
                 const u32 mode = state->mode;
                 const u32 found = get_encoded_value_base_2(game, mode, limits);
-                next = read_encoded_value_2(game, mode, found, address_of(next->f0), state + 0x9ACu);
+                next = read_encoded_value_2(game, mode, found, address_of(next->opcode), state + 0x9ACu);
                 break;
             }
             case 2u:
-                state->clock = clock + next->f0 * state->clock_scale;
+                state->clock = clock + next->opcode * state->clock_scale;
                 next = position + 2u;
                 break;
             case 3u: {
-                const u32 delta = u32(next->f0) | (u32(next->f1) << 8);
+                const u32 delta = u32(next->opcode) | (u32(next->f1) << 8);
                 state->clock = clock + delta * state->clock_scale;
                 next = position + 3u;
                 break;
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08B73410u, run_timed_bytecode, Void, (Game &game, Ptr<Object_08B73
             }
             case 5u:
             case 47u: {
-                const Ptr<u8> after_slot = read_unsigned_varint_2(game, address_of(next->f0), address_of(locals[0]));
+                const Ptr<u8> after_slot = read_unsigned_varint_2(game, address_of(next->opcode), address_of(locals[0]));
                 next = read_unsigned_varint_2(game, after_slot, address_of(locals[1]));
                 const u32 product = state->operand.f0 * locals[1];
                 const Ptr<Object_08B73410_entry> entry = address_of(state->locals[locals[0]]);
@@ -113,11 +113,11 @@ GT_FUNCTION(0x08B73410u, run_timed_bytecode, Void, (Game &game, Ptr<Object_08B73
             case 6u:
             case 7u:
             case 8u:
-                next = read_unsigned_varint_2(game, address_of(next->f0), address_of(locals[0]));
+                next = read_unsigned_varint_2(game, address_of(next->opcode), address_of(locals[0]));
                 state->locals[locals[0]].f4 = 0u;
                 break;
             case 9u: {
-                const Ptr<u8> after_slot = read_unsigned_varint_2(game, address_of(next->f0), address_of(locals[0]));
+                const Ptr<u8> after_slot = read_unsigned_varint_2(game, address_of(next->opcode), address_of(locals[0]));
                 next = read_unsigned_varint_2(game, after_slot, address_of(locals[3]));
                 const Ptr<Object_08B73410_entry> entry = address_of(state->locals[locals[0]]);
                 entry->f0 = locals[3];
@@ -143,7 +143,7 @@ GT_FUNCTION(0x08B73410u, run_timed_bytecode, Void, (Game &game, Ptr<Object_08B73
                 break;
             }
             case 12u: {
-                const Ptr<u8> after_first = read_unsigned_varint_2(game, address_of(next->f0), state + 0x9A0u);
+                const Ptr<u8> after_first = read_unsigned_varint_2(game, address_of(next->opcode), state + 0x9A0u);
                 next = read_unsigned_varint_2(game, after_first, address_of(locals[1]));
                 const u32 value = locals[1];
                 state->f9A8 = 1u;
@@ -151,22 +151,22 @@ GT_FUNCTION(0x08B73410u, run_timed_bytecode, Void, (Game &game, Ptr<Object_08B73
                 break;
             }
             case 13u:
-                next = read_unsigned_varint_2(game, address_of(next->f0), state + 0x9A0u);
+                next = read_unsigned_varint_2(game, address_of(next->opcode), state + 0x9A0u);
                 state->f9A8 = 1u;
                 break;
             case 14u:
-                next = read_unsigned_varint_2(game, address_of(next->f0), address_of(locals[1]));
+                next = read_unsigned_varint_2(game, address_of(next->opcode), address_of(locals[1]));
                 state->f99C.f0 = locals[1];
                 break;
             case 15u: {
                 state->next = next;
                 state->f9A8 = 2u;
-                const u32 after = read_unsigned_varint_2(game, address_of(next->f0), address_of(locals[1]));
+                const u32 after = read_unsigned_varint_2(game, address_of(next->opcode), address_of(locals[1]));
                 next = after + locals[1];
                 break;
             }
             case 16u: {
-                const Ptr<u8> data = read_unsigned_varint_2(game, address_of(next->f0), address_of(locals[0]));
+                const Ptr<u8> data = read_unsigned_varint_2(game, address_of(next->opcode), address_of(locals[0]));
                 const Ptr<Object_08B73410_entry> entry = address_of(state->locals[locals[0]]);
                 entry->f4 = 3u;
                 entry->f0 = data;
@@ -175,7 +175,7 @@ GT_FUNCTION(0x08B73410u, run_timed_bytecode, Void, (Game &game, Ptr<Object_08B73
                 break;
             }
             case 17u: {
-                const Ptr<u8> after_slot = read_unsigned_varint_2(game, address_of(next->f0), address_of(locals[0]));
+                const Ptr<u8> after_slot = read_unsigned_varint_2(game, address_of(next->opcode), address_of(locals[0]));
                 next = read_signed_varint_2(game, after_slot, pointer_cast<Object_08B727D8_1>(&locals[2]));
                 const Ptr<u8> value = state->operand.f0 * locals[2];
                 const Ptr<Object_08B73410_entry> entry = address_of(state->locals[locals[0]]);
@@ -184,7 +184,7 @@ GT_FUNCTION(0x08B73410u, run_timed_bytecode, Void, (Game &game, Ptr<Object_08B73
                 break;
             }
             case 18u: {
-                const Ptr<u8> after_first = read_unsigned_varint_2(game, address_of(next->f0), state + 0x9A0u);
+                const Ptr<u8> after_first = read_unsigned_varint_2(game, address_of(next->opcode), state + 0x9A0u);
                 next = read_signed_varint_2(game, after_first, address_of(state->f99C));
                 state->f9A8 = 1u;
                 break;
@@ -201,7 +201,7 @@ GT_FUNCTION(0x08B73410u, run_timed_bytecode, Void, (Game &game, Ptr<Object_08B73
                 }
                 break;
             case 46u:
-                next = read_unsigned_varint_2(game, address_of(next->f0), limits + 0x4E4u);
+                next = read_unsigned_varint_2(game, address_of(next->opcode), limits + 0x4E4u);
                 break;
             default:
                 (void)func_08B77B04(game);

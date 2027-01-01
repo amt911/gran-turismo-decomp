@@ -39,8 +39,8 @@ GT_FUNCTION(0x08A79354u, Object_toSymbol, Void, (Game &game, u32 owner, Ptr<Obje
     GT_LOCAL(u32, wrapper, 8u);
     const Ptr<Object_08A79354_object> object = source->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const Ptr<Object_08A79354_table> table = object->f0;
-    const u32 method = table->f5C;
+    const Ptr<Object_08A79354_table> table = object->method_table;
+    const u32 method = table->to_symbol_method;
     call_pointer(game, method, {address_of(out), object});
     const Ptr<hSymbol> block = allocate_memory(game, 0x18u, 4u);
     SlotObject_construct(game, pointer_cast<Object_08A76ACC>(block));
@@ -78,7 +78,7 @@ GT_FUNCTION(0x08A7E360u, add_entry_if_missing, Void, (Game &game, Ptr<Object_088
     const Ptr<Object_089BA6E8_2> table = self + 0x20u;
     gt_libc_page_heap_heap_lock(game, &g_attach_cache_lock);
     const Ptr<Object_08A7E360_item> item = find_symbol_table_lower_bound(game, table, key);
-    if (item == self + 0x24u || item->f10 != *key) {
+    if (item == self + 0x24u || item->key != *key) {
         Symbol_copy(game, &local_0, key);
         func_08A5D424(game, &local_4, extra);
         insert_unsigned_key_with_hint(game, table, pointer_cast<Object_08B5F174>(item), address_of(local_0));
@@ -99,7 +99,7 @@ GT_FUNCTION(0x08A7E6E0u, set_entry_value, Void, (Game &game, Ptr<Object_08808D54
     const Ptr<Object_089BA6E8_2> table = self + 0x20u;
     gt_libc_page_heap_heap_lock(game, &g_attach_cache_lock);
     const Ptr<Object_08A7E6E0_found> found = find_symbol_table_lower_bound(game, table, key);
-    if (found != self + 0x24u && found->f10 == *key) {
+    if (found != self + 0x24u && found->key == *key) {
         const u32 payload = found + 0x14u;
         if (value != payload) gt_core_holder_reset(game, payload, value->reference);
     } else {
@@ -182,7 +182,7 @@ GT_FUNCTION(0x08A818A0u, assign_converted_value, Void, (Game &game, u32 self, Pt
     const Ptr<Object_08A818A0_next> next = source->root.header.f18;
     if (next == 0u) gt_core_null_object_check(game);
     const Ptr<Object_08A818A0_next_table> next_table = next->f0;
-    const u32 write = next_table->f68;
+    const u32 write = next_table->write;
     call_address(game, write, {address_of(local), next, holder});
     if (local != 0u) {
         Holder_copy_3(game, self, &local);

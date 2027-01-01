@@ -31,8 +31,8 @@ GT_FUNCTION(0x089F1AECu, draw_image_quad_with_gradient, Void, (Game &game, Ptr<O
     const u32 sp = frame.at(0u);
 
     {
-        const u32 top = bits(rect->f4);
-        const u32 left = bits(rect->f0);
+        const u32 top = bits(rect->top);
+        const u32 left = bits(rect->left);
         const u32 width = bits(rect->f8);
         const u32 height = bits(rect->fC);
         put(game, sp + 0x4Cu, top);
@@ -47,7 +47,7 @@ GT_FUNCTION(0x089F1AECu, draw_image_quad_with_gradient, Void, (Game &game, Ptr<O
 
     bool usable = false;
     if (image != 0u) {
-        const u32 query = image->f0->f28;
+        const u32 query = image->query_source->f28;
         usable = call_pointer(game, query, {image}).v0 != 0u;
     }
     u32 coordinates = 0u;
@@ -55,8 +55,8 @@ GT_FUNCTION(0x089F1AECu, draw_image_quad_with_gradient, Void, (Game &game, Ptr<O
         coordinates = sp + 0x60u;
         target->drawn = 1u;
         target->delegate = pointer_cast<Object_089E02C4_2>(image);
-        const u32 image_height = image->f1C;
-        const u32 image_width = image->f18;
+        const u32 image_height = image->image_height;
+        const u32 image_width = image->image_width;
         put(game, sp + 0x60u, 0u);
         put(game, sp + 0x78u, image_width);
         put(game, sp + 0x7Cu, image_height);
@@ -81,8 +81,8 @@ GT_FUNCTION(0x089F1AECu, draw_image_quad_with_gradient, Void, (Game &game, Ptr<O
     if (func_08A06EC8(game, pointer_cast<Object_08A06EC8>(widget)) == 4u) {
         const float size_x = own_call_float(game, 0x089A8B68u, {target});
         const float size_y = own_call_float(game, 0x089A8B80u, {target});
-        float u0 = rect->f0;
-        float v0 = rect->f4;
+        float u0 = rect->left;
+        float v0 = rect->top;
         float v1 = rect->fC;
         u0 = u0 / size_x;
         float u1 = rect->f8;

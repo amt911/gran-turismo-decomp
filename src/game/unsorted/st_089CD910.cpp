@@ -77,7 +77,7 @@ static u32 construct_with_target_573(Game &game, u32 self, u32 owner, u32 target
 GT_FUNCTION(0x089CD910u, get_inner_main_axis_size, Float, (Game &game, Ptr<Object_0896E9F4_1> object)) {
     GT_FRAME(0x20u);
     const u32 out = frame.at(0u);
-    const bool flag_clear = object->style.f30 == 0u;
+    const bool flag_clear = object->style.style == 0u;
     get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(object), 0u, 0u, flag_clear ? out : 0u, flag_clear ? 0u : out);
     const float offset = object->style.f34;
     return float_at(game, out) + offset * -2.0f;
@@ -87,7 +87,7 @@ GT_FUNCTION(0x089CD910u, get_inner_main_axis_size, Float, (Game &game, Ptr<Objec
 GT_FUNCTION(0x089CD978u, get_rectangle_float_by_mode, Float, (Game &game, Ptr<Object_0896E9F4_1> object)) {
     GT_FRAME(0x20u);
     const u32 out = frame.at(0u);
-    const u32 flag = object->style.f30;
+    const u32 flag = object->style.style;
     get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(object), 0u, 0u, flag != 0u ? out : 0u, flag != 0u ? 0u : out);
     return float_at(game, out);
 }
@@ -97,7 +97,7 @@ GT_FUNCTION(0x089CD978u, get_rectangle_float_by_mode, Float, (Game &game, Ptr<Ob
 GT_FUNCTION(0x089CD9C0u, get_main_axis_size, Float, (Game &game, Ptr<Object_0896E9F4_1> self)) {
     GT_FRAME(0x20u);
     const u32 out = frame.at(0u);
-    const u32 flag = self->style.f30;
+    const u32 flag = self->style.style;
     const Ptr<Object_08808D54> object = self->style.f98;
     if (object == 0u) gt_core_null_object_check(game);
     get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(object), 0u, 0u, flag == 0u ? out : 0u, flag == 0u ? 0u : out);
@@ -144,7 +144,7 @@ GT_FUNCTION(0x089CFD28u, enter_drag_mode_2, Void, (Game &game, Ptr<Object_0896E9
     replace_selected_object(game, self, value, &holder);
     gt_core_holder_destroy(game, &holder);
     const u32 state = normalize_entry_index_locked(game, self, self->style.fA8);
-    self->style.fCC.f4 = 2u;
+    self->style.fCC.end = 2u;
     self->style.fB0 = state;
 }
 
