@@ -282,6 +282,29 @@ else()
     option(GT_PLAY "Build gt_play (window, input, audio)" OFF)
 endif()
 if(GT_PLAY)
+    # The menus over the game (host/ui/): fetched by tools/setup.sh, never committed.
+    set(GT_IMGUI_DIR "${CMAKE_SOURCE_DIR}/tools/src/imgui")
+    if(NOT EXISTS "${GT_IMGUI_DIR}/imgui.h")
+        message(FATAL_ERROR "tools/src/imgui is missing: run tools/setup.sh")
+    endif()
+    add_library(gt_imgui STATIC "${GT_IMGUI_DIR}/imgui.cpp" "${GT_IMGUI_DIR}/imgui_draw.cpp" "${GT_IMGUI_DIR}/imgui_tables.cpp" "${GT_IMGUI_DIR}/imgui_widgets.cpp"
+        "${GT_IMGUI_DIR}/backends/imgui_impl_vulkan.cpp")
+    target_include_directories(gt_imgui SYSTEM PUBLIC "${GT_IMGUI_DIR}" "${GT_IMGUI_DIR}/backends")
+    if(EXISTS "${CMAKE_SOURCE_DIR}/tools/src/Vulkan-Headers/include/vulkan/vulkan.h")  # tools/setup.sh
+        target_include_directories(gt_imgui SYSTEM BEFORE PUBLIC "${CMAKE_SOURCE_DIR}/tools/src/Vulkan-Headers/include")
+    endif()
+    target_compile_definitions(gt_imgui PUBLIC IMGUI_DISABLE_DEMO_WINDOWS IMGUI_DISABLE_OBSOLETE_FUNCTIONS)
+    target_compile_options(gt_imgui PRIVATE -w)
+    target_link_libraries(gt_imgui PUBLIC PkgConfig::VULKAN)
+    # Its own copy of the library, with the library's assertions on: they are off in a build for playing.
+    add_executable(ui_paint_tests host/tests/ui_paint_test.cpp host/ui/paint.cpp host/ui/theme.cpp host/ui/screen.cpp "${GT_IMGUI_DIR}/imgui.cpp"
+        "${GT_IMGUI_DIR}/imgui_draw.cpp" "${GT_IMGUI_DIR}/imgui_tables.cpp" "${GT_IMGUI_DIR}/imgui_widgets.cpp" "${GT_IMGUI_DIR}/backends/imgui_impl_null.cpp")
+    target_include_directories(ui_paint_tests PRIVATE host include)
+    target_include_directories(ui_paint_tests SYSTEM PRIVATE "${GT_IMGUI_DIR}" "${GT_IMGUI_DIR}/backends")
+    target_compile_definitions(ui_paint_tests PRIVATE IMGUI_DISABLE_DEMO_WINDOWS IMGUI_DISABLE_OBSOLETE_FUNCTIONS)
+    target_compile_options(ui_paint_tests PRIVATE -UNDEBUG)
+    add_test(NAME ui_paint COMMAND ui_paint_tests "${CMAKE_SOURCE_DIR}/tools/src/fonts")
+    add_test(NAME ui_paint_no_fonts COMMAND ui_paint_tests)
     set(GT_PLAY_GENERATED "${CMAKE_BINARY_DIR}/play_generated")
     set(GT_GE_SPV_HEADER "${GT_PLAY_GENERATED}/vulkan/ge_spv.hpp")
     add_custom_command(
@@ -312,6 +335,7 @@ if(GT_PLAY)
         $<TARGET_OBJECTS:gt_main_obj> $<TARGET_OBJECTS:gt_host_objs> $<TARGET_OBJECTS:gt_platform> $<TARGET_OBJECTS:gt_game_objs>
         host/play_backends.cpp
         host/mod_loader.cpp host/mod_hooks.cpp host/mod_manifest.cpp host/mod_menu.cpp host/mod_services.cpp host/tilt_free.cpp host/mod_camera.cpp host/game_state.cpp host/mesh_blob.cpp host/pad_menu.cpp host/ui_row.cpp host/ui_view.cpp
+        host/ui/menus.cpp host/ui/paint.cpp host/ui/screen.cpp host/ui/theme.cpp
         host/cheat_device/bindings.cpp host/cheat_device/menu.cpp host/cheat_device/device.cpp host/cheat_device/keyboard_sdl.cpp
         host/draw_composite.cpp host/draw_log.cpp
         "${GT_LCS_HOST_DIR}/display_window.cpp"
@@ -329,6 +353,8 @@ if(GT_PLAY)
         "${GT_GE_SPV_HEADER}" "${GT_FONT_HEADER}")
     target_compile_definitions(gt_play PRIVATE LCS_VULKAN_GE_BACKEND=1)
     target_include_directories(gt_play PRIVATE include)  # gt_mod/gt_mod_api.h
+    target_link_libraries(gt_play PRIVATE gt_imgui)
+    set_property(SOURCE host/play_backends.cpp APPEND PROPERTY COMPILE_DEFINITIONS "GT_UI_FONT_DIR=\"${GT_UI_FONT_DIR}\"")
     # Verification only: a trampoline that ignores the mods' `active` flag (tools/mod_pedals_check.sh --toggle-off --sabotage-active must FAIL).
     option(GT_MOD_SABOTAGE_IGNORE_ACTIVE "sabotage: mod hooks ignore the menu's on/off" OFF)
     if(GT_MOD_SABOTAGE_IGNORE_ACTIVE)
@@ -592,6 +618,10 @@ endforeach()
 add_executable(synth_case_tests host/tests/synth_case_test.cpp host/synth_case.cpp host/synth_report.cpp)
 target_include_directories(synth_case_tests PRIVATE host include)
 add_test(NAME synth_case COMMAND synth_case_tests)
+add_executable(ui_screen_tests host/tests/ui_screen_test.cpp host/ui/screen.cpp)
+target_include_directories(ui_screen_tests PRIVATE host include)
+target_link_libraries(ui_screen_tests PRIVATE Threads::Threads)
+add_test(NAME ui_screen COMMAND ui_screen_tests)
 add_executable(pad_sequence_tests host/tests/pad_sequence_test.cpp host/pad_sequence.cpp)
 target_include_directories(pad_sequence_tests PRIVATE host include)
 add_test(NAME pad_sequence COMMAND pad_sequence_tests)

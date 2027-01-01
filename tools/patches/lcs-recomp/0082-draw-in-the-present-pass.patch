@@ -1,0 +1,187 @@
+diff --git a/lcs/host/display_window_sdl.cpp b/lcs/host/display_window_sdl.cpp
+index d4ae52e..f7c1397 100644
+--- a/lcs/host/display_window_sdl.cpp
++++ b/lcs/host/display_window_sdl.cpp
+@@ -155,10 +155,39 @@ HostSettingsKey panel_key(SDL_Scancode code, bool repeat) noexcept {
+     }
+ }
+ 
++// GT patch 0082: the mouse is the menus' while they are open. True: the event is used up.
++bool pointer_event(const SDL_Event &event) noexcept {
++    const HostPointer *pointer = host_pointer();
++    if (pointer == nullptr || !pointer->wanted()) return false;
++    const auto moved = [&](int x, int y) {
++        int width = 0, height = 0;
++        if (g_window != nullptr) SDL_GetWindowSize(g_window, &width, &height);
++        if (width > 0 && height > 0) pointer->moved(static_cast<float>(x) / static_cast<float>(width), static_cast<float>(y) / static_cast<float>(height));
++    };
++    if (event.type == SDL_MOUSEMOTION) return moved(event.motion.x, event.motion.y), true;
++    if (event.type == SDL_MOUSEWHEEL) return pointer->wheel(static_cast<float>(event.wheel.y)), true;
++    if (event.type != SDL_MOUSEBUTTONDOWN && event.type != SDL_MOUSEBUTTONUP) return false;
++    moved(event.button.x, event.button.y);
++    const int button = event.button.button == SDL_BUTTON_LEFT ? 0 : event.button.button == SDL_BUTTON_RIGHT ? 1 : event.button.button == SDL_BUTTON_MIDDLE ? 2 : -1;
++    if (button >= 0) pointer->button(button, event.type == SDL_MOUSEBUTTONDOWN);
++    return true;
++}
++
++// Before the game's own use of the mouse: seen and free with a menu open, and hidden once when it closes.
++bool pointer_shown() noexcept {
++    static bool shown = false;
++    const HostPointer *pointer = host_pointer();
++    const bool wanted = pointer != nullptr && pointer->wanted();
++    if (wanted && SDL_GetRelativeMouseMode() == SDL_TRUE) SDL_SetRelativeMouseMode(SDL_FALSE);
++    if (wanted != shown) SDL_ShowCursor(wanted ? SDL_ENABLE : SDL_DISABLE);
++    return shown = wanted;
++}
++
+ void pump_events() noexcept {
+     apply_fullscreen_request();
+     SDL_Event event;
+     while (SDL_PollEvent(&event) == 1) {
++        if (pointer_event(event)) continue;
+         if (event.type == SDL_QUIT) g_closed = true;
+         else if (event.type == SDL_KEYDOWN && event.key.repeat == 0 &&
+                  event.key.keysym.scancode == SDL_SCANCODE_F10) {
+@@ -636,6 +665,7 @@ HostInputState display_window_input() {
+         return cached;
+     cached_at = poll_time;
+     pump_events();
++    const bool pointer = pointer_shown();
+     if (host_settings_open()) {
+         discard_pending_pointer();
+         cached = {};
+@@ -659,15 +689,15 @@ HostInputState display_window_input() {
+     const bool in_game = lcs_camera_in_use() && !menu;
+     const bool minimized = g_window != nullptr &&
+                            (SDL_GetWindowFlags(g_window) & SDL_WINDOW_MINIMIZED) != 0;
+-    const bool capture = focused && in_game && !minimized && lcs_camera_hook_enabled();
++    const bool capture = focused && in_game && !minimized && !pointer && lcs_camera_hook_enabled();
+     if ((SDL_GetRelativeMouseMode() == SDL_TRUE) != capture)
+         SDL_SetRelativeMouseMode(capture ? SDL_TRUE : SDL_FALSE);
+-    if ((SDL_ShowCursor(SDL_QUERY) == SDL_ENABLE) != menu)
++    if (!pointer && (SDL_ShowCursor(SDL_QUERY) == SDL_ENABLE) != menu)
+         SDL_ShowCursor(menu ? SDL_ENABLE : SDL_DISABLE);
+     const bool driving = lcs_player_in_vehicle();
+     const ControlsConfiguration &controls = lcs_render_configuration().controls;
+     if (focused) {
+-        const std::uint32_t mouse = SDL_GetMouseState(nullptr, nullptr);
++        const std::uint32_t mouse = pointer ? 0u : SDL_GetMouseState(nullptr, nullptr);
+         const auto mouse_held = [mouse](std::uint32_t mask) {
+             return (mouse & mask) != 0;
+         };
+diff --git a/lcs/host/ge_gpu_backend_vulkan.cpp b/lcs/host/ge_gpu_backend_vulkan.cpp
+index 0370bf7..7a4b6a1 100644
+--- a/lcs/host/ge_gpu_backend_vulkan.cpp
++++ b/lcs/host/ge_gpu_backend_vulkan.cpp
+@@ -300,6 +300,7 @@ struct VulkanState {
+     std::vector<VkSemaphore> present_semaphores;
+     GpuImage fps_overlay{};
+     GpuImage settings_overlay{};
++    const PresentPainter *painter = nullptr;  // GT patch 0082: the one that is ready
+     std::uint64_t settings_overlay_version = 0;  // GT patch 0070: the UI picture in settings_overlay (uploaded once per change)
+     GpuImage mod_draw{};                         // GT patch 0071: the mods' draw layer, over the game rectangle
+     std::uint64_t mod_draw_version = 0;
+@@ -1711,6 +1712,11 @@ void destroy_swap_views(VulkanState &s) noexcept {
+ }
+ 
+ void destroy_present_pipeline(VulkanState &s) noexcept {
++    if (s.painter != nullptr) {  // GT patch 0082
++        if (s.device != VK_NULL_HANDLE) vkDeviceWaitIdle(s.device);
++        s.painter->gone();
++        s.painter = nullptr;
++    }
+     if (s.device != VK_NULL_HANDLE) {
+         if (s.present_pipeline != VK_NULL_HANDLE) vkDestroyPipeline(s.device, s.present_pipeline, nullptr);
+         if (s.present_layout != VK_NULL_HANDLE) vkDestroyPipelineLayout(s.device, s.present_layout, nullptr);
+@@ -2463,6 +2469,20 @@ void draw_present_layer(VulkanState &s, VkDescriptorSet set, std::int32_t x, std
+     vkCmdDraw(s.command, 3u, 1u, 0u, 0u);
+ }
+ 
++// GT patch 0082: what the host program draws over everything.
++void paint_host_menus(VulkanState &s) {
++    const PresentPainter *painter = host_present_painter();
++    if (painter == nullptr || !painter->wanted()) return;
++    if (s.painter == nullptr) {
++        PresentDevice device{s.instance, s.physical, s.device, s.queue, s.queue_family, static_cast<std::uint32_t>(s.swap_images.size()), 0u};
++        static_assert(sizeof s.present_pass <= sizeof device.render_pass);
++        std::memcpy(&device.render_pass, &s.present_pass, sizeof s.present_pass);
++        if (!painter->ready(device)) return;
++        s.painter = painter;
++    }
++    painter->paint(s.command, s.swap_width, s.swap_height);
++}
++
+ void cmd_present_pass(VulkanState &s, std::uint32_t image_index, VkDescriptorSet source,
+                       std::uint32_t source_width, std::uint32_t source_height, bool draw_fps,
+                       bool draw_settings, bool draw_mods) {
+@@ -2499,6 +2519,7 @@ void cmd_present_pass(VulkanState &s, std::uint32_t image_index, VkDescriptorSet
+         draw_present_layer(s, s.present_sets[kPresentSettings],
+                            static_cast<std::int32_t>(s.swap_width) - panel_w - 24, 24, panel_w, panel_h, false);
+     }
++    paint_host_menus(s);
+     vkCmdEndRenderPass(s.command);
+ }
+ 
+diff --git a/lcs/host/lcs_display_menu.cpp b/lcs/host/lcs_display_menu.cpp
+index 07b07fd..e1dd675 100644
+--- a/lcs/host/lcs_display_menu.cpp
++++ b/lcs/host/lcs_display_menu.cpp
+@@ -409,9 +409,19 @@ Win32HostKeyDecision classify_win32_host_key(std::uint32_t message, std::uint32_
+     return decision;
+ }
+ 
++namespace {
++std::atomic<const PresentPainter *> g_painter{nullptr};
++std::atomic<const HostPointer *> g_pointer{nullptr};
++}  // namespace
++void host_set_present_painter(const PresentPainter *painter) noexcept { g_painter.store(painter); }
++const PresentPainter *host_present_painter() noexcept { return g_painter.load(); }
++void host_set_pointer(const HostPointer *pointer) noexcept { g_pointer.store(pointer); }
++const HostPointer *host_pointer() noexcept { return g_pointer.load(); }
++int host_settings_extra_selected() noexcept { return g_extra_selected; }
++
+ Dx12FramePresentDecision decide_dx12_frame_present(bool direct_presentation_possible) noexcept {
+     Dx12FramePresentDecision decision{};
+-    decision.composite_settings = host_overlay_view(decision.settings);
++    decision.composite_settings = host_present_painter() == nullptr && host_overlay_view(decision.settings);
+     decision.composite_fps = lcs_render_configuration().display.show_fps;
+     decision.present_directly = direct_presentation_possible;
+     decision.map_full_frame_readback = !direct_presentation_possible;
+diff --git a/lcs/host/lcs_display_menu.hpp b/lcs/host/lcs_display_menu.hpp
+index f4df2a1..b081f2d 100644
+--- a/lcs/host/lcs_display_menu.hpp
++++ b/lcs/host/lcs_display_menu.hpp
+@@ -245,6 +245,33 @@ void host_scene_grade_set(const HostSceneGrade &grade) noexcept;
+ // Grades `pixels` RGB8 triples in place (the frame dumps, the tests). A neutral grade leaves them untouched.
+ void host_scene_grade_apply_rgb(const HostSceneGrade &grade, std::uint8_t *rgb, std::size_t pixels) noexcept;
+ 
++// GT patch 0082: the host program draws its menus itself, at the end of the present pass. Handles are Vulkan's, as plain numbers and pointers:
++// this header does not need its headers. All of it is called by the thread that presents.
++struct PresentDevice {
++    void *instance, *physical, *device, *queue;
++    std::uint32_t queue_family, image_count;
++    std::uint64_t render_pass;
++};
++struct PresentPainter {
++    bool (*wanted)();                                       // is there something to draw in this picture?
++    bool (*ready)(const PresentDevice &device);             // before the first `paint`, and again after `gone`; false: not drawn
++    void (*paint)(void *command, std::uint32_t width, std::uint32_t height);
++    void (*gone)();                                         // the card has ended its work and the render pass is about to go
++};
++void host_set_present_painter(const PresentPainter *painter) noexcept;  // null: the rasterized picture of the menus, as before
++[[nodiscard]] const PresentPainter *host_present_painter() noexcept;
++// The mouse over the menus, by the thread that reads the window's events. `x` and `y` are parts of the window (0..1).
++struct HostPointer {
++    void (*moved)(float x, float y);
++    void (*button)(int button, bool down);  // 0 left, 1 right, 2 middle
++    void (*wheel)(float lines);
++    bool (*wanted)();  // the menus are open: the mouse is theirs, and is seen
++};
++void host_set_pointer(const HostPointer *pointer) noexcept;
++[[nodiscard]] const HostPointer *host_pointer() noexcept;
++// The cursor of the extra page (F9) in its whole list.
++[[nodiscard]] int host_settings_extra_selected() noexcept;
++
+ inline constexpr std::uint32_t kFpsOverlayWidth = 192u;
+ inline constexpr std::uint32_t kFpsOverlayHeight = 48u;
+ 

@@ -59,6 +59,13 @@ actualizar, descargar) y **F10** los ajustes del host; abrir uno cierra el panel
 se sube a la GPU **solo cuando cambia** (antes, 4 MB por fotograma con el menú abierto); y se dibuja **al tamaño de la pantalla**
 (40 % del ancho, como mucho el 80 % del alto: nítido en 1080p y en 4K). El dibujo es además ~2x más rápido, píxel a píxel igual.
 
+**Menús con ratón** (2027-01-01, parche lcs 0082, `host/ui/`): con `[Rendering] NativeGE=true` los tres menús (F7, F9, F10) los dibuja
+Dear ImGui en la propia ventana, a su resolución; el log lo dice una vez (`[ui] the menus are drawn by Dear ImGui …`). Mando y teclado, igual
+que antes; con el ratón: clic en una fila = elegirla y Intro (en los ajustes, el valor siguiente), clic en la mitad izquierda o derecha de un
+valor = bajarlo o subirlo, rueda = recorrer la lista. Con el menú abierto el juego no ve el ratón. El hilo del juego deja una copia de lo que
+está abierto una vez por vblank (`Exchange`) y el hilo que presenta la dibuja; los clics vuelven por una cola. `GT_UI_FONT_DIR` cambia la carpeta
+de la letra. Sin Vulkan (`NativeGE=false`) la ventana es de SDL y sale el aspecto de abajo, sin ratón. Los mods no cambian.
+
 **Aspecto nuevo** (2026-11-13, parche lcs 0069): el panel, **F9 (MODS)** y **F10 (ajustes)** comparten marco, colores y letra:
 cuerpo azul marino casi negro con borde fino y esquinas redondeadas, **azul** del juego (subrayado de la cabecera, última parte de
 la ruta, fila elegida con barra de 4 px) y **rojo** para los rechazos (caja "Refused: …" 3 s bajo la cabecera) y el icono Círculo; píldoras

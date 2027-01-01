@@ -25,6 +25,7 @@
 #include "mod_services.hpp"
 #include "mod_menu.hpp"
 #include "ui_view.hpp"
+#include "ui/menus.hpp"
 #include "pad_menu.hpp"
 #include "pad_script.hpp"
 
@@ -144,6 +145,8 @@ void gt::frontend_attach() {
     std::string error;
     if (!lcs::initialize_ge_gpu_backend(error)) std::cerr << "[ge] GPU backend unavailable: " << error << "\n";
     lcs::display_window_attach_gpu_backend();
+    // When the window is not Vulkan's (NativeGE=false, or no such card), SDL draws the rasterized picture of the menus.
+    if (lcs::ge_gpu_backend_guest_present_available()) ui::start_menus(std::getenv("GT_UI_FONT_DIR") != nullptr ? std::getenv("GT_UI_FONT_DIR") : GT_UI_FONT_DIR);
 }
 
 void gt::frontend_shutdown() { lcs::audio_output_shutdown(); }
@@ -356,11 +359,56 @@ void pad_menu_filter(std::uint64_t vblank, std::uint32_t &buttons, std::uint8_t 
     if (open) analog_x = analog_y = 128u;  // centred stick: the game sees nothing
 }
 
+// What is open, as the menus' drawing gets it (host/ui/screen.hpp): each page with all its rows.
+gt::ui::Screen open_screen() {
+    using gt::ui::Screen;
+    Screen screen;
+    if (lcs::host_settings_open()) {
+        const lcs::HostSettingsView view = lcs::host_settings_view();
+        if (view.tab == 1) {
+            screen.page = Screen::Page::Mods, screen.title = "Mods", screen.binding = "F9";
+            screen.count = static_cast<int>(gt::mods::menu::count()), screen.selected = lcs::host_settings_extra_selected();
+            for (int i = 0; i < screen.count; ++i) screen.rows.push_back(gt::mods::menu::item(static_cast<std::size_t>(i)));
+        } else {
+            screen.page = Screen::Page::Settings, screen.title = "Settings", screen.binding = "F10";
+            screen.count = view.row_count, screen.selected = view.selected;
+            for (int i = 0; i < view.row_count; ++i) screen.rows.push_back(gt::ui::from_text(view.rows[i], true));
+            if (view.resolution_pending) screen.message = "The new resolution comes with the next start";
+        }
+        screen.position = screen.selected + 1;
+    } else if (lcs::host_panel_open()) {
+        device_ns::View view = device().view(1000u, device_now());
+        screen.page = Screen::Page::Device, screen.title = "Cheats", screen.crumb = view.crumb, screen.binding = view.binding;
+        screen.rows = std::move(view.items), screen.selected = view.selected, screen.position = view.position, screen.count = view.count;
+        screen.capturing = view.capturing, screen.message_is_error = view.message_is_error;
+        // A save that failed already says what it is.
+        screen.message = (view.message_is_error && view.message.rfind("NOT SAVED", 0) != 0 ? "Refused: " : "") + view.message;
+    }
+    return screen;
+}
+
+void menu_press(gt::MenuKey key) {
+    if (lcs::host_settings_open()) lcs::host_settings_handle(overlay_key(key));
+    else if (lcs::host_panel_open()) lcs::host_panel_handle(overlay_key(key));
+}
+
 void mods_vblank_tick(psprecomp::Runtime &runtime, psprecomp::AllegrexContext &ctx, std::uint64_t vblank) {
     gt::mods::services::run_vblank_tick(runtime, ctx, vblank);
 }
 bool overlay_open() { return any_overlay_open(); }
 } // namespace
+
+void gt::frontend_menus_tick() {
+    if (lcs::host_present_painter() == nullptr) return;
+    for (const ui::Act &act : ui::menus().take()) {
+        const ui::Screen screen = open_screen();  // after each one: it may have opened another page
+        if (screen.page == ui::Screen::Page::None || device().capturing()) break;
+        for (const MenuKey step : ui::steps_to(screen.selected, act.row, static_cast<int>(screen.rows.size()))) menu_press(step);
+        // The settings have no Enter: a click takes the next value.
+        menu_press(screen.page == ui::Screen::Page::Settings && act.key == MenuKey::Activate ? MenuKey::Right : act.key);
+    }
+    if (any_overlay_open() || ui::menus().open()) ui::menus().show(open_screen());
+}
 
 void gt::frontend_load_mods(psprecomp::Runtime &runtime, const char *argv0, bool allowed) {
     if (!allowed) {

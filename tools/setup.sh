@@ -29,6 +29,9 @@ STB_COMMIT=9600522de53973336fa033a289858a4354cbb04c
 # Texture dump (host/texture_dump.cpp): stb_image_write (public domain, same stb commit) writes the PNGs, and xxHash
 # v0.8.3 (BSD-2-Clause) gives the XXH32/XXH64 PPSSPP names its texture dumps with; both header-only, never committed.
 XXHASH_COMMIT=e626a72bc2321cd320e953a0ccf1584cad60f363
+# Overlay and launcher (docs/superpowers/plans/2027-01-01-app-overlay.md): Dear ImGui v1.93.1 (MIT), with its Vulkan backend.
+IMGUI_URL=https://github.com/ocornut/imgui.git
+IMGUI_REV=1ddd7ee13d12cf2663ca175141e38398fab39711
 GHIDRA_URL=https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.1.3_build/ghidra_12.1.3_PUBLIC_20260817.zip
 GHIDRA_SHA256=93a5d11a9ad510622acaaf908c556a7b9b764d338e78a7567f3689bf5081fd54
 GHIDRA_HOME="$GHIDRA_DIR/ghidra_12.1.3_PUBLIC"
@@ -200,6 +203,9 @@ while read -r sum name; do
     *) fetch_verified "$gf/barlow/$name" "$sum" "$SRC/fonts/$name" ;;
   esac
 done < "$REPO/config/ui_assets.sha256"
+
+step "Dear ImGui v1.93.1 @ ${IMGUI_REV:0:7}"
+checkout "$IMGUI_URL" "$IMGUI_REV" "$SRC/imgui"
 
 # ccache 4.10.2 (pinned release binary, GPL-3.0, sha256 below): the verdict build regenerates the recompiled units
 # every time (tools.recomp rewrites them) although most are byte-identical; ccache recompiles only units whose content
