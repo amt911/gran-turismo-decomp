@@ -167,7 +167,7 @@ GT_FUNCTION(0x08A63B5Cu, hThread_destroy_and_free, Void, (Game &game, Ptr<hThrea
 // 0x08B60804(header - 4, -1) answers <= 0 via 0x08B8542C(inner, sp). Arguments: out, object. Returns out.
 GT_FUNCTION(0x08A7531Cu, Class_08CD3AE8_build_object_description, Word, (Game &game, Ptr<Object_08A7531C> out, Ptr<Object_08A7531C_1> object)) {
     GT_FRAME(0x20u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {31u, 0x1Cu}});
+    const Saved saved(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {31u, 0x1Cu}});
     GT_LOCAL(u32, local, 4u);
     func_08AAB5DC(game, &local);
     append_c_string_3(game, address_of(local), text_08CB0D5C);

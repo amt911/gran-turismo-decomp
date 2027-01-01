@@ -16,46 +16,6 @@ namespace st_08ADE5A4 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// The prologue's saves and the epilogue's reloads: the registers go to their frame slots (the calls see them there) and come back
-// from those slots, so a callee that writes over one (the list below the frame may be empty) changes what the caller gets back.
-class FrameRegisters_r496 {
-public:
-    struct Slot {
-        unsigned reg;
-        u32 offset;
-    };
-    FrameRegisters_r496(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame, std::initializer_list<Slot> words,
-                        std::initializer_list<Slot> floats = {})
-        : rt_(rt), ctx_(ctx) {
-        for (const Slot &slot : words) {
-            words_[word_count_] = {slot.reg, frame.at(slot.offset)};
-            put(rt, words_[word_count_++].offset, ctx.gpr[slot.reg]);
-        }
-        for (const Slot &slot : floats) {
-            floats_[float_count_] = {slot.reg, frame.at(slot.offset)};
-            put_float(rt, floats_[float_count_++].offset, ctx.fpr[slot.reg]);
-        }
-    }
-    ~FrameRegisters_r496() {
-        for (unsigned i = 0u; i < word_count_; ++i) ctx_.gpr[words_[i].reg] = word(rt_, words_[i].offset);
-        for (unsigned i = 0u; i < float_count_; ++i) ctx_.fpr[floats_[i].reg] = float_at(rt_, floats_[i].offset);
-    }
-    FrameRegisters_r496(const FrameRegisters_r496 &) = delete;
-    FrameRegisters_r496 &operator=(const FrameRegisters_r496 &) = delete;
-
-private:
-    Runtime &rt_;
-    AllegrexContext &ctx_;
-    Slot words_[9]{};
-    Slot floats_[2]{};
-    unsigned word_count_ = 0u;
-    unsigned float_count_ = 0u;
-};
-
-} // namespace
-
 } // namespace st_08ADE5A4
 } // namespace gt::game
 
@@ -68,10 +28,9 @@ using namespace st_08ADE5A4;
 // the callbacks of each active entry's table (+0x90) according to its state and flag bits.
 GT_FUNCTION(0x08ADE5A4u, update_active_entries_2, Void, (Game &game, float dt)) {
     Frame frame(game, 0x50u);
-    const FrameRegisters_r496 saved(game.rt, game.ctx, frame,
+    const SavedAndReloaded saved(game, frame,
                                     {{30u, 0x2Cu}, {31u, 0x30u}, {21u, 0x24u}, {20u, 0x20u}, {19u, 0x1Cu}, {22u, 0x28u}, {18u, 0x18u},
-                                     {17u, 0x14u}, {16u, 0x10u}},
-                                    {{21u, 0x44u}, {20u, 0x40u}});
+                                     {17u, 0x14u}, {16u, 0x10u}, {32u + 21u, 0x44u}, {32u + 20u, 0x40u}});
     call_enter_hook(game);
     Frame list(game, (g_entry_capacity * 4u + 0xFu) & ~0xFu);
     const u32 entries = list.at(0u);
@@ -163,9 +122,9 @@ GT_FUNCTION(0x08ADE5A4u, update_active_entries_2, Void, (Game &game, float dt)) 
 // state byte +0xE9 or releases the entry through 0x08ADE0E4.
 GT_FUNCTION(0x08ADE8C4u, update_active_entries, Void, (Game &game, float dt)) {
     Frame frame(game, 0x40u);
-    const FrameRegisters_r496 saved(game.rt, game.ctx, frame,
-                                    {{30u, 0x20u}, {31u, 0x24u}, {17u, 0x14u}, {16u, 0x10u}, {19u, 0x1Cu}, {18u, 0x18u}},
-                                    {{20u, 0x30u}});
+    const SavedAndReloaded saved(game, frame,
+                                    {{30u, 0x20u}, {31u, 0x24u}, {17u, 0x14u}, {16u, 0x10u}, {19u, 0x1Cu}, {18u, 0x18u},
+                                     {32u + 20u, 0x30u}});
     call_enter_hook(game);
     constexpr Ptr<Object_08ADE8C4_table> table = pointer_cast<Object_08ADE8C4_table>(&g_settings_pool);
     Frame list(game, (table->count * 4u + 0xFu) & ~0xFu);
@@ -216,7 +175,7 @@ GT_FUNCTION(0x08ADE8C4u, update_active_entries, Void, (Game &game, float dt)) {
 // Lists the entries matching a0 through 0x08ADE3A8 into a stack array and passes it to 0x08ADFD8C with a1.
 GT_FUNCTION(0x08ADFEA0u, set_flag_by_name, Void, (Game &game, Ptr<s8> key, u32 value)) {
     Frame frame(game, 0x20u);
-    const FrameRegisters_r496 saved(game.rt, game.ctx, frame, {{30u, 0x18u}, {31u, 0x1Cu}, {17u, 0x14u}, {16u, 0x10u}});
+    const SavedAndReloaded saved(game, frame, {{30u, 0x18u}, {31u, 0x1Cu}, {17u, 0x14u}, {16u, 0x10u}});
     call_enter_hook(game);
     Frame list(game, (g_entry_capacity * 4u + 0xFu) & ~0xFu);
     const u32 entries = list.at(0u);

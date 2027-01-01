@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A2AEDC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CAC.hpp"
 #include "gt/globals/08CF6.hpp"
 #include "gt/globals/08D74.hpp"
@@ -29,18 +30,18 @@ using namespace gt::game::structured;
 namespace {
 
 // The script object at `slot`; a null one is reported first and then used anyway.
-static u32 script_object_088(Runtime &rt, AllegrexContext &ctx, u32 slot) {
-    const u32 object = word(rt, slot);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {text_08CAC140});
+static u32 script_object_088(Game &game, u32 slot) {
+    const u32 object = word(game, slot);
+    if (object == 0u) call_address(game, guest::null_object_check, {text_08CAC140});
     return object;
 }
 
 // Drops one use of a shared string (its characters at `text`, its header 0xC before); the empty string is never freed.
-static void release_string_088(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
+static void release_string_088(Game &game, u32 text) {
     const u32 header = text - 0xCu;
     if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
-        call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
+        String_free_block(game, header);
     }
 }
 
@@ -61,9 +62,9 @@ GT_FUNCTION(0x08A2C754u, MDynRes_setFloat, Void, (Game &game, u32 result, s32 co
     if (count < 2) return;
 
     GT_LOCAL(u32, text, 8u);
-    const u32 source = script_object_088(game.rt, game.ctx, arguments);
+    const u32 source = script_object_088(game, arguments);
     call_virtual(game, source, 0xCu, {address_of(text), source});
-    const u32 number = script_object_088(game.rt, game.ctx, arguments + 4u);
+    const u32 number = script_object_088(game, arguments + 4u);
     const float amount = call_slot(game, number, 0x54u, {number}).f0;
 
     GT_LOCAL(Object_08C1A1E4, record, 0xCu);
@@ -78,7 +79,7 @@ GT_FUNCTION(0x08A2C754u, MDynRes_setFloat, Void, (Game &game, u32 result, s32 co
     Class_08CD1D40_destroy(game, &record);
 
     const u32 characters = text;
-    release_string_088(game.rt, game.ctx, characters, frame.at(0u));
+    release_string_088(game, characters);
 }
 
 // Script method (result holder, argument count, arguments): with two arguments, builds a record from the first one's string,
@@ -88,9 +89,9 @@ GT_FUNCTION(0x08A2C87Cu, MDynRes_setBool, Void, (Game &game, u32 result, s32 cou
     if (count < 2) return;
 
     GT_LOCAL(u32, text, 8u);
-    const u32 source = script_object_088(game.rt, game.ctx, arguments);
+    const u32 source = script_object_088(game, arguments);
     call_virtual(game, source, 0xCu, {address_of(text), source});
-    const u32 option = script_object_088(game.rt, game.ctx, arguments + 4u);
+    const u32 option = script_object_088(game, arguments + 4u);
     const u32 enabled = call_virtual(game, option, 0x3Cu, {option}).v0;
 
     GT_LOCAL(Object_08C19C20, record, 0xCu);
@@ -105,7 +106,7 @@ GT_FUNCTION(0x08A2C87Cu, MDynRes_setBool, Void, (Game &game, u32 result, s32 cou
     Class_08CD0E18_destroy(game, &record);
 
     const u32 characters = text;
-    release_string_088(game.rt, game.ctx, characters, frame.at(0u));
+    release_string_088(game, characters);
 }
 
 // Script method (result holder, argument count, arguments): feeds the strings of two arguments to a scratch object; if it
@@ -116,9 +117,9 @@ GT_FUNCTION(0x08A2C9A4u, MDynRes_setString, Void, (Game &game, u32 result, s32 c
 
     GT_LOCAL(u32, first_text, 0xCu);
     GT_LOCAL(u32, second_text, 0x10u);
-    const u32 first = script_object_088(game.rt, game.ctx, arguments);
+    const u32 first = script_object_088(game, arguments);
     call_virtual(game, first, 0xCu, {address_of(first_text), first});
-    const u32 second = script_object_088(game.rt, game.ctx, arguments + 4u);
+    const u32 second = script_object_088(game, arguments + 4u);
     call_virtual(game, second, 0xCu, {address_of(second_text), second});
 
     GT_LOCAL(Object_08C1A21C, scratch, 0x14u);
@@ -133,11 +134,11 @@ GT_FUNCTION(0x08A2C9A4u, MDynRes_setString, Void, (Game &game, u32 result, s32 c
         if (result != address_of(value)) gt_core_holder_reset(game, result, value);
         gt_core_holder_destroy(game, &value);
         const u32 characters = text;
-        release_string_088(game.rt, game.ctx, characters, frame.at(2u));
+        release_string_088(game, characters);
     }
     Class_08CD1D88_destroy(game, &scratch);
-    release_string_088(game.rt, game.ctx, second_text, frame.at(1u));
-    release_string_088(game.rt, game.ctx, first_text, frame.at(0u));
+    release_string_088(game, second_text);
+    release_string_088(game, first_text);
 }
 
 // Script method (result holder, argument count, arguments): converts the strings of two arguments to values and, if the first
@@ -147,7 +148,7 @@ GT_FUNCTION(0x08A2CB48u, MDynRes_importBlob, Void, (Game &game, u32 result, s32 
     if (count < 2) return;
 
     GT_LOCAL(u32, first_text, 8u);
-    const u32 first_object = script_object_088(game.rt, game.ctx, arguments);
+    const u32 first_object = script_object_088(game, arguments);
     call_virtual(game, first_object, 0xCu, {address_of(first_text), first_object});
     GT_LOCAL(Object_08C1A254, first_parser, 0x28u);
     Class_08CD1DA0_construct(game, &first_parser, first_text);
@@ -155,7 +156,7 @@ GT_FUNCTION(0x08A2CB48u, MDynRes_importBlob, Void, (Game &game, u32 result, s32 
     Class_08CD1DA0_destroy(game, &first_parser);
 
     GT_LOCAL(u32, second_text, 0xCu);
-    const u32 second_object = script_object_088(game.rt, game.ctx, arguments + 4u);
+    const u32 second_object = script_object_088(game, arguments + 4u);
     call_virtual(game, second_object, 0xCu, {address_of(second_text), second_object});
     GT_LOCAL(Object_08C1A28C, second_parser, 0x10u);
     Class_08CD1DB8_construct(game, &second_parser, second_text);
@@ -170,8 +171,8 @@ GT_FUNCTION(0x08A2CB48u, MDynRes_importBlob, Void, (Game &game, u32 result, s32 
     }
 
     const u32 second_characters = second_text;
-    release_string_088(game.rt, game.ctx, second_characters, frame.at(1u));
-    release_string_088(game.rt, game.ctx, first_text, frame.at(0u));
+    release_string_088(game, second_characters);
+    release_string_088(game, first_text);
 }
 
 // Script method (result holder, argument count, arguments): builds a record from the first argument's string and a float (the
@@ -181,11 +182,11 @@ GT_FUNCTION(0x08A2CCC8u, MDynRes_importFloat, Void, (Game &game, u32 result, s32
     if (count <= 0) return;
 
     GT_LOCAL(u32, text, 8u);
-    const u32 source = script_object_088(game.rt, game.ctx, arguments);
+    const u32 source = script_object_088(game, arguments);
     call_virtual(game, source, 0xCu, {address_of(text), source});
     float amount = 0.0f;
     if (count >= 2) {
-        const Ptr<Object_08A2CCC8_number> number = script_object_088(game.rt, game.ctx, arguments + 4u);
+        const Ptr<Object_08A2CCC8_number> number = script_object_088(game, arguments + 4u);
         amount = call_pointer(game, number->method_table->f54, {number}).f0;
     }
 
@@ -200,7 +201,7 @@ GT_FUNCTION(0x08A2CCC8u, MDynRes_importFloat, Void, (Game &game, u32 result, s32
     gt_core_holder_destroy(game, &value);
 
     const u32 characters = text;
-    release_string_088(game.rt, game.ctx, characters, frame.at(0u));
+    release_string_088(game, characters);
 }
 
 // Script method (result holder, argument count, arguments): builds a record from the first argument's string and a flag (the
@@ -210,11 +211,11 @@ GT_FUNCTION(0x08A2CDFCu, MDynRes_importBool, Void, (Game &game, u32 result, s32 
     if (count <= 0) return;
 
     GT_LOCAL(u32, text, 8u);
-    const u32 source = script_object_088(game.rt, game.ctx, arguments);
+    const u32 source = script_object_088(game, arguments);
     call_virtual(game, source, 0xCu, {address_of(text), source});
     u32 enabled = 0u;
     if (count != 1) {
-        const u32 option = script_object_088(game.rt, game.ctx, arguments + 4u);
+        const u32 option = script_object_088(game, arguments + 4u);
         enabled = call_virtual(game, option, 0x3Cu, {option}).v0 != 0u ? 1u : 0u;
     }
 
@@ -229,7 +230,7 @@ GT_FUNCTION(0x08A2CDFCu, MDynRes_importBool, Void, (Game &game, u32 result, s32 
     gt_core_holder_destroy(game, &value);
 
     const u32 characters = text;
-    release_string_088(game.rt, game.ctx, characters, frame.at(0u));
+    release_string_088(game, characters);
 }
 
 // Script method (result holder, argument count, arguments): passes the first argument's string through a scratch object; if it
@@ -239,7 +240,7 @@ GT_FUNCTION(0x08A2CF30u, MDynRes_importString, Void, (Game &game, u32 result, s3
     if (count <= 0) return;
 
     GT_LOCAL(u32, input, 0xCu);
-    const u32 source = script_object_088(game.rt, game.ctx, arguments);
+    const u32 source = script_object_088(game, arguments);
     call_virtual(game, source, 0xCu, {address_of(input), source});
 
     GT_LOCAL(Object_08C1A21C, scratch, 0x10u);
@@ -254,9 +255,9 @@ GT_FUNCTION(0x08A2CF30u, MDynRes_importString, Void, (Game &game, u32 result, s3
         if (result != address_of(value)) gt_core_holder_reset(game, result, value);
         gt_core_holder_destroy(game, &value);
         const u32 characters = text;
-        release_string_088(game.rt, game.ctx, characters, frame.at(1u));
+        release_string_088(game, characters);
     }
-    release_string_088(game.rt, game.ctx, input, frame.at(0u));
+    release_string_088(game, input);
 }
 
 // Script method (result holder, -, argument count, arguments): with two or more, calls 0x08B31000 on a service with one value

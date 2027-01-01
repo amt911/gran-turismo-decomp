@@ -28,13 +28,6 @@ namespace st_08866510 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// The register $s0 itself: a function that keeps a value there across its calls passes on whatever a callee leaves in it.
-static u32 &kept_register_r2141(AllegrexContext &ctx) { return ctx.gpr[16]; }
-
-} // namespace
-
 } // namespace st_08866510
 } // namespace gt::game
 

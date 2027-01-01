@@ -21,17 +21,13 @@ using namespace gt::game::structured;
 
 namespace {
 
-// Moves the freshly built holder at `temporary` into `target` (unless they are the same) and destroys the temporary.
-static void hand_over_817(Runtime &rt, AllegrexContext &ctx, u32 target, u32 temporary) {
-    if (target != temporary) call(rt, ctx, guest::holder_reset, {target, word(rt, temporary)});
-    call(rt, ctx, guest::holder_destroy, {temporary});
-}
 // Calls the virtual function at slot 0x120 of `self`, with the table in v0 and the target in v1 as the original has them.
-static void call_slot_120_817(Runtime &rt, AllegrexContext &ctx, u32 self) {
-    const u32 table = word(rt, self);
-    const u32 method = word(rt, table + 0x120u);
-    give_pair(ctx, table, method);
-    call(rt, ctx, method, {self});
+static void call_slot_120_817(Game &game, u32 self) {
+    const u32 table = word(game, self);
+    const u32 method = word(game, table + 0x120u);
+    low_word_before(game, table);
+    high_word_before(game, method);
+    call_address(game, method, {self});
 }
 
 } // namespace
@@ -77,7 +73,7 @@ GT_FUNCTION(0x08A88B74u, hFloat_fill_class, Word, (Game &game)) {
 // Calls self's virtual slot 0x120, then returns the result of 0x08B0C56C(self+0x20) minus (field_13C - field_140).
 GT_FUNCTION(0x08A88D0Cu, hFileStream_get_read_position, Word, (Game &game, Ptr<Object_08A88C48> self)) {
     GT_FRAME(0x10u);
-    call_slot_120_817(game.rt, game.ctx, self);
+    call_slot_120_817(game, self);
     const u32 total = static_cast<u32>(call_handle_virtual_doubleword(game, address_of(self->buffer)));
     const u32 used = self->buffer.archive_data.file_request.f4 - word(game, self + 0x140u);
     return total - used;
@@ -86,7 +82,7 @@ GT_FUNCTION(0x08A88D0Cu, hFileStream_get_read_position, Word, (Game &game, Ptr<O
 // Calls self's virtual slot 0x120 and 0x08B0C778(self+0x20), then sets field_14 to 2 and clears field_13C and field_140.
 GT_FUNCTION(0x08A88DA4u, close_file_stream_state, Word, (Game &game, Ptr<Object_08A88C48> self)) {
     GT_FRAME(0x10u);
-    call_slot_120_817(game.rt, game.ctx, self);
+    call_slot_120_817(game, self);
     const u32 result = close_and_release_file(game, address_of(self->buffer));
     self->mode = 2u;
     put(game, self + 0x140u, 0u);

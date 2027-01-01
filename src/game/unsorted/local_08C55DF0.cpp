@@ -19,8 +19,8 @@ u32 own_call_virtual(Game &game, u32 object, u32 slot) {
     return call_pointer(game, answer, {object}).v0;
 }
 
-bool is_space(Runtime &rt, u32 table, u32 character) {
-    const u32 flags = u8_at(rt, word(rt, table + 0x18u) + (character & 0xFFu));
+bool is_space(Game &game, u32 table, u32 character) {
+    const u32 flags = u8_at(game, word(game, table + 0x18u) + (character & 0xFFu));
     return ((static_cast<u32>(static_cast<s32>(static_cast<s8>(flags)))) & 8u) != 0u;
 }
 
@@ -56,7 +56,8 @@ GT_FUNCTION(0x08C55DF0u, prepare_stream_for_input, Word, (Game &game, Ptr<u8> ou
         const u32 table = word(game, text + word(game, vtable - 0xCu) + 0x7Cu);
         if (table == 0u) {
             // No facet: std::__throw_bad_cast (never returns).
-            return static_cast<u32>(func_08B5A9FC(game));
+            throw_bad_cast(game);
+            return 0u;
         }
         if (character == kEof) {
             bits = 2u;

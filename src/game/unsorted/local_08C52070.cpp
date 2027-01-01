@@ -14,10 +14,10 @@ using namespace structured;
 
 namespace {
 
-void copy_buffer(Runtime &rt, u32 buffer_slot, u32 length_slot, u32 source_buffer_slot) {
-    for (s32 i = 0; i < static_cast<s32>(word(rt, length_slot)); ++i) {
+void copy_buffer(Game &game, u32 buffer_slot, u32 length_slot, u32 source_buffer_slot) {
+    for (s32 i = 0; i < static_cast<s32>(word(game, length_slot)); ++i) {
         const u32 at = static_cast<u32>(i);
-        put8(rt, word(rt, buffer_slot) + at, u8_at(rt, word(rt, source_buffer_slot) + at));
+        put8(game, word(game, buffer_slot) + at, u8_at(game, word(game, source_buffer_slot) + at));
     }
 }
 

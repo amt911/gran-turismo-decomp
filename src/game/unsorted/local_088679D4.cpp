@@ -16,8 +16,8 @@ using namespace structured;
 
 namespace {
 
-void put_signed_byte(Runtime &rt, u32 address, s32 value) {
-    put8(rt, address, static_cast<u8>(static_cast<u32>(value)));
+void put_signed_byte(Game &game, u32 address, s32 value) {
+    put8(game, address, static_cast<u8>(static_cast<u32>(value)));
 }
 
 } // namespace

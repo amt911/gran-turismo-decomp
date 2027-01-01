@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 089AC200 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CDE.hpp"
 #include "gt/globals/08CF4.hpp"
 #include "gt/globals/08D74.hpp"
@@ -25,13 +27,13 @@ namespace {
 
 // Drops one reference to the string whose characters are at `text` (header 0xC bytes before them), unless it is the shared
 // empty one; `scratch` is a stack byte for the deallocation.
-static void release_string_347(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
+static void release_string_347(Game &game, u32 text) {
     constexpr u32 empty_header = &g_empty_string_sentinel;
     const u32 header = text - 0xCu;
-    give(ctx, empty_header);
+    low_word_before(game, empty_header);
     if (header == empty_header) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
-        call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
+        String_free_block(game, header);
     }
 }
 
@@ -83,7 +85,7 @@ GT_FUNCTION(0x089AF5E8u, mRenderContext_set_cursor_visible, Word, (Game &game, P
     self->cursor_visible = flag;
     mRenderContext_get_cursor(game, name, self);
     mRenderContext_set_cursor(game, self, name);
-    release_string_347(game.rt, game.ctx, word(game, name), frame.at(0u));
+    release_string_347(game, word(game, name));
     return static_cast<u32>(gt_libc_page_heap_heap_unlock(game, data_state_lock));
 }
 

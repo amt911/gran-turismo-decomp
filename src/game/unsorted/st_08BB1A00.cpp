@@ -26,35 +26,35 @@ namespace {
 
 // Returns a block of `size` bytes to the free list of its bucket in the pool of 0x08BB1F48 (a null block only refreshes the
 // cached bucket). `size_slot` is the stack word the bucket search reads the size from.
-static void free_to_pool_142(Runtime &rt, AllegrexContext &ctx, u32 size_slot, u32 size, u32 block) {
-    const u32 pool = call(rt, ctx, 0x08BB1F48u);
-    put(rt, size_slot, size);
-    u32 bucket = word(rt, pool + 0x34u);
-    if (bucket == 0u || word(rt, bucket + 0x10u) != size) {
+static void free_to_pool_142(Game &game, u32 size_slot, u32 size, u32 block) {
+    const u32 pool = get_size_class_pools(game);
+    put(game, size_slot, size);
+    u32 bucket = word(game, pool + 0x34u);
+    if (bucket == 0u || word(game, bucket + 0x10u) != size) {
         const u32 found =
-            call(rt, ctx, 0x08BB1D0Cu, {word(rt, pool + 0x24u), word(rt, pool + 0x28u), size_slot, 0x08BB1B40u});
-        bucket = word(rt, found);
-        put(rt, pool + 0x34u, bucket);
+            find_upper_bound(game, word(game, pool + 0x24u), word(game, pool + 0x28u), size_slot, 0x08BB1B40u);
+        bucket = word(game, found);
+        put(game, pool + 0x34u, bucket);
     }
     if (block == 0u) return;
-    const u32 used = word(rt, bucket + 0x1Cu) - 1u;
-    const u32 free_head = word(rt, bucket + 0xCu);
-    put(rt, bucket + 0x1Cu, used);
-    put(rt, block, free_head);
-    put(rt, bucket + 0xCu, block);
+    const u32 used = word(game, bucket + 0x1Cu) - 1u;
+    const u32 free_head = word(game, bucket + 0xCu);
+    put(game, bucket + 0x1Cu, used);
+    put(game, block, free_head);
+    put(game, bucket + 0xCu, block);
 }
 
 // Drops one reference (+0x10) of an intrusively counted object; the last one frees its child (+0xC) and the object.
-static void drop_reference_142(Runtime &rt, AllegrexContext &ctx, u32 object, u32 size_slot) {
+static void drop_reference_142(Game &game, u32 object, u32 size_slot) {
     if (object == 0u) return;
-    const u32 uses = word(rt, object + 0x10u) - 1u;
-    put(rt, object + 0x10u, uses);
+    const u32 uses = word(game, object + 0x10u) - 1u;
+    put(game, object + 0x10u, uses);
     if (uses != 0u) return;
-    const u32 child = word(rt, object + 0xCu);
-    free_to_pool_142(rt, ctx, size_slot, 4u, child);
-    put(rt, object + 0xCu, 0u);
-    call(rt, ctx, 0x08BB1FF0u, {object});
-    free_to_pool_142(rt, ctx, size_slot, 0x14u, object);
+    const u32 child = word(game, object + 0xCu);
+    free_to_pool_142(game, size_slot, 4u, child);
+    put(game, object + 0xCu, 0u);
+    release_node_chain(game, object);
+    free_to_pool_142(game, size_slot, 0x14u, object);
 }
 
 } // namespace
@@ -105,7 +105,7 @@ GT_FUNCTION(0x08BB27BCu, for_each_counted_pointer, Void, (Game &game, Ptr<u32> v
         local_0 = element;
         if (element != 0u) element->reference_count += 1u;
         call_pointer(game, function, {address_of(local_0)});
-        drop_reference_142(game.rt, game.ctx, local_0, frame.at(0x4u));
+        drop_reference_142(game, local_0, frame.at(0x4u));
     }
 }
 
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08BB295Cu, for_each_node_pointer, Void, (Game &game, Ptr<Object_08
         local_0 = element;
         if (element != 0u) element->reference_count += 1u;
         call_pointer(game, function, {address_of(local_0)});
-        drop_reference_142(game.rt, game.ctx, local_0, frame.at(0x4u));
+        drop_reference_142(game, local_0, frame.at(0x4u));
     }
 }
 

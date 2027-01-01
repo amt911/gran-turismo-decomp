@@ -29,21 +29,21 @@ using namespace gt::game::structured;
 namespace {
 
 // Four predicates on the pair (first, second), packed as one byte: bit 0 comes from the first result itself, bits 1-3 say which others answered.
-static u32 pair_flags_031(Runtime &rt, AllegrexContext &ctx, u32 first, u32 second) {
-    const u32 base = call(rt, ctx, 0x088A4570u, {first, second});
-    const u32 bit_1 = call(rt, ctx, 0x088A45B0u, {first, second}) != 0u ? 2u : 0u;
-    const u32 bit_2 = call(rt, ctx, 0x088A45F0u, {first, second}) != 0u ? 4u : 0u;
-    const u32 bit_3 = call(rt, ctx, 0x088A36C0u, {first, second}) != 0u ? 8u : 0u;
+static u32 pair_flags_031(Game &game, u32 first, u32 second) {
+    const u32 base = forward_member_pair_first(game, first, second);
+    const u32 bit_1 = forward_member_pair_second(game, first, second) != 0u ? 2u : 0u;
+    const u32 bit_2 = forward_member_pair_third(game, first, second) != 0u ? 4u : 0u;
+    const u32 bit_3 = is_pair_flag_set_2(game, first, second) != 0u ? 8u : 0u;
     return base | bit_1 | bit_2 | bit_3;
 }
 
 // Copies two shared pointers ({object, control block} each) from `from` to `to`, retaining both blocks.
-static void copy_shared_pair_031(Runtime &rt, AllegrexContext &ctx, u32 to, u32 from) {
+static void copy_shared_pair_031(Game &game, u32 to, u32 from) {
     for (u32 offset = 0u; offset < 0x10u; offset += 8u) {
-        put(rt, to + offset, word(rt, from + offset));
-        const u32 block = word(rt, from + offset + 4u);
-        put(rt, to + offset + 4u, block);
-        retain_block(rt, ctx, block);
+        put(game, to + offset, word(game, from + offset));
+        const u32 block = word(game, from + offset + 4u);
+        put(game, to + offset + 4u, block);
+        retain_block(game, block);
     }
 }
 
@@ -68,8 +68,8 @@ static void construct_holder_031(Game &game, u32 value, u32 owner, u32 source_pa
     {
         GT_FRAME(0x30u);
         put(game, self, methods_08CC2420);
-        copy_shared_pair_031(game.rt, game.ctx, self + 4u, source_a);
-        copy_shared_pair_031(game.rt, game.ctx, self + 0x14u, source_b);
+        copy_shared_pair_031(game, self + 4u, source_a);
+        copy_shared_pair_031(game, self + 0x14u, source_b);
         const u32 item = static_cast<u32>(operator_new(game, 0x3Cu));
         RecursiveLock_reset(game, item);
         put(game, item + 0x2Cu, 0u);
@@ -153,8 +153,8 @@ GT_FUNCTION(0x0889D738u, invoke_callbacks_with_pair_flags, Word, (Game &game, u3
     put8(game, frame.at(0x14u), 0u);
     put8(game, frame.at(0x15u), 0u);
     if (x == 0u) return first;
-    put8(game, frame.at(0x14u), pair_flags_031(game.rt, game.ctx, x, y));
-    if (y != 0u) put8(game, frame.at(0x15u), pair_flags_031(game.rt, game.ctx, y, x));
+    put8(game, frame.at(0x14u), pair_flags_031(game, x, y));
+    if (y != 0u) put8(game, frame.at(0x15u), pair_flags_031(game, y, x));
     return invoke_callbacks_locked(game, target, frame.at(0u));
 }
 

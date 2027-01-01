@@ -16,21 +16,21 @@ namespace {
 
 // Stores the pairs source[+0, +4] and source[+8, +0xC], divided per axis by sizes[0], sizes[1], at +offset and +offset+8 of the
 // block at self+0xD0 (0 and 1 on an axis whose size is not above 0). Returns the block pointer as loaded for the second axis.
-static u32 divide_by_size_562(Runtime &rt, u32 self, u32 source, u32 sizes, u32 offset) {
+static u32 divide_by_size_562(Game &game, u32 self, u32 source, u32 sizes, u32 offset) {
     u32 block = 0u;
     for (u32 axis = 0u; axis < 2u; ++axis) {
         const u32 step = axis * 4u;
-        const float size = float_at(rt, sizes + step);
-        block = word(rt, self + 0xD0u);
+        const float size = float_at(game, sizes + step);
+        block = word(game, self + 0xD0u);
         if (0.0f < size) {
-            const float first = float_at(rt, source + step);
-            const float second = float_at(rt, source + 8u + step);
-            put_float(rt, block + offset + step, first / size);
-            const float divisor = float_at(rt, sizes + step);
-            put_float(rt, word(rt, self + 0xD0u) + offset + 8u + step, second / divisor);
+            const float first = float_at(game, source + step);
+            const float second = float_at(game, source + 8u + step);
+            put_float(game, block + offset + step, first / size);
+            const float divisor = float_at(game, sizes + step);
+            put_float(game, word(game, self + 0xD0u) + offset + 8u + step, second / divisor);
         } else {
-            put_float(rt, block + offset + step, 0.0f);
-            put_float(rt, word(rt, self + 0xD0u) + offset + 8u + step, 1.0f);
+            put_float(game, block + offset + step, 0.0f);
+            put_float(game, word(game, self + 0xD0u) + offset + 8u + step, 1.0f);
         }
     }
     return block;

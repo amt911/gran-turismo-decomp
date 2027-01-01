@@ -19,7 +19,6 @@
 #include "gt/functions/08C7.hpp"
 #include "gt/game/typed.hpp"
 
-
 namespace gt::game {
 
 using namespace structured;
@@ -137,7 +136,7 @@ GT_FUNCTION(0x08C74068u, compare_substrings, Word, (Game &game, Ptr<Object_08C74
     }
     if (!in_range) {
         low_word_before(game, 1u);
-        func_08B5AEDC(game, text_08CB5830);
+        throw_out_of_range(game, text_08CB5830);
         const u32 result = func_08C74110(game, later_argument(game, 0u), later_argument(game, 1u), later_argument(game, 2u), later_argument(game, 3u));
         keep_lowered(frame);
         return result;

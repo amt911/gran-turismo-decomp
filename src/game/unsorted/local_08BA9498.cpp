@@ -11,13 +11,13 @@ using namespace structured;
 
 namespace {
 
-u32 add_word(Runtime &rt, u32 address, u32 delta) {
-    const u32 old = word(rt, address);
-    put(rt, address, old + delta);
+u32 add_word(Game &game, u32 address, u32 delta) {
+    const u32 old = word(game, address);
+    put(game, address, old + delta);
     return old;
 }
 
-u32 copy_record(Game &game, u32 cur, u32 d, u32 sp) {
+u32 copy_record(Game &game, u32 cur, u32 d) {
     put(game, d, word(game, cur));
     const u32 begin1_src = word(game, cur + 4u);
     const u32 end1_src = word(game, cur + 8u);
@@ -72,7 +72,7 @@ u32 relocate_records(Game &game, u32 first, u32 end, u32 out) {
     put(game, sp + 0x10u, end);
     u32 cur = first;
     do {
-        if (out != 0u) copy_record(game, cur, out, sp);
+        if (out != 0u) copy_record(game, cur, out);
         cur += 0x1Cu;
         out += 0x1Cu;
     } while (cur != word(game, sp + 0x10u));
@@ -88,7 +88,7 @@ void relocate_records_void(Game &game, u32 first, u32 end, u32 out) {
     put(game, sp + 0x10u, end);
     u32 cur = first;
     do {
-        if (out != 0u) copy_record(game, cur, out, sp);
+        if (out != 0u) copy_record(game, cur, out);
         cur += 0x1Cu;
         out += 0x1Cu;
     } while (cur != word(game, sp + 0x10u));

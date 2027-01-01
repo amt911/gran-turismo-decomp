@@ -21,11 +21,11 @@ namespace {
 
 // Reads the next character of the stream buffer when its cache holds none (get pointer +8, end +0xC, virtual 0x24); an
 // end-of-file answer drops the buffer. Returns the cache.
-static u32 look_r2232(Runtime &rt, AllegrexContext &ctx, u32 &buffer, u32 &cached) {
+static u32 look_r2232(Game &game, u32 &buffer, u32 &cached) {
     if (buffer == 0u) return 0xFFFFFFFFu;
     if (cached == 0xFFFFFFFFu) {
-        const u32 next = word(rt, buffer + 8u);
-        cached = next < word(rt, buffer + 0xCu) ? u8_at(rt, next) : call_virtual(rt, ctx, buffer, 0x24u, {buffer});
+        const u32 next = word(game, buffer + 8u);
+        cached = next < word(game, buffer + 0xCu) ? u8_at(game, next) : call_virtual(game, buffer, 0x24u, {buffer}).v0;
         if (cached == 0xFFFFFFFFu) buffer = 0u;
     }
     return cached;
@@ -48,7 +48,7 @@ GT_FUNCTION(0x08C61010u, TimeGet_do_get_time, DoubleWord,
     constexpr u32 kEnd = 0xFFFFFFFFu;
     GT_FRAME(0x70u);
     GT_LOCAL(Object_08C5FBAC_2, local_8, 8u);
-    const Saved callers(game.rt, game.ctx, frame, {{16u, 0x40u}, {17u, 0x44u}, {18u, 0x48u}, {19u, 0x4Cu}, {20u, 0x50u}, {21u, 0x54u},
+    const Saved callers(game, frame, {{16u, 0x40u}, {17u, 0x44u}, {18u, 0x48u}, {19u, 0x4Cu}, {20u, 0x50u}, {21u, 0x54u},
                                           {22u, 0x58u}, {23u, 0x5Cu}, {30u, 0x60u}, {31u, 0x64u}});
     put(game, frame.at(0x30u), flags);
     const Ptr<Object_08C5FBAC_3> left_buffer = left_range->f0;
@@ -65,12 +65,7 @@ GT_FUNCTION(0x08C61010u, TimeGet_do_get_time, DoubleWord,
     u32 left_char = kEnd;
     u32 right_char = kEnd;
     if (entry == 0u) {
-        const u64 both = func_08B5A9FC(game);
-        // Should the report return, the right side is read at whatever position it left in v1, and the pair returned is
-        // made of the locale and self.
-        const Ptr<u8> next = static_cast<u32>(both >> 32);
-        right_char = next < Ptr<Object_08C61010_right_buffer>(right_buffer)->fC ? u32(*next)
-                                                          : call_virtual(game, right_buffer, 0x24u, {right_buffer}).v0;
+        throw_bad_cast(game);  // no such facet: does not come back
         buffer = locale;
         current = self;
         left_char = extra_argument;
@@ -89,10 +84,10 @@ GT_FUNCTION(0x08C61010u, TimeGet_do_get_time, DoubleWord,
         put(game, frame.at(0x10u), static_cast<u32>(parsed));
         put(game, frame.at(0x14u), static_cast<u32>(parsed >> 32));
         if (buffer != 0u) {
-            if (current == kEnd) current = look_r2232(game.rt, game.ctx, buffer, current);
+            if (current == kEnd) current = look_r2232(game, buffer, current);
             left_char = current;
         }
-        right_char = look_r2232(game.rt, game.ctx, right_buffer, right_cached);
+        right_char = look_r2232(game, right_buffer, right_cached);
     }
 
     if ((left_char == kEnd) == (right_char == kEnd)) {

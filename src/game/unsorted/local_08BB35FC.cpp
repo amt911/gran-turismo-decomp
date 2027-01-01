@@ -38,12 +38,12 @@ void pool_init(Game &game, u32 once) {
     libc_atexit(game, kAtexit);
 }
 
-u32 find_record_below(Runtime &rt, u32 block) {
+u32 find_record_below(Game &game, u32 block) {
     constexpr u32 kPool = &g_pool_state;
-    const u32 hint = word(rt, kPool + 0x14u);
+    const u32 hint = word(game, kPool + 0x14u);
     u32 node = hint;
     for (;;) {
-        const u32 next = word(rt, node);
+        const u32 next = word(game, node);
         if (node >= block) {
             if (node < next) { node = next; continue; }
             if (block < next) return node;

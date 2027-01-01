@@ -31,11 +31,11 @@ namespace {
 
 // Drops one reference of a copy-on-write string (`data` points at the characters, the 12-byte header is before them);
 // the shared empty one at 0x08D75298 is never counted. 0x08B60804 adds to the count and returns what it was.
-static void release_string_022(Runtime &rt, AllegrexContext &ctx, u32 data, u32 allocator) {
+static void release_string_022(Game &game, u32 data) {
     const u32 header = data - 0xCu;
     if (header == data_shared_empty_cell) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) {
-        call(rt, ctx, 0x08B93554u, {header, allocator});
+    if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
+        free_memory_3(game, header);
     }
 }
 
@@ -57,7 +57,6 @@ GT_FUNCTION(0x0886A13Cu, process_queued_messages, Void, (Game &game, Ptr<Object_
     const Ptr<Object_08875088> channel = address_of(self->channel);
     const Ptr<Object_0886A13C_ring> ring = address_of(self->ring);
     const u32 lock = self + 0x4210u;
-    u32 result = 1u;
     func_08875088(game, channel, step);
     while (is_either_check_true_for_held(game, channel) == 0u) {
         gt_libc_page_heap_heap_lock(game, lock);
@@ -77,9 +76,9 @@ GT_FUNCTION(0x0886A13Cu, process_queued_messages, Void, (Game &game, Ptr<Object_
         if (tag < 0) break;
         func_08875108(game, channel, value);
         if (tag == 0) {
-            if (run_commands_and_notify_2(game, channel, &local_0) == 0u) result = 0u;
+            run_commands_and_notify_2(game, channel, &local_0);
         } else if (tag == 1) {
-            if (set_held_slot_source(game, channel, &local_0) == 0u) result = 0u;
+            set_held_slot_source(game, channel, &local_0);
         }
         func_08875108(game, channel, 0u);
     }
@@ -246,8 +245,8 @@ GT_FUNCTION(0x0886C638u, get_or_insert_string_by_key, Word, (Game &game, Ptr<Obj
     put(game, frame.at(8u), key);
     copy_construct_string(game, frame.at(0xCu), frame.at(4u));
     const Ptr<Object_0886C638_inserted> inserted = insert_by_key_with_hint(game, map, position, frame.at(8u));
-    release_string_022(game.rt, game.ctx, word(game, frame.at(0xCu)), frame.at(1u));
-    release_string_022(game.rt, game.ctx, word(game, frame.at(4u)), frame.at(0u));
+    release_string_022(game, word(game, frame.at(0xCu)));
+    release_string_022(game, word(game, frame.at(4u)));
     return inserted->f14;
 }
 

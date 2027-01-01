@@ -15,7 +15,6 @@
 #include "gt/game/typed.hpp"
 #include "gt/platform/threads.hpp"
 
-
 namespace gt::game {
 
 using namespace structured;
@@ -52,7 +51,7 @@ GT_FUNCTION(0x08AD71F8u, initialize_voice_pool_2, Word, (Game &game, Ptr<Object_
     self->f34 = 0u;
     self->f38 = 0u;
     self->f3C = 0u;
-    if (0x1FFFFFFFu < count) func_08B5A9C8(game);
+    if (0x1FFFFFFFu < count) throw_bad_alloc(game);
     const u32 bytes = count << 3;
     const u32 block = static_cast<u32>(operator_new(game, bytes));
     self->f3C = block + bytes;

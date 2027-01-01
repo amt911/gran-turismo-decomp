@@ -17,30 +17,6 @@ namespace st_08B5B3E4 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// The throw pilots of this batch: each builds a string from a0 into a local {ptr, byte} holder, allocates an 8-byte exception,
-// runs its class constructor (exception, string), drops the string's reference and throws the exception (never returns).
-[[maybe_unused]] static void throw_from_string_423(Runtime &rt, AllegrexContext &ctx, u32 construct, u32 throw_returns, u32 type_info,
-                                  u32 destructor) {
-    GuestFrame frame(ctx, 0x20u);
-    const u32 text = argument(ctx, 0);
-    const u32 string = frame.at(4u);
-    call(rt, ctx, 0x08C74A68u, {string, text, frame.at(1u)});
-    const u32 exception = call(rt, ctx, 0x08B61E98u, {8u});
-    call(rt, ctx, construct, {exception, string});
-    const u32 data = word(rt, string);
-    const u32 rep = data - 0xCu;
-    if (rep != &g_empty_string_rep) {
-        if (static_cast<s32>(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) {
-            call(rt, ctx, 0x08C74884u, {rep, frame.at(0u)});
-        }
-    }
-    gt::throw_call(frame, ctx, 0x08B62498u, throw_returns, {exception, type_info, destructor});
-}
-
-} // namespace
-
 } // namespace st_08B5B3E4
 } // namespace gt::game
 
@@ -54,7 +30,7 @@ using namespace st_08B5B3E4;
 // 0x08B640F4(self) and 0x08B64654(self) run; v0 is the last call's.
 GT_FUNCTION(0x08B5B3E4u, IosFailure_destroy_and_free, Void, (Game &game, Ptr<Object_08B5B3DC> self)) {
     GT_FRAME(0x20u);
-    const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
+    const Saved callers(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     const u32 link = self->message;
     const u32 node = link - 0xCu;
     self->method_table = methods_08CDAE40;

@@ -17,68 +17,9 @@ using namespace gt::game::structured;
 
 namespace {
 
-// Runs 0x088CA2BC three times (mode A at `start`, mode B at `start`, mode A at `start + 1`), each from the curve's current
-// pair at +0x30/+0x34 and storing the next one there; the vectors land at frame 0x70/0x90, 0x80 and 0x60.
-static void load_control_vectors_732(Runtime &rt, AllegrexContext &ctx, u32 curve, const GuestFrame &frame, float start) {
-    const u32 low = word(rt, curve + 0x30u);
-    const u32 high = word(rt, curve + 0x34u);
-    const auto first = call_full(rt, ctx, 0x088CA2BCu,
-                                 {curve, word(rt, frame.at(0xC4u)), low, high, frame.at(0x70u), frame.at(0x90u)},
-                                 {0.0f, start});
-    put(rt, curve + 0x30u, first.v0);
-    put(rt, curve + 0x34u, first.v1);
-    const auto second = call_full(rt, ctx, 0x088CA2BCu,
-                                  {curve, word(rt, frame.at(0xC0u)), first.v0, first.v1, frame.at(0x80u), 0u},
-                                  {0.0f, start});
-    put(rt, curve + 0x30u, second.v0);
-    put(rt, curve + 0x34u, second.v1);
-    const float next_start = start + 1.0f;
-    const auto third = call_full(rt, ctx, 0x088CA2BCu,
-                                 {curve, word(rt, frame.at(0xC4u)), second.v0, second.v1, frame.at(0x60u), 0u},
-                                 {0.0f, next_start});
-    put(rt, curve + 0x30u, third.v0);
-    put(rt, curve + 0x34u, third.v1);
-}
-static void copy_quad_732(Runtime &rt, u32 from, u32 to) {
-    for (u32 offset = 0u; offset < 16u; offset += 4u) put(rt, to + offset, word(rt, from + offset));
-}
-// Writes 21 vec3 samples, 0x18 bytes apart from `samples`, walking from the vector at frame 0x70 along the direction
-// (frame 0x80 combined with 0x70). `difference`, `step` and `offset` are the frame offsets of this stage's work vectors.
-static void write_samples_732(Runtime &rt, AllegrexContext &ctx, u32 curve, const GuestFrame &frame, u32 difference,
-                              u32 step, u32 offset, u32 samples) {
-    copy_quad_732(rt, frame.at(0x80u), frame.at(difference));
-    call(rt, ctx, 0x08B4A8D4u, {frame.at(difference), frame.at(difference), frame.at(0x70u)});
-    const u32 direction = frame.at(0xA0u);
-    copy_quad_732(rt, frame.at(difference), direction);
-    const float length = call_float(rt, ctx, 0x08B4A744u, {direction});
-    const float spacing = std::sqrt(length) / 20.0f;
-    const float length_again = call_float(rt, ctx, 0x08B4A744u, {direction});
-    call(rt, ctx, 0x08B4A6A0u, {direction}, {1.0f / std::sqrt(length_again)});
-    const u32 point = frame.at(0xB0u);
-    for (s32 index = 0; index < 21; ++index) {
-        copy_quad_732(rt, direction, frame.at(step));
-        call(rt, ctx, 0x08B4A6A0u, {frame.at(step)}, {spacing});
-        copy_quad_732(rt, frame.at(step), frame.at(offset));
-        call(rt, ctx, 0x08B4A6A0u, {frame.at(offset)}, {static_cast<float>(index)});
-        copy_quad_732(rt, frame.at(0x70u), point);
-        call(rt, ctx, 0x08B4A890u, {point, point, frame.at(offset)});
-        // a1 is not set for this call: it is what 0x08B4A890 left there.
-        const auto next = call_full(rt, ctx, 0x088C969Cu,
-                                    {curve, argument(ctx, 1), word(rt, curve + 0x30u), word(rt, curve + 0x34u), point});
-        const u32 entry = samples + static_cast<u32>(index) * 0x18u;
-        const u32 x = word(rt, point);
-        const float y = float_at(rt, point + 4u) + float_of(0x3D4CCCCDu);
-        const u32 z = word(rt, point + 8u);
-        put(rt, curve + 0x30u, next.v0);
-        put(rt, curve + 0x34u, next.v1);
-        put(rt, entry, x);
-        put_float(rt, entry + 4u, y);
-        put(rt, entry + 8u, z);
-    }
-}
 // Sets one bit of the flag word at `address` to the low bit of `value`.
-static void set_flag_732(Runtime &rt, u32 address, unsigned position, u32 value) {
-    put(rt, address, with_bit_field(word(rt, address), value, position, 1u));
+static void set_flag_732(Game &game, u32 address, unsigned position, u32 value) {
+    put(game, address, with_bit_field(word(game, address), value, position, 1u));
 }
 
 } // namespace

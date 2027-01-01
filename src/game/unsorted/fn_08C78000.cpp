@@ -175,12 +175,8 @@ GT_FUNCTION(0x08C78E68u, Filebuf_imbue, Word, (Game &game, Ptr<Object_08C76AFC> 
         return stream;
     };
     const auto throw_path = [&]() -> u32 {
-        const u64 report = func_08B5A9FC(game);
-        if (static_cast<u32>(report) == 0u) {
-            self->host = element;
-            return 0u;
-        }
-        return reset_area();
+        throw_bad_cast(game);  // does not come back
+        return 0u;
     };
     const auto fill_area = [&]() -> u32 {
         const Ptr<u8> base = self->f94;

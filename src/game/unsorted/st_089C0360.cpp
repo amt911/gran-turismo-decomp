@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 089C0360 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CA6.hpp"
 #include "gt/globals/08D74.hpp"
 #include "gt/types/089A.hpp"
@@ -31,12 +33,12 @@ namespace {
 
 // Drops one use of a reference-counted string given by its text pointer (header 0xC bytes before it); the shared
 // empty string at 0x08D74FD0 is never counted. v0 is left as the original leaves it.
-static void release_string_070(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
+static void release_string_070(Game &game, u32 text) {
     const u32 header = text - 0xCu;
-    give(ctx, &g_empty_string_sentinel);
+    low_word_before(game, &g_empty_string_sentinel);
     if (header == &g_empty_string_sentinel) return;
-    const s32 before = signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu}));
-    if (before <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    const s32 before = signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu));
+    if (before <= 0) String_free_block(game, header);
 }
 
 } // namespace
@@ -213,7 +215,7 @@ GT_FUNCTION(0x089C7418u, MManager_loadGpbFromMC, Void, (Game &game, u32, u32 rec
     if (source == 0u) gt_core_null_object_check(game);
     call_virtual(game, source, 0xCu, {address_of(text_slot), source});
     call_address(game, setter, {target, address_of(text_slot)});
-    release_string_070(game.rt, game.ctx, text_slot, frame.at(0u));
+    release_string_070(game, text_slot);
     gt_core_holder_destroy(game, &target_holder);
 }
 
@@ -235,7 +237,7 @@ GT_FUNCTION(0x089C7508u, MManager_existGpbBinary, Void, (Game &game, u32 out, u3
     adhoc_new_integer_object(game, address_of(boxed), number);
     if (out != address_of(boxed)) gt_core_holder_reset(game, out, boxed);
     gt_core_holder_destroy(game, &boxed);
-    release_string_070(game.rt, game.ctx, text_slot.string_rep, frame.at(0u));
+    release_string_070(game, text_slot.string_rep);
     gt_core_holder_destroy(game, &target_holder);
 }
 

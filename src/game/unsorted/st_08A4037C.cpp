@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A4037C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08A7.hpp"
 #include "gt/globals/08CAD.hpp"
 #include "gt/globals/08CF6.hpp"
 #include "gt/globals/08D74.hpp"
@@ -28,29 +30,29 @@ namespace {
 
 // Drops one reference of the string whose characters are at `text` (header 0xC bytes before, count at text - 4); the shared
 // empty string is not counted. `scratch` is a stack byte the deallocation takes.
-static void release_string_366(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
+static void release_string_366(Game &game, u32 text) {
     const u32 header = text - 0xCu;
     if (header == &g_empty_string_sentinel) {
-        give(ctx, &g_empty_string_sentinel);
+        low_word_before(game, &g_empty_string_sentinel);
         return;
     }
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 // Common start of several class set-up functions: the object's virtual +0x108 receives a string made from `name`, then the
 // result of 0x08A76A94 replaces the weakly held object at +0x38. `stack` is the caller's sp (bytes 0, 1 and word 4).
-static void replace_held_object_366(Runtime &rt, AllegrexContext &ctx, u32 self, u32 name, u32 stack) {
+static void replace_held_object_366(Game &game, u32 self, u32 name, u32 stack) {
     const u32 text_slot = stack + 4u;
-    const u32 method = word(rt, word(rt, self) + 0x108u);
-    call(rt, ctx, 0x08B85EB8u, {text_slot, name, stack + 1u});
-    call(rt, ctx, method, {self, text_slot});
-    release_string_366(rt, ctx, word(rt, text_slot), stack);
-    const u32 replacement = call(rt, ctx, 0x08A76A94u);
-    if (replacement != 0u) call(rt, ctx, guest::object_retain_weak, {replacement});
-    const u32 held = word(rt, self + 0x38u);
-    give(ctx, held);
-    if (held != 0u) call(rt, ctx, guest::object_release_weak, {held});
-    put(rt, self + 0x38u, replacement);
+    const u32 method = word(game, word(game, self) + 0x108u);
+    String_from_text(game, text_slot, name, stack + 1u);
+    call_address(game, method, {self, text_slot});
+    release_string_366(game, word(game, text_slot));
+    const u32 replacement = hObject_the_class(game);
+    if (replacement != 0u) call_address(game, guest::object_retain_weak, {replacement});
+    const u32 held = word(game, self + 0x38u);
+    low_word_before(game, held);
+    if (held != 0u) call_address(game, guest::object_release_weak, {held});
+    put(game, self + 0x38u, replacement);
 }
 
 } // namespace
@@ -66,7 +68,7 @@ using namespace st_08A4037C;
 // Set-up of the object in a0: replaces its held object (+0x38) and registers eight named handlers on it.
 GT_FUNCTION(0x08A4037Cu, mGamePort_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
-    replace_held_object_366(game.rt, game.ctx, self, text_08CADA50, frame.at(0u));
+    replace_held_object_366(game, self, text_08CADA50, frame.at(0u));
     register_method_by_symbol(game, self, &g_method_symbol, 0x08A40294u);
     register_native_method(game, self, text_08CADA94, 0x08A3F7ACu);
     register_attribute(game, self, text_08CADA9C, 0x08A3FC30u, 0x08A40A54u);
@@ -80,14 +82,14 @@ GT_FUNCTION(0x08A4037Cu, mGamePort_register_members, Word, (Game &game, Ptr<Obje
 // Set-up of the object in a0: replaces its held object (+0x38) and registers one named handler on it.
 GT_FUNCTION(0x08A4076Cu, mGameInputButton_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
-    replace_held_object_366(game.rt, game.ctx, self, text_08CADA70, frame.at(0u));
+    replace_held_object_366(game, self, text_08CADA70, frame.at(0u));
     return register_attribute_with_one_handler(game, self, text_08CADAF8, 0x08A3FA58u, 0u);
 }
 
 // Set-up of the object in a0: replaces its held object (+0x38) and registers one named handler on it.
 GT_FUNCTION(0x08A4085Cu, mGameInputAnalog_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
-    replace_held_object_366(game.rt, game.ctx, self, text_08CADA5C, frame.at(0u));
+    replace_held_object_366(game, self, text_08CADA5C, frame.at(0u));
     return register_attribute_with_one_handler(game, self, text_08CADB00, 0x08A3F9D8u, 0u);
 }
 
@@ -167,14 +169,14 @@ GT_FUNCTION(0x08A43288u, add_attribute, Void, (Game &game, Ptr<Object_08A43288> 
     put8(game, frame.at(0xCu), inserted);
     put(game, frame.at(0x20u), position);
     gt_core_holder_destroy(game, entry_holder);
-    release_string_366(game.rt, game.ctx, word(game, key), frame.at(0u));
+    release_string_366(game, word(game, key));
     gt_core_holder_destroy(game, object_holder);
 }
 
 // Set-up of the object in a0: replaces its held object (+0x38) and registers two named handlers on it.
 GT_FUNCTION(0x08A442DCu, mCipher_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
-    replace_held_object_366(game.rt, game.ctx, self, text_08CADD98, frame.at(0u));
+    replace_held_object_366(game, self, text_08CADD98, frame.at(0u));
     register_named_method(game, self, text_08CADDA0, 0x08A4412Cu);
     return register_named_method(game, self, text_08CADDA8, 0x08A43F60u);
 }

@@ -22,7 +22,7 @@ using namespace gt::game::structured;
 namespace {
 
 // The node itself, or null when its word at +8 is negative (the mark that ends these chains).
-static u32 node_or_end_112(Runtime &rt, u32 node) { return s32_at(rt, node + 8u) < 0 ? 0u : node; }
+static u32 node_or_end_112(Game &game, u32 node) { return s32_at(game, node + 8u) < 0 ? 0u : node; }
 
 } // namespace
 

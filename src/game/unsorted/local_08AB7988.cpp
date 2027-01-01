@@ -11,9 +11,9 @@ using namespace structured;
 
 namespace {
 
-void copy_tail(Runtime &rt, u32 dst, u32 rec) {
-    for (u32 k = 0u; k < 0x20u; k += 4u) put(rt, dst + 0x80u + k, word(rt, rec + 0x80u + k));
-    put(rt, dst + 0xA0u, word(rt, rec + 0xA0u));
+void copy_tail(Game &game, u32 dst, u32 rec) {
+    for (u32 k = 0u; k < 0x20u; k += 4u) put(game, dst + 0x80u + k, word(game, rec + 0x80u + k));
+    put(game, dst + 0xA0u, word(game, rec + 0xA0u));
 }
 
 } // namespace

@@ -8,7 +8,6 @@
 #include "gt/functions/08C7.hpp"
 #include "gt/game/typed.hpp"
 
-
 namespace gt::game {
 
 using namespace structured;
@@ -21,7 +20,7 @@ u32 string_from_range(Game &game, u32 first, u32 last) {
     GT_FRAME(0x20u);
     if (first == last) return table_shared_empty_string;
     if (first == 0u && last != 0u) {
-        func_08B5AADC(game, text_08CB5874);
+        throw_logic_error(game, text_08CB5874);
         return 0u;
     }
     const u32 length = last - first;

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089C8680 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08C8C.hpp"
 #include "gt/globals/08C93.hpp"
 #include "gt/globals/08CA6.hpp"
@@ -40,11 +41,11 @@ namespace {
 
 // Releases the reference a string holds on its text (the header is 0xC bytes before it); the shared empty text is never
 // released. `scratch` is the stack byte the deallocation is given.
-static void release_string_071(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
+static void release_string_071(Game &game, u32 text) {
     const u32 header = text - 0xCu;
     if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
-        call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
+        String_free_block(game, header);
     }
 }
 
@@ -77,9 +78,9 @@ GT_FUNCTION(0x089C8680u, set_string_by_key, Void, (Game &game, Ptr<Object_089C86
         local_8 = key;
         String_copy(game, frame.at(0xCu), &local_4);
         entry = insert_string_map_entry(game, map, entry, address_of(local_8));
-        release_string_071(game.rt, game.ctx, word(game, frame.at(0xCu)), frame.at(0x1u));
+        release_string_071(game, word(game, frame.at(0xCu)));
         const u32 pair_text = local_4;
-        release_string_071(game.rt, game.ctx, pair_text, frame.at(0u));
+        release_string_071(game, pair_text);
     } else {
           // the upper half of the empty header's address
     }
@@ -99,7 +100,7 @@ GT_FUNCTION(0x089C8818u, build_full_path_with_suffix, Void, (Game &game, u32 out
     bool replace = true;
     if (first_length >= second_length) {
         const u32 start = static_cast<u32>(first_length - second_length);
-        if (word(game, *first - 0xCu) < start) func_08B5AEDC(game, text_08CA663C);
+        if (word(game, *first - 0xCu) < start) throw_out_of_range(game, text_08CA663C);
         construct_substring(game, &local_8, pointer_cast<Object_08B8D8B4_1>(first), start, static_cast<u32>(second_length));
         const Ptr<Object_08838DA8_1> second_text = second->second_string;
         const Ptr<Object_08838DA8_1> tail_text = local_8.string_data;
@@ -110,17 +111,17 @@ GT_FUNCTION(0x089C8818u, build_full_path_with_suffix, Void, (Game &game, u32 out
         put(game, frame.at(0x14u), tail_length);
         const u32 difference = gt_libc_memcmp(game, second_text, tail_text, shorter->length);
         replace = difference != 0u || length != tail_length;
-        release_string_071(game.rt, game.ctx, tail_text, frame.at(0x2u));
+        release_string_071(game, tail_text);
     }
     if (replace) append_byte_string_in_place(game, pointer_cast<Object_08B89054>(&result), pointer_cast<Object_08B89054_1>(second));
     if (is_absolute_path(game, &result) == 0u) {
         const Ptr<u32> source = get_thread_object_data(game);
         concatenate_strings(game, address_of(local_4), source, &result);
         String_assign(game, &result, &local_4);
-        release_string_071(game.rt, game.ctx, local_4, frame.at(0x1u));
+        release_string_071(game, local_4);
     }
     normalize_path_string(game, out, &result);
-    release_string_071(game.rt, game.ctx, result, frame.at(0u));
+    release_string_071(game, result);
 }
 
 // Only for mode (a2) 2: gets the handle of source, asks the two objects in the pair at a3 for their strings (virtual +0xC)
@@ -145,8 +146,8 @@ GT_FUNCTION(0x089C8EE0u, MManager_loadGpb, Word, (Game &game, u32, u32 source, u
     lookup_or_create_entry(game, handle, &first_string, &second_string);
     const u32 second_text = second_string;
       // the upper half of the empty header's address
-    release_string_071(game.rt, game.ctx, second_text, frame.at(0x1u));
-    release_string_071(game.rt, game.ctx, first_string, frame.at(0u));
+    release_string_071(game, second_text);
+    release_string_071(game, first_string);
     return gt_core_holder_destroy(game, &holder);
 }
 
@@ -235,7 +236,7 @@ GT_FUNCTION(0x089CA118u, MManager_loadProject, Word, (Game &game, u32 destinatio
         call_virtual(game, object, 0xCu, {address_of(name), object});
         load_project_from_file(game, handle, &made, address_of(name), count);
         const u32 name_text = name;
-        release_string_071(game.rt, game.ctx, name_text, frame.at(0u));
+        release_string_071(game, name_text);
         if (destination != address_of(made)) gt_core_holder_reset(game, destination, made.object_handle);
         gt_core_holder_destroy(game, &handle_holder);
     }
@@ -275,7 +276,7 @@ GT_FUNCTION(0x089CC0E0u, copy_source_columns_to_destination, Void, (Game &game, 
             destination[i] = u8_at(game, text + static_cast<u32>(first_byte + i));
         }
     }
-    release_string_071(game.rt, game.ctx, text, frame.at(0u));
+    release_string_071(game, text);
 }
 
 // Under the heap lock, takes the smart pointer at object+0x154 (a0) and empties it, detaches `listener` (a1) from it,

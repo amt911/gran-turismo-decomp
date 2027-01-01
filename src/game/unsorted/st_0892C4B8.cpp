@@ -16,7 +16,7 @@ GT_FUNCTION(0x08936584u, load_record_by_key, Word, (Game &game, Ptr<Object_08936
     u32 second;
     {
         GT_FRAME(0x20u);
-        const Saved saved(game.rt, game.ctx, frame,
+        const Saved saved(game, frame,
                           {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0x14u}, {20u, 0x10u}, {19u, 0xCu}});
         first = func_0893656C(game, self, a1, a, b);
         second = func_08936578(game, self, a1, a, b);

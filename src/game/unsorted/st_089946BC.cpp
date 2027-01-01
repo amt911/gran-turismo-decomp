@@ -33,10 +33,6 @@ namespace st_089946BC {
 
 using namespace gt::game::structured;
 
-namespace {
-
-} // namespace
-
 } // namespace st_089946BC
 } // namespace gt::game
 

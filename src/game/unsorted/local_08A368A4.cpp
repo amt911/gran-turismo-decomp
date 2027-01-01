@@ -25,16 +25,16 @@ u32 call_keeping_v0(Game &game, u32 value, u32 target, std::initializer_list<u32
     return result;
 }
 
-void release_reference(Game &game, u32 value, u32 scratch) {
+void release_reference(Game &game, u32 value) {
     const u32 block = value - 0xCu;
     if (block == &g_empty_string_sentinel) return;
     if (static_cast<s32>(exchange_and_add(game, value - 4u, 0xFFFFFFFFu)) > 0) return;
     String_free_block(game, block);
 }
 
-u32 crc_chain(Runtime &rt, u32 source, u32 state, u32 table) {
+u32 crc_chain(Game &game, u32 source, u32 state, u32 table) {
     for (u32 index = 0u; index != 0x800u; ++index) {
-        state = word(rt, table + ((u8_at(rt, source + index) ^ (state >> 24)) << 2)) ^ (state << 8);
+        state = word(game, table + ((u8_at(game, source + index) ^ (state >> 24)) << 2)) ^ (state << 8);
     }
     return state;
 }
@@ -96,23 +96,23 @@ GT_FUNCTION(0x08A368A4u, MSound_startStreamEx, Void, (Game &game, u32, u32 owner
         const Ptr<Object_08A368A4_second_vtable> second_vtable = second_object->f0;
         call_keeping_v0(game, second_vtable, second_vtable->method, {sp + 0xCu, second_object});
         String_assign(game, sp + 0x14u, sp + 0xCu);
-        release_reference(game, word(game, sp + 0xCu), sp + 3u);
+        release_reference(game, word(game, sp + 0xCu));
 
         const Ptr<Object_08A3523C_4> first_object = source->f0;
         if (first_object == 0u) gt_core_null_object_check(game);
         const Ptr<Object_08A368A4_second_vtable> first_vtable = first_object->f0;
         call_keeping_v0(game, first_vtable, first_vtable->method, {sp + 8u, first_object});
         String_assign(game, sp + 0x10u, sp + 8u);
-        release_reference(game, word(game, sp + 8u), sp + 2u);
+        release_reference(game, word(game, sp + 8u));
 
         mSound_holder_from_2(game, sp + 4u, owner);
         const Ptr<Object_08A3523C> stream = word(game, sp + 4u);
         if (stream == 0u) gt_core_null_object_check(game);
         start_music_stream_with_params(game, stream, word(game, sp + 0x10u), word(game, sp + 0x14u), value_of_third, byte_of_fourth, scale);
         gt_core_holder_destroy(game, sp + 4u);
-        release_reference(game, word(game, sp + 0x14u), sp + 1u);
+        release_reference(game, word(game, sp + 0x14u));
     }
-    release_reference(game, word(game, sp + 0x10u), sp);
+    release_reference(game, word(game, sp + 0x10u));
 }
 
 // ---------------------------------------------------------------------------------------------------------

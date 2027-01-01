@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B35DDC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CB2.hpp"
 #include "gt/globals/08CFF.hpp"
 #include "gt/globals/08D74.hpp"
@@ -37,23 +38,23 @@ using namespace gt::game::structured;
 namespace {
 
 // The float widened to a double by 0x08B70F28, as the two words of the double.
-static u64 to_double_042(Runtime &rt, AllegrexContext &ctx, float value) {
-    const auto result = call_full(rt, ctx, 0x08B70F28u, {}, {value});
+static u64 to_double_042(Game &game, float value) {
+    const auto result = call_address(game, 0x08B70F28u, {}, {value});
     return static_cast<u64>(result.v1) << 32 | result.v0;
 }
 
 // Returns `object` after reporting it (with the class name at `name`) when it is null.
-static u32 required_102(Runtime &rt, AllegrexContext &ctx, u32 object, u32 name) {
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {name});
+static u32 required_102(Game &game, u32 object, u32 name) {
+    if (object == 0u) call_address(game, guest::null_object_check, {name});
     return object;
 }
 
 // Releases the counted string whose characters start at `data` (header 0xC bytes below; the shared empty one stays). `scratch`
 // is the second argument of the free.
-static void release_string_102(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
+static void release_string_102(Game &game, u32 data) {
     const u32 header = data - 0xCu;
     if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 } // namespace
@@ -111,15 +112,15 @@ GT_FUNCTION(0x088F63C8u, init_sphere_properties, Void, (Game &game, Ptr<Object_0
     out->f4 = second;
     out->diameter = radius + radius;
 
-    const u64 cube = to_double_042(game.rt, game.ctx, psp_mul(radius, square));
+    const u64 cube = to_double_042(game, psp_mul(radius, square));
     u64 volume = multiply_doubles(game, static_cast<u32>(cube), static_cast<u32>(cube >> 32), 0x54442D18u, 0x400921FBu);  // * pi
     volume = multiply_doubles(game, static_cast<u32>(volume), static_cast<u32>(volume >> 32), 0u, 0x40100000u);  // * 4.0
     volume = divide_doubles(game, static_cast<u32>(volume), static_cast<u32>(volume >> 32), 0u, 0x40080000u);  // / 3.0
-    const u64 factor = to_double_042(game.rt, game.ctx, density);
+    const u64 factor = to_double_042(game, density);
     const u64 mass = multiply_doubles(game, static_cast<u32>(volume), static_cast<u32>(volume >> 32), static_cast<u32>(factor), static_cast<u32>(factor >> 32));
     out->mass = double_to_float(game, static_cast<u32>(mass), static_cast<u32>(mass >> 32));
 
-    const u64 wide_square = to_double_042(game.rt, game.ctx, square);
+    const u64 wide_square = to_double_042(game, square);
     const u64 area = multiply_doubles(game, static_cast<u32>(wide_square), static_cast<u32>(wide_square >> 32), 0x54442D18u, 0x400921FBu);
     out->area = double_to_float(game, static_cast<u32>(area), static_cast<u32>(area >> 32));
 }
@@ -155,7 +156,7 @@ GT_FUNCTION(0x08A9FFD0u, copy_string_global_by_name, Void, (Game &game, Ptr<u8> 
     String_from_text(game, pointer_cast<Object_08B85EB8>(&text), name, frame.at(1u));
     const u32 accepted = forward_to_global_object(game, &text);
     const u32 data = text;
-    release_string_102(game.rt, game.ctx, data, frame.at(0u));
+    release_string_102(game, data);
     if (accepted == 0u) {
         return;
     }
@@ -165,9 +166,9 @@ GT_FUNCTION(0x08A9FFD0u, copy_string_global_by_name, Void, (Game &game, Ptr<u8> 
     GT_LOCAL(Object_08A69B3C, key, 4u);
     acquire_initialized_instance(game, address_of(owner));
     StringObject_make(game, &found, &g_global_string_object);
-    const u32 handle = required_102(game.rt, game.ctx, owner, text_08CB277C);
+    const u32 handle = required_102(game, owner, text_08CB277C);
     const Ptr<u32> slot = get_third_member_after_lock_2(game, handle);
-    const u32 object = required_102(game.rt, game.ctx, *slot, text_08CB2784);
+    const u32 object = required_102(game, *slot, text_08CB2784);
     Symbol_from_text(game, &key, name);
     lookup_named_value_by_key(game, object, address_of(found), address_of(key));
     Symbol_release(game, &key.symbol);

@@ -25,8 +25,8 @@ namespace {
 
 // The function word of the member pointer {function, adjust} on `receiver`: an odd `adjust` means virtual, and `function`
 // is then the offset into the table at receiver+0.
-static u32 member_target_r268(Runtime &rt, u32 receiver, u32 adjust, u32 function) {
-    if ((adjust & 1u) != 0u) return word(rt, word(rt, receiver) + function);
+static u32 member_target_r268(Game &game, u32 receiver, u32 adjust, u32 function) {
+    if ((adjust & 1u) != 0u) return word(game, word(game, receiver) + function);
     return function;
 }
 

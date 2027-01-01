@@ -26,19 +26,19 @@ namespace {
 
 // Copies a 0x54-byte element in the original's order (four words read, then written; then the last word) and returns that
 // last word.
-static u32 copy_element_r15(Runtime &rt, u32 to, u32 from) {
+static u32 copy_element_r15(Game &game, u32 to, u32 from) {
     for (u32 offset = 0u; offset < 0x50u; offset += 0x10u) {
-        const u32 first = word(rt, from + offset);
-        const u32 second = word(rt, from + offset + 4u);
-        const u32 third = word(rt, from + offset + 8u);
-        const u32 fourth = word(rt, from + offset + 12u);
-        put(rt, to + offset, first);
-        put(rt, to + offset + 4u, second);
-        put(rt, to + offset + 8u, third);
-        put(rt, to + offset + 12u, fourth);
+        const u32 first = word(game, from + offset);
+        const u32 second = word(game, from + offset + 4u);
+        const u32 third = word(game, from + offset + 8u);
+        const u32 fourth = word(game, from + offset + 12u);
+        put(game, to + offset, first);
+        put(game, to + offset + 4u, second);
+        put(game, to + offset + 8u, third);
+        put(game, to + offset + 12u, fourth);
     }
-    const u32 last = word(rt, from + 0x50u);
-    put(rt, to + 0x50u, last);
+    const u32 last = word(game, from + 0x50u);
+    put(game, to + 0x50u, last);
     return last;
 }
 

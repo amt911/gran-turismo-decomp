@@ -28,35 +28,35 @@ namespace {
 
 // Copies the words at +4 / +8 and the five floats at +0xC..+0x1C of a record (all read before the first store).
 // Returns the word read at +4.
-static u32 copy_record_head_148(Runtime &rt, u32 to, u32 from) {
-    const u32 field_4 = word(rt, from + 4u);
-    const u32 field_8 = word(rt, from + 8u);
+static u32 copy_record_head_148(Game &game, u32 to, u32 from) {
+    const u32 field_4 = word(game, from + 4u);
+    const u32 field_8 = word(game, from + 8u);
     float values[5];
-    for (u32 i = 0u; i < 5u; ++i) values[i] = float_at(rt, from + 0xCu + i * 4u);
-    put(rt, to + 4u, field_4);
-    put(rt, to + 8u, field_8);
-    for (u32 i = 0u; i < 5u; ++i) put_float(rt, to + 0xCu + i * 4u, values[i]);
+    for (u32 i = 0u; i < 5u; ++i) values[i] = float_at(game, from + 0xCu + i * 4u);
+    put(game, to + 4u, field_4);
+    put(game, to + 8u, field_8);
+    for (u32 i = 0u; i < 5u; ++i) put_float(game, to + 0xCu + i * 4u, values[i]);
     return field_4;
 }
 
 // Copies the four floats at +0x20..+0x2C of a record, one at a time.
-static void copy_record_tail_148(Runtime &rt, u32 to, u32 from) {
-    for (u32 offset = 0x20u; offset < 0x30u; offset += 4u) put_float(rt, to + offset, float_at(rt, from + offset));
+static void copy_record_tail_148(Game &game, u32 to, u32 from) {
+    for (u32 offset = 0x20u; offset < 0x30u; offset += 4u) put_float(game, to + offset, float_at(game, from + offset));
 }
 
 // Assigns one sub-object through 0x089641C4 (skipped on self-assignment), then copies its word at +0x10.
-static void assign_member_148(Runtime &rt, AllegrexContext &ctx, u32 to, u32 from) {
+static void assign_member_148(Game &game, u32 to, u32 from) {
     if (to == from) return;
-    call(rt, ctx, 0x089641C4u, {to, from});
-    put(rt, to + 0x10u, word(rt, from + 0x10u));
+    Vector4_assign(game, to, from);
+    put(game, to + 0x10u, word(game, from + 0x10u));
 }
 
 // The function a bound member pointer (flags, entry) designates: bit 0 of the flags makes the entry an offset into the
 // table found at the adjusted object; otherwise the entry is the function itself.
-static u32 member_target_148(Runtime &rt, u32 self, u32 object, u32 flags) {
-    if ((flags & 1u) == 0u) return word(rt, self + 0x30u);
-    const u32 table = word(rt, object);
-    return word(rt, table + word(rt, self + 0x30u));
+static u32 member_target_148(Game &game, u32 self, u32 object, u32 flags) {
+    if ((flags & 1u) == 0u) return word(game, self + 0x30u);
+    const u32 table = word(game, object);
+    return word(game, table + word(game, self + 0x30u));
 }
 
 } // namespace
@@ -276,8 +276,8 @@ GT_FUNCTION(0x08BE7730u, assign_60byte_record_range, Void, (Game &game, Ptr<Obje
     GT_FRAME(0x30u);
     for (Ptr<Object_08BE7730> record = first; record != last; ++record) {
         (void)(copy_record_head_148(game, record, source));
-        assign_member_148(game.rt, game.ctx, record + 0x20u, source + 0x20u);
-        assign_member_148(game.rt, game.ctx, record + 0x40u, source + 0x40u);
+        assign_member_148(game, record + 0x20u, source + 0x20u);
+        assign_member_148(game, record + 0x40u, source + 0x40u);
     }
 }
 

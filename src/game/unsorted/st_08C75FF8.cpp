@@ -8,99 +8,84 @@
 #include "gt/functions/08C5.hpp"
 #include "gt/functions/08C7.hpp"
 #include "gt/game/typed.hpp"
+#include "game_exception.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
 
 namespace gt::game {
-namespace st_08C75FF8 {
 
-using namespace gt::game::structured;
+using namespace structured;
 
 // Writes `count` characters from `characters` to the stream `self` through its facet at +0x90: converts them into a stack
 // buffer (virtual +0x20 gives the size, +8 converts, +0x18 checks whether conversion is needed) and writes with 0x08B617A8.
 // Returns 1 when the whole input was written, 0 otherwise. Throws 0x08B5AA30 on failure and 0x08B5A9FC when the facet is null.
-void func_08C773A4(Runtime &rt, AllegrexContext &ctx) {
-    const u32 self = argument(ctx, 0);
-    const u32 characters = argument(ctx, 1);
-    const u32 count = argument(ctx, 2);
-    GuestVarFrame frame(ctx, 0x50u);
+GT_FUNCTION(0x08C773A4u, func_08C773A4, Word, (Game &game, u32 self, u32 characters, u32 count)) {
+    VariableFrame frame(game, 0x50u);
     const u32 to_next = frame.at(0u);
     const u32 from_next = frame.at(4u);
     // A throw helper with the original's s0-s6 and fp: the unwinder starts from them.
     const auto leave = [&](u32 helper, u32 return_address, u32 saved16, u32 saved17, u32 saved18, u32 saved19,
                            u32 saved20, u32 saved21, u32 saved22) {
-        put(rt, frame.at(0x20u), saved16);
-        put(rt, frame.at(0x24u), saved17);
-        put(rt, frame.at(0x28u), saved18);
-        put(rt, frame.at(0x2Cu), saved19);
-        put(rt, frame.at(0x30u), saved20);
-        put(rt, frame.at(0x34u), saved21);
-        put(rt, frame.at(0x38u), saved22);
-        put(rt, frame.at(0x3Cu), frame.base());
-        frame.leave_by_throw();
-        put(rt, frame.at(0x40u), return_address);
-        tail_call(ctx, helper, {text_08CB5C58});
+        put(game, frame.at(0x20u), saved16);
+        put(game, frame.at(0x24u), saved17);
+        put(game, frame.at(0x28u), saved18);
+        put(game, frame.at(0x2Cu), saved19);
+        put(game, frame.at(0x30u), saved20);
+        put(game, frame.at(0x34u), saved21);
+        put(game, frame.at(0x38u), saved22);
+        put(game, frame.at(0x3Cu), frame.base());
+        put(game, frame.at(0x40u), return_address);
+        leave_through(game, frame, helper, return_address, {text_08CB5C58});
+        return 0u;
     };
 
-    u32 facet = word(rt, self + 0x90u);
+    u32 facet = word(game, self + 0x90u);
     if (facet == 0u) {
-        leave(0x08B5A9FCu, 0x08C77590u, self, 0u, 0u, 0u, count, 0u, 0u);
-        return;
+        return leave(throw_bad_cast_address, 0x08C77590u, self, 0u, 0u, 0u, count, 0u, 0u);
     }
-    if (call_virtual(rt, ctx, facet, 0x18u, {facet}) != 0u) {  // no conversion needed
-        const u32 written = call(rt, ctx, 0x08B617A8u, {self + 0x24u, characters, count});
-        give(ctx, written == count ? 1u : 0u);
-        return;
+    if (call_virtual(game, facet, 0x18u, {facet}).v0 != 0u) {  // no conversion needed
+        const u32 written = write_to_stream_3(game, self + 0x24u, characters, count);
+        return written == count ? 1u : 0u;
     }
-    facet = word(rt, self + 0x90u);
+    facet = word(game, self + 0x90u);
     const u32 state = self + 0x48u;
-    const u32 longest = call_virtual(rt, ctx, facet, 0x20u, {facet});
-    facet = word(rt, self + 0x90u);
+    const u32 longest = call_virtual(game, facet, 0x20u, {facet}).v0;
+    facet = word(game, self + 0x90u);
     const u32 room = longest * count;
     const u32 converted = frame.alloca_bytes(room, 0x1Eu, 4u);
-    const u32 result = call_virtual(rt, ctx, facet, 8u,
+    const u32 result = call_virtual(game, facet, 8u,
                                     {facet, state, characters, characters + count, from_next, converted,
-                                     converted + room, to_next});
+                                     converted + room, to_next}).v0;
 
     u32 source = converted;
     u32 length = 0u;
     if (result < 2u) {
-        length = word(rt, to_next) - converted;
+        length = word(game, to_next) - converted;
     } else if (result == 3u) {
         source = characters;
         length = count;
     } else {
-        leave(0x08B5AA30u, 0x08C7759Cu, self, characters, count, result, characters, state, from_next);
-        return;
+        return leave(throw_ios_failure_address, 0x08C7759Cu, self, characters, count, result, characters, state, from_next);
     }
 
     const u32 sink = self + 0x24u;
-    u32 written = call(rt, ctx, 0x08B617A8u, {sink, source, length});
+    u32 written = write_to_stream_3(game, sink, source, length);
     u32 expected = length;
     if (result == 1u && length == written) {  // partial: convert the rest and write it
-        facet = word(rt, self + 0x90u);
-        const u32 again = call_virtual(rt, ctx, facet, 8u,
-                                       {facet, state, word(rt, from_next), word(rt, self + 0x14u), from_next, source,
-                                        source + written, to_next});
-        const u32 next = word(rt, to_next);
+        facet = word(game, self + 0x90u);
+        const u32 again = call_virtual(game, facet, 8u,
+                                       {facet, state, word(game, from_next), word(game, self + 0x14u), from_next, source,
+                                        source + written, to_next}).v0;
+        const u32 next = word(game, to_next);
         if (again == 2u) {
-            leave(0x08B5AA30u, 0x08C7759Cu, sink, source, length, result, next, state, from_next);
-            return;
+            return leave(throw_ios_failure_address, 0x08C7759Cu, sink, source, length, result, next, state, from_next);
         }
         expected = next - source;
-        written = call(rt, ctx, 0x08B617A8u, {sink, source, expected});
+        written = write_to_stream_3(game, sink, source, expected);
     }
-    give(ctx, written == expected ? 1u : 0u);
+    return written == expected ? 1u : 0u;
 }
-
-} // namespace st_08C75FF8
-} // namespace gt::game
-
-namespace gt::game {
-
-using namespace structured;
-using namespace st_08C75FF8;
 
 // In-place replace of `count` bytes at `position` in the buffer `self` with the `source_length` bytes at `source`;
 // overlapping or foreign sources are handled through a temporary, and 0x08C74D38 does the work. Returns self or that call's result.
@@ -111,7 +96,7 @@ GT_FUNCTION(0x08C75FF8u, replace_characters, Word, (Game &game, Ptr<Object_08C75
     const u32 length = word(game, data - 0xCu);
     Ptr<Object_08C75FF8> result = self;
     if (length < position) {
-        func_08B5AEDC(game, text_08CB58D8);
+        throw_out_of_range(game, text_08CB58D8);
     } else {
         const u32 available = length - position;
         const u32 n = count < available ? count : available;
@@ -221,5 +206,3 @@ GT_FUNCTION(0x08C78514u, open_file, Word, (Game &game, Ptr<Object_08C78514> self
 }
 
 } // namespace gt::game
-
-GT_DECOMP(0x08C773A4u, gt::game::st_08C75FF8::func_08C773A4, gt::ReturnKind::Word);

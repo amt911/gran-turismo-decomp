@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0881D994 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08A7.hpp"
 #include "gt/globals/08C98.hpp"
 #include "gt/types/0881.hpp"
 #include "gt/types/shared.hpp"
@@ -20,34 +22,34 @@ using namespace gt::game::structured;
 
 namespace {
 
-static u32 engine_of_005(Runtime &rt, AllegrexContext &ctx, u32 holder, u32 reference) {
-    call(rt, ctx, 0x0881BD98u, {holder, reference});
-    const u32 collection = word(rt, holder);
-    if (collection == 0u) call(rt, ctx, guest::null_object_check, {text_08C98F48});
-    const u32 engine = call(rt, ctx, 0x0881B068u, {collection});
-    call(rt, ctx, guest::holder_destroy, {holder});
+static u32 engine_of_005(Game &game, u32 holder, u32 reference) {
+    call_address(game, 0x0881BD98u, {holder, reference});
+    const u32 collection = word(game, holder);
+    if (collection == 0u) call_address(game, guest::null_object_check, {text_08C98F48});
+    const u32 engine = func_0881B068(game, collection);
+    call_address(game, guest::holder_destroy, {holder});
     return engine;
 }
 
-static void move_holder_005(Runtime &rt, AllegrexContext &ctx, u32 destination, u32 holder) {
-    if (destination != holder) call(rt, ctx, guest::holder_reset, {destination, word(rt, holder)});
-    call(rt, ctx, guest::holder_destroy, {holder});
+static void move_holder_005(Game &game, u32 destination, u32 holder) {
+    if (destination != holder) call_address(game, guest::holder_reset, {destination, word(game, holder)});
+    call_address(game, guest::holder_destroy, {holder});
 }
 
 // Appends the holder at `item` to the vector (end at +4, capacity end at +8); leaves the capacity end in v0 when nothing is called.
-static void push_holder_005(Runtime &rt, AllegrexContext &ctx, u32 vector, u32 item) {
-    u32 end = word(rt, vector + 4u);
-    const u32 capacity_end = word(rt, vector + 8u);
-    give(ctx, capacity_end);
+static void push_holder_005(Game &game, u32 vector, u32 item) {
+    u32 end = word(game, vector + 4u);
+    const u32 capacity_end = word(game, vector + 8u);
+    low_word_before(game, capacity_end);
     if (end == capacity_end) {
-        call(rt, ctx, 0x08B8A03Cu, {vector, end, item});
+        insert_into_holder_vector(game, vector, end, item);
         return;
     }
     if (end != 0u) {
-        call(rt, ctx, 0x08A76ABCu, {end, item});
-        end = word(rt, vector + 4u);
+        Holder_copy_3(game, end, item);
+        end = word(game, vector + 4u);
     }
-    put(rt, vector + 4u, end + 4u);
+    put(game, vector + 4u, end + 4u);
 }
 
 } // namespace
@@ -77,7 +79,7 @@ GT_FUNCTION(0x0881D994u, populate_recently_rode_cars_list, Void, (Game &game, Pt
         const Ptr<Object_08A8220C> target = *object;
         if (target == 0u) gt_core_null_object_check(game);
         func_0884CD28(game, address_of(item), 0u, code_low, code_high, entry->color_code, record);
-        push_holder_005(game.rt, game.ctx, target + 0x14u, address_of(item));
+        push_holder_005(game, target + 0x14u, address_of(item));
         gt_core_holder_destroy(game, &item);
     }
 }
@@ -99,7 +101,7 @@ GT_FUNCTION(0x0881DB64u, list_newly_gained_cars, Void, (Game &game, Ptr<u32> obj
         const Ptr<Object_08A8220C> target = *object;
         if (target == 0u) gt_core_null_object_check(game);
         func_0884CD28(game, address_of(item), 0u, code_low, code_high, entry->color_code, record);
-        push_holder_005(game.rt, game.ctx, target + 0x14u, address_of(item));
+        push_holder_005(game, target + 0x14u, address_of(item));
         gt_core_holder_destroy(game, &item);
     }
 }
@@ -111,7 +113,7 @@ GT_FUNCTION(0x0881DF14u, MCarCollection_getHavingColorList, Void, (Game &game, u
     if (requested <= 0) return;
     GT_LOCAL(u32, item, 0u);
     GT_LOCAL(u32, list_holder, 8u);
-    const u32 engine = engine_of_005(game.rt, game.ctx, frame.at(4u), reference);
+    const u32 engine = engine_of_005(game, frame.at(4u), reference);
     const u32 name_object = name_pointer->name_object;
     if (name_object == 0u) gt_core_null_object_check(game);
     const GuestResult both = call_virtual(game, name_object, 0x50u, {name_object});
@@ -127,10 +129,10 @@ GT_FUNCTION(0x0881DF14u, MCarCollection_getHavingColorList, Void, (Game &game, u
         const u32 list = list_holder;
         if (list == 0u) gt_core_null_object_check(game);
         adhoc_new_integer_object(game, address_of(item), static_cast<u32>(index));
-        push_holder_005(game.rt, game.ctx, list + 0x14u, address_of(item));
+        push_holder_005(game, list + 0x14u, address_of(item));
         gt_core_holder_destroy(game, &item);
     }
-    move_holder_005(game.rt, game.ctx, out, address_of(list_holder));
+    move_holder_005(game, out, address_of(list_holder));
 }
 
 // When the count (a2) is positive, asks 0x0881B950 about the collections referred to by a1 and a3 and gives `out` (a0) a new
@@ -144,17 +146,17 @@ GT_FUNCTION(0x0881E458u, MCarCollection_getDiffInfo, Void,
     GT_LOCAL(Object_0881B950_2, first_count, 0x10u);
     GT_LOCAL(Object_0881B950_3, second_count, 0x14u);
     GT_LOCAL(u32, result, 0x18u);
-    const Ptr<Object_0881A880> first = engine_of_005(game.rt, game.ctx, frame.at(0xCu), first_reference);
-    const Ptr<Object_0881A880> second = engine_of_005(game.rt, game.ctx, frame.at(8u), second_reference);
+    const Ptr<Object_0881A880> first = engine_of_005(game, frame.at(0xCu), first_reference);
+    const Ptr<Object_0881A880> second = engine_of_005(game, frame.at(8u), second_reference);
     add_unowned_colors_both_ways(game, first, second, &first_count, &second_count);
     ArrayObject_make(game, &result, 2u);
     const u32 first_member = word(game, result + 0x14u);
     adhoc_new_integer_object(game, first_value, first_count.f0);
-    move_holder_005(game.rt, game.ctx, first_member, first_value);
+    move_holder_005(game, first_member, first_value);
     const u32 members = word(game, result + 0x14u);
     adhoc_new_integer_object(game, member_value, second_count.unowned_color_count);
-    move_holder_005(game.rt, game.ctx, members + 4u, member_value);
-    move_holder_005(game.rt, game.ctx, out, address_of(result));
+    move_holder_005(game, members + 4u, member_value);
+    move_holder_005(game, out, address_of(result));
 }
 
 // removeFavorite method: when the argument count (a2) is positive, removes the car named by the arguments (a3) from the
@@ -164,21 +166,21 @@ GT_FUNCTION(0x0881E5B0u, MCarCollection_removeFavorite, Void, (Game &game, u32 o
     GT_LOCAL(Object_0881BF5C_4, local_C, 0xCu);
     GT_LOCAL(Object_0881BF5C_3, local_10, 0x10u);
     if (signed_of(count) <= 0) return;
-    const Ptr<Object_0881A880> engine = engine_of_005(game.rt, game.ctx, frame.at(8u), reference);
+    const Ptr<Object_0881A880> engine = engine_of_005(game, frame.at(8u), reference);
     parse_car_argument(game, address_of(engine->row_count), count, arguments, &local_10, &local_C);
     const u32 code_low = local_10.code_low;
     const u32 code_high = local_10.code_high;
     if (code_low == 0xFFFFFFFFu && code_high == 0xFFFFFFFFu) {
         const u32 holder = frame.at(4u);
         adhoc_new_bool_object(game, holder, 0u);
-        move_holder_005(game.rt, game.ctx, out, holder);
+        move_holder_005(game, out, holder);
         return;
     }
     const u32 index = local_C.index;
     const u32 answer = CarCollection_remove_favorite(game, engine, 0u, code_low, code_high, index);
     const u32 holder = frame.at(0u);
     adhoc_new_bool_object(game, holder, answer);
-    move_holder_005(game.rt, game.ctx, out, holder);
+    move_holder_005(game, out, holder);
 }
 
 // pushFavorite method: when the argument count (a2) is positive, adds the car named by the arguments (a3) to the favorites
@@ -188,21 +190,21 @@ GT_FUNCTION(0x0881EAD0u, MCarCollection_pushFavorite, Void, (Game &game, u32 out
     GT_LOCAL(Object_0881BF5C_4, local_C, 0xCu);
     GT_LOCAL(Object_0881BF5C_3, local_10, 0x10u);
     if (signed_of(count) <= 0) return;
-    const Ptr<Object_0881A880> engine = engine_of_005(game.rt, game.ctx, frame.at(8u), reference);
+    const Ptr<Object_0881A880> engine = engine_of_005(game, frame.at(8u), reference);
     parse_car_argument(game, address_of(engine->row_count), count, arguments, &local_10, &local_C);
     const u32 code_low = local_10.code_low;
     const u32 code_high = local_10.code_high;
     if (code_low == 0xFFFFFFFFu && code_high == 0xFFFFFFFFu) {
         const u32 holder = frame.at(4u);
         adhoc_new_bool_object(game, holder, 0u);
-        move_holder_005(game.rt, game.ctx, out, holder);
+        move_holder_005(game, out, holder);
         return;
     }
     const u32 index = local_C.index;
     const u32 answer = CarCollection_push_favorite(game, engine, 0u, code_low, code_high, index);
     const u32 holder = frame.at(0u);
     adhoc_new_bool_object(game, holder, answer);
-    move_holder_005(game.rt, game.ctx, out, holder);
+    move_holder_005(game, out, holder);
 }
 
 } // namespace gt::game

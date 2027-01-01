@@ -26,9 +26,9 @@ static u32 clamp_to_128_838(u32 value) {
 }
 
 // A list node whose word at +8 is negative ends its list: the node, or 0 for such a node. v0 keeps the sign test.
-static u32 live_node_838(Runtime &rt, AllegrexContext &ctx, u32 node) {
-    const bool ended = s32_at(rt, node + 8u) < 0;
-    give(ctx, ended ? 1u : 0u);
+static u32 live_node_838(Game &game, u32 node) {
+    const bool ended = s32_at(game, node + 8u) < 0;
+    low_word_before(game, ended ? 1u : 0u);
     return ended ? 0u : node;
 }
 
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08AE3AECu, free_voices_for_message, Word, (Game &game, Ptr<Object_
 GT_FUNCTION(0x08AE4230u, flag_matching_entries, Void, (Game &game, Ptr<Object_08AE3678> query, u32 key, u32 extra)) {
     const u32 first_node = g_voice_list;
     const Ptr<s16> id_address = query->id_pointer;
-    Ptr<Object_08AE4230_node> node = live_node_838(game.rt, game.ctx, first_node);
+    Ptr<Object_08AE4230_node> node = live_node_838(game, first_node);
     const u32 id = static_cast<u32>(*id_address);
     while (node != 0u) {
         const Ptr<Object_08AE4230_head> head = node->head;
@@ -124,15 +124,15 @@ GT_FUNCTION(0x08AE4230u, flag_matching_entries, Void, (Game &game, Ptr<Object_08
         if (head != 0u && static_cast<u32>(head->f12) == id && head->key == key) {
             node_matches = head->extra == extra;
         }
-        for (Ptr<Object_08AE4230_entry> entry = live_node_838(game.rt, game.ctx, node->first_entry); entry != 0u;
-             entry = live_node_838(game.rt, game.ctx, entry->next)) {
+        for (Ptr<Object_08AE4230_entry> entry = live_node_838(game, node->first_entry); entry != 0u;
+             entry = live_node_838(game, entry->next)) {
             if (node_matches || (static_cast<u32>(entry->f18) == id &&
                                  static_cast<u32>(entry->key) == key &&
                                  static_cast<u32>(entry->extra) == extra)) {
                 entry->f5A = 1u;
             }
         }
-        node = live_node_838(game.rt, game.ctx, node->f4);
+        node = live_node_838(game, node->f4);
     }
 }
 

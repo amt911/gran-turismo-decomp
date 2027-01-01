@@ -27,29 +27,22 @@ namespace {
 
 // The ordering test of a string tree: copies the strings at `left` and `right` into two temporaries (stack +4, +8), has the
 // comparator's facet (+0x2C) build a result object at stack +0 from both, and returns what that object's +0x30 answers.
-static u32 string_less_157(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame, u32 comparator, u32 left, u32 right) {
+static u32 string_less_157(Game &game, const GuestFrame &frame, u32 comparator, u32 left, u32 right) {
     const u32 result = frame.at(0u);
     const u32 first = frame.at(4u);
     const u32 second = frame.at(8u);
-    for (u32 string = result; string != frame.at(0xCu); string += 4u) call(rt, ctx, 0x08A76AA0u, {string});
-    if (first != left) call(rt, ctx, guest::holder_reset, {first, word(rt, left)});
-    if (second != right) call(rt, ctx, guest::holder_reset, {second, word(rt, right)});
-    const u32 facet = word(rt, comparator + 0x2Cu);
-    if (facet == 0u) call(rt, ctx, guest::null_object_check, {text_08CB15A0});
-    call_virtual(rt, ctx, facet, 0xCCu, {facet, result, 2u, first});
-    const u32 object = word(rt, result);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {text_08CB15A0});
-    const u32 answer = call_virtual(rt, ctx, object, 0x30u, {object});
-    for (u32 string = second; string != result; string -= 4u) call(rt, ctx, guest::holder_destroy, {string});
-    call(rt, ctx, guest::holder_destroy, {result});
+    for (u32 string = result; string != frame.at(0xCu); string += 4u) Holder_make_empty(game, string);
+    if (first != left) call_address(game, guest::holder_reset, {first, word(game, left)});
+    if (second != right) call_address(game, guest::holder_reset, {second, word(game, right)});
+    const u32 facet = word(game, comparator + 0x2Cu);
+    if (facet == 0u) call_address(game, guest::null_object_check, {text_08CB15A0});
+    call_virtual(game, facet, 0xCCu, {facet, result, 2u, first});
+    const u32 object = word(game, result);
+    if (object == 0u) call_address(game, guest::null_object_check, {text_08CB15A0});
+    const u32 answer = call_virtual(game, object, 0x30u, {object}).v0;
+    for (u32 string = second; string != result; string -= 4u) call_address(game, guest::holder_destroy, {string});
+    call_address(game, guest::holder_destroy, {result});
     return answer;
-}
-
-// Drops one use of the reference-counted string whose characters start at `text`; the shared empty string is left alone.
-static void release_text_157(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
-    const u32 header = text - 0xCu;
-    if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
 }
 
 } // namespace
@@ -83,7 +76,7 @@ static void insert_word_157(Game &game, u32 word_vector, u32 insert_position, u3
         return;
     }
     u32 count = static_cast<u32>(signed_of(end - word(game, vector)) >> 2);
-    if (count == 0x3FFFFFFFu) count = static_cast<u32>(throw_length_error(game, message));
+    if (count == 0x3FFFFFFFu) throw_length_error(game, message);
     u32 capacity_bytes = 4u;
     if (count != 0u) capacity_bytes = count * 2u < count ? 0xFFFFFFFCu : count * 8u;
     const u32 block = allocate_memory(game, capacity_bytes, 4u);
@@ -109,7 +102,7 @@ GT_FUNCTION(0x08C287ACu, find_string_tree_lower_bound, Word, (Game &game, Ptr<Ob
     put(game, candidate, tree + 4u);
     while (node != 0u) {
         const Ptr<Object_08A80F84> comparator = tree->comparator;
-        if (string_less_157(game.rt, game.ctx, frame, comparator, node + 0x10u, key) != 0u) {
+        if (string_less_157(game, frame, comparator, node + 0x10u, key) != 0u) {
             node = node->next;
         } else {
             const Ptr<Object_08C28648_1> next = node->left;
@@ -132,7 +125,7 @@ GT_FUNCTION(0x08C28918u, insert_string_pair_node, Word, (Game &game, Ptr<Object_
     u32 left = 1u;
     if (force_left == 0u && parent != header) {
         const Ptr<Object_08C28918_comparator> comparator = map->comparator;
-        left = string_less_157(game.rt, game.ctx, frame, comparator, value, parent + 0x10u) != 0u ? 1u : 0u;
+        left = string_less_157(game, frame, comparator, value, parent + 0x10u) != 0u ? 1u : 0u;
     }
     const Ptr<Object_08B5F2B8_1> node = allocate_memory(game, 0x18u, 4u);
     if (node + 0x10u != 0u) {

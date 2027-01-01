@@ -11,8 +11,8 @@ using namespace structured;
 
 namespace {
 
-void put_byte(Runtime &rt, u32 address, u8 value) {
-    put8(rt, address, value);
+void put_byte(Game &game, u32 address, u8 value) {
+    put8(game, address, value);
 }
 
 } // namespace

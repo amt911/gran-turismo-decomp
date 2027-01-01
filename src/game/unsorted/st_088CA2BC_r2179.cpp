@@ -18,48 +18,19 @@ using namespace gt::game::structured;
 
 namespace {
 
-// The epilogue's reload: the saved registers come back from their frame slots, which a callee may have rewritten.
-// The constructor stores them as the prologue does.
-class SavedRegisters_r2179 {
-public:
-    SavedRegisters_r2179(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame,
-                         std::initializer_list<std::pair<unsigned, u32>> slots)
-        : rt_(rt), ctx_(ctx) {
-        for (const auto &[reg, offset] : slots) {
-            regs_[count_] = reg;
-            addresses_[count_] = frame.at(offset);
-            put(rt, addresses_[count_], ctx.gpr[reg]);
-            ++count_;
-        }
-    }
-    void restore(unsigned reg) const {
-        for (unsigned i = 0u; i < count_; ++i)
-            if (regs_[i] == reg) ctx_.gpr[reg] = word(rt_, addresses_[i]);
-    }
-    void restore_all() const {
-        for (unsigned i = 0u; i < count_; ++i) ctx_.gpr[regs_[i]] = word(rt_, addresses_[i]);
-    }
-
-private:
-    Runtime &rt_;
-    AllegrexContext &ctx_;
-    unsigned regs_[10] = {};
-    u32 addresses_[10] = {};
-    unsigned count_ = 0u;
-};
 // Copies size bytes in blocks of 16: four words are read before any of them is written.
-static void copy_blocks_r2179(Runtime &rt, u32 destination, u32 source, u32 size) {
+static void copy_blocks_r2179(Game &game, u32 destination, u32 source, u32 size) {
     const bool unaligned = ((destination | source) & 3u) != 0u;
     for (u32 offset = 0u; offset < size; offset += 0x10u) {
         u32 block[4];
         for (u32 part = 0u; part < 4u; ++part) {
             const u32 from = source + offset + part * 4u;
-            block[part] = unaligned ? unaligned_word(rt, from) : word(rt, from);
+            block[part] = unaligned ? unaligned_word(game, from) : word(game, from);
         }
         for (u32 part = 0u; part < 4u; ++part) {
             const u32 to = destination + offset + part * 4u;
-            if (unaligned) put_unaligned(rt, to, block[part]);
-            else put(rt, to, block[part]);
+            if (unaligned) put_unaligned(game, to, block[part]);
+            else put(game, to, block[part]);
         }
     }
 }

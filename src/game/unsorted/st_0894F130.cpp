@@ -21,10 +21,10 @@ namespace {
 
 // One half of a record's on/off pair at +0x30: whether each halfword of the four flag bytes at +flags is set while its float
 // (first_value for the low one, the float at +second for the high one) is not zero.
-static void put_active_pair_759(Runtime &rt, u32 record, u32 flags, u32 second, u32 result, float first_value) {
-    const u32 bytes = word(rt, record + flags);
-    put8(rt, record + result, (bytes & 0xFFFFu) != 0u && !(first_value == 0.0f) ? 1u : 0u);
-    put8(rt, record + result + 1u, (bytes >> 16u) != 0u && !(float_at(rt, record + second) == 0.0f) ? 1u : 0u);
+static void put_active_pair_759(Game &game, u32 record, u32 flags, u32 second, u32 result, float first_value) {
+    const u32 bytes = word(game, record + flags);
+    put8(game, record + result, (bytes & 0xFFFFu) != 0u && !(first_value == 0.0f) ? 1u : 0u);
+    put8(game, record + result + 1u, (bytes >> 16u) != 0u && !(float_at(game, record + second) == 0.0f) ? 1u : 0u);
 }
 
 } // namespace

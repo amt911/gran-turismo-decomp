@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0898EDC8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08B4.hpp"
 #include "gt/globals/08CA3.hpp"
 #include "gt/globals/08CA4.hpp"
 #include "gt/globals/08CCC.hpp"
@@ -33,53 +35,43 @@ using namespace gt::game::structured;
 namespace {
 
 // An object taken from a holder: the release build still calls the empty check with the class name when it is null.
-static u32 checked_object_061(Runtime &rt, AllegrexContext &ctx, u32 object, u32 class_name) {
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {class_name});
+static u32 checked_object_061(Game &game, u32 object, u32 class_name) {
+    if (object == 0u) call_address(game, guest::null_object_check, {class_name});
     return object;
 }
 
 // Drops one use of a string: `data` points at its characters, the header lies 0xC before and the use count 4 before.
-static void release_string_061(Runtime &rt, AllegrexContext &ctx, u32 data, u32 flag) {
+static void release_string_061(Game &game, u32 data) {
     const u32 header = data - 0xCu;
     if (header == &g_empty_string_sentinel) return;  // the shared empty string
-    if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, flag});
+    if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 // Destroys the words of a vector {begin, end, capacity end} and frees its storage.
-static void destroy_word_vector_061(Runtime &rt, AllegrexContext &ctx, u32 vector, u32 flag) {
-    call(rt, ctx, 0x08BEEA84u, {word(rt, vector), word(rt, vector + 4u), flag});
-    const u32 capacity_end = word(rt, vector + 8u);
-    const u32 begin = word(rt, vector);
+static void destroy_word_vector_061(Game &game, u32 vector, u32 flag) {
+    call_address(game, 0x08BEEA84u, {word(game, vector), word(game, vector + 4u), flag});
+    const u32 capacity_end = word(game, vector + 8u);
+    const u32 begin = word(game, vector);
     const s32 capacity = signed_of(capacity_end - begin) >> 2;
-    give(ctx, static_cast<u32>(capacity));
-    if (begin != 0u) call(rt, ctx, 0x08A5BC54u, {begin, static_cast<u32>(capacity) * 4u, 4u});
-}
-
-// Copies the constant pair at `table` to the stack and hands it, by address and by value, to 0x08BF0A6C.
-static void call_with_constant_pair_061(Runtime &rt, AllegrexContext &ctx, u32 table, u32 copy, u32 object, u32 name) {
-    const u32 high = word(rt, table + 4u);
-    const u32 low = word(rt, table);
-    put(rt, copy, low);
-    put(rt, copy + 4u, high);
-    give(ctx, table);
-    call(rt, ctx, 0x08BF0A6Cu, {object, name, copy, &g_scroll_range_registry_entry, low, high});
+    low_word_before(game, static_cast<u32>(capacity));
+    if (begin != 0u) free_memory(game, begin);
 }
 
 // sum = from * (1 - t) + to * t for pairs of floats; `left` and `right` are the blocks holding the two scaled pairs.
-static void blend_pairs_061(Runtime &rt, AllegrexContext &ctx, u32 from, u32 to, u32 left, u32 right, u32 sum, float t,
+static void blend_pairs_061(Game &game, u32 from, u32 to, u32 left, u32 right, u32 sum, float t,
                             float inverse) {
-    const float from_x = float_at(rt, from), from_y = float_at(rt, from + 4u);
-    put_float(rt, left, from_x);
-    put_float(rt, left + 4u, from_y);
-    call(rt, ctx, 0x08B4A560u, {left}, {inverse});
-    const float to_x = float_at(rt, to), to_y = float_at(rt, to + 4u);
-    put_float(rt, right, to_x);
-    put_float(rt, right + 4u, to_y);
-    call(rt, ctx, 0x08B4A560u, {right}, {t});
-    const float left_x = float_at(rt, left), left_y = float_at(rt, left + 4u);
-    put_float(rt, sum, left_x);
-    put_float(rt, sum + 4u, left_y);
-    call(rt, ctx, 0x08B4AC0Cu, {sum, sum, right});
+    const float from_x = float_at(game, from), from_y = float_at(game, from + 4u);
+    put_float(game, left, from_x);
+    put_float(game, left + 4u, from_y);
+    scale_vector2(game, left, inverse);
+    const float to_x = float_at(game, to), to_y = float_at(game, to + 4u);
+    put_float(game, right, to_x);
+    put_float(game, right + 4u, to_y);
+    scale_vector2(game, right, t);
+    const float left_x = float_at(game, left), left_y = float_at(game, left + 4u);
+    put_float(game, sum, left_x);
+    put_float(game, sum + 4u, left_y);
+    add_vector2(game, sum, sum, right);
 }
 
 } // namespace
@@ -99,11 +91,11 @@ GT_FUNCTION(0x0898EDC8u, mTextBoxFace_align, Word, (Game &game, u32 out, u32 con
     GT_LOCAL(u32, found, 8u);
     if (mode == 0u) {
         mTextBoxFace_holder_from(game, address_of(found), context);
-        const Ptr<Object_0898EDC8_record> record = checked_object_061(game.rt, game.ctx, found, text_08CA3CB8);
+        const Ptr<Object_0898EDC8_record> record = checked_object_061(game, found, text_08CA3CB8);
         const u32 flag = record->f168;
         u32 made;
         if (flag != 0u) {
-            const Ptr<Object_0898EDC8_target> target = checked_object_061(game.rt, game.ctx, found, text_08CA3CB8);
+            const Ptr<Object_0898EDC8_target> target = checked_object_061(game, found, text_08CA3CB8);
             made = frame.at(4u);
             adhoc_new_integer_object(game, made, target->f16C);
         } else {
@@ -115,14 +107,14 @@ GT_FUNCTION(0x0898EDC8u, mTextBoxFace_align, Word, (Game &game, u32 out, u32 con
     } else {
         if (mode != 1u) return 1u;
         mTextBoxFace_holder_from(game, address_of(found), context);
-        const u32 object = checked_object_061(game.rt, game.ctx, *source, text_08CA3C7C);
+        const u32 object = checked_object_061(game, *source, text_08CA3C7C);
         const s32 number = signed_of(call_virtual(game, object, 0x3Cu, {object}).v0);
-        const Ptr<Object_0898EDC8_record_v2> record = checked_object_061(game.rt, game.ctx, found, text_08CA3CB8);
+        const Ptr<Object_0898EDC8_record_v2> record = checked_object_061(game, found, text_08CA3CB8);
         if (number < 0) {
             record->f168 = 0u;
         } else {
             record->f168 = mode;
-            const Ptr<Object_0898EDC8_target_v2> target = checked_object_061(game.rt, game.ctx, found, text_08CA3CB8);
+            const Ptr<Object_0898EDC8_target_v2> target = checked_object_061(game, found, text_08CA3CB8);
             target->f16C = static_cast<u32>(number);
         }
     }
@@ -136,7 +128,7 @@ GT_FUNCTION(0x0898F26Cu, mTextBoxFace_current_scale_x, Word, (Game &game, u32 ou
     if (mode == 0u) {
         GT_LOCAL(u32, found, 4u);
         mTextBoxFace_holder_from(game, address_of(found), context);
-        const Ptr<Object_0898F26C_record> record = checked_object_061(game.rt, game.ctx, found, text_08CA3CB8);
+        const Ptr<Object_0898F26C_record> record = checked_object_061(game, found, text_08CA3CB8);
         const float value = record->f1EC;
         GT_LOCAL(u32, made, 8u);
         adhoc_new_float_object(game, address_of(made), value);
@@ -147,8 +139,8 @@ GT_FUNCTION(0x0898F26Cu, mTextBoxFace_current_scale_x, Word, (Game &game, u32 ou
     if (mode != 1u) return 1u;
     GT_LOCAL(u32, found, 0u);
     mTextBoxFace_holder_from(game, address_of(found), context);
-    const Ptr<Object_0898F26C_record_v2> record = checked_object_061(game.rt, game.ctx, found, text_08CA3CB8);
-    const Ptr<Object_0898F26C_object> object = checked_object_061(game.rt, game.ctx, *source, text_08CA3C7C);
+    const Ptr<Object_0898F26C_record_v2> record = checked_object_061(game, found, text_08CA3CB8);
+    const Ptr<Object_0898F26C_object> object = checked_object_061(game, *source, text_08CA3C7C);
     const u32 method = object->method_table->f54;
     low_word_before(game, method);
     const float value = call_pointer(game, method, {object}).f0;
@@ -163,7 +155,7 @@ GT_FUNCTION(0x0898FC74u, mTextBoxFace_line_height, Word, (Game &game, u32 out, u
     if (mode == 0u) {
         GT_LOCAL(u32, found, 4u);
         mTextBoxFace_holder_from(game, address_of(found), context);
-        const Ptr<Object_0898FC74_record> record = checked_object_061(game.rt, game.ctx, found, text_08CA3CB8);
+        const Ptr<Object_0898FC74_record> record = checked_object_061(game, found, text_08CA3CB8);
         const float value = get_line_height(game, address_of(record->line_height));
         GT_LOCAL(u32, made, 8u);
         adhoc_new_float_object(game, address_of(made), value);
@@ -174,8 +166,8 @@ GT_FUNCTION(0x0898FC74u, mTextBoxFace_line_height, Word, (Game &game, u32 out, u
     if (mode != 1u) return 1u;
     GT_LOCAL(u32, found, 0u);
     mTextBoxFace_holder_from(game, address_of(found), context);
-    checked_object_061(game.rt, game.ctx, found, text_08CA3CB8);
-    const u32 object = checked_object_061(game.rt, game.ctx, *source, text_08CA3C7C);
+    checked_object_061(game, found, text_08CA3CB8);
+    const u32 object = checked_object_061(game, *source, text_08CA3C7C);
     call_virtual(game, object, 0x54u, {object});
     return gt_core_holder_destroy(game, &found);
 }
@@ -187,7 +179,7 @@ GT_FUNCTION(0x089905CCu, mTextBoxFace_font, Word, (Game &game, u32 out, u32 cont
     if (mode == 0u) {
         GT_LOCAL(u32, found, 0xCu);
         mTextBoxFace_holder_from(game, address_of(found), context);
-        const Ptr<Object_089905CC_record> record = checked_object_061(game.rt, game.ctx, found, text_08CA3CB8);
+        const Ptr<Object_089905CC_record> record = checked_object_061(game, found, text_08CA3CB8);
         GT_LOCAL(u32, made, 0x10u);
         StringObject_make(game, &made, address_of(record->f160));
         if (out != address_of(made)) gt_core_holder_reset(game, out, made);
@@ -197,8 +189,8 @@ GT_FUNCTION(0x089905CCu, mTextBoxFace_font, Word, (Game &game, u32 out, u32 cont
     if (mode != 1u) return 1u;
     GT_LOCAL(u32, found, 8u);
     mTextBoxFace_holder_from(game, address_of(found), context);
-    const Ptr<Object_089905CC_record_v2> record = checked_object_061(game.rt, game.ctx, found, text_08CA3CB8);
-    const Ptr<Object_089905CC_object> object = checked_object_061(game.rt, game.ctx, *source, text_08CA3C7C);
+    const Ptr<Object_089905CC_record_v2> record = checked_object_061(game, found, text_08CA3CB8);
+    const Ptr<Object_089905CC_object> object = checked_object_061(game, *source, text_08CA3C7C);
     const Ptr<Object_089905CC_table> table = object->f0;
     GT_LOCAL(u32, text, 4u);
     const u32 method = table->method;
@@ -206,7 +198,7 @@ GT_FUNCTION(0x089905CCu, mTextBoxFace_font, Word, (Game &game, u32 out, u32 cont
     call_address(game, method, {address_of(text), object});
     String_assign(game, address_of(record->f160), &text);
     record->f1F4 = mode;
-    release_string_061(game.rt, game.ctx, text, frame.at(0u));
+    release_string_061(game, text);
     return gt_core_holder_destroy(game, &found);
 }
 
@@ -225,13 +217,13 @@ GT_FUNCTION(0x08990720u, mTextBoxFace_destroy_and_free, Void, (Game &game, Ptr<m
     if (strings != 0u) {
         for (u32 slot = self + 0x428u; slot != strings;) {
             slot -= 4u;
-            release_string_061(game.rt, game.ctx, *Ptr<u32>{slot}, frame.at(3u));
+            release_string_061(game, *Ptr<u32>{slot});
         }
     }
     self->f130 = methods_08CCE158;
-    destroy_word_vector_061(game.rt, game.ctx, self + 0x214u, frame.at(2u));
-    destroy_word_vector_061(game.rt, game.ctx, self + 0x1FCu, frame.at(1u));
-    release_string_061(game.rt, game.ctx, word(game, self + 0x160u), frame.at(0u));
+    destroy_word_vector_061(game, self + 0x214u, frame.at(2u));
+    destroy_word_vector_061(game, self + 0x1FCu, frame.at(1u));
+    release_string_061(game, word(game, self + 0x160u));
     func_0897D548(game, address_of(self->f130));
     gt_core_holder_destroy(game, holder);
     mScrollRange_destroy_2(game, pointer_cast<mScrollRange>(self));
@@ -245,7 +237,7 @@ GT_FUNCTION(0x08994994u, mScrollable_v_adjustment, Word, (Game &game, u32 out, u
     if (mode == 0u) {
         GT_LOCAL(u32, found, 8u);
         mScrollable_holder_from_2(game, address_of(found), context);
-        const Ptr<Object_089699D8> record = checked_object_061(game.rt, game.ctx, found, text_08CA41DC);
+        const Ptr<Object_089699D8> record = checked_object_061(game, found, text_08CA41DC);
         const u32 value = get_vertical_scrollbar(game, record);
         GT_LOCAL(u32, made, 0x10u);
         GT_LOCAL(u32, number, 0xCu);
@@ -258,7 +250,7 @@ GT_FUNCTION(0x08994994u, mScrollable_v_adjustment, Word, (Game &game, u32 out, u
     if (mode != 1u) return 1u;
     GT_LOCAL(u32, found, 4u);
     mScrollable_holder_from_2(game, address_of(found), context);
-    const Ptr<Object_08808D54> record = checked_object_061(game.rt, game.ctx, found, text_08CA41DC);
+    const Ptr<Object_08808D54> record = checked_object_061(game, found, text_08CA41DC);
     GT_LOCAL(u32, made, 0u);
     mAdjustment_holder_from_2(game, &made, source);
     set_v_adjustment(game, record, made);
@@ -323,12 +315,12 @@ GT_FUNCTION(0x08996A18u, evaluate_cubic_bezier, Void, (Game &game, u32 out, Ptr<
     const u32 cd = frame.at(0x70u);
     const u32 abc = frame.at(0x78u);
     const u32 bcd = frame.at(0x80u);
-    blend_pairs_061(game.rt, game.ctx, points, points + 8u, frame.at(0x58u), frame.at(0x50u), ab, t, inverse);
-    blend_pairs_061(game.rt, game.ctx, points + 8u, points + 0x10u, frame.at(0x48u), frame.at(0x40u), bc, t, inverse);
-    blend_pairs_061(game.rt, game.ctx, points + 0x10u, points + 0x18u, frame.at(0x38u), frame.at(0x30u), cd, t, inverse);
-    blend_pairs_061(game.rt, game.ctx, ab, bc, frame.at(0x28u), frame.at(0x20u), abc, t, inverse);
-    blend_pairs_061(game.rt, game.ctx, bc, cd, frame.at(0x18u), frame.at(0x10u), bcd, t, inverse);
-    blend_pairs_061(game.rt, game.ctx, abc, bcd, frame.at(8u), frame.at(0u), out, t, inverse);
+    blend_pairs_061(game, points, points + 8u, frame.at(0x58u), frame.at(0x50u), ab, t, inverse);
+    blend_pairs_061(game, points + 8u, points + 0x10u, frame.at(0x48u), frame.at(0x40u), bc, t, inverse);
+    blend_pairs_061(game, points + 0x10u, points + 0x18u, frame.at(0x38u), frame.at(0x30u), cd, t, inverse);
+    blend_pairs_061(game, ab, bc, frame.at(0x28u), frame.at(0x20u), abc, t, inverse);
+    blend_pairs_061(game, bc, cd, frame.at(0x18u), frame.at(0x10u), bcd, t, inverse);
+    blend_pairs_061(game, abc, bcd, frame.at(8u), frame.at(0u), out, t, inverse);
 }
 
 } // namespace gt::game

@@ -15,8 +15,8 @@ using namespace structured;
 
 namespace {
 
-void own_count_up(Runtime &rt, u32 address) {
-    put(rt, address, word(rt, address) + 1u);
+void own_count_up(Game &game, u32 address) {
+    put(game, address, word(game, address) + 1u);
 }
 
 void release_counted(Game &game, u32 control) {
@@ -27,7 +27,7 @@ void release_counted(Game &game, u32 control) {
     call_pointer(game, word(game, word(game, control) + 0xCu), {control});
 }
 
-void release_string(Game &game, u32 chars, u32 allocator) {
+void release_string(Game &game, u32 chars) {
     constexpr u32 kEmptyRep = data_shared_empty_cell;
     const u32 rep = chars - 0xCu;
     if (rep == kEmptyRep) return;
@@ -62,7 +62,7 @@ GT_FUNCTION(0x088B0818u, set_shared_value_by_key, Void, (Game &game, Ptr<Object_
             put(game, frame.at(0x18u), 0u);
             node = insert_key_with_hint(game, address_of(self->f8), found, frame.at(0x10u));
             release_counted(game, word(game, frame.at(0x18u)));
-            release_string(game, word(game, frame.at(0x10u)), frame.at(1u));
+            release_string(game, word(game, frame.at(0x10u)));
         }
         const Ptr<Object_088AFB3C_next> control = pair_value->control;
         const Ptr<Object_08A5D460> object = pair_value->f0;
@@ -72,7 +72,7 @@ GT_FUNCTION(0x088B0818u, set_shared_value_by_key, Void, (Game &game, Ptr<Object_
         release_counted(game, node->entry.f8);
         node->entry.f8 = control;
         release_counted(game, control);
-        release_string(game, local_4[0], frame.at(0u));
+        release_string(game, local_4[0]);
     }
     RecursiveLock_release(game, lock);
 }

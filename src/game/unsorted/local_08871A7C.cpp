@@ -35,14 +35,14 @@ float call_virtual_float(Game &game, u32 object, u32 slot, float argument) {
     return call_pointer(game, answer, {object}, {argument}).f0;
 }
 
-void tween_restart(Runtime &rt, u32 tween, u32 value) {
-    put(rt, tween + 8u, value);
-    put(rt, tween + 0xCu, 0u);
-    put(rt, tween + 0x20u, word(rt, tween + 0x20u) & ~3u);
-    put(rt, tween + 0x10u, word(rt, tween + 8u));
-    put(rt, tween + 0x14u, word(rt, tween + 0xCu));
-    put(rt, tween + 0x18u, word(rt, tween + 8u));
-    put(rt, tween + 0x1Cu, word(rt, tween + 0xCu));
+void tween_restart(Game &game, u32 tween, u32 value) {
+    put(game, tween + 8u, value);
+    put(game, tween + 0xCu, 0u);
+    put(game, tween + 0x20u, word(game, tween + 0x20u) & ~3u);
+    put(game, tween + 0x10u, word(game, tween + 8u));
+    put(game, tween + 0x14u, word(game, tween + 0xCu));
+    put(game, tween + 0x18u, word(game, tween + 8u));
+    put(game, tween + 0x1Cu, word(game, tween + 0xCu));
 }
 
 void tween_step(Game &game, u32 tween, float step) {
@@ -69,8 +69,8 @@ void tween_step(Game &game, u32 tween, float step) {
     else put_float(game, tween + 0x1Cu, step + elapsed);
 }
 
-void copy_record(Runtime &rt, u32 to, u32 from) {
-    for (u32 i = 0u; i < 0xEDu; ++i) put8(rt, to + i, u8_at(rt, from + i));
+void copy_record(Game &game, u32 to, u32 from) {
+    for (u32 i = 0u; i < 0xEDu; ++i) put8(game, to + i, u8_at(game, from + i));
 }
 
 } // namespace

@@ -17,17 +17,6 @@ namespace st_088F1098 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Ends the check of 0x088F13A4: sets or clears bit 1 of the flag byte at object+0x4F and returns the object's word +0.
-static void finish_check_741(Runtime &rt, AllegrexContext &ctx, u32 object, bool set) {
-    const u32 flags = u8_at(rt, object + 0x4Fu);
-    put8(rt, object + 0x4Fu, set ? flags | 2u : with_bit_field(flags, 0u, 1u, 1u));
-    give(ctx, word(rt, object));
-}
-
-} // namespace
-
 } // namespace st_088F1098
 } // namespace gt::game
 

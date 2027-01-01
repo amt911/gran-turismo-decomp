@@ -777,7 +777,7 @@ GT_FUNCTION(0x08C3D12Cu, insert_single_word_into_vector, Void, (Game &game, Ptr<
         if (capacity < elements) capacity = kMaxElements;
     }
     const u32 block_bytes = capacity << 2;
-    if (kMaxElements < capacity) func_08B5A9C8(game);
+    if (kMaxElements < capacity) throw_bad_alloc(game);
     const Ptr<Object_08AC9CC8_begin> block = static_cast<u32>(operator_new(game, block_bytes));
     const Ptr<Object_08AC9CC8_begin> begin = self->begin;
     const u32 head_bytes = position - begin;
@@ -797,7 +797,7 @@ GT_FUNCTION(0x08C3D12Cu, insert_single_word_into_vector, Void, (Game &game, Ptr<
 
 // insert_word_copies(self, position, count, value): the insertion of `count` copies of the word *value before `position` into a vector of words {begin, end, capacity}. Nothing happens for count == 0 (v0 untouched). With room (capacity - end >= count words) the value is copied to sp + 4 and, with tail = (end - position) >> 2 words behind `position`: count < tail moves the last `count` words up
 // (gt_libc_memmove(end, end - 4 * count, 4 * count)), the overlap (end - 4 * count - position, low two bits cleared) up to end with gt_libc_memmove(end - bytes, position, bytes) and fills [position, position + 4 * count) with fill_word_range_3; otherwise func_08C3CF94(end, count - tail, &copy, sp + 1) fills past the end, the tail moves to end + 4 * (count - tail) and [position, end) is filled. The end moves in step.
-// Without room: size = (end - begin) >> 2 (more than 0x3FFFFFFF - count calls throw_length_error(D_08CB4930)), n = size + max(size, count) (0x3FFFFFFF on overflow; above 0x3FFFFFFF func_08B5A9C8() runs), block = operator_new(4 * n), the head is copied, func_08C3D09C(block + head, count, value, sp) fills, the tail is copied behind it, the old block is freed with operator_delete and the vector becomes {block, last, block + 4 * n}; v0 = block + 4 * n.
+// Without room: size = (end - begin) >> 2 (more than 0x3FFFFFFF - count calls throw_length_error(D_08CB4930)), n = size + max(size, count) (0x3FFFFFFF on overflow; above 0x3FFFFFFF throw_bad_alloc() runs), block = operator_new(4 * n), the head is copied, func_08C3D09C(block + head, count, value, sp) fills, the tail is copied behind it, the old block is freed with operator_delete and the vector becomes {block, last, block + 4 * n}; v0 = block + 4 * n.
 // Branches the routes do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (count == 0u) return;`; `if (!(room < count)) {`; `if (count < tail) {`; `if (0x3FFFFFFFu - size < count) (void)call_set(rt, ctx, 0x08B5ADDCu, {0x08CB4930u});`; `const u32 larger = size < count ? count : size;`; `if (total < size) total = 0x3FFFFFFFu;`; `if (0x3FFFFFFFu < total) (void)call_set(rt, ctx, 0x08B5A9C8u, {});`; `if (old_block != 0u) (void)call_set(rt, ctx, 0x08B64654u, {old_block});`
 GT_FUNCTION(0x08C3D298u, insert_word_copies, Void, (Game &game, Ptr<Object_08C3D0C8> self, Ptr<Object_08C3D0A4_1> position, u32 count, Ptr<Object_08C3D074_2> value)) {
     GT_FRAME(0x40u);
@@ -837,7 +837,7 @@ GT_FUNCTION(0x08C3D298u, insert_word_copies, Void, (Game &game, Ptr<Object_08C3D
     u32 total = size + larger;
     if (total < size) total = 0x3FFFFFFFu;  // the movn on the overflow
     const u32 bytes = total << 2;
-    if (0x3FFFFFFFu < total) (void)func_08B5A9C8(game);
+    if (0x3FFFFFFFu < total) (void)throw_bad_alloc(game);
     const Ptr<Object_08AC9CC8_begin> block = static_cast<u32>(operator_new(game, bytes));
     u32 head = position - self->begin;
     gt_libc_memmove(game, pointer_cast<u8>(block), pointer_cast<u8>(self->begin), head);

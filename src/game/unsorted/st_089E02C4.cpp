@@ -19,12 +19,10 @@ using namespace gt::game::structured;
 namespace {
 
 // Drops one reference of the string whose characters are at `text` (header 12 bytes before); the shared empty string stays.
-static void release_text_r2133(gt::game::structured::Runtime &rt, gt::game::structured::AllegrexContext &ctx,
-                               gt::game::structured::u32 text, gt::game::structured::u32 scratch) {
-    using namespace gt::game::structured;
+static void release_text_r2133(Game &game, u32 text, u32 scratch) {
     const u32 header = text - 12u;
     if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(call_address(game, 0x08B60804u, {text - 4u, 0xFFFFFFFFu}).v0) <= 0) call_address(game, 0x08B8542Cu, {header, scratch});
 }
 
 } // namespace
@@ -111,7 +109,7 @@ GT_FUNCTION(0x08A1D910u, run_save_request, Void, (Game &game, u32 context, u32 o
                 libc_strncpy(game, address_of(cursor->buffer), local_34, 0x14u);
                 const u32 text = local_34;
                 ++cursor;
-                release_text_r2133(game.rt, game.ctx, text, frame.at(6u));
+                release_text_r2133(game, text, frame.at(6u));
             }
         }
         put8(game, word(game, frame.at(0x80u)) + static_cast<u32>(count) * 20u, 0u);
@@ -136,12 +134,12 @@ GT_FUNCTION(0x08A1D910u, run_save_request, Void, (Game &game, u32 context, u32 o
     gt_core_holder_destroy(game, &title_holder);
 
     // Drop the six name strings, last first.
-    release_text_r2133(game.rt, game.ctx, word(game, frame.at(0x2Cu)), frame.at(5u));
-    release_text_r2133(game.rt, game.ctx, word(game, frame.at(0x28u)), frame.at(4u));
-    release_text_r2133(game.rt, game.ctx, word(game, frame.at(0x24u)), frame.at(3u));
-    release_text_r2133(game.rt, game.ctx, word(game, frame.at(0x20u)), frame.at(2u));
-    release_text_r2133(game.rt, game.ctx, word(game, frame.at(0x1Cu)), frame.at(1u));
-    release_text_r2133(game.rt, game.ctx, word(game, frame.at(0x18u)), frame.at(0u));
+    release_text_r2133(game, word(game, frame.at(0x2Cu)), frame.at(5u));
+    release_text_r2133(game, word(game, frame.at(0x28u)), frame.at(4u));
+    release_text_r2133(game, word(game, frame.at(0x24u)), frame.at(3u));
+    release_text_r2133(game, word(game, frame.at(0x20u)), frame.at(2u));
+    release_text_r2133(game, word(game, frame.at(0x1Cu)), frame.at(1u));
+    release_text_r2133(game, word(game, frame.at(0x18u)), frame.at(0u));
 }
 
 } // namespace gt::game

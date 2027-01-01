@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0899EB14 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CA4.hpp"
 #include "gt/globals/08CCB.hpp"
 #include "gt/globals/08CCD.hpp"
@@ -27,43 +29,44 @@ using namespace gt::game::structured;
 namespace {
 
 // The object a script call acts on, returned through the holder in `holder`; a null one is reported.
-static u32 bound_object_064(Runtime &rt, AllegrexContext &ctx, u32 holder) {
-    call(rt, ctx, 0x0899DD60u, {holder});
-    const u32 object = word(rt, holder);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {text_08CA496C});
+static u32 bound_object_064(Game &game, u32 holder) {
+    call_address(game, 0x0899DD60u, {holder});
+    const u32 object = word(game, holder);
+    if (object == 0u) call_address(game, guest::null_object_check, {text_08CA496C});
     return object;
 }
 // The number held by the script argument at `arguments` (virtual +0x54 of that object).
-static float argument_float_064(Runtime &rt, AllegrexContext &ctx, u32 arguments) {
-    const u32 value = word(rt, arguments);
-    if (value == 0u) call(rt, ctx, guest::null_object_check, {text_08CA485C});
-    const u32 table = word(rt, value);
-    const u32 method = word(rt, table + 0x54u);
-    give_pair(ctx, method, table);
-    return call_float(rt, ctx, method, {value});
+static float argument_float_064(Game &game, u32 arguments) {
+    const u32 value = word(game, arguments);
+    if (value == 0u) call_address(game, guest::null_object_check, {text_08CA485C});
+    const u32 table = word(game, value);
+    const u32 method = word(game, table + 0x54u);
+    low_word_before(game, method);
+    high_word_before(game, table);
+    return call_address(game, method, {value}).f0;
 }
 // Makes a float object in `holder`, stores it in the holder `out` and drops the temporary reference.
-static void return_float_064(Runtime &rt, AllegrexContext &ctx, u32 out, u32 holder, float number) {
-    call(rt, ctx, guest::new_float_object, {holder}, {number});
-    if (out != holder) call(rt, ctx, guest::holder_reset, {out, word(rt, holder)});
-    call(rt, ctx, guest::holder_destroy, {holder});
+static void return_float_064(Game &game, u32 out, u32 holder, float number) {
+    call_address(game, guest::new_float_object, {holder}, {number});
+    if (out != holder) call_address(game, guest::holder_reset, {out, word(game, holder)});
+    call_address(game, guest::holder_destroy, {holder});
 }
 // Releases the string of a stream reader record (its text at +4) after the stream has filled the value.
-static void release_reader_064(Runtime &rt, AllegrexContext &ctx, u32 reader, u32 scratch) {
-    const u32 text = word(rt, reader + 4u);
+static void release_reader_064(Game &game, u32 reader) {
+    const u32 text = word(game, reader + 4u);
     const u32 header = text - 0xCu;
-    put(rt, reader, methods_08CCD990);
-    give(ctx, methods_08CCD990);
-    if (header != &g_empty_string_sentinel && signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
-        call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    put(game, reader, methods_08CCD990);
+    low_word_before(game, methods_08CCD990);
+    if (header != &g_empty_string_sentinel && signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
+        String_free_block(game, header);
     }
 }
 // Fills a stream reader record: its tag, an empty string and where the value goes.
-static void prepare_reader_064(Runtime &rt, u32 reader, u32 tag, u32 destination) {
-    put(rt, reader + 4u, &g_empty_string_table);
-    put(rt, reader + 8u, 0xFFFFFFFFu);
-    put(rt, reader, tag);
-    put(rt, reader + 0xCu, destination);
+static void prepare_reader_064(Game &game, u32 reader, u32 tag, u32 destination) {
+    put(game, reader + 4u, &g_empty_string_table);
+    put(game, reader + 8u, 0xFFFFFFFFu);
+    put(game, reader, tag);
+    put(game, reader + 0xCu, destination);
 }
 } // namespace
 
@@ -109,14 +112,14 @@ GT_FUNCTION(0x0899EB14u, mScaleBar_repeat_start, Word, (Game &game, u32 out, u32
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     if (mode == 0u) {
-        const Ptr<mScaleBar> object = bound_object_064(game.rt, game.ctx, address_of(local_4));
+        const Ptr<mScaleBar> object = bound_object_064(game, address_of(local_4));
         const float number = func_0899D100(game, object);
-        return_float_064(game.rt, game.ctx, out, frame.at(0u), number);
+        return_float_064(game, out, frame.at(0u), number);
         return gt_core_holder_destroy(game, &local_4);
     }
     if (mode != 1u) return 1u;
-    const Ptr<Object_0899D06C> object = bound_object_064(game.rt, game.ctx, address_of(local_4));
-    const float number = argument_float_064(game.rt, game.ctx, arguments);
+    const Ptr<Object_0899D06C> object = bound_object_064(game, address_of(local_4));
+    const float number = argument_float_064(game, arguments);
     clamp_scalebar_value_set_flag(game, object, number);
     return gt_core_holder_destroy(game, &local_4);
 }
@@ -127,13 +130,13 @@ GT_FUNCTION(0x0899EF08u, mScaleBar_display_max, Word, (Game &game, u32 out, u32,
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     if (mode == 0u) {
-        const Ptr<Object_0899EF08_object> object = bound_object_064(game.rt, game.ctx, address_of(local_4));
-        return_float_064(game.rt, game.ctx, out, frame.at(8u), object->f130);
+        const Ptr<Object_0899EF08_object> object = bound_object_064(game, address_of(local_4));
+        return_float_064(game, out, frame.at(8u), object->f130);
         return gt_core_holder_destroy(game, &local_4);
     }
     if (mode != 1u) return 1u;
-    const Ptr<Object_0899EF08_object_v2> object = bound_object_064(game.rt, game.ctx, address_of(local_0));
-    const float number = argument_float_064(game.rt, game.ctx, arguments);
+    const Ptr<Object_0899EF08_object_v2> object = bound_object_064(game, address_of(local_0));
+    const float number = argument_float_064(game, arguments);
     object->f130 = number;
     return gt_core_holder_destroy(game, &local_0);
 }
@@ -144,14 +147,14 @@ GT_FUNCTION(0x0899F2D4u, mScaleBar_step, Word, (Game &game, u32 out, u32, u32 mo
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     if (mode == 0u) {
-        const Ptr<Object_0899D164> object = bound_object_064(game.rt, game.ctx, address_of(local_4));
+        const Ptr<Object_0899D164> object = bound_object_064(game, address_of(local_4));
         const float number = func_0899D164(game, object);
-        return_float_064(game.rt, game.ctx, out, frame.at(0u), number);
+        return_float_064(game, out, frame.at(0u), number);
         return gt_core_holder_destroy(game, &local_4);
     }
     if (mode != 1u) return 1u;
-    const Ptr<Object_0899D16C> object = bound_object_064(game.rt, game.ctx, address_of(local_4));
-    const float number = argument_float_064(game.rt, game.ctx, arguments);
+    const Ptr<Object_0899D16C> object = bound_object_064(game, address_of(local_4));
+    const float number = argument_float_064(game, arguments);
     func_0899D16C(game, object, number);
     return gt_core_holder_destroy(game, &local_4);
 }
@@ -161,13 +164,13 @@ GT_FUNCTION(0x0899F3D4u, mScaleBar_step_factor, Word, (Game &game, u32 out, u32,
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_4, 4u);
     if (mode == 0u) {
-        const Ptr<Object_0899F3D4_object> object = bound_object_064(game.rt, game.ctx, address_of(local_4));
-        return_float_064(game.rt, game.ctx, out, frame.at(0u), object->f138);
+        const Ptr<Object_0899F3D4_object> object = bound_object_064(game, address_of(local_4));
+        return_float_064(game, out, frame.at(0u), object->f138);
         return gt_core_holder_destroy(game, &local_4);
     }
     if (mode != 1u) return 1u;
-    const Ptr<Object_0899F3D4_object_v2> object = bound_object_064(game.rt, game.ctx, address_of(local_4));
-    const float number = argument_float_064(game.rt, game.ctx, arguments);
+    const Ptr<Object_0899F3D4_object_v2> object = bound_object_064(game, address_of(local_4));
+    const float number = argument_float_064(game, arguments);
     object->f138 = number;
     return gt_core_holder_destroy(game, &local_4);
 }
@@ -248,7 +251,7 @@ GT_FUNCTION(0x089A01F8u, mScaleBar_load_max, Void, (Game &game, Ptr<Object_089A0
     const u32 table = stream->method_table;
     prepare_reader_064(game, frame.at(4u), methods_08CCD9F0, self + 0x128u);
     call_virtual(game, stream, 8u, {stream, frame.at(4u), self + 0x128u, table});
-    release_reader_064(game.rt, game.ctx, frame.at(4u), frame.at(0u));
+    release_reader_064(game, frame.at(4u));
     self->current_max = self->source_max;
 }
 
@@ -258,7 +261,7 @@ GT_FUNCTION(0x089A02ACu, mScaleBar_load_min, Void, (Game &game, Ptr<Object_089A0
     const u32 table = stream->f0;
     prepare_reader_064(game, frame.at(4u), methods_08CCD9F0, self + 0x124u);
     call_virtual(game, stream, 8u, {stream, frame.at(4u), self + 0x124u, table});
-    release_reader_064(game.rt, game.ctx, frame.at(4u), frame.at(0u));
+    release_reader_064(game, frame.at(4u));
     self->current_min = self->f124;
 }
 
@@ -268,7 +271,7 @@ GT_FUNCTION(0x089A04A0u, mScaleBar_load_horizontal, Word, (Game &game, Ptr<mScal
     const u32 table = stream->method_table;
     prepare_reader_064(game, frame.at(4u), methods_08CCD9C0, frame.at(1u));
     call_virtual(game, stream, 8u, {stream, frame.at(4u), table});
-    release_reader_064(game.rt, game.ctx, frame.at(4u), frame.at(0u));
+    release_reader_064(game, frame.at(4u));
     return mScaleBar_set_horizontal(game, self, u8_at(game, frame.at(1u)));
 }
 
@@ -289,7 +292,7 @@ GT_FUNCTION(0x089A2234u, read_all_second_values, Word, (Game &game, Ptr<Object_0
     const u32 table = stream->table;
     prepare_reader_064(game, frame.at(8u), methods_08CCD9F0, address_of(local_4));
     call_virtual(game, stream, 8u, {stream, frame.at(8u), table});
-    release_reader_064(game.rt, game.ctx, frame.at(8u), frame.at(0u));
+    release_reader_064(game, frame.at(8u));
     return set_all_second_values(game, self, local_4);
 }
 

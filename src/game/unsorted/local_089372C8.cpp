@@ -12,13 +12,13 @@ using namespace structured;
 
 namespace {
 
-void copy_block(Runtime &rt, u32 source, u32 destination) {
+void copy_block(Game &game, u32 source, u32 destination) {
     for (u32 offset = 0u; offset != 0x30u; offset += 0x10u) {
         for (u32 inner = 0u; inner != 0x10u; inner += 4u)
-            put(rt, destination + offset + inner, word(rt, source + offset + inner));
+            put(game, destination + offset + inner, word(game, source + offset + inner));
     }
     for (u32 offset = 0u; offset != 0xCu; offset += 4u)
-        put(rt, destination + 0x30u + offset, word(rt, source + 0x30u + offset));
+        put(game, destination + 0x30u + offset, word(game, source + 0x30u + offset));
 }
 
 } // namespace

@@ -24,7 +24,7 @@ using namespace structured;
 GT_FUNCTION(0x088A5D50u, create_level_record_data, Void, (Game &game, Ptr<Object_088A5450> object)) {
     {
         GT_FRAME(0x10u);
-        const Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
+        const Saved saved(game, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
         const Ptr<Object_0892C4B8_1> made = static_cast<u32>(operator_new(game, 0x18u));
         Class_08CC6798_construct_2(game, made);
         object->level_record = made;
@@ -41,7 +41,7 @@ GT_FUNCTION(0x088A5D50u, create_level_record_data, Void, (Game &game, Ptr<Object
 // `object` (a0): calls 0x08AF569C(object); returns -1 when it gives 0, else (found - word(object+0x9C)) >> 7 (signed).
 GT_FUNCTION(0x088A7C20u, find_element_index_by_key, Word, (Game &game, Ptr<Object_088A7C20> object, u32 key, u32 a2, u32 a3)) {
     GT_FRAME(0x10u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
+    const Saved saved(game, frame, {{16u, 0x0u}, {31u, 0x4u}});
     const u32 found = find_128_byte_element_by_key(game, object, key, a2, a3);
     if (found == 0u) {
         return 0xFFFFFFFFu;
@@ -57,7 +57,7 @@ GT_FUNCTION(0x088A7C78u, Class_08CC2C30_forward_value_if_type_matches, Word, (Ga
         return 0u;
     }
     GT_FRAME(0x10u);
-    const Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
+    const Saved saved(game, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
     const Ptr<Object_088A7C78_entry> entry = get_element_3(game, self->elements, value);
     if (entry->type != 0x1000) {
         return 0x1000u;
@@ -75,7 +75,7 @@ GT_FUNCTION(0x088A7C78u, Class_08CC2C30_forward_value_if_type_matches, Word, (Ga
 GT_FUNCTION(0x088A86BCu, Class_08CC2C68_interpolate_stored_quaternions, Void, (Game &game, Ptr<Object_088A8568> source, Ptr<Vector4> target)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08B4FC34, local_0, 0u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
+    const Saved saved(game, frame, {{16u, 0x10u}, {31u, 0x14u}});
     slerp_quaternions(game, &local_0, pointer_cast<Object_088A09DC_1>(source->left_value), pointer_cast<Object_088A09DC_1>(source->right_value), source->right_weight);
     target->y = local_0.quaternion.y;
     target->x = local_0.quaternion.x;
@@ -88,7 +88,7 @@ GT_FUNCTION(0x088A86BCu, Class_08CC2C68_interpolate_stored_quaternions, Void, (G
 // (1 if any float is non-zero) and the last float read in f0.
 GT_FUNCTION(0x088A8710u, Class_08CC2C68_blend_vectors_and_check_nonzero, Word, (Game &game, Ptr<Object_088A8568> object, u32 slot)) {
     GT_FRAME(0x60u);
-    const Saved saved(game.rt, game.ctx, frame,
+    const Saved saved(game, frame,
                       {{20u, 0x50u}, {31u, 0x4Cu}, {18u, 0x48u}, {17u, 0x44u}, {16u, 0x40u}});
     put(game, frame.at(0x30u), slot);
     const Ptr<Object_088A8AC4_1> first = object->left_value;

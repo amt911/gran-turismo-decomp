@@ -15,27 +15,6 @@ namespace st_08892C28 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-
-// Puts values into the saved registers (and the frame pointer) that the callees store on their stacks; restores them at the end.
-struct HeldRegisters_r2007 {
-    AllegrexContext &context;
-    u32 saved[8];
-    u32 frame_pointer;
-    explicit HeldRegisters_r2007(AllegrexContext &ctx) : context(ctx), saved{}, frame_pointer(ctx.gpr[30]) {
-        for (unsigned i = 0u; i < 8u; ++i) saved[i] = ctx.gpr[16u + i];
-    }
-    ~HeldRegisters_r2007() {
-        for (unsigned i = 0u; i < 8u; ++i) context.gpr[16u + i] = saved[i];
-        context.gpr[30] = frame_pointer;
-    }
-    void s(unsigned n, u32 value) { context.gpr[16u + n] = value; }
-    void fp(u32 value) { context.gpr[30] = value; }
-};
-
-} // namespace
-
 } // namespace st_08892C28
 } // namespace gt::game
 

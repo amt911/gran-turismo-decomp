@@ -67,7 +67,7 @@ GT_FUNCTION(0x088F0F24u, forward_to_listener_3, Void, (Game &game, Ptr<Object_08
 GT_FUNCTION(0x088F1CC0u, Class_08CC3B48_destroy_and_free, Void, (Game &game, Ptr<Object_088F1C40> self)) {
     {
         GT_FRAME(0x10u);
-        const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
+        const Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
         self->method_table = methods_08CC3B48;
         release_array_if_active(game, pointer_cast<Object_088F1C98>(self));
         const u32 held = self->handler;
@@ -85,7 +85,7 @@ GT_FUNCTION(0x088F1CC0u, Class_08CC3B48_destroy_and_free, Void, (Game &game, Ptr
 // first virtual slot (passing +8) and clears +8/+0xC, then installs 0x08CBF518 (also the result).
 GT_FUNCTION(0x088F200Cu, func_088F200C, Word, (Game &game, Ptr<Object_088F200C> self)) {
     GT_FRAME(0x10u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
+    const Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
     self->method_table = methods_08CC3B48;
     release_array_if_active(game, pointer_cast<Object_088F1C98>(self));
     const u32 held = self->third_method_table;
@@ -121,7 +121,7 @@ GT_FUNCTION(0x088F3254u, rotate_corners_and_draw, Void, (Game &game, Ptr<Object_
 GT_FUNCTION(0x088F553Cu, Class_08CC3DF0_fill_table_entries_and_continue, Void, (Game &game, Ptr<Object_088F4AB8> self, Ptr<Car> first, Ptr<Object_088A4218> second, u32 third, Ptr<Object_088AA698> fourth)) {
     {
         GT_FRAME(0x20u);
-        const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
+        const Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
         fill_table_entries_2(game, self, first);
     }
     write_list_entry_commands(game, self, first, second, fourth);
@@ -134,7 +134,7 @@ GT_FUNCTION(0x088F5670u, func_088F5670, Void, (Game &game, Ptr<Object_088F5670> 
     const Ptr<u32> holder = table_08D76130;
     {
         GT_FRAME(0x10u);
-        const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
+        const Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
         const Ptr<Object_08BB8EAC> p = static_cast<u32>(operator_new(game, 0x828u));
         p->entry_count = 0u;
         p->f80C = 0u;

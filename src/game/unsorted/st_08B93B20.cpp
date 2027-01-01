@@ -20,32 +20,6 @@ namespace st_08B93B20 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// The slot swap shared by several of these: the inactive one of the two {value, block} slots at object+0x14 (byte +0x25 is
-// the active index) takes the request's value and block. Returns the block whose destroy is still due (last weak use), or 0.
-static u32 slot_release_431(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 request = argument(ctx, 1);
-    const u32 slot = object + 0x14u + (1u - u8_at(rt, object + 0x25u)) * 8u;
-    const u32 block = word(rt, request + 4u);
-    const u32 value = word(rt, request);
-    retain_block(rt, ctx, block);
-    const u32 current = word(rt, slot + 4u);
-    put(rt, slot, value);
-    give(ctx, current);
-    if (block != current) {
-        retain_block(rt, ctx, block);
-        release_block(rt, ctx, word(rt, slot + 4u));
-        put(rt, slot + 4u, block);
-    }
-    if (block == 0u || !count_down(rt, ctx, block + 4u)) return 0u;
-    call_virtual(rt, ctx, block, 8u, {block});
-    return count_down(rt, ctx, block + 8u) ? block : 0u;
-}
-
-} // namespace
-
 } // namespace st_08B93B20
 } // namespace gt::game
 
@@ -114,15 +88,12 @@ GT_FUNCTION(0x08B9AC68u, Class_08CBFED8_destroy, Void, (Game &game, Ptr<u32>, u3
             u32 entry = object + 0x364u;
             if (second != entry) {
                 for (u32 left = 0x30u; left != 0u; --left) {
-                    entry -= 0xCu;
                     func_08AC26B4(game);
                 }
             }
         }
         if (first != 0u && first != second) {
-            u32 entry = second;
             for (u32 left = 0x18u; left != 0u; --left) {
-                entry -= 0xCu;
                 func_08AC26B4(game);
             }
         }

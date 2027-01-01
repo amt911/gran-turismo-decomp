@@ -22,13 +22,13 @@ using namespace gt::game::structured;
 namespace {
 
 // The stream's values are little-endian and unaligned.
-static u32 stream_half_468(Runtime &rt, u32 address) { return u8_at(rt, address) | u8_at(rt, address + 1u) << 8; }
-static float stream_float_468(Runtime &rt, u32 address) { return float_of(unaligned_word(rt, address)); }
+static u32 stream_half_468(Game &game, u32 address) { return u8_at(game, address) | u8_at(game, address + 1u) << 8; }
+static float stream_float_468(Game &game, u32 address) { return float_of(unaligned_word(game, address)); }
 // Moves the cursor to `at`, then past the signed 16-bit displacement found there.
-static void jump_relative_468(Runtime &rt, u32 cursor, u32 at) {
-    put(rt, cursor, at);
-    const s32 displacement = static_cast<s16>(stream_half_468(rt, at));
-    put(rt, cursor, at + 2u + static_cast<u32>(displacement));
+static void jump_relative_468(Game &game, u32 cursor, u32 at) {
+    put(game, cursor, at);
+    const s32 displacement = static_cast<s16>(stream_half_468(game, at));
+    put(game, cursor, at + 2u + static_cast<u32>(displacement));
 }
 
 } // namespace

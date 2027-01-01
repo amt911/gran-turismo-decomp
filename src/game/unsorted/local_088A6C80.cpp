@@ -10,14 +10,14 @@ using namespace structured;
 
 namespace {
 
-u32 load_any(Runtime &rt, u32 address) {
+u32 load_any(Game &game, u32 address) {
     u32 value = 0;
-    for (u32 i = 0; i < 4u; ++i) value |= static_cast<u32>(u8_at(rt, address + i)) << (8u * i);
+    for (u32 i = 0; i < 4u; ++i) value |= static_cast<u32>(u8_at(game, address + i)) << (8u * i);
     return value;
 }
 
-void store_any(Runtime &rt, u32 address, u32 value) {
-    for (u32 i = 0; i < 4u; ++i) put8(rt, address + i, static_cast<u8>(value >> (8u * i)));
+void store_any(Game &game, u32 address, u32 value) {
+    for (u32 i = 0; i < 4u; ++i) put8(game, address + i, static_cast<u8>(value >> (8u * i)));
 }
 
 } // namespace

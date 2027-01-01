@@ -15,27 +15,6 @@ namespace st_08B398CC {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Copy-and-swap of the handle pair at `slot` (new payload at +4) with the held payload at `held_at`: the old payload
-// loses a reference (slot +4 of its vtable runs at zero), the new one gains one and is stored, then 08C50CCC destroys `slot`.
-static void swap_handle(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 held_at) {
-    const u32 old = word(rt, held_at);
-    if (old != 0u) {
-        const u32 left = word(rt, old + 4u) - 1u;
-        put(rt, old + 4u, left);
-        if (left == 0u) call_virtual(rt, ctx, old, 4u, {old});
-    }
-    const u32 fresh = word(rt, slot + 4u);
-    if (fresh != 0u) {
-        put(rt, held_at, fresh);
-        put(rt, fresh + 4u, word(rt, fresh + 4u) + 1u);
-    }
-    call(rt, ctx, 0x08C50CCCu, {slot});
-}
-
-} // namespace
-
 } // namespace st_08B398CC
 } // namespace gt::game
 

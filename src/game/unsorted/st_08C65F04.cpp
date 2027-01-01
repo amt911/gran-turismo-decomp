@@ -23,7 +23,7 @@ GT_FUNCTION(0x08C69534u, NumGet_do_get_float, DoubleWord,
     GT_FRAME(0x70u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(Object_08C684A4_2, local_14, 0x14u);
-    const Saved callers(game.rt, game.ctx, frame, {{16u, 0x40u}, {17u, 0x44u}, {18u, 0x48u}, {19u, 0x4Cu}, {20u, 0x50u},
+    const Saved callers(game, frame, {{16u, 0x40u}, {17u, 0x44u}, {18u, 0x48u}, {19u, 0x4Cu}, {20u, 0x50u},
                                           {21u, 0x54u}, {22u, 0x58u}, {23u, 0x5Cu}, {31u, 0x60u}});
     const u32 second_stream = second_range->f0;
     const u32 first_position = first_range->f4;

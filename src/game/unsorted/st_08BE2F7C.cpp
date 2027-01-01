@@ -31,28 +31,28 @@ using namespace gt::game::structured;
 namespace {
 
 // Copy-assigns a shared pointer pair (value, control block); true when the control block changed.
-static bool assign_pair_884(Runtime &rt, AllegrexContext &ctx, u32 pair, u32 value, u32 block) {
-    const u32 old_block = word(rt, pair + 4u);
-    put(rt, pair, value);
+static bool assign_pair_884(Game &game, u32 pair, u32 value, u32 block) {
+    const u32 old_block = word(game, pair + 4u);
+    put(game, pair, value);
     if (block == old_block) return false;
-    retain_block(rt, ctx, block);
-    release_block(rt, ctx, word(rt, pair + 4u));
-    put(rt, pair + 4u, block);
+    retain_block(game, block);
+    release_block(game, word(game, pair + 4u));
+    put(game, pair + 4u, block);
     return true;
 }
 // Assigns the temporary pair to `pair`, then releases the temporary.
-static void take_pair_884(Runtime &rt, AllegrexContext &ctx, u32 pair, u32 temporary) {
-    const u32 value = word(rt, temporary);
-    u32 block = word(rt, temporary + 4u);
-    if (assign_pair_884(rt, ctx, pair, value, block)) block = word(rt, temporary + 4u);
-    release_block(rt, ctx, block);
+static void take_pair_884(Game &game, u32 pair, u32 temporary) {
+    const u32 value = word(game, temporary);
+    u32 block = word(game, temporary + 4u);
+    if (assign_pair_884(game, pair, value, block)) block = word(game, temporary + 4u);
+    release_block(game, block);
 }
 // Drops one use of a string (header 0xC bytes before its characters); the shared empty one is left alone.
-static void release_string_884(Runtime &rt, AllegrexContext &ctx, u32 characters, u32 allocator) {
+static void release_string_884(Game &game, u32 characters) {
     const u32 header = characters - 0xCu;
     if (header == data_shared_empty_cell) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu})) > 0) return;
-    call(rt, ctx, 0x08B93554u, {header, allocator});
+    if (signed_of(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu)) > 0) return;
+    free_memory_3(game, header);
 }
 
 } // namespace
@@ -88,8 +88,8 @@ GT_FUNCTION(0x08BE2F7Cu, update_load_state, Void, (Game &game, Ptr<Object_08AC03
             const Ptr<Object_08BC728C_1> found = func_089624EC(game, self + 0x40u);
             String_construct_characters(game, &local_10, pointer_cast<u8>(self->f54.f0), frame.at(6u));
             replace_named_entry_block(game, &local_20, found, pointer_cast<Object_08BC728C_2>(&local_10), self->f54.f14, self->f54.f10);
-            take_pair_884(game.rt, game.ctx, self + 0x78u, address_of(local_20));
-            release_string_884(game.rt, game.ctx, local_10.string_data, frame.at(2u));
+            take_pair_884(game, self + 0x78u, address_of(local_20));
+            release_string_884(game, local_10.string_data);
             self->state = 0xB3u;
             start_request_2(game, self, self->f78, self->f54.f14, copy);
         }
@@ -100,12 +100,12 @@ GT_FUNCTION(0x08BE2F7Cu, update_load_state, Void, (Game &game, Ptr<Object_08AC03
             String_construct_characters(game, &local_14, pointer_cast<u8>(self->f54.f0), frame.at(7u));
             find_or_create_shared_entry(game, frame.at(0x44u), made, pointer_cast<Object_088B0AA0>(&local_14));
             put8(game, self + 0x6Cu, u8_at(game, frame.at(0x44u)));
-            take_pair_884(game.rt, game.ctx, self + 0x70u, frame.at(0x48u));
-            release_string_884(game.rt, game.ctx, local_14.string_data, frame.at(3u));
+            take_pair_884(game, self + 0x70u, frame.at(0x48u));
+            release_string_884(game, local_14.string_data);
             if (u8_at(game, self + 0x6Cu) != 0u) {
                 const Ptr<Object_08BBCFA0> found = func_089624EC(game, self + 0x40u);
                 make_shared_pointer(game, &local_28, found, address_of(self->f54));
-                take_pair_884(game.rt, game.ctx, self + 0x80u, address_of(local_28));
+                take_pair_884(game, self + 0x80u, address_of(local_28));
                 start_keyed_request(game, self, 0u, self->key, 1u, 0u);
                 self->state = 0xA1u;
                 call_virtual(game, self, 0xCu, {self, copy});
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08BE2F7Cu, update_load_state, Void, (Game &game, Ptr<Object_08AC03
             } else {
                 const u32 value = self->f54.f1C;
                 if (value != 0u) {
-                    assign_pair_884(game.rt, game.ctx, self + 0x78u, value, self->f54.f20);
+                    assign_pair_884(game, self + 0x78u, value, self->f54.f20);
                     call_pointer(game, self->f54.end, {self + 0x78u, self->f54.capacity});
                 } else {
                     call_virtual(game, self, 0xCu, {self, copy});
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08BE2F7Cu, update_load_state, Void, (Game &game, Ptr<Object_08AC03
                     local_18[0] = 0x08BE2F7Cu;
                     local_18[1] = 0u;
                     add_listener_or_call_2(game, found, address_of(local_C), address_of(local_18[0]), self);
-                    release_string_884(game.rt, game.ctx, local_C.string_data, frame.at(1u));
+                    release_string_884(game, local_C.string_data);
                 }
             }
         }
@@ -147,13 +147,13 @@ GT_FUNCTION(0x08BE2F7Cu, update_load_state, Void, (Game &game, Ptr<Object_08AC03
         String_construct_characters(game, &local_8, pointer_cast<u8>(self->f54.f0), frame.at(4u));
         find_or_create_shared_entry(game, frame.at(0x38u), made, pointer_cast<Object_088B0AA0>(&local_8));
         put8(game, self + 0x6Cu, u8_at(game, frame.at(0x38u)));
-        take_pair_884(game.rt, game.ctx, self + 0x70u, frame.at(0x3Cu));
-        release_string_884(game.rt, game.ctx, local_8.string_data, frame.at(0u));
+        take_pair_884(game, self + 0x70u, frame.at(0x3Cu));
+        release_string_884(game, local_8.string_data);
         const u32 mode = u8_at(game, self + 0x6Cu);
         if (mode == 0u) {
             const u32 value = self->f54.f1C;
             if (value != 0u) {
-                assign_pair_884(game.rt, game.ctx, self + 0x78u, value, self->f54.f20);
+                assign_pair_884(game, self + 0x78u, value, self->f54.f20);
                 call_pointer(game, self->f54.end, {self + 0x78u, self->f54.capacity});
             }
         }

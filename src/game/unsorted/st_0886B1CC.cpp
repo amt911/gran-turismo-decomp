@@ -26,15 +26,15 @@ namespace {
 
 // Reads the four children of `node` through the 4-byte streams at `first_stream` and below: child 0 is returned, children 1-3 are
 // floats stored into the three words at `values`.
-static u32 read_children_309(Runtime &rt, AllegrexContext &ctx, u32 node, u32 first_stream, u32 values) {
-    call(rt, ctx, 0x08AC2730u, {first_stream, node, 0u});
-    const u32 selector = call(rt, ctx, 0x08AC28B8u, {first_stream});
-    call(rt, ctx, 0x08AC26DCu, {first_stream});
+static u32 read_children_309(Game &game, u32 node, u32 first_stream, u32 values) {
+    call_address(game, 0x08AC2730u, {first_stream, node, 0u});
+    const u32 selector = func_08AC28B8(game, first_stream);
+    func_08AC26DC(game);
     for (u32 index = 1u; index < 4u; ++index) {
         const u32 stream = first_stream - index * 4u;
-        call(rt, ctx, 0x08AC2730u, {stream, node, index});
-        put_float(rt, values + (index - 1u) * 4u, call_float(rt, ctx, 0x08AC28E8u, {stream}));
-        call(rt, ctx, 0x08AC26DCu, {stream});
+        lookup_variable_stride_entry(game, stream, node, index);
+        put_float(game, values + (index - 1u) * 4u, func_08AC28E8(game, stream));
+        func_08AC26DC(game);
     }
     return selector;
 }
@@ -163,12 +163,12 @@ GT_FUNCTION(0x0886E0E0u, Class_08CBF770_apply_tagged_chunk, Void, (Game &game, P
     const u32 tag = func_08AC2690(game, node);
     const u32 values = frame.at(0x40u);
     if (tag == 0x4C495444u) {  // LITD
-        if (read_children_309(game.rt, game.ctx, node, frame.at(0x1Cu), values) == 0u) set_second_four_floats(game, target, values);
+        if (read_children_309(game, node, frame.at(0x1Cu), values) == 0u) set_second_four_floats(game, target, values);
     } else if (tag > 0x4C495444u) {
         if (tag == 0x4C495453u) {  // LITS
-            if (read_children_309(game.rt, game.ctx, node, frame.at(0x2Cu), values) == 0u) set_third_four_words(game, target, values);
+            if (read_children_309(game, node, frame.at(0x2Cu), values) == 0u) set_third_four_words(game, target, values);
         } else if (tag == 0x4C495456u) {  // LITV
-            if (read_children_309(game.rt, game.ctx, node, frame.at(0x3Cu), values) == 0u) {
+            if (read_children_309(game, node, frame.at(0x3Cu), values) == 0u) {
                 copy_three_words_to_member(game, target, values);
             } else {
                 func_0887C930(game);
@@ -183,7 +183,7 @@ GT_FUNCTION(0x0886E0E0u, Class_08CBF770_apply_tagged_chunk, Void, (Game &game, P
         func_0886F854(game);
         func_0886F894(game);
     } else if (tag == 0x4C495441u) {  // LITA
-        if (read_children_309(game.rt, game.ctx, node, frame.at(0x0Cu), values) == 0u) func_0887C90C(game);
+        if (read_children_309(game, node, frame.at(0x0Cu), values) == 0u) func_0887C90C(game);
     }
 }
 

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A89EB0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08C8F.hpp"
 #include "gt/globals/08CB1.hpp"
 #include "gt/globals/08CF6.hpp"
@@ -34,10 +35,10 @@ namespace {
 
 // Drops one reference of a game string: `chars` is its text, the control block sits 12 bytes before. The shared empty string
 // is left alone; `scratch` is the stack byte the deallocation is given.
-static void release_string_100(Runtime &rt, AllegrexContext &ctx, u32 chars, u32 scratch) {
+static void release_string_100(Game &game, u32 chars) {
     const u32 rep = chars - 0xCu;
     if (rep == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {chars - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {rep, scratch});
+    if (signed_of(exchange_and_add(game, chars - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, rep);
 }
 
 } // namespace
@@ -70,7 +71,7 @@ GT_FUNCTION(0x08A8BD64u, hDouble_register_members, Word, (Game &game, Ptr<Object
     call_address(game, query, {self, name_slot});
 
     const u32 chars = word(game, name_slot);
-    release_string_100(game.rt, game.ctx, chars, frame.at(0u));
+    release_string_100(game, chars);
 
     const Ptr<Object_08808D54> created = hObject_the_class(game);
     if (created != 0u) gt_core_object_retain_weak(game, created);
@@ -154,7 +155,7 @@ GT_FUNCTION(0x08A8DCB8u, update_text_from_source_object, Void, (Game &game, Ptr<
         build_relative_path(game, address_of(string_slot), made, address_of(*text));
         const Ptr<Object_08A61800> converted = func_08A67270(game, address_of(string_slot));
         register_and_append_entry(game, self, converted);
-        release_string_100(game.rt, game.ctx, string_slot, frame.at(1u));
+        release_string_100(game, string_slot);
         gt_core_holder_destroy(game, &made_slot);
     }
 
@@ -163,7 +164,7 @@ GT_FUNCTION(0x08A8DCB8u, update_text_from_source_object, Void, (Game &game, Ptr<
     const u32 chars = word(game, old_copy);
     const u32 field_14 = object->f14;
     self->f78 = field_14;
-    release_string_100(game.rt, game.ctx, chars, frame.at(0u));
+    release_string_100(game, chars);
 }
 
 // Puts `entry` at `index` of the pointer table held by self+0x30, first disposing of the entry that was there (the new one's
@@ -201,12 +202,12 @@ GT_FUNCTION(0x08A91F88u, Class_08CD43D8_build_description_text, Word, (Game &gam
     } else {
         call_virtual(game, member, 0xCu, {address_of(part), member});
         append_text_3(game, address_of(stream), address_of(part));
-        release_string_100(game.rt, game.ctx, part, frame.at(1u));
+        release_string_100(game, part);
     }
     append_c_string_3(game, address_of(stream), table_build_description_local_stream);
     const Ptr<u32> built = func_08AAB540(game, &stream);
     String_copy(game, pointer_cast<Object_08B88F44>(result), built);
-    release_string_100(game.rt, game.ctx, stream, frame.at(0u));
+    release_string_100(game, stream);
     return result;
 }
 

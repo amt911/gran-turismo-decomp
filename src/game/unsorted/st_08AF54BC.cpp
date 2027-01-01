@@ -17,23 +17,23 @@ using namespace gt::game::structured;
 namespace {
 
 // Copies the 15 words at `from` to `to`: three blocks of four words, then the last three.
-static void copy_fifteen_words_r354(Runtime &rt, u32 to, u32 from) {
+static void copy_fifteen_words_r354(Game &game, u32 to, u32 from) {
     for (u32 block = 0u; block != 3u; ++block, to += 0x10u, from += 0x10u) {
-        const u32 first = word(rt, from);
-        const u32 second = word(rt, from + 4u);
-        const u32 third = word(rt, from + 8u);
-        const u32 fourth = word(rt, from + 0xCu);
-        put(rt, to, first);
-        put(rt, to + 4u, second);
-        put(rt, to + 8u, third);
-        put(rt, to + 0xCu, fourth);
+        const u32 first = word(game, from);
+        const u32 second = word(game, from + 4u);
+        const u32 third = word(game, from + 8u);
+        const u32 fourth = word(game, from + 0xCu);
+        put(game, to, first);
+        put(game, to + 4u, second);
+        put(game, to + 8u, third);
+        put(game, to + 0xCu, fourth);
     }
-    const u32 last = word(rt, from + 8u);
-    const u32 head = word(rt, from);
-    const u32 middle = word(rt, from + 4u);
-    put(rt, to + 8u, last);
-    put(rt, to, head);
-    put(rt, to + 4u, middle);
+    const u32 last = word(game, from + 8u);
+    const u32 head = word(game, from);
+    const u32 middle = word(game, from + 4u);
+    put(game, to + 8u, last);
+    put(game, to, head);
+    put(game, to + 4u, middle);
 }
 
 } // namespace
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08B0DEB0u, fire_and_clear_callbacks, Word, (Game &game, Ptr<Object
     u32 target;
     {
         GT_FRAME(0x10u);
-        const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
+        const Saved saved(game, frame, {{16u, 0x0u}, {31u, 0x4u}});
         const u32 callback = word(game, self + 0x48u);
         put(game, self + 0x48u, 0u);
         if (callback != 0u) {
@@ -85,7 +85,7 @@ GT_FUNCTION(0x08B0F3A4u, request_file_with_pair_option, Word, (Game &game, u32 o
     const u32 mode = mode_word & 0xFFu;
     GT_FRAME(0x60u);
     GT_LOCAL(Object_08B0F264_4, local_0, 0u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
+    const Saved saved(game, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
     const u32 high = source->high;
     const u32 low = source->low;
     local_0.second_end = high;
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08B0F3A4u, request_file_with_pair_option, Word, (Game &game, u32 o
 GT_FUNCTION(0x08B0F9C0u, request_file_with_config_pair, Word, (Game &game, u32 out, u32 key, Ptr<Object_08AC04B4_4> config, u32 a3, u32 a4, u32 mode_word)) {
     const u32 mode = mode_word & 0xFFu;
     GT_FRAME(0x60u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
+    const Saved saved(game, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
     put(game, frame.at(0u), a3);
     put(game, frame.at(4u), a4);
     request_file_with_empty_ranges(game, frame.at(0x10u), key, config, frame.at(0u), mode);
@@ -114,7 +114,7 @@ GT_FUNCTION(0x08B0F9C0u, request_file_with_config_pair, Word, (Game &game, u32 o
 GT_FUNCTION(0x08B0FA54u, request_file_with_zero_pair, Word, (Game &game, u32 out, u32 key, Ptr<Object_08AC04B4_4> config, u32 mode_word)) {
     const u32 mode = mode_word & 0xFFu;
     GT_FRAME(0x60u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
+    const Saved saved(game, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
     put(game, frame.at(0u), 0u);
     put(game, frame.at(4u), 0u);
     request_file_with_empty_ranges(game, frame.at(0x10u), key, config, frame.at(0u), mode);

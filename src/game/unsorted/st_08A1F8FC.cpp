@@ -27,38 +27,6 @@ namespace st_08A1F8FC {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Shared shape of 0x08A225B0 and 0x08A22C08 (a0 = result holder, a2 = count, a3 = slot holding a value object; 0x08A22050 gets the target):
-// with count > 0 passes the value's virtual +0x54 to `setter` on target+0x14, otherwise wraps what `getter` reads there in a new float object.
-static void property_apply_r511(Runtime &rt, AllegrexContext &ctx, u32 setter, u32 getter) {
-    const u32 out = argument(ctx, 0);
-    const s32 count = signed_of(argument(ctx, 2));
-    const u32 slot = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x30u);
-    call(rt, ctx, 0x08A22050u, {frame.at(4u), argument(ctx, 1), argument(ctx, 2), slot});
-    const u32 target = word(rt, frame.at(4u));
-    if (target == 0u) call(rt, ctx, guest::null_object_check, {text_08CAAA84});
-    call(rt, ctx, guest::holder_destroy, {frame.at(4u)});
-    const u32 property = target + 0x14u;
-    if (count > 0) {
-        const u32 object = word(rt, slot);
-        if (object == 0u) call(rt, ctx, guest::null_object_check, {text_08CAAA48});
-        const u32 table = word(rt, object);
-        const u32 method = word(rt, table + 0x54u);
-        give_pair(ctx, method, table);
-        const float value = call_float(rt, ctx, method, {object});
-        call(rt, ctx, setter, {property}, {value});
-        return;
-    }
-    const float current = call_float(rt, ctx, getter, {property});
-    call(rt, ctx, guest::new_float_object, {frame.at(0u)}, {current});
-    if (out != frame.at(0u)) call(rt, ctx, guest::holder_reset, {out, word(rt, frame.at(0u))});
-    call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
-}
-
-} // namespace
-
 } // namespace st_08A1F8FC
 } // namespace gt::game
 

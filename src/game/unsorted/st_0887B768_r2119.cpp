@@ -22,17 +22,6 @@ namespace st_0887B768_r2119 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// The epilogue of 08891F04: s0-s6, fp and ra come back from their frame slots, whatever the callees left in them.
-static void restore_saved_r2119(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame) {
-    for (unsigned i = 0u; i < 7u; ++i) ctx.gpr[16u + i] = word(rt, frame.at(0x10u + i * 4u));
-    ctx.gpr[30] = word(rt, frame.at(0x2Cu));
-    ctx.gpr[31] = word(rt, frame.at(0x30u));
-}
-
-} // namespace
-
 } // namespace st_0887B768_r2119
 } // namespace gt::game
 

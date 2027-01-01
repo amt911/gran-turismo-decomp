@@ -26,8 +26,8 @@ using namespace gt::game::structured;
 namespace {
 
 // Copies the three words of a vector.
-static void copy_vector_322(Runtime &rt, u32 to, u32 from) {
-    for (u32 offset = 0u; offset < 12u; offset += 4u) put(rt, to + offset, word(rt, from + offset));
+static void copy_vector_322(Game &game, u32 to, u32 from) {
+    for (u32 offset = 0u; offset < 12u; offset += 4u) put(game, to + offset, word(game, from + offset));
 }
 
 } // namespace

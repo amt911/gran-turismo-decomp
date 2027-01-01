@@ -26,27 +26,6 @@ namespace st_089DBCE8_r343 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// $s0 and $s1 as the original holds them across its calls, put back on exit: callees save them in their frames, and a
-// later callee reads those dead stack words into guest memory.
-struct KeptRegisters_r343 {
-    AllegrexContext &ctx;
-    const u32 before_first;
-    const u32 before_second;
-    KeptRegisters_r343(AllegrexContext &context, u32 first, u32 second)
-        : ctx(context), before_first(context.gpr[16]), before_second(context.gpr[17]) {
-        ctx.gpr[16] = first;
-        ctx.gpr[17] = second;
-    }
-    ~KeptRegisters_r343() {
-        ctx.gpr[16] = before_first;
-        ctx.gpr[17] = before_second;
-    }
-};
-
-} // namespace
-
 } // namespace st_089DBCE8_r343
 } // namespace gt::game
 

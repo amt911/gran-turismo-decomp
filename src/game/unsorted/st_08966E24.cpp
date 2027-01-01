@@ -25,7 +25,7 @@ using namespace structured;
 GT_FUNCTION(0x08966E24u, set_size_2, Word, (Game &game, Ptr<Object_08808D54> self, Ptr<float> first, Ptr<float> second)) {
     Ptr<Object_0896B0E4_result> result = 0u;
     GT_FRAME(0x10u);
-    Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}});
+    Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}});
     if ((result = mWidget_get_packing(game, pointer_cast<Object_08965BE0>(self))) == 0u) return result;
     if (first != 0u) {
         const Ptr<Object_0896B0E4_result> object = self->pack_options;
@@ -53,7 +53,7 @@ GT_FUNCTION(0x08966E24u, set_size_2, Word, (Game &game, Ptr<Object_08808D54> sel
 // Returns 1 when mWidget_get_packing(this) is non-zero and the word at word(this+0x80)+0x30 has bit 0x400 set; else 0.
 GT_FUNCTION(0x0896716Cu, mWidget_get_pack_shrink_x, Word, (Game &game, Ptr<Object_08965BE0> self)) {
     GT_FRAME(0x10u);
-    Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}});
+    Saved saved(game, frame, {{16u, 0x0u}});
     if (mWidget_get_packing(game, self) != 0u) {
         const Ptr<Object_08966CF0_block> object = self->packing;
         if ((object->flags & 0x400u) != 0u) {
@@ -66,7 +66,7 @@ GT_FUNCTION(0x0896716Cu, mWidget_get_pack_shrink_x, Word, (Game &game, Ptr<Objec
 // Returns 1 when mWidget_get_packing(this) is non-zero and the word at word(this+0x80)+0x30 has bit 0x800 set; else 0.
 GT_FUNCTION(0x089671B4u, mWidget_get_pack_shrink_y, Word, (Game &game, Ptr<Object_08965BE0> self)) {
     GT_FRAME(0x10u);
-    Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}});
+    Saved saved(game, frame, {{16u, 0x0u}});
     if (mWidget_get_packing(game, self) != 0u) {
         const Ptr<Object_08966CF0_block> object = self->packing;
         if ((object->flags & 0x800u) != 0u) {
@@ -93,7 +93,7 @@ GT_FUNCTION(0x089687D8u, mWidget_set_active, Void, (Game &game, Ptr<Object_08808
         Ptr<Object_08808D54> next = 0u;
         {
             GT_FRAME(0x10u);
-            Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}});
+            Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}});
             set_low_flag_bits_2(game, self, flag);
             if ((self->state_flags & 0x1000u) == 0u) return;
             set_low_flag_bits_2(game, self, flag);
@@ -111,7 +111,7 @@ GT_FUNCTION(0x08968850u, mWidget_set_insensitive, Void, (Game &game, Ptr<Object_
         Ptr<Object_08808D54> next = 0u;
         {
             GT_FRAME(0x10u);
-            Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}});
+            Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}});
             set_flag_bit_three(game, self, flag);
             if ((self->state_flags & 0x1000u) == 0u) return;
             next = func_08965CE0(game, self);
@@ -130,7 +130,7 @@ GT_FUNCTION(0x08969658u, MWidget_appendActor, Word, (Game &game, u32, Ptr<Object
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
-    Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}});
+    Saved saved(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}});
     if (count == 1u) {
         mWidget_holder_from(game, address_of(local_4), source);
         mActor_holder_from_2(game, address_of(local_0), holder);
@@ -156,7 +156,7 @@ GT_FUNCTION(0x08969658u, MWidget_appendActor, Word, (Game &game, u32, Ptr<Object
 GT_FUNCTION(0x0896BA38u, mWidget_property_map, Word, (Game &game, Ptr<mNode> self)) {
     {
         GT_FRAME(0x10u);
-        Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}});
+        Saved saved(game, frame, {{16u, 0x0u}});
         const Ptr<Object_0896BA38_object> object = get_mwidget_property_map(game);
         if (object->f14 != 0u) return object;
     }

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08875860 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B9.hpp"
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08C9F.hpp"
 #include "gt/globals/08D75.hpp"
 #include "gt/types/0887.hpp"
@@ -19,12 +21,12 @@ using namespace gt::game::structured;
 namespace {
 
 // Drops one reference to the reference-counted string whose characters start at `text`; the shared empty one is left alone.
-static void release_string_717(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
+static void release_string_717(Game &game, u32 text) {
     const u32 header = text - 0xCu;
-    give(ctx, data_shared_empty_cell);
+    low_word_before(game, data_shared_empty_cell);
     if (header == data_shared_empty_cell) return;
-    const u32 uses = call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu});
-    if (signed_of(uses) <= 0) call(rt, ctx, 0x08B93554u, {header, scratch});
+    const u32 uses = exchange_and_add(game, text - 4u, 0xFFFFFFFFu);
+    if (signed_of(uses) <= 0) free_memory_3(game, header);
 }
 
 } // namespace
@@ -93,7 +95,7 @@ GT_FUNCTION(0x088788A4u, set_string_entry_from_text, Void, (Game &game, Ptr<Obje
     const Ptr<s8> second = Tokenizer_next_word(game, text);
     const u32 number = func_08B77BFC(game, second);
     if (s32_at(game, frame.at(0xCu)) > 0) set_string_entry_by_key(game, owner->string_entries, number, first);
-    release_string_717(game.rt, game.ctx, word(game, text), frame.at(0u));
+    release_string_717(game, word(game, text));
 }
 
 // Tail-calls 0x0887BDBC with (1, 0xFFFF).

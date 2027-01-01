@@ -19,7 +19,7 @@ using namespace structured;
 // a2 = extra length): writes the length, the zero word at block+8 and the terminator. Returns the byte area (block + 0xC).
 GT_FUNCTION(0x08C74458u, clone_string_data, Word, (Game &game, Ptr<Object_08C74458> string, u32 allocator, u32 extra)) {
     GT_FRAME(0x10u);
-    const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
+    const Saved callers(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     const Ptr<Object_08C74458_block> block = func_08C74398(game, string->f0 + extra, string->length);
     u32 length = string->f0;
     const Ptr<Object_0880D054_2> area = address_of(block->area);
@@ -47,7 +47,7 @@ GT_FUNCTION(0x08C74458u, clone_string_data, Word, (Game &game, Ptr<Object_08C744
 // 0x08C74884 disposes it. Stores the new block at *a0.
 GT_FUNCTION(0x08C75840u, reserve_string_capacity_2, Void, (Game &game, Ptr<Object_08C75840> string, u32 requested)) {
     GT_FRAME(0x20u);
-    const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {31u, 0x1Cu}});
+    const Saved callers(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {31u, 0x1Cu}});
     const Ptr<Object_0880D054_2> data = string->f0;
     if (word(game, data - 8u) == requested) {
         const u32 flag = word(game, data - 4u);
@@ -70,7 +70,7 @@ GT_FUNCTION(0x08C75840u, reserve_string_capacity_2, Void, (Game &game, Ptr<Objec
 GT_FUNCTION(0x08C758FCu, append_character_2, Word, (Game &game, Ptr<Object_08C758FC> string, u32 raw_character)) {
     const u32 character = static_cast<u32>(static_cast<s32>(static_cast<s8>(raw_character)));
     GT_FRAME(0x10u);
-    const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
+    const Saved callers(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     Ptr<u8> data = string->f0;
     u32 length = word(game, data - 0xCu);
     const u32 new_length = length + 1u;

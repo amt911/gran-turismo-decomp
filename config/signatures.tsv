@@ -25230,14 +25230,14 @@
 08B5A960	void	0	0	0	0	-	open	asm
 08B5A994	void	0	0	0	0	-	open	asm
 08B5A9C8	void	0	0	0	0	-	open	asm
-08B5A9FC	pair	0	0	0	0	v0 v1	open	asm
-08B5AA30	u32	1	0	1	0	v0	open	asm
+08B5A9FC	void	0	0	0	0	-	open	hand
+08B5AA30	void	1	0	1	0	-	open	hand
 08B5AADC	void	1	0	1	0	-	open	asm
 08B5ABDC	void	1	0	1	0	-	open	asm
 08B5ACDC	void	1	0	1	0	-	open	asm
-08B5ADDC	pair	1	0	1	0	v0 v1	open	asm
-08B5AEDC	pair	1	0	1	0	v0 v1	open	asm
-08B5AFDC	pair	1	0	1	0	v1	open	asm
+08B5ADDC	void	1	0	1	0	-	open	hand
+08B5AEDC	void	1	0	1	0	-	open	hand
+08B5AFDC	void	1	0	1	0	-	open	hand
 08B5B0DC	void	1	0	1	0	-	open	asm
 08B5B1DC	void	1	0	1	0	-	open	asm
 08B5B2DC	void	1	0	1	0	-	open	asm

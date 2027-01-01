@@ -21,26 +21,26 @@ using namespace gt::game::structured;
 namespace {
 
 // The temporary handle built from `self_handle` by `lookup` is turned into the native object by `convert`, then destroyed.
-static u32 self_object_015(Runtime &rt, AllegrexContext &ctx, u32 temporary, u32 self_handle, u32 lookup, u32 convert,
+static u32 self_object_015(Game &game, u32 temporary, u32 self_handle, u32 lookup, u32 convert,
                            u32 class_name) {
-    call(rt, ctx, lookup, {temporary, self_handle});
-    const u32 object = word(rt, temporary);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {class_name});
-    const u32 converted = call(rt, ctx, convert, {object});
-    call(rt, ctx, guest::holder_destroy, {temporary});
+    call_address(game, lookup, {temporary, self_handle});
+    const u32 object = word(game, temporary);
+    if (object == 0u) call_address(game, guest::null_object_check, {class_name});
+    const u32 converted = call_address(game, convert, {object}).v0;
+    call_address(game, guest::holder_destroy, {temporary});
     return converted;
 }
 // The value (virtual +0x3C) of the object held by `holder`.
-static u32 held_value_015(Runtime &rt, AllegrexContext &ctx, u32 holder, u32 class_name) {
-    const u32 object = word(rt, holder);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {class_name});
-    return call_virtual(rt, ctx, object, 0x3Cu, {object});
+static u32 held_value_015(Game &game, u32 holder, u32 class_name) {
+    const u32 object = word(game, holder);
+    if (object == 0u) call_address(game, guest::null_object_check, {class_name});
+    return call_virtual(game, object, 0x3Cu, {object}).v0;
 }
 // Boxes `value` into a new integer object at `temporary` and gives it to the handle `output`.
-static void give_integer_015(Runtime &rt, AllegrexContext &ctx, u32 output, u32 temporary, u32 value) {
-    call(rt, ctx, guest::new_integer_object, {temporary, value});
-    if (output != temporary) call(rt, ctx, guest::holder_reset, {output, word(rt, temporary)});
-    call(rt, ctx, guest::holder_destroy, {temporary});
+static void give_integer_015(Game &game, u32 output, u32 temporary, u32 value) {
+    call_address(game, guest::new_integer_object, {temporary, value});
+    if (output != temporary) call_address(game, guest::holder_reset, {output, word(game, temporary)});
+    call_address(game, guest::holder_destroy, {temporary});
 }
 
 } // namespace
@@ -64,8 +64,8 @@ GT_FUNCTION(0x08844D1Cu, MGadgetCondition_getUnit, Void, (Game &game, u32 destin
     GT_LOCAL(u32, vector, 0x14u);
     GT_LOCAL(u32, result, 0x18u);
     const u32 boxed = frame.at(0u);
-    const u32 self = self_object_015(game.rt, game.ctx, frame.at(0x10u), self_handle, 0x088447E8u, 0x08844634u, text_08C9C948);
-    const u32 key = held_value_015(game.rt, game.ctx, holder, text_08C9C908);
+    const u32 self = self_object_015(game, frame.at(0x10u), self_handle, 0x088447E8u, 0x08844634u, text_08C9C948);
+    const u32 key = held_value_015(game, holder, text_08C9C908);
     const Ptr<Object_08844D1C_record> record = func_08893D38(game, self, key);
     ArrayObject_make(game, &vector, 3u);
     for (u32 i = 0u; i < 3u; ++i) {
@@ -109,13 +109,13 @@ GT_FUNCTION(0x0884A4BCu, mRaceParameter_is_lan, Void, (Game &game, u32 destinati
     const u32 holder = value_holder;
     GT_FRAME(0x30u);
     if (count > 0) {
-        const u32 self = self_object_015(game.rt, game.ctx, frame.at(8u), self_handle, 0x08847008u, 0x08846E50u, text_08C9CBBC);
-        const u32 value = held_value_015(game.rt, game.ctx, holder, text_08C9CB80);
+        self_object_015(game, frame.at(8u), self_handle, 0x08847008u, 0x08846E50u, text_08C9CBBC);
+        held_value_015(game, holder, text_08C9CB80);
         func_088D47DC(game);
     } else {
-        const u32 self = self_object_015(game.rt, game.ctx, frame.at(4u), self_handle, 0x08847008u, 0x08846E50u, text_08C9CBBC);
+        self_object_015(game, frame.at(4u), self_handle, 0x08847008u, 0x08846E50u, text_08C9CBBC);
         const u32 value = func_088D47D4(game);
-        give_integer_015(game.rt, game.ctx, output, frame.at(0u), value);
+        give_integer_015(game, output, frame.at(0u), value);
     }
 }
 

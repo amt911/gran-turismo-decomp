@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B3393C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CD9.hpp"
 #include "gt/globals/08CDA.hpp"
 #include "gt/globals/08D69.hpp"
@@ -19,37 +20,27 @@ using namespace gt::game::structured;
 
 namespace {
 
-// The 64-bit product (wrapping) of the words at +8, +0xC and +4 of the record 0x08B3433C fills, or -1 when that call fails.
-static void give_record_product_860(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    u64 product = ~u64{0};
-    if (signed_of(call(rt, ctx, 0x08B3433Cu, {frame.at(0u)})) >= 0) {
-        product = static_cast<u64>(word(rt, frame.at(8u))) * word(rt, frame.at(0xCu)) * word(rt, frame.at(4u));
-    }
-    give_pair(ctx, static_cast<u32>(product), static_cast<u32>(product >> 32));
-}
-
 // Adds the edge from -> to labelled with a temporary marker (kind, tag): builds the counted 12-byte marker, hands the
 // {vtable, marker} pair at `label` to 0x08B380C4 and drops the temporary's reference.
-static void add_marker_edge_860(Runtime &rt, AllegrexContext &ctx, u32 label, u32 kind, u32 tag, u32 builder, u32 from,
+static void add_marker_edge_860(Game &game, u32 label, u32 kind, u32 tag, u32 builder, u32 from,
                                 u32 to) {
-    const u32 marker = call(rt, ctx, 0x08B62344u, {0xCu});
-    put(rt, marker, methods_08CD93B0);
-    put(rt, marker + 4u, 0u);
-    put16(rt, marker + 8u, kind);
-    put16(rt, marker + 0xAu, tag);
-    put(rt, label, methods_08CDA8F8);
-    put(rt, label + 4u, marker);
-    put(rt, marker + 4u, word(rt, marker + 4u) + 1u);
-    put(rt, label, methods_08CDA8E8);
-    call(rt, ctx, 0x08B380C4u, {builder, from, to, label});
-    const u32 held = word(rt, label + 4u);
-    put(rt, label, methods_08CDA8F8);
+    const u32 marker = operator_new(game, 0xCu);
+    put(game, marker, methods_08CD93B0);
+    put(game, marker + 4u, 0u);
+    put16(game, marker + 8u, kind);
+    put16(game, marker + 0xAu, tag);
+    put(game, label, methods_08CDA8F8);
+    put(game, label + 4u, marker);
+    put(game, marker + 4u, word(game, marker + 4u) + 1u);
+    put(game, label, methods_08CDA8E8);
+    push_bucket_node(game, builder, from, to, label);
+    const u32 held = word(game, label + 4u);
+    put(game, label, methods_08CDA8F8);
     if (held != 0u) {
-        const u32 references = word(rt, held + 4u) - 1u;
-        put(rt, held + 4u, references);
-        give(ctx, references);
-        if (references == 0u) call_virtual(rt, ctx, held, 4u, {held});
+        const u32 references = word(game, held + 4u) - 1u;
+        put(game, held + 4u, references);
+        low_word_before(game, references);
+        if (references == 0u) call_virtual(game, held, 4u, {held});
     }
 }
 
@@ -180,9 +171,9 @@ GT_FUNCTION(0x08B38160u, build_state_graph, Void, (Game &game, Ptr<Object_08B37B
         const u32 tag = term->fA;
         const u32 entry = func_08B37B34(game, builder);
         const u32 exit = func_08B37B34(game, builder);
-        add_marker_edge_860(game.rt, game.ctx, frame.at(8u), 2u, tag, builder, from, entry);
+        add_marker_edge_860(game, frame.at(8u), 2u, tag, builder, from, entry);
         build_state_graph(game, builder, address_of(node->term->node), entry, exit);
-        add_marker_edge_860(game.rt, game.ctx, frame.at(0u), 3u, tag, builder, exit, to);
+        add_marker_edge_860(game, frame.at(0u), 3u, tag, builder, exit, to);
         break;
     }
     case 5:

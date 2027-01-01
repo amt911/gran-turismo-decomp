@@ -25,8 +25,8 @@ using namespace structured;
 
 namespace {
 
-u32 member_function(Runtime &rt, u32 target, u32 function_field, u32 tagged) {
-    return (tagged & 1u) != 0u ? word(rt, word(rt, target) + function_field) : function_field;
+u32 member_function(Game &game, u32 target, u32 function_field, u32 tagged) {
+    return (tagged & 1u) != 0u ? word(game, word(game, target) + function_field) : function_field;
 }
 
 // map_find(this, key): the map is {+4 the end node, +8 the root}, a node {+8 left, +12 right, +16 key}; a key is a pointer to the characters of

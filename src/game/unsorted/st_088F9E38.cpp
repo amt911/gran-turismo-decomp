@@ -28,8 +28,8 @@ using namespace gt::game::structured;
 namespace {
 
 // Copies the six words of a box (minimum x, y, z then maximum x, y, z).
-static void copy_box_329(Runtime &rt, u32 to, u32 from) {
-    for (u32 offset = 0u; offset < 0x18u; offset += 4u) put(rt, to + offset, word(rt, from + offset));
+static void copy_box_329(Game &game, u32 to, u32 from) {
+    for (u32 offset = 0u; offset < 0x18u; offset += 4u) put(game, to + offset, word(game, from + offset));
 }
 
 } // namespace

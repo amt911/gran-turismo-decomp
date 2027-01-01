@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0881E0AC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08C87.hpp"
 #include "gt/globals/08C9A.hpp"
 #include "gt/globals/08D74.hpp"
@@ -31,10 +32,10 @@ namespace {
 
 // Drops one reference on the reference-counted text at `text`; the shared empty string is never counted.
 // v0 is left to the caller: the original's copies of this differ in what they put there.
-static void release_text_r2154(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
+static void release_text_r2154(Game &game, u32 text) {
     const u32 header = text - 0xCu;
     if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 } // namespace
@@ -151,7 +152,7 @@ GT_FUNCTION(0x08825C00u, MRaceOperator_makeReservation, Void, (Game &game, u32 r
         call_virtual(game, source, 0xCu, {address_of(text), source});
         String_assign(game, &first_string, &text);
         const u32 characters = text;
-        release_text_r2154(game.rt, game.ctx, characters, frame.at(3u));
+        release_text_r2154(game, characters);
         strings = 1u;
         if (count >= 2) {
             const u32 second = arguments->f4;
@@ -163,7 +164,7 @@ GT_FUNCTION(0x08825C00u, MRaceOperator_makeReservation, Void, (Game &game, u32 r
                 GT_LOCAL(u32, second_text, 0x18u);
                 call_virtual(game, second_source, 0xCu, {address_of(second_text), second_source});
                 String_assign(game, &second_string, &second_text);
-                release_text_r2154(game.rt, game.ctx, second_text, frame.at(2u));
+                release_text_r2154(game, second_text);
                 strings = 2u;
             }
         }
@@ -224,8 +225,8 @@ GT_FUNCTION(0x08825C00u, MRaceOperator_makeReservation, Void, (Game &game, u32 r
 
     const u32 second_characters = second_string;
       // the upper half of the empty string's address
-    release_text_r2154(game.rt, game.ctx, second_characters, frame.at(1u));
-    release_text_r2154(game.rt, game.ctx, first_string, frame.at(0u));
+    release_text_r2154(game, second_characters);
+    release_text_r2154(game, first_string);
 }
 
 } // namespace gt::game

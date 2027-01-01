@@ -12,13 +12,6 @@ namespace st_0883627C {
 
 using namespace gt::game::structured;
 
-// Calls virtual +0x54 of the child at `offset` of the array held by `holder`; its float result stays in f0.
-static void call_child_float_507(Runtime &rt, AllegrexContext &ctx, u32 holder, u32 offset) {
-    const u32 child = word(rt, word(rt, word(rt, holder) + 0x14u) + offset);
-    if (child == 0u) call(rt, ctx, guest::null_object_check, {text_08C9B798});
-    call_virtual(rt, ctx, child, 0x54u, {child});
-}
-
 } // namespace st_0883627C
 } // namespace gt::game
 

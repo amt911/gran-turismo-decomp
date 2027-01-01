@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AA17F8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08C8F.hpp"
 #include "gt/globals/08CB2.hpp"
 #include "gt/globals/08CB6.hpp"
@@ -30,11 +31,11 @@ namespace {
 
 // Drops one reference of the string whose characters start at `data` and frees it on the last one; the shared empty
 // string is left alone. `scratch` is the stack byte the deallocator is handed.
-static void release_string_103(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
+static void release_string_103(Game &game, u32 data) {
     const u32 header = data - 0xCu;
     if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) {
-        call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
+        String_free_block(game, header);
     }
 }
 
@@ -67,8 +68,8 @@ static void assign_converted_103(Game &game, u32 target, u32 kind, u32 slot, u32
     gt_core_holder_destroy(game, &result);
     const u32 converted_data = converted;
       // the upper half of the empty string's address
-    release_string_103(game.rt, game.ctx, converted_data, frame.at(1u));
-    release_string_103(game.rt, game.ctx, source, frame.at(0u));
+    release_string_103(game, converted_data);
+    release_string_103(game, source);
 }
 
 // For kind 1 (argument 1): the object in the slot (argument 2) makes a string through its virtual +0xC, 0x08B85EB8 derives
@@ -85,9 +86,9 @@ GT_FUNCTION(0x08AA17F8u, adhoc_init_29CDAC_ErrorAbort, Void, (Game &game, u32, u
     GT_LOCAL(u32, converted, 4u);
     String_from_text(game, pointer_cast<Object_08B85EB8>(&converted), word(game, source), frame.at(2u));
     emit_formatted_message(game, text_08CB2A14, text_08CB2A78, 0xA3u, text_08C8FBDC, &converted);
-    release_string_103(game.rt, game.ctx, converted, frame.at(1u));
+    release_string_103(game, converted);
     const u32 source_data = word(game, source);
-    release_string_103(game.rt, game.ctx, source_data, frame.at(0u));
+    release_string_103(game, source_data);
 }
 
 // Makes a 0x18-byte object (vtable 0x08CB6B88) around the value the holder's object (argument 1) returns from its virtual
@@ -191,7 +192,7 @@ GT_FUNCTION(0x08AA6B80u, read_string_vector, Void, (Game &game, Ptr<Object_08AA6
     } else {
         fill_insert_strings(game, strings, self->string_vector.end, count - size, &filler);
     }
-    release_string_103(game.rt, game.ctx, filler, frame.at(1u));
+    release_string_103(game, filler);
     GT_LOCAL(Object_08AA6908, text, 8u);
     u32 index = 0u;
     do {
@@ -200,7 +201,7 @@ GT_FUNCTION(0x08AA6B80u, read_string_vector, Void, (Game &game, Ptr<Object_08AA6
         String_assign(game, entries + index * 4u, &text.string);
         const u32 text_data = text.string;
         ++index;
-        release_string_103(game.rt, game.ctx, text_data, frame.at(0u));
+        release_string_103(game, text_data);
     } while (count != index);
 }
 
@@ -265,7 +266,7 @@ GT_FUNCTION(0x08AA9BECu, get_or_assign_key_stamp, Word, (Game &game, Ptr<Object_
     String_copy(game, copy, key);
     put(game, frame.at(0x10u), 0u);
     const Ptr<Object_08B5F174> inserted = insert_at_hint(game, map, node, copy);
-    release_string_103(game.rt, game.ctx, word(game, copy), frame.at(0u));
+    release_string_103(game, word(game, copy));
     inserted->entry.key = stamp;
     return stamp;
 }

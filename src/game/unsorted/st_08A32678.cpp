@@ -33,10 +33,10 @@ using namespace gt::game::structured;
 namespace {
 
 // The float that an object's virtual +0x54 answers (v0 holds the method while it runs).
-static float float_method_089(Runtime &rt, AllegrexContext &ctx, u32 object) {
-    const u32 method = word(rt, word(rt, object) + 0x54u);
-    give(ctx, method);
-    return call_float(rt, ctx, method, {object});
+static float float_method_089(Game &game, u32 object) {
+    const u32 method = word(game, word(game, object) + 0x54u);
+    low_word_before(game, method);
+    return call_address(game, method, {object}).f0;
 }
 
 } // namespace
@@ -109,7 +109,7 @@ GT_FUNCTION(0x08A36240u, MSound_fadeInMusic, Void, (Game &game, u32, u32 self, s
     if (count >= 2) {
         const u32 object = args->f4;
         if (object == 0u) gt_core_null_object_check(game);
-        amount = float_method_089(game.rt, game.ctx, object);
+        amount = float_method_089(game, object);
     }
     const u32 object = args->f0;
     if (object == 0u) gt_core_null_object_check(game);
@@ -184,12 +184,12 @@ GT_FUNCTION(0x08A386E8u, MRandom_getMTFloat, Word, (Game &game, u32 destination,
         construct_entry_and_assign(game, &local_14, args);
         u32 object = local_14;
         if (object == 0u) gt_core_null_object_check(game);
-        const float from = float_method_089(game.rt, game.ctx, object);
+        const float from = float_method_089(game, object);
         gt_core_holder_destroy(game, &local_14);
         construct_entry_and_assign(game, &local_10, args + 4u);
         object = local_10;
         if (object == 0u) gt_core_null_object_check(game);
-        const float to = float_method_089(game.rt, game.ctx, object);
+        const float to = float_method_089(game, object);
         gt_core_holder_destroy(game, &local_10);
         mRandom_holder_from(game, &local_8, source);
         const Ptr<Object_08A386E8_curve> curve = local_8;
@@ -221,14 +221,14 @@ GT_FUNCTION(0x08A392C8u, MProgress_setRange, Word, (Game &game, u32, u32 self, s
     if (count == 1) {
         const u32 object = args->f0;
         if (object == 0u) gt_core_null_object_check(game);
-        to = float_method_089(game.rt, game.ctx, object);
+        to = float_method_089(game, object);
     } else if (count >= 2) {
         u32 object = args->f0;
         if (object == 0u) gt_core_null_object_check(game);
-        from = float_method_089(game.rt, game.ctx, object);
+        from = float_method_089(game, object);
         object = args->f4;
         if (object == 0u) gt_core_null_object_check(game);
-        to = float_method_089(game.rt, game.ctx, object);
+        to = float_method_089(game, object);
     }
     mProgress_holder_from_2(game, &local_0, self);
     const Ptr<Object_08A38BE0> target = local_0;
@@ -281,7 +281,7 @@ GT_FUNCTION(0x08A3AC40u, MMusic_stop, Word, (Game &game, u32, u32 self, s32 coun
     if (count > 0) {
         const u32 object = args->f0;
         if (object == 0u) gt_core_null_object_check(game);
-        amount = float_method_089(game.rt, game.ctx, object);
+        amount = float_method_089(game, object);
     }
     mMusic_holder_from(game, &local_0, self);
     const Ptr<mMusic> target = local_0;

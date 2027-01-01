@@ -27,43 +27,6 @@ namespace st_08B9FEE4 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// The slot release shared by 0x08BA3EEC and 0x08BA68F0. The slot not selected by the byte at object+0x25 takes the
-// {value, block} pair at `source`; the block it held loses a use, and the temporary use taken on the new one is dropped.
-static void assign_spare_slot_432(Runtime &rt, AllegrexContext &ctx) {
-    const u32 object = argument(ctx, 0);
-    const u32 source = argument(ctx, 1);
-    u32 last_table = 0u;
-    u32 last_block = 0u;
-    {
-        GuestFrame frame(ctx, 0x10u);
-        const u32 slot = object + (1u - u8_at(rt, object + 0x25u)) * 8u + 0x14u;
-        const u32 block = word(rt, source + 4u);
-        const u32 value = word(rt, source);
-        give(ctx, 1u);
-        retain_block(rt, ctx, block);
-        const u32 previous = word(rt, slot + 4u);
-        give(ctx, previous);
-        put(rt, slot, value);
-        if (block != previous) {
-            retain_block(rt, ctx, block);
-            release_block(rt, ctx, word(rt, slot + 4u));
-            put(rt, slot + 4u, block);
-        }
-        if (block == 0u || !count_down(rt, ctx, block + 4u)) return;
-        call_virtual(rt, ctx, block, 8u, {block});
-        if (!count_down(rt, ctx, block + 8u)) return;
-        last_block = block;
-        last_table = word(rt, block);
-    }
-    // The destroy function is a tail call, made with the frame already closed.
-    give(ctx, last_table);
-    tail_call(ctx, word(rt, last_table + 0xCu), {last_block});
-}
-
-} // namespace
-
 } // namespace st_08B9FEE4
 } // namespace gt::game
 

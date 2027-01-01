@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08BC9A34 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B2.hpp"
 #include "gt/globals/08CA0.hpp"
 #include "gt/globals/08CC5.hpp"
 #include "gt/types/0896.hpp"
@@ -26,98 +27,98 @@ using namespace gt::game::structured;
 namespace {
 
 // Zeroes a new 0xA4-byte shared object and sets its table, its callback and its owner word at +0x38.
-static void init_object_658(Runtime &rt, u32 object, u32 table, u32 callback, u32 owner_word) {
-    put(rt, object + 0x20u, 0u);
-    put(rt, object + 0x24u, 0u);
-    put(rt, object, table);
-    put(rt, object + 0x30u, callback);
-    put(rt, object + 0x38u, owner_word);
-    put(rt, object + 0x28u, 0u);
-    put(rt, object + 0x2Cu, 0u);
-    put(rt, object + 0x34u, 0u);
-    put(rt, object + 0x80u, 0u);
-    put(rt, object + 0x84u, 0u);
-    put(rt, object + 0x88u, 0u);
-    put(rt, object + 0x8Cu, 0u);
-    put(rt, object + 0x94u, 0u);
-    put(rt, object + 0x98u, 0u);
-    put(rt, object + 0x9Cu, 0u);
-    put(rt, object + 0xA0u, 0u);
+static void init_object_658(Game &game, u32 object, u32 table, u32 callback, u32 owner_word) {
+    put(game, object + 0x20u, 0u);
+    put(game, object + 0x24u, 0u);
+    put(game, object, table);
+    put(game, object + 0x30u, callback);
+    put(game, object + 0x38u, owner_word);
+    put(game, object + 0x28u, 0u);
+    put(game, object + 0x2Cu, 0u);
+    put(game, object + 0x34u, 0u);
+    put(game, object + 0x80u, 0u);
+    put(game, object + 0x84u, 0u);
+    put(game, object + 0x88u, 0u);
+    put(game, object + 0x8Cu, 0u);
+    put(game, object + 0x94u, 0u);
+    put(game, object + 0x98u, 0u);
+    put(game, object + 0x9Cu, 0u);
+    put(game, object + 0xA0u, 0u);
 }
 
 // Adds one use to the holder (count at +0x2C) under its lock.
-static void add_use_658(Runtime &rt, AllegrexContext &ctx, u32 holder) {
-    call(rt, ctx, 0x08B34888u, {holder});
-    const u32 uses = word(rt, holder + 0x2Cu) + 1u;
-    put(rt, holder + 0x2Cu, uses);
-    give(ctx, uses);
-    call(rt, ctx, 0x08B34B24u, {holder});
+static void add_use_658(Game &game, u32 holder) {
+    call_address(game, 0x08B34888u, {holder});
+    const u32 uses = word(game, holder + 0x2Cu) + 1u;
+    put(game, holder + 0x2Cu, uses);
+    low_word_before(game, uses);
+    RecursiveLock_release(game, holder);
 }
 
 // Drops one use of the holder under its lock. The last use releases what it keeps at +0x34 / +0x38; a holder that had no
 // use left is torn down instead.
-static void drop_use_658(Runtime &rt, AllegrexContext &ctx, u32 holder) {
-    call(rt, ctx, 0x08B34888u, {holder});
-    const u32 uses = word(rt, holder + 0x2Cu);
+static void drop_use_658(Game &game, u32 holder) {
+    call_address(game, 0x08B34888u, {holder});
+    const u32 uses = word(game, holder + 0x2Cu);
     if (uses == 0u) {
-        give(ctx, 0u);
-        call(rt, ctx, 0x08B34B24u, {holder});
-        const u32 deleter = word(rt, holder + 0x38u);
+        low_word_before(game, 0u);
+        RecursiveLock_release(game, holder);
+        const u32 deleter = word(game, holder + 0x38u);
         if (deleter != 0u) {
-            call_virtual(rt, ctx, deleter, 0u, {deleter, word(rt, holder + 0x34u)});
-            put(rt, holder + 0x38u, 0u);
-            put(rt, holder + 0x34u, 0u);
+            call_virtual(game, deleter, 0u, {deleter, word(game, holder + 0x34u)});
+            put(game, holder + 0x38u, 0u);
+            put(game, holder + 0x34u, 0u);
         }
-        call(rt, ctx, 0x08B28BE0u, {holder});
-        call(rt, ctx, 0x08B64654u, {holder});
+        func_08B28BE0(game);
+        operator_delete(game, holder);
         return;
     }
     u32 kept = 0u;
     u32 deleter = 0u;
-    put(rt, holder + 0x2Cu, uses - 1u);
-    if (word(rt, holder + 0x2Cu) == 0u) {
-        const u32 value = word(rt, holder + 0x34u);
+    put(game, holder + 0x2Cu, uses - 1u);
+    if (word(game, holder + 0x2Cu) == 0u) {
+        const u32 value = word(game, holder + 0x34u);
         if (value != 0u) {
-            deleter = word(rt, holder + 0x38u);
+            deleter = word(game, holder + 0x38u);
             kept = value;
-            put(rt, holder + 0x34u, 0u);
-            put(rt, holder + 0x38u, 0u);
+            put(game, holder + 0x34u, 0u);
+            put(game, holder + 0x38u, 0u);
         }
-        const u32 flag = u8_at(rt, holder + 0x30u);
-        give(ctx, flag);
-        if (flag != 0u) call(rt, ctx, 0x08B34C1Cu, {holder});
+        const u32 flag = u8_at(game, holder + 0x30u);
+        low_word_before(game, flag);
+        if (flag != 0u) pulse_first_waiter(game, holder);
     } else {
-        give(ctx, uses - 1u);
+        low_word_before(game, uses - 1u);
     }
-    call(rt, ctx, 0x08B34B24u, {holder});
-    if (kept != 0u) call_virtual(rt, ctx, kept, 8u, {kept});
-    if (deleter != 0u) call_virtual(rt, ctx, deleter, 0u, {deleter, kept});
+    RecursiveLock_release(game, holder);
+    if (kept != 0u) call_virtual(game, kept, 8u, {kept});
+    if (deleter != 0u) call_virtual(game, deleter, 0u, {deleter, kept});
 }
 
 // Stores {object, control block} into the pair at out, the control block holding the holder, and hands the object's +0x20
 // part to attach. The holder's use count is raised and dropped around it.
-static void share_object_658(Runtime &rt, AllegrexContext &ctx, u32 out, u32 object, u32 holder, u32 control_table,
+static void share_object_658(Game &game, u32 out, u32 object, u32 holder, u32 control_table,
                              u32 attach) {
-    add_use_658(rt, ctx, holder);
-    put(rt, out, object);
-    add_use_658(rt, ctx, holder);
-    add_use_658(rt, ctx, holder);
-    const u32 control = call(rt, ctx, 0x08B62344u, {0x14u});
-    put(rt, control + 4u, 1u);
-    put(rt, control + 8u, 1u);
-    put(rt, control, control_table);
-    put(rt, control + 0xCu, object);
-    put(rt, control + 0x10u, holder);
-    add_use_658(rt, ctx, holder);
-    put(rt, out + 4u, control);
-    drop_use_658(rt, ctx, holder);
-    const u32 stored = word(rt, out + 4u);
-    give(ctx, stored);
-    if (stored == 0u) call_virtual(rt, ctx, object, 4u, {object});
-    drop_use_658(rt, ctx, holder);
-    call(rt, ctx, attach, {out + 4u, object + 0x20u, object});
-    drop_use_658(rt, ctx, holder);
-    give(ctx, out);
+    add_use_658(game, holder);
+    put(game, out, object);
+    add_use_658(game, holder);
+    add_use_658(game, holder);
+    const u32 control = operator_new(game, 0x14u);
+    put(game, control + 4u, 1u);
+    put(game, control + 8u, 1u);
+    put(game, control, control_table);
+    put(game, control + 0xCu, object);
+    put(game, control + 0x10u, holder);
+    add_use_658(game, holder);
+    put(game, out + 4u, control);
+    drop_use_658(game, holder);
+    const u32 stored = word(game, out + 4u);
+    low_word_before(game, stored);
+    if (stored == 0u) call_virtual(game, object, 4u, {object});
+    drop_use_658(game, holder);
+    call_address(game, attach, {out + 4u, object + 0x20u, object});
+    drop_use_658(game, holder);
+    low_word_before(game, out);
 }
 
 } // namespace
@@ -141,7 +142,7 @@ GT_FUNCTION(0x08BC9A34u, make_shared_named_object, Void, (Game &game, u32 out, P
     gt_libc_snprintf(game, object + 0x3Cu, 0x20u, text_08CA0F38, first_name);
     const u32 second_name = get_database_string_for_key(game, name_a, name_b);
     gt_libc_snprintf(game, object + 0x5Cu, 0x20u, text_08CA0F40, second_name);
-    share_object_658(game.rt, game.ctx, out, object, *holder_slot, methods_08CC5240, 0x08BBD79Cu);
+    share_object_658(game, out, object, *holder_slot, methods_08CC5240, 0x08BBD79Cu);
 }
 
 // Constructor: the object (a0) gets a new 0x2C-byte block of ten parts with their default factors, is bound to it by

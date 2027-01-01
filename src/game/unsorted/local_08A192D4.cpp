@@ -20,10 +20,10 @@ using namespace structured;
 
 namespace {
 
-u32 owner_of(Runtime &rt, u32 member) {
-    const u32 owner = word(rt, member + 0x10u);
+u32 owner_of(Game &game, u32 member) {
+    const u32 owner = word(game, member + 0x10u);
     if (owner == 0u) return 0u;
-    return word(rt, owner + 4u) != 0u ? owner : 0u;
+    return word(game, owner + 4u) != 0u ? owner : 0u;
 }
 
 u32 member_of(Game &game, u32 node) {
@@ -32,7 +32,7 @@ u32 member_of(Game &game, u32 node) {
     return member;
 }
 
-void release_string(Game &game, u32 data, u32 scratch) {
+void release_string(Game &game, u32 data) {
     constexpr u32 kEmptyRep = &g_empty_string_sentinel;
     const u32 rep = data - 0xCu;
       // the compare's address is the result when nothing is dropped
@@ -127,7 +127,7 @@ GT_FUNCTION(0x08A192D4u, Class_08CD0618_collect_class_member_entries, Void, (Gam
     }
     func_08A8C1C4(game, out);
     erase_subtree(game, tree, word(game, frame.at(0x48u)));
-    release_string(game, name, frame.at(0u));
+    release_string(game, name);
 }
 
 } // namespace gt::game

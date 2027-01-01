@@ -7,7 +7,6 @@
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
 
-
 namespace gt::game {
 
 using namespace structured;
@@ -43,9 +42,7 @@ void convert_case(Game &game, u32 out, u32 source, u32 first_letter, u32 delta) 
             }
             u32 header = data - 0xCu;
             if (past_end) {
-                // Out of range: the original goes on with what the call returns, and with its argument as the text.
-                header = static_cast<u32>(func_08B5AEDC(game, text_08CB0794));
-                data = text_08CB0794;
+                throw_out_of_range(game, text_08CB0794);
             }
             if (s32_at(game, header + 8u) >= 0) {
                 String_leak_hard(game, &string_slot);

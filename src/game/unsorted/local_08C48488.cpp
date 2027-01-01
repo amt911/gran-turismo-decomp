@@ -14,9 +14,9 @@ using namespace structured;
 
 namespace {
 
-void copy_element(Runtime &rt, u32 to, u32 from) {
+void copy_element(Game &game, u32 to, u32 from) {
     constexpr u32 kElementBytes = 0xF0u;
-    for (u32 i = 0u; i < kElementBytes; i += 4u) put(rt, to + i, word(rt, from + i));
+    for (u32 i = 0u; i < kElementBytes; i += 4u) put(game, to + i, word(game, from + i));
 }
 
 } // namespace
@@ -51,7 +51,7 @@ GT_FUNCTION(0x08C48488u, insert_240_byte_element, Void, (Game &game, Ptr<Object_
     const Ptr<Object_08AFD524> begin = pointer_cast<Object_08AFD524>(container->record_array.begin);
     const u32 count = static_cast<u32>(static_cast<u64>((static_cast<u32>(static_cast<s32>(end - begin) >> 4))) * static_cast<u64>(0xEEEEEEEFu));
     u32 scaled = count;
-    if (count == 0x11111111u) scaled = static_cast<u32>(throw_length_error(game, text_08CB4AD4));
+    if (count == 0x11111111u) throw_length_error(game, text_08CB4AD4);
 
     u32 buffer;
     u32 extent_256;  // frame + 0x10C

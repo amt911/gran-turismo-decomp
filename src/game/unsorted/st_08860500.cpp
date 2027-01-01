@@ -20,32 +20,13 @@ using namespace gt::game::structured;
 
 namespace {
 
-// $s0-$s7 as the original holds them across its calls: callees store the caller's saved registers into memory that outlives
-// the call. The entry values come back on the way out.
-class KeptRegisters_r2002 {
-public:
-    explicit KeptRegisters_r2002(AllegrexContext &context) : ctx(context) {
-        for (unsigned i = 0u; i < 8u; ++i) before[i] = ctx.gpr[16u + i];
-    }
-    ~KeptRegisters_r2002() {
-        for (unsigned i = 0u; i < 8u; ++i) ctx.gpr[16u + i] = before[i];
-    }
-    KeptRegisters_r2002(const KeptRegisters_r2002 &) = delete;
-    KeptRegisters_r2002 &operator=(const KeptRegisters_r2002 &) = delete;
-    void saved(unsigned n, u32 value) { ctx.gpr[16u + n] = value; }  // $s0 + n
-
-private:
-    AllegrexContext &ctx;
-    u32 before[8];
-};
-
 // The counted pair at `slot` (data) / `slot + 4` (count): data stored, the new count retained, the replaced one released, count stored.
-static void counted_assign_r2002(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 data, u32 counted) {
-    put(rt, slot, data);
-    if (counted == word(rt, slot + 4u)) return;
-    retain_block(rt, ctx, counted);
-    release_block(rt, ctx, word(rt, slot + 4u));
-    put(rt, slot + 4u, counted);
+static void counted_assign_r2002(Game &game, u32 slot, u32 data, u32 counted) {
+    put(game, slot, data);
+    if (counted == word(game, slot + 4u)) return;
+    retain_block(game, counted);
+    release_block(game, word(game, slot + 4u));
+    put(game, slot + 4u, counted);
 }
 
 } // namespace
@@ -75,7 +56,7 @@ GT_FUNCTION(0x08863D8Cu, split_into_request_buffers, Void, (Game &game, Ptr<Obje
     for (u32 offset = 0u; offset < 0x10u; offset += 8u) {
         const u32 data = word(game, frame.at(0x48u + offset));
         const u32 counted = word(game, frame.at(0x4Cu + offset));
-        counted_assign_r2002(game.rt, game.ctx, pair + offset, data, counted);
+        counted_assign_r2002(game, pair + offset, data, counted);
     }
     release_block(game, word(game, frame.at(0x54u)));
     release_block(game, word(game, frame.at(0x4Cu)));
@@ -121,7 +102,7 @@ GT_FUNCTION(0x08863D8Cu, split_into_request_buffers, Void, (Game &game, Ptr<Obje
     for (u32 offset = 0u; offset < 0x10u; offset += 8u) {
         const u32 data = word(game, frame.at(0x28u + offset));
         const u32 counted = word(game, frame.at(0x2Cu + offset));
-        counted_assign_r2002(game.rt, game.ctx, frame.at(0x64u + offset), data, counted);
+        counted_assign_r2002(game, frame.at(0x64u + offset), data, counted);
     }
     release_block(game, word(game, frame.at(0x34u)));
     release_block(game, word(game, frame.at(0x2Cu)));
@@ -144,7 +125,7 @@ GT_FUNCTION(0x08863D8Cu, split_into_request_buffers, Void, (Game &game, Ptr<Obje
         for (u32 offset = 0u; offset < 0x10u; offset += 8u) {
             const u32 data = word(game, frame.at(0x64u + offset));
             const u32 counted = word(game, frame.at(0x68u + offset));
-            counted_assign_r2002(game.rt, game.ctx, target + 0xCu + offset, data, counted);
+            counted_assign_r2002(game, target + 0xCu + offset, data, counted);
         }
     }
     release_block(game, word(game, frame.at(0x70u)));

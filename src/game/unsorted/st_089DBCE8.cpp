@@ -1,10 +1,12 @@
 // Structured rewrites of functions from 089DBCE8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08C8D.hpp"
 #include "gt/globals/08CA7.hpp"
 #include "gt/globals/08CCD.hpp"
 #include "gt/globals/08CF5.hpp"
 #include "gt/globals/08D74.hpp"
 #include "gt/types/08B2.hpp"
+#include "gt/types/0896.hpp"
 #include "gt/types/089E.hpp"
 #include "gt/functions/089E.hpp"
 #include "gt/functions/08A5.hpp"
@@ -24,19 +26,12 @@ using namespace gt::game::structured;
 namespace {
 
 // Drops one reference to the reference-counted string whose characters start at `text`; the shared empty one is left alone.
-static void release_string_352(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
+static void release_string_352(Game &game, u32 text) {
     const u32 header = text - 0xCu;
     if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
-        call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
+        String_free_block(game, header);
     }
-}
-
-// Checks that `object` is not null (0x08CA752C is the class name) and then runs its virtual +0x50 with the table in v1.
-static void call_checked_352(Runtime &rt, AllegrexContext &ctx, u32 object, std::initializer_list<u32> arguments) {
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {text_08CA752C});
-    const u32 table = word(rt, object);
-    call_pointer(rt, ctx, word(rt, table + 0x50u), arguments);
 }
 
 } // namespace
@@ -123,7 +118,7 @@ GT_FUNCTION(0x089E2788u, load_image_from_source, Void, (Game &game, u32, u32 des
     const u32 text = word(game, frame.at(8u));
     load_image_from_data_block(game, made, text, word(game, text - 0xCu));
     gt_core_holder_destroy(game, &local_4);
-    release_string_352(game.rt, game.ctx, word(game, frame.at(8u)), frame.at(0u));
+    release_string_352(game, word(game, frame.at(8u)));
 }
 
 // Formats into the frame through the virtual +8 of the object (a1) with the descriptor at frame +0xC, 0x089ECF44 builds
@@ -142,12 +137,12 @@ GT_FUNCTION(0x089E3AC0u, mImageFace_load_MImageFace_shadow_path, Void, (Game &ga
     const Ptr<Object_089E3AC0_table> table = object->method_table;
     call_pointer(game, table->f8, {object, frame.at(0xCu), table});
     put(game, frame.at(0xCu), methods_08CCD990);
-    release_string_352(game.rt, game.ctx, word(game, frame.at(0x10u)), frame.at(2u));
+    release_string_352(game, word(game, frame.at(0x10u)));
     copy_string_2(game, address_of(first), object, &second);
     String_assign(game, target, &first);
-    release_string_352(game.rt, game.ctx, first, frame.at(1u));
+    release_string_352(game, first);
     const u32 last = second;
-    release_string_352(game.rt, game.ctx, last, frame.at(0u));
+    release_string_352(game, last);
 }
 
 // The same as 0x089E3AC0 with the object's +0x1A8 as the target of the formatted text.
@@ -165,12 +160,12 @@ GT_FUNCTION(0x089E3C0Cu, mImageFace_load_MImageFace_emission_path, Void, (Game &
     const Ptr<Object_089E3C0C_table> table = object->method_table;
     call_pointer(game, table->load_method, {object, frame.at(0xCu), table});
     put(game, frame.at(0xCu), methods_08CCD990);
-    release_string_352(game.rt, game.ctx, word(game, frame.at(0x10u)), frame.at(2u));
+    release_string_352(game, word(game, frame.at(0x10u)));
     copy_string_2(game, address_of(first), object, &second);
     String_assign(game, target, &first);
-    release_string_352(game.rt, game.ctx, first, frame.at(1u));
+    release_string_352(game, first);
     const u32 last = second;
-    release_string_352(game.rt, game.ctx, last, frame.at(0u));
+    release_string_352(game, last);
 }
 
 // Locks the heap, and for an index (a1) >= 0 below the object's count returns the record 0x089E5A1C(self, index)'s signed

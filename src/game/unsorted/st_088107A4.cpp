@@ -12,21 +12,6 @@ namespace st_088107A4 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// The number of glyph rows of an atlas (the float at +8, truncated).
-static u32 glyph_rows_r41(Runtime &rt, u32 atlas) {
-    return static_cast<u32>(gt::trunc_word(float_at(rt, atlas + 8u)));
-}
-
-// Sends the four floats of a texture record to a quad of the object; the integer arguments are the registers set for the call.
-static void set_quad_r41(Runtime &rt, AllegrexContext &ctx, std::initializer_list<u32> arguments, u32 record) {
-    call(rt, ctx, 0x089DB078u, arguments,
-         {float_at(rt, record), float_at(rt, record + 4u), float_at(rt, record + 8u), float_at(rt, record + 0xCu)});
-}
-
-} // namespace
-
 } // namespace st_088107A4
 } // namespace gt::game
 

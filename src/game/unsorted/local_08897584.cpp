@@ -9,9 +9,9 @@ using namespace structured;
 
 namespace {
 
-u32 own_unaligned_word(Runtime &rt, u32 address) {
+u32 own_unaligned_word(Game &game, u32 address) {
     u32 value = 0u;
-    for (u32 i = 0u; i < 4u; ++i) value |= static_cast<u32>(u8_at(rt, address + i)) << (8u * i);
+    for (u32 i = 0u; i < 4u; ++i) value |= static_cast<u32>(u8_at(game, address + i)) << (8u * i);
     return value;
 }
 

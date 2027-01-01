@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C1530C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08A7.hpp"
 #include "gt/globals/08CB1.hpp"
 #include "gt/types/08A6.hpp"
 #include "gt/types/08C2.hpp"
@@ -24,27 +25,27 @@ namespace {
 
 // Compares two values through the predicate at (*self)+0x2C: they are assigned into two temporary holders, the predicate's slot
 // 0xCC fills a third holder at `holders`, and that holder's slot 0x30 gives the answer. `holders` is 12 bytes of stack.
-static u32 ask_predicate_r518(Runtime &rt, AllegrexContext &ctx, u32 self, u32 holders, u32 left, u32 right) {
+static u32 ask_predicate_r518(Game &game, u32 self, u32 holders, u32 left, u32 right) {
     const u32 result_holder = holders;
     const u32 left_holder = holders + 4u;
     const u32 right_holder = holders + 8u;
     const u32 end = holders + 0xCu;
-    const u32 owner = word(rt, self);
-    call(rt, ctx, 0x08A76AA0u, {result_holder});
-    for (u32 holder = left_holder; holder != end; holder += 4u) call(rt, ctx, 0x08A76AA0u, {holder});
-    if (left_holder != left) call(rt, ctx, 0x08A5BAD8u, {left_holder, word(rt, left)});
-    if (right_holder != right) call(rt, ctx, 0x08A5BAD8u, {right_holder, word(rt, right)});
-    u32 predicate = word(rt, owner + 0x2Cu);
-    if (predicate == 0u) call(rt, ctx, 0x08A5BB7Cu, {text_08CB15A0});
-    call_virtual(rt, ctx, predicate, 0xCCu, {predicate, result_holder, 2u, left_holder});
-    predicate = word(rt, result_holder);
-    if (predicate == 0u) call(rt, ctx, 0x08A5BB7Cu, {text_08CB15A0});
-    const u32 answer = call_virtual(rt, ctx, predicate, 0x30u, {predicate});
+    const u32 owner = word(game, self);
+    Holder_make_empty(game, result_holder);
+    for (u32 holder = left_holder; holder != end; holder += 4u) Holder_make_empty(game, holder);
+    if (left_holder != left) gt_core_holder_reset(game, left_holder, word(game, left));
+    if (right_holder != right) gt_core_holder_reset(game, right_holder, word(game, right));
+    u32 predicate = word(game, owner + 0x2Cu);
+    if (predicate == 0u) gt_core_null_object_check(game);
+    call_virtual(game, predicate, 0xCCu, {predicate, result_holder, 2u, left_holder});
+    predicate = word(game, result_holder);
+    if (predicate == 0u) gt_core_null_object_check(game);
+    const u32 answer = call_virtual(game, predicate, 0x30u, {predicate}).v0;
     for (u32 holder = end; holder != left_holder;) {
         holder -= 4u;
-        call(rt, ctx, 0x08A5B9ECu, {holder});
+        gt_core_holder_destroy(game, holder);
     }
-    call(rt, ctx, 0x08A5B9ECu, {result_holder});
+    gt_core_holder_destroy(game, result_holder);
     return answer;
 }
 
@@ -160,7 +161,7 @@ GT_FUNCTION(0x08C29370u, find_predicate_map_node, Word, (Game &game, Ptr<Object_
     const Ptr<Object_08C28648_1> end = address_of(self->header);
     Ptr<Object_08C28648_1> best = end;
     for (Ptr<Object_08C28648_1> node = self->header.f4; node != 0u;) {
-        if (ask_predicate_r518(game.rt, game.ctx, self, frame.at(0u), node + 0x10u, key) != 0u) {
+        if (ask_predicate_r518(game, self, frame.at(0u), node + 0x10u, key) != 0u) {
             node = node->next;
         } else {
             best = node;
@@ -168,7 +169,7 @@ GT_FUNCTION(0x08C29370u, find_predicate_map_node, Word, (Game &game, Ptr<Object_
         }
     }
     Ptr<Object_08C28648_1> found = end;
-    if (best != end && ask_predicate_r518(game.rt, game.ctx, self, frame.at(0u), key, best + 0x10u) == 0u) found = best;
+    if (best != end && ask_predicate_r518(game, self, frame.at(0u), key, best + 0x10u) == 0u) found = best;
     return found;
 }
 

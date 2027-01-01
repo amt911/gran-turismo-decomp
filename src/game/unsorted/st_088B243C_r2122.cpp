@@ -27,7 +27,7 @@ using namespace structured;
 // then draws the plain ASCII records again. Returns 0, or the left-over low half of the text length when the text is empty.
 GT_FUNCTION(0x088B243Cu, redraw_ascii_characters, Void, (Game &game, Ptr<Object_088B16E0> object)) {
     GT_FRAME(0x40u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u},
+    const Saved saved(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u},
                                        {21u, 0x24u}, {22u, 0x28u}, {23u, 0x2Cu}, {30u, 0x30u}, {31u, 0x34u}});
     const Ptr<Object_088B3D38> text = address_of(object->settings_buffer);
     refresh_every_third_call(game, text, object);

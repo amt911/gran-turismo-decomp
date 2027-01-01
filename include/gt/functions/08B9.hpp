@@ -12,7 +12,7 @@ using s32 = std::int32_t;
 
 GT_DECLARE(0x08B90024u, assign_shared_entry_vector, Void, (Game &game, Ptr<Object_088D8F8C_1> self, Ptr<Object_088D8F8C_1> source), (game, self, source))
 GT_DECLARE(0x08B9045Cu, uninitialized_copy_shared_entries_3, Void, (Game &game, u32 a0, u32 last, u32 destination), (game, a0, last, destination))
-GT_DECLARE_GUEST(0x08B904D8u, func_08B904D8, Void, (Game &game, u32 a0, u32 a1), (game, a0, a1))
+GT_DECLARE(0x08B904D8u, func_08B904D8, Void, (Game &game, u32 vector, u32 count), (game, vector, count))
 GT_DECLARE(0x08B905CCu, destroy_shared_pointer_list, Void, (Game &game, Ptr<Object_08B905CC> self), (game, self))
 GT_DECLARE(0x08B907C4u, clear_eleven_words_2, Void, (Game &game, Ptr<Object_08B907C4> base), (game, base))
 GT_DECLARE(0x08B907F8u, construct_large_scheduler_object, Void, (Game &game, Ptr<Object_0885DD70> self), (game, self))
@@ -77,7 +77,7 @@ GT_DECLARE(0x08B93AA0u, func_08B93AA0, Void, (Game &game, Ptr<Object_0886AF24> s
 GT_DECLARE(0x08B93AA8u, func_08B93AA8, Word, (Game &game, Ptr<Object_0886BA50> self, Ptr<Object_0886BA50_1> a1), (game, self, a1))
 GT_DECLARE(0x08B93AB0u, find_lower_bound_node, Word, (Game &game, Ptr<Object_08B93AB0> self, Ptr<Object_08B93AB0_1> object), (game, self, object))
 GT_DECLARE(0x08B93AE8u, find_lower_bound_node_2, Word, (Game &game, Ptr<Object_089BA6E8_2> self, Ptr<u32> a1), (game, self, a1))
-GT_DECLARE_GUEST(0x08B93B20u, func_08B93B20, Word, (Game &game, u32 a0, u32 a1), (game, a0, a1))
+GT_DECLARE(0x08B93B20u, func_08B93B20, Word, (Game &game, u32 requested, u32 old), (game, requested, old))
 GT_DECLARE(0x08B93BCCu, find_byte_in_string, Word, (Game &game, Ptr<Object_08B93BCC> holder, u32 value, u32 position), (game, holder, value, position))
 GT_DECLARE(0x08B93C20u, func_08B93C20, Word, (Game &game, Ptr<u8> begin, u32 end), (game, begin, end))
 GT_DECLARE(0x08B93CD8u, String_construct_characters, Void, (Game &game, Ptr<Object_08B93CD8> out, Ptr<u8> s, u32 n), (game, out, s, n))

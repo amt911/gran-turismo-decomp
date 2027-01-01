@@ -23,8 +23,8 @@ GuestResult call_floats(Game &game, u32 target, std::initializer_list<float> arg
     return result;
 }
 
-void store_float(Runtime &rt, u32 address, float value) {
-    put_float(rt, address, value);
+void store_float(Game &game, u32 address, float value) {
+    put_float(game, address, value);
 }
 
 struct Quat {
@@ -33,12 +33,12 @@ struct Quat {
     float p0sq, p1sq, p2sq;
 };
 
-Quat load_quat(Runtime &rt, u32 base) {
+Quat load_quat(Game &game, u32 base) {
     Quat q{};
-    q.p0 = float_at(rt, base + 0u);
-    q.p1 = float_at(rt, base + 4u);
-    q.p2 = float_at(rt, base + 8u);
-    q.p3 = float_at(rt, base + 0xCu);
+    q.p0 = float_at(game, base + 0u);
+    q.p1 = float_at(game, base + 4u);
+    q.p2 = float_at(game, base + 8u);
+    q.p3 = float_at(game, base + 0xCu);
     q.p0p1 = q.p0 * q.p1;
     q.p0p2 = q.p0 * q.p2;
     q.p0p3 = q.p0 * q.p3;
@@ -51,7 +51,7 @@ Quat load_quat(Runtime &rt, u32 base) {
     return q;
 }
 
-void own_release_block(Game &game, u32 block, u32 flag) {
+void own_release_block(Game &game, u32 block) {
     const u32 header = block - 0xCu;
     if (header == &g_empty_string_sentinel) return;
     if (static_cast<s32>(exchange_and_add(game, block - 4u, 0xFFFFFFFFu)) > 0) return;
@@ -79,13 +79,13 @@ GT_FUNCTION(0x08AAC96Cu, compare_named_string_table_row, Word, (Game &game, Ptr<
     const u32 compared = gt_libc_memcmp(game, *holder, temporary, length);
     u32 result = wanted - available;
     if (compared != 0u) result = compared;
-    own_release_block(game, temporary, frame.at(1u));
+    own_release_block(game, temporary);
     if (result == 0u) { return 1u;  }
     gt_libc_page_heap_heap_lock(game, self + 0x84u);
     String_copy(game, frame.at(0x10u), holder);
     put(game, frame.at(0x14u), gt_game_crc32(game, 0u, *holder, word(game, *holder - 0xCu)));
     const u32 found = find_by_number_and_text(game, address_of(self->f68), frame.at(0x10u));
-    own_release_block(game, word(game, frame.at(0x10u)), frame.at(0u));
+    own_release_block(game, word(game, frame.at(0x10u)));
     const bool differs = (self + 0x6Cu) != found;
     gt_libc_page_heap_heap_unlock(game, self + 0x84u);
     return differs ? 1u : 0u;

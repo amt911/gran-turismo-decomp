@@ -13,34 +13,34 @@ using namespace structured;
 
 namespace {
 
-void copy_words(Runtime &rt, u32 source, u32 destination, u32 bytes) {
-    for (u32 at = 0u; at != bytes; at += 4u) put(rt, destination + at, word(rt, source + at));
+void copy_words(Game &game, u32 source, u32 destination, u32 bytes) {
+    for (u32 at = 0u; at != bytes; at += 4u) put(game, destination + at, word(game, source + at));
 }
 
-void copy_halves(Runtime &rt, u32 source, u32 destination, u32 bytes) {
+void copy_halves(Game &game, u32 source, u32 destination, u32 bytes) {
     for (u32 at = 0u; at != bytes; at += 2u)
-        put16(rt, destination + at, u16_at(rt, source + at));
+        put16(game, destination + at, u16_at(game, source + at));
 }
 
-void copy_record(Runtime &rt, u32 holder, u32 source_slot) {
-    copy_words(rt, word(rt, source_slot), word(rt, holder), 0x60u);
+void copy_record(Game &game, u32 holder, u32 source_slot) {
+    copy_words(game, word(game, source_slot), word(game, holder), 0x60u);
 
-    u32 source = word(rt, source_slot) + 0x60u;
-    u32 destination = word(rt, holder) + 0x60u;
-    if (((source | destination) & 3u) == 0u) copy_words(rt, source, destination, 0x20u);
-    else copy_halves(rt, source, destination, 0x20u);
-    put16(rt, destination + 0x20u, u16_at(rt, source + 0x20u));
+    u32 source = word(game, source_slot) + 0x60u;
+    u32 destination = word(game, holder) + 0x60u;
+    if (((source | destination) & 3u) == 0u) copy_words(game, source, destination, 0x20u);
+    else copy_halves(game, source, destination, 0x20u);
+    put16(game, destination + 0x20u, u16_at(game, source + 0x20u));
 
-    source = word(rt, source_slot) + 0x82u;
-    destination = word(rt, holder) + 0x82u;
+    source = word(game, source_slot) + 0x82u;
+    destination = word(game, holder) + 0x82u;
     if (((source | destination) & 3u) == 0u) {
-        copy_words(rt, source, destination, 0x90u);
-        put(rt, destination + 0x90u, word(rt, source + 0x90u));
+        copy_words(game, source, destination, 0x90u);
+        put(game, destination + 0x90u, word(game, source + 0x90u));
     } else {
-        copy_halves(rt, source, destination, 0x90u);
+        copy_halves(game, source, destination, 0x90u);
         // The last four bytes: the halfword at +2 is read and written before the one at +0.
-        put16(rt, destination + 0x92u, u16_at(rt, source + 0x92u));
-        put16(rt, destination + 0x90u, u16_at(rt, source + 0x90u));
+        put16(game, destination + 0x92u, u16_at(game, source + 0x92u));
+        put16(game, destination + 0x90u, u16_at(game, source + 0x90u));
     }
 }
 

@@ -171,15 +171,15 @@ bool refill(Game &game, u32 record, u32 reserve_slot, u32 slot) {
     return true;
 }
 
-u32 take_block(Runtime &rt, u32 record) {
+u32 take_block(Game &game, u32 record) {
     constexpr u32 kRecordFree = 0x0Cu;
     constexpr u32 kRecordCount = 0x1Cu;
     constexpr u32 kRecordPeak = 0x20u;
-    const u32 block = word(rt, record + kRecordFree);
-    if (block != 0u) put(rt, record + kRecordFree, word(rt, block));
-    const u32 count = word(rt, record + kRecordCount) + 1u;
-    put(rt, record + kRecordCount, count);
-    if (word(rt, record + kRecordPeak) < count) put(rt, record + kRecordPeak, count);
+    const u32 block = word(game, record + kRecordFree);
+    if (block != 0u) put(game, record + kRecordFree, word(game, block));
+    const u32 count = word(game, record + kRecordCount) + 1u;
+    put(game, record + kRecordCount, count);
+    if (word(game, record + kRecordPeak) < count) put(game, record + kRecordPeak, count);
     return block;
 }
 
@@ -221,8 +221,6 @@ u32 make_record(Game &game, u32 pool, u32 found, const Frame &frame) {
 // the chunk allocator first, then its chain head becomes the new block. The key is copied in (half at +2, then the two
 // bytes), the block goes on `out` (insert_pooled_element_into_key_vector when the vector is full) and v0 = out.
 GT_FUNCTION(0x08BB5D50u, push_pooled_key_copy, Void, (Game &game, Ptr<Object_08BB4C74> out, Ptr<Object_08BB5D50_1> key)) {
-    constexpr u32 kRecordClass = 0x10u;
-    constexpr u32 kRecordFree = 0x0Cu;
     Frame frame(game, 0x60u);
     const Ptr<Object_08BB3B64> pool = get_size_class_pools(game);  // no arguments read: a0/a1 stay as the caller's
     put(game, frame.at(4u), 4u);

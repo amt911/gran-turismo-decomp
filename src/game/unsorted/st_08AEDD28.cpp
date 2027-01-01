@@ -28,22 +28,14 @@ namespace {
 static float add_r497(float a, float b) { return std::isnan(a) ? a + 0.0f : a + b; }
 static float mul_r497(float a, float b) { return std::isnan(a) ? a + 0.0f : psp_mul(a, b); }
 
-// Tail jump with float arguments (f12 on).
-static void tail_call_float_r497(AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments,
-                                 std::initializer_list<float> floats) {
-    unsigned reg = 12u;
-    for (const float value : floats) ctx.fpr[reg++] = value;
-    tail_call(ctx, address, arguments);
-}
-
 // Copies a vector of three words; all are read before the first is written (+8, +0, +4).
-static void copy_vector_r497(Runtime &rt, u32 to, u32 from) {
-    const u32 z = word(rt, from + 8u);
-    const u32 x = word(rt, from);
-    const u32 y = word(rt, from + 4u);
-    put(rt, to + 8u, z);
-    put(rt, to, x);
-    put(rt, to + 4u, y);
+static void copy_vector_r497(Game &game, u32 to, u32 from) {
+    const u32 z = word(game, from + 8u);
+    const u32 x = word(game, from);
+    const u32 y = word(game, from + 4u);
+    put(game, to + 8u, z);
+    put(game, to, x);
+    put(game, to + 4u, y);
 }
 
 } // namespace

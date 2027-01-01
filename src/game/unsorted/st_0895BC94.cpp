@@ -20,31 +20,6 @@ namespace st_0895BC94 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// The float in guest register f`n` (the float arguments are f12-f19, float_argument n = f12 + n) and the high result word v1.
-static float register_value(const AllegrexContext &ctx, unsigned n) { return ctx.fpr[n]; }
-static void give_high(AllegrexContext &ctx, u32 value) { ctx.gpr[3] = value; }
-
-// Holds guest register f20 at `held` during a scope, spilling the previous value into the frame slot; restored on exit.
-class HeldFloat20 {
-public:
-    HeldFloat20(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame, u32 slot, float held)
-        : ctx_(ctx), saved_(register_value(ctx, 20u)) {
-        put_float(rt, frame.at(slot), saved_);
-        ctx_.fpr[20] = held;
-    }
-    ~HeldFloat20() { ctx_.fpr[20] = saved_; }
-    HeldFloat20(const HeldFloat20 &) = delete;
-    HeldFloat20 &operator=(const HeldFloat20 &) = delete;
-
-private:
-    AllegrexContext &ctx_;
-    float saved_;
-};
-
-} // namespace
-
 } // namespace st_0895BC94
 } // namespace gt::game
 
@@ -100,7 +75,7 @@ GT_FUNCTION(0x0895FF70u, is_ready, Word, (Game &game, Ptr<Object_0895FF70> objec
 // non-zero builds a text and its control block (0x08CC2FA8) and stores the result of 0x08BE449C into out[8]/out[0xC].
 GT_FUNCTION(0x08962AC0u, create_request_buffer_and_text, Void, (Game &game, Ptr<Object_08962AC0> out, u32 owner, Ptr<Object_08962AC0_2> request)) {
     GT_FRAME(0x40u);
-    const Saved saved(game.rt, game.ctx, frame,
+    const Saved saved(game, frame,
                       {{21u, 0x34u}, {20u, 0x30u}, {19u, 0x2Cu}, {18u, 0x28u}, {17u, 0x24u}, {16u, 0x20u}, {31u, 0x38u}});
     GT_LOCAL(u32, slot0, 0u);
     GT_LOCAL(u32, slot4, 4u);

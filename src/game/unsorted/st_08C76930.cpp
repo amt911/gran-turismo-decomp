@@ -19,16 +19,16 @@ using namespace gt::game::structured;
 namespace {
 
 // Takes the pending refill of a stream: the cursor moves to the next block and the flag at +0x8C is cleared.
-static void rotate_cursor_453(Runtime &rt, u32 stream) {
-    const u32 moved = word(rt, stream + 8u) != word(rt, stream + 4u) ? 1u : 0u;
-    const u32 count = moved + word(rt, stream + 0x84u);
-    const u32 data = word(rt, stream + 0x78u);
-    const u32 field_88 = word(rt, stream + 0x88u);
-    put(rt, stream + 4u, data);
-    put(rt, stream + 8u, count);
-    put(rt, stream + 0xCu, field_88);
-    put(rt, stream + 0x84u, count);
-    put8(rt, stream + 0x8Cu, 0u);
+static void rotate_cursor_453(Game &game, u32 stream) {
+    const u32 moved = word(game, stream + 8u) != word(game, stream + 4u) ? 1u : 0u;
+    const u32 count = moved + word(game, stream + 0x84u);
+    const u32 data = word(game, stream + 0x78u);
+    const u32 field_88 = word(game, stream + 0x88u);
+    put(game, stream + 4u, data);
+    put(game, stream + 8u, count);
+    put(game, stream + 0xCu, field_88);
+    put(game, stream + 0x84u, count);
+    put8(game, stream + 0x8Cu, 0u);
 }
 
 } // namespace

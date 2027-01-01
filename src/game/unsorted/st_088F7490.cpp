@@ -61,7 +61,7 @@ GT_FUNCTION(0x088F9B68u, construct_owner_record, Word, (Game &game, Ptr<Object_0
     constexpr u32 kGuard = &g_owner_record_is_ready;
     constexpr u32 kGlobal = &g_owner_record;
     GT_FRAME(0x20u);
-    Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
+    Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
     self->method_table = methods_08CC3F38;
     self->f4 = 0u;
     const Ptr<Object_08BBA578> record = static_cast<u32>(operator_new(game, 0x4Cu));
@@ -101,7 +101,7 @@ GT_FUNCTION(0x088F9F00u, release_all_entries, Void, (Game &game, Ptr<Object_088D
     GT_LOCAL(u32, local_10, 0x10u);
     GT_LOCAL(u32, local_14, 0x14u);
     GT_LOCAL(u32, local_18, 0x18u);
-    Saved saved(game.rt, game.ctx, frame, {{16u, 0x20u}, {17u, 0x24u}, {31u, 0x28u}});
+    Saved saved(game, frame, {{16u, 0x20u}, {17u, 0x24u}, {31u, 0x28u}});
     Ptr<Object_088CE7F0_result> object = self->container;
     u32 element = object->f10.f0;
     if (element != object->f10.end) {
@@ -289,7 +289,7 @@ GT_FUNCTION(0x088FBE28u, Class_08CC4280_select_slot_and_update_playback, Void, (
     const Ptr<Object_088FBE28_slots> slots = address_of(self->slots);
     {
         GT_FRAME(0x20u);
-        Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
+        Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
         const u32 index = func_08B1BE58(game, second->f10);
         const Ptr<Object_088FBE28_slot> slot = address_of(slots->slot_array[index]);
         slots->selected_slot = slot;
@@ -323,7 +323,7 @@ GT_FUNCTION(0x088FE5B4u, find_value_for_entry, Word, (Game &game, Ptr<Object_088
 // releases the helper at +4 through its first virtual (helper, word(self)) and clears both words.
 GT_FUNCTION(0x088FE99Cu, release_contents_and_buffer, Void, (Game &game, Ptr<Object_088CEF14_4> self)) {
     GT_FRAME(0x10u);
-    Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
+    Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
     const u32 lock = self + 0x10u;
     gt_libc_page_heap_heap_lock(game, lock);
     self->shared_sources_ready = 0u;

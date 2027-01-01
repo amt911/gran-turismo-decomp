@@ -14,21 +14,21 @@ namespace {
 
 enum class Field { UnsignedByte, SignedByte, UnsignedHalf };
 
-void store_field(Runtime &rt, u32 address, u32 value, Field kind) {
-    if (kind == Field::UnsignedHalf) put16(rt, address, static_cast<u16>(value));
-    else put8(rt, address, static_cast<u8>(value));
+void store_field(Game &game, u32 address, u32 value, Field kind) {
+    if (kind == Field::UnsignedHalf) put16(game, address, static_cast<u16>(value));
+    else put8(game, address, static_cast<u8>(value));
 }
 
-u32 load_field(Runtime &rt, u32 address, Field kind) {
+u32 load_field(Game &game, u32 address, Field kind) {
     switch (kind) {
     case Field::SignedByte:
-        return static_cast<u32>(s8_at(rt, address));
+        return static_cast<u32>(s8_at(game, address));
     case Field::UnsignedHalf:
-        return u16_at(rt, address);
+        return u16_at(game, address);
     case Field::UnsignedByte:
         break;
     }
-    return u8_at(rt, address);
+    return u8_at(game, address);
 }
 
 // One managed-attribute accessor: count > 0 writes, anything else reads, a3 points at the holder of the object.

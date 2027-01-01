@@ -24,8 +24,8 @@ using namespace structured;
 
 namespace {
 
-u32 own_unaligned_word(Runtime &rt, u32 address) {
-    return u8_at(rt, address) | (u8_at(rt, address + 1u) << 8) | (u8_at(rt, address + 2u) << 16) | (u8_at(rt, address + 3u) << 24);
+u32 own_unaligned_word(Game &game, u32 address) {
+    return u8_at(game, address) | (u8_at(game, address + 1u) << 8) | (u8_at(game, address + 2u) << 16) | (u8_at(game, address + 3u) << 24);
 }
 
 // `left` when the key is the smaller one or the parent is the header or `force` is set; `copy` is the second member's copy.

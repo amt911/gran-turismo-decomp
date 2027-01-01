@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A10268 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08C8E.hpp"
 #include "gt/globals/08CA9.hpp"
 #include "gt/globals/08CB9.hpp"
@@ -38,21 +39,21 @@ using namespace gt::game::structured;
 namespace {
 
 // Drops the temporary string whose data pointer is stored at `text` (the shared empty string is left alone).
-static void release_text_357(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
-    const u32 data = word(rt, text);
+static void release_text_357(Game &game, u32 text) {
+    const u32 data = word(game, text);
     const u32 header = data - 0xCu;
-    give(ctx, &g_empty_string_sentinel);
+    low_word_before(game, &g_empty_string_sentinel);
     if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 // Makes `handle` the weakly held object at object+0x38: retains it and releases the one held before.
-static void replace_held_357(Runtime &rt, AllegrexContext &ctx, u32 object, u32 handle) {
-    if (handle != 0u) call(rt, ctx, guest::object_retain_weak, {handle});
-    const u32 old = word(rt, object + 0x38u);
-    give(ctx, old);
-    if (old != 0u) call(rt, ctx, guest::object_release_weak, {old});
-    put(rt, object + 0x38u, handle);
+static void replace_held_357(Game &game, u32 object, u32 handle) {
+    if (handle != 0u) call_address(game, guest::object_retain_weak, {handle});
+    const u32 old = word(game, object + 0x38u);
+    low_word_before(game, old);
+    if (old != 0u) call_address(game, guest::object_release_weak, {old});
+    put(game, object + 0x38u, handle);
 }
 
 } // namespace
@@ -105,9 +106,9 @@ GT_FUNCTION(0x08A11D04u, mActivateEvent_register_members, Word, (Game &game, Ptr
     const u32 method = self->method_table->registration_method;
     String_from_text(game, &text, text_08CA98D8, frame.at(1u));
     call_pointer(game, method, {self, address_of(text)});
-    release_text_357(game.rt, game.ctx, address_of(text), frame.at(0u));
+    release_text_357(game, address_of(text));
     const u32 handle = mWidgetEvent_the_class(game);
-    replace_held_357(game.rt, game.ctx, self, handle);
+    replace_held_357(game, self, handle);
     register_method_by_symbol(game, self, &g_method_symbol, 0x08A11C60u);
     return register_value_member_with_pair(game, self, table_member_registrations, 0x08A11A98u);
 }
@@ -265,9 +266,9 @@ GT_FUNCTION(0x08A14980u, mMenuGameObjectManager_register_members, Word, (Game &g
     const u32 method = self->method_table->registration_method;
     String_from_text(game, &text, text_08CA9A6C, frame.at(1u));
     call_pointer(game, method, {self, address_of(text)});
-    release_text_357(game.rt, game.ctx, address_of(text), frame.at(0u));
+    release_text_357(game, address_of(text));
     const u32 handle = mGameObjectManager_the_class(game);
-    replace_held_357(game.rt, game.ctx, self, handle);
+    replace_held_357(game, self, handle);
     register_method_by_symbol(game, self, &g_method_symbol, 0x08A14940u);
     register_native_method(game, self, text_08CA9AAC, 0x08A14FF0u);
     register_native_method(game, self, text_08CA9AB8, 0x08A146ECu);
@@ -292,7 +293,7 @@ GT_FUNCTION(0x08A1503Cu, MMenuGameObjectManager_setProjectRoot, Void, (Game &gam
     if (source == 0u) gt_core_null_object_check(game);
     call_virtual(game, source, 0xCu, {address_of(text), source});
     func_08A142B8(game, target, &text);
-    release_text_357(game.rt, game.ctx, address_of(text), frame.at(0u));
+    release_text_357(game, address_of(text));
     gt_core_holder_destroy(game, &holder);
 }
 

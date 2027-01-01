@@ -10,6 +10,7 @@
 #include "jump_out.hpp"
 
 #include <cstdint>
+#include <initializer_list>
 #include <iostream>
 #include <string>
 #include <utility>
@@ -17,8 +18,6 @@
 namespace gt {
 
 constexpr std::uint32_t kUnwinderRaise = 0x08B758A4u, kUnwinderRaiseAgain = 0x08B75B04u;
-
-extern bool exceptions_in_cpp;
 
 struct GameException {
     std::uint32_t exception;  // the address that the original gives to its unwinder: 0x20 before the object that was thrown
@@ -76,6 +75,20 @@ inline void raise(Game &game, std::uint32_t exception) {
     std::string name;  // of the type of the object that was thrown, as the compiler wrote it
     for (std::uint32_t at = memory.load32(memory.load32(exception - 0x30u) + 4u); name.size() < 100u && memory.load8(at) != 0u; ++at) name += static_cast<char>(memory.load8(at));
     std::cerr << "[game] it threw " << name << " and nobody catches it\n";
+}
+
+// The call that a function ends with when it does not come back from it: what throws, or ends the program. In a case of the gate the original's unwinder reads the
+// stack of this function, so its frame stays there and the return address is the original's.
+template <typename AnyFrame>
+void leave_through(Game &game, AnyFrame &frame, std::uint32_t function, std::uint32_t return_address, std::initializer_list<std::uint32_t> arguments) {
+    if (exceptions_in_cpp) {
+        (void)call_guest(game.rt, game.ctx, function, arguments);
+        return;
+    }
+    if constexpr (requires { frame.leave_by_throw(); }) frame.leave_by_throw();
+    else frame.release();
+    game.ctx.gpr[31] = return_address;
+    tail_call(game.ctx, function, arguments);
 }
 
 } // namespace gt

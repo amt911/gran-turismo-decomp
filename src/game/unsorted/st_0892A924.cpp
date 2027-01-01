@@ -15,24 +15,6 @@ namespace st_0892A924 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Three rows of 0x08936584 / 0x0892C0C8: each 8-byte item of the two halves is expanded into a buffer and the entry takes both.
-static void fill_entries_752(Runtime &rt, AllegrexContext &ctx, u32 entry, u32 first_half, u32 second_half, u32 first_buffer,
-                             u32 second_buffer) {
-    for (u32 offset = 0u; offset != 0x18u; offset += 8u, entry += 0xC0u) {
-        u32 context = call(rt, ctx, 0x089363FCu);
-        call(rt, ctx, 0x08936584u,
-             {context, 0u, word(rt, first_half + offset), word(rt, first_half + offset + 4u), first_buffer});
-        context = call(rt, ctx, 0x089363FCu);
-        call(rt, ctx, 0x08936584u,
-             {context, 0u, word(rt, second_half + offset), word(rt, second_half + offset + 4u), second_buffer});
-        call(rt, ctx, 0x0892C0C8u, {entry, first_buffer, second_buffer});
-    }
-}
-
-} // namespace
-
 } // namespace st_0892A924
 } // namespace gt::game
 

@@ -11,9 +11,9 @@ using namespace structured;
 
 namespace {
 
-u32 selected_record(Runtime &rt, u32 self) {
-    const u32 base = word(rt, self);
-    const s32 index = static_cast<s8>(u8_at(rt, base + 8u));
+u32 selected_record(Game &game, u32 self) {
+    const u32 base = word(game, self);
+    const s32 index = static_cast<s8>(u8_at(game, base + 8u));
     return static_cast<u32>(index) * 384u + base + 0x38u;
 }
 

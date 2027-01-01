@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 089D842C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08C8C.hpp"
 #include "gt/globals/08C8D.hpp"
 #include "gt/globals/08CA7.hpp"
@@ -35,14 +37,14 @@ using namespace gt::game::structured;
 namespace {
 
 // Releases the reference of a reference-counted string: its count is at data - 4, its header at data - 0xC.
-static void release_string_574(Runtime &rt, AllegrexContext &ctx, u32 field, u32 allocator_slot) {
+static void release_string_574(Game &game, u32 field) {
     constexpr u32 kEmptyHeader = &g_empty_string_sentinel;
-    const u32 data = word(rt, field);
+    const u32 data = word(game, field);
     const u32 header = data - 0xCu;
-    give(ctx, data);
+    low_word_before(game, data);
     if (header == kEmptyHeader) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0)
-        call(rt, ctx, 0x08B8542Cu, {header, allocator_slot});
+    if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0)
+        String_free_block(game, header);
 }
 
 } // namespace
@@ -233,9 +235,9 @@ GT_FUNCTION(0x089E2548u, mImageFace_destroy, Word, (Game &game, Ptr<mImageFace> 
     object->method_table = pointer_cast<Object_08966878_0>(methods_of_mImageFace);
     object->secondary_method_table = methods_08CBC71C;
     for (u32 offset = 0x220u; offset >= 0x20Cu; offset -= 4u) gt_core_holder_destroy(game, object + offset);
-    release_string_574(game.rt, game.ctx, object + 0x1ACu, frame.at(2u));
-    release_string_574(game.rt, game.ctx, object + 0x1A8u, frame.at(1u));
-    release_string_574(game.rt, game.ctx, object + 0x1A4u, frame.at(0u));
+    release_string_574(game, object + 0x1ACu);
+    release_string_574(game, object + 0x1A8u);
+    release_string_574(game, object + 0x1A4u);
     return mColorFace_destroy_2(game, pointer_cast<Object_089E1F4C>(object));
 }
 

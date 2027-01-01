@@ -23,18 +23,6 @@ namespace st_08A24DAC {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Wraps `value` in a new boolean object held in the temporary holder `slot`, assigns it to the holder `target` and
-// destroys the temporary.
-static void assign_bool_582(Runtime &rt, AllegrexContext &ctx, u32 target, u32 slot, u32 value) {
-    call(rt, ctx, guest::new_bool_object, {slot, value});
-    if (target != slot) call(rt, ctx, guest::holder_reset, {target, word(rt, slot)});
-    call(rt, ctx, guest::holder_destroy, {slot});
-}
-
-} // namespace
-
 } // namespace st_08A24DAC
 } // namespace gt::game
 

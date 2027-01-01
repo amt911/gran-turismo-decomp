@@ -14,10 +14,6 @@ namespace st_08891F04_r2277 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-} // namespace
-
 } // namespace st_08891F04_r2277
 } // namespace gt::game
 
@@ -32,7 +28,7 @@ using namespace st_08891F04_r2277;
 GT_FUNCTION(0x08ABE3A4u, format_decimal_number, Void, (Game &game, u32 low, u32 high, s32 group, s32 decimals, Ptr<u8> buffer, u32 size)) {
     GT_FRAME(0xA0u);
     // The caller's registers stay in the frame: a text buffer that reaches up here reads them.
-    const Saved saved(game.rt, game.ctx, frame, {{19u, 0x8Cu}, {18u, 0x88u}, {17u, 0x84u}, {31u, 0x90u}, {16u, 0x80u}});
+    const Saved saved(game, frame, {{19u, 0x8Cu}, {18u, 0x88u}, {17u, 0x84u}, {31u, 0x90u}, {16u, 0x80u}});
     gt_libc_snprintf(game, buffer, size, text_08CB467C, static_cast<u32>(decimals), low, high);
     const s32 length = signed_of(gt_libc_strlen(game, buffer));
     put8(game, frame.at(0x7Fu), 0u);

@@ -12,15 +12,6 @@ namespace st_08916D48_r483 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-static float virtual_float_r483(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, std::initializer_list<u32> arguments,
-                                std::initializer_list<float> floats = {}) {
-    return call_float(rt, ctx, word(rt, word(rt, object) + slot), arguments, floats);
-}
-
-} // namespace
-
 } // namespace st_08916D48_r483
 } // namespace gt::game
 

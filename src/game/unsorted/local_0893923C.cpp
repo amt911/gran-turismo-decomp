@@ -9,15 +9,15 @@ using namespace structured;
 
 namespace {
 
-bool find_code_row(Runtime &rt, u32 base, u32 count, u32 length, u32 code, u32 &value, u32 &probed) {
+bool find_code_row(Game &game, u32 base, u32 count, u32 length, u32 code, u32 &value, u32 &probed) {
     u32 low = 0xFFFFFFFFu;
     u32 high = count;
     while (true) {
         const u32 mid = static_cast<u32>(static_cast<s32>((low + high)) >> 1u);
         const u32 row = base + (mid << 3u);
-        const u32 row_length = static_cast<u32>(u8_at(rt, row));
-        const u32 row_code = word(rt, row + 4u);
-        const u32 row_value = static_cast<u32>(u8_at(rt, row + 1u));
+        const u32 row_length = static_cast<u32>(u8_at(game, row));
+        const u32 row_code = word(game, row + 4u);
+        const u32 row_value = static_cast<u32>(u8_at(game, row + 1u));
         probed = row_value;
         if (row_length == length && row_code == code) {
             value = row_value;

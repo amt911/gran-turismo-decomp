@@ -15,16 +15,16 @@ using namespace structured;
 
 namespace {
 
-void copy_blocks(Runtime &rt, u32 source, u32 target) {
+void copy_blocks(Game &game, u32 source, u32 target) {
     for (u32 offset = 0u; offset < 0x20u; offset += 0x10u) {
-        const u32 first = word(rt, source + offset);
-        const u32 second = word(rt, source + offset + 4u);
-        const u32 third = word(rt, source + offset + 8u);
-        const u32 fourth = word(rt, source + offset + 0xCu);
-        put(rt, target + offset, first);
-        put(rt, target + offset + 4u, second);
-        put(rt, target + offset + 8u, third);
-        put(rt, target + offset + 0xCu, fourth);
+        const u32 first = word(game, source + offset);
+        const u32 second = word(game, source + offset + 4u);
+        const u32 third = word(game, source + offset + 8u);
+        const u32 fourth = word(game, source + offset + 0xCu);
+        put(game, target + offset, first);
+        put(game, target + offset + 4u, second);
+        put(game, target + offset + 8u, third);
+        put(game, target + offset + 0xCu, fourth);
     }
 }
 

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A4B318 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CAE.hpp"
 #include "gt/globals/08D74.hpp"
 #include "gt/types/08B2.hpp"
@@ -22,25 +24,25 @@ using namespace gt::game::structured;
 namespace {
 
 // Hands `object` back after calling the release-build null check when it is null.
-static u32 checked_object_092(Runtime &rt, AllegrexContext &ctx, u32 object) {
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {text_08CAED38});
+static u32 checked_object_092(Game &game, u32 object) {
+    if (object == 0u) call_address(game, guest::null_object_check, {text_08CAED38});
     return object;
 }
 
 // Stores the value of the temporary holder into `out` (unless they are the same holder) and destroys the temporary.
-static void move_holder_092(Runtime &rt, AllegrexContext &ctx, u32 out, u32 temporary) {
-    const u32 value = word(rt, temporary);
-    if (out != temporary) call(rt, ctx, guest::holder_reset, {out, value});
-    call(rt, ctx, guest::holder_destroy, {temporary});
+static void move_holder_092(Game &game, u32 out, u32 temporary) {
+    const u32 value = word(game, temporary);
+    if (out != temporary) call_address(game, guest::holder_reset, {out, value});
+    call_address(game, guest::holder_destroy, {temporary});
 }
 
 // Drops one use of the string whose characters are at `text` (header 0xC bytes before); the shared empty one is left alone.
-static void release_text_092(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
+static void release_text_092(Game &game, u32 text) {
     constexpr u32 empty_header = &g_empty_string_sentinel;
     const u32 header = text - 0xCu;
-    give(ctx, empty_header);
+    low_word_before(game, empty_header);
     if (header == empty_header) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 } // namespace
@@ -58,13 +60,13 @@ static void integer_from_record_092(Game &game, u32 out, s32 count, u32 array, u
     GT_FRAME(0xB0u);
     if (count < 2) return;
 
-    const u32 source = checked_object_092(game.rt, game.ctx, word(game, array));
+    const u32 source = checked_object_092(game, word(game, array));
     call_virtual(game, source, 0xCu, {frame.at(8u), source});
     const u32 text = word(game, frame.at(8u));
 
-    u32 object = checked_object_092(game.rt, game.ctx, word(game, array + 4u));
+    u32 object = checked_object_092(game, word(game, array + 4u));
     const u32 first = call_virtual(game, object, 0xDCu, {object, 0u}).v0;
-    object = checked_object_092(game.rt, game.ctx, word(game, array + 4u));
+    object = checked_object_092(game, word(game, array + 4u));
     const u32 second = call_virtual(game, object, 0xD8u, {object}).v0;
 
     call_address(game, build_record, {frame.at(0x50u), text, first, second});
@@ -74,8 +76,8 @@ static void integer_from_record_092(Game &game, u32 out, s32 count, u32 array, u
 
     const u32 temporary = frame.at(4u);
     adhoc_new_integer_object(game, temporary, word(game, frame.at(0x10u)));
-    move_holder_092(game.rt, game.ctx, out, temporary);
-    release_text_092(game.rt, game.ctx, word(game, frame.at(8u)), frame.at(0u));
+    move_holder_092(game, out, temporary);
+    release_text_092(game, word(game, frame.at(8u)));
 }
 
 // The body of 0x08A4B830 and 0x08A4B940, which differ only in the function that turns the string into an integer.
@@ -85,17 +87,17 @@ static void integer_from_text_092(Game &game, u32 out, s32 count, u32 array, u32
 
     u32 flag = 0u;
     if (count >= 2) {
-        const u32 option = checked_object_092(game.rt, game.ctx, word(game, array + 4u));
+        const u32 option = checked_object_092(game, word(game, array + 4u));
         flag = call_virtual(game, option, 0x3Cu, {option}).v0 != 0u ? 1u : 0u;
     }
-    const u32 source = checked_object_092(game.rt, game.ctx, word(game, array));
+    const u32 source = checked_object_092(game, word(game, array));
     call_virtual(game, source, 0xCu, {frame.at(8u), source});
 
     const u32 value = call_address(game, convert, {word(game, frame.at(8u)), flag}).v0;
     const u32 temporary = frame.at(4u);
     adhoc_new_integer_object(game, temporary, value);
-    move_holder_092(game.rt, game.ctx, out, temporary);
-    release_text_092(game.rt, game.ctx, word(game, frame.at(8u)), frame.at(0u));
+    move_holder_092(game, out, temporary);
+    release_text_092(game, word(game, frame.at(8u)));
 }
 
 // With two or more arguments: builds a record (0x08B0F6F0) from the string of args[0] and the data of args[1], and stores its
@@ -132,9 +134,9 @@ GT_FUNCTION(0x08A4BA50u, pdistd_Deflate, Void, (Game &game, u32 out, s32 count, 
     u32 object = args->f0;
     packer.compression_mode = 9u;
     packer.compression_state = 3u;
-    object = checked_object_092(game.rt, game.ctx, object);
+    object = checked_object_092(game, object);
     const Ptr<u8> data = call_virtual(game, object, 0xDCu, {object, 0u}).v0;
-    object = checked_object_092(game.rt, game.ctx, args->f0);
+    object = checked_object_092(game, args->f0);
     const u32 length = call_virtual(game, object, 0xD8u, {object}).v0;
 
     const u32 capacity = length + (length + 0xFFFEu) / 0xFFFFu * 8u + 0x20u;
@@ -143,7 +145,7 @@ GT_FUNCTION(0x08A4BA50u, pdistd_Deflate, Void, (Game &game, u32 out, s32 count, 
     const u32 packed_size = packer.compressed_size;
     if (packed != 0u) {
         create_blob_holder_2(game, &holder, buffer, packed_size, 1u);
-        move_holder_092(game.rt, game.ctx, out, address_of(holder));
+        move_holder_092(game, out, address_of(holder));
     } else {
         gt_libc_free(game, buffer);
         if (args != out) gt_core_holder_reset(game, out, args->f0);
@@ -157,9 +159,9 @@ GT_FUNCTION(0x08A4BBC0u, pdistd_Inflate, Void, (Game &game, u32 out, s32 count, 
     GT_FRAME(0x1850u);
     if (count <= 0) return;
 
-    u32 object = checked_object_092(game.rt, game.ctx, args->f0);
+    u32 object = checked_object_092(game, args->f0);
     const u32 data = call_virtual(game, object, 0xDCu, {object, 0u}).v0;
-    object = checked_object_092(game.rt, game.ctx, args->f0);
+    object = checked_object_092(game, args->f0);
     call_virtual(game, object, 0xD8u, {object});
 
     constexpr u32 packed_tag = 0xFFF7EEC5u;
@@ -175,7 +177,7 @@ GT_FUNCTION(0x08A4BBC0u, pdistd_Inflate, Void, (Game &game, u32 out, s32 count, 
     Class_08CD9648_construct_3(game, &unpacker, buffer, data, 1u);
     Class_08CD9648_destroy(game, &unpacker);
     create_blob_holder_2(game, &holder, buffer, size, 1u);
-    move_holder_092(game.rt, game.ctx, out, address_of(holder));
+    move_holder_092(game, out, address_of(holder));
 }
 
 } // namespace gt::game

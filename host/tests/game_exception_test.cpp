@@ -78,6 +78,20 @@ int main() {
     };
     check(number(false) == 5u && number(true) == 6u && as_it_was(), "what the body or the handler gives back");
 
+    // A function that does not come back from its last call.
+    const auto leaves = [&] {
+        gt::GuestFrame frame(ctx, 0x40u);
+        gt::leave_through(game, frame, kThrows, 0x08900234u, {7u, 8u});
+    };
+    handled = 0u, gt::exceptions_in_cpp = true;
+    gt::catching(game, leaves, handler);
+    check(handled == kException && as_it_was(), "the last call throws, and the handler gets it");
+    gt::exceptions_in_cpp = false;
+    leaves();
+    check(ctx.pc == kThrows && ctx.gpr[31] == 0x08900234u && ctx.gpr[4] == 7u && ctx.gpr[5] == 8u && ctx.gpr[29] == kStack - 0x40u,
+          "for the original's unwinder the frame stays, with the original's return address");
+    ctx.gpr[29] = kStack;
+
     gt::exceptions_in_cpp = false, came_back = 0, handled = 0u;
     gt::catching(game, call, handler);
     check(handled == 0u && came_back == 1 && as_it_was(), "in the gate only the body runs, and nothing is caught in C++");

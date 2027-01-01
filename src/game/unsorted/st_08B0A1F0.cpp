@@ -12,21 +12,6 @@ namespace st_08B0A1F0 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Copies a 0x24-byte record (four 16-byte blocks plus the trailing 8 bytes, as the unrolled loops do).
-static void copy_record_r2180(Runtime &rt, u32 to, u32 from) {
-    for (u32 offset = 0u; offset < 0x30u; offset += 16u) {
-        for (u32 word_index = 0u; word_index < 4u; ++word_index)
-            put(rt, to + offset + word_index * 4u, word(rt, from + offset + word_index * 4u));
-    }
-    put(rt, to + 0x30u, word(rt, from + 0x30u));
-    put(rt, to + 0x34u, word(rt, from + 0x34u));
-    put(rt, to + 0x38u, word(rt, from + 0x38u));
-}
-
-} // namespace
-
 } // namespace st_08B0A1F0
 } // namespace gt::game
 

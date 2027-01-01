@@ -20,7 +20,7 @@ using namespace structured;
 // rest and copies the 11 bytes of the table at 0x08CE0E18 to +0x38. v0 = table + 10.
 GT_FUNCTION(0x08B60910u, initialize_money_punctuation, Word, (Game &game, Ptr<Object_08B60910> self)) {
     GT_FRAME(0x10u);
-    const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
+    const Saved callers(game, frame, {{16u, 0x0u}, {31u, 0x4u}});
     Ptr<Object_08C58EBC> object = self->money_punctuation;
     if (object == 0u) {
         object = static_cast<u32>(operator_new(game, 0x44u));
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08B60910u, initialize_money_punctuation, Word, (Game &game, Ptr<Ob
 // Same as 08B60910 with the vtable 0x08CDBAC8 for the new object (0x44 bytes, fields zeroed); copies 11 table bytes to +0x38.
 GT_FUNCTION(0x08B60C98u, initialize_international_money_punctuation, Word, (Game &game, Ptr<Object_08B60C98> self)) {
     GT_FRAME(0x10u);
-    const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
+    const Saved callers(game, frame, {{16u, 0x0u}, {31u, 0x4u}});
     Ptr<Object_08C5905C> object = self->money_punctuation;
     if (object == 0u) {
         object = static_cast<u32>(operator_new(game, 0x44u));

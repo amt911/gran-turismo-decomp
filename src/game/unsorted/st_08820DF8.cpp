@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08820DF8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08C99.hpp"
 #include "gt/globals/08CE2.hpp"
 #include "gt/globals/08D74.hpp"
@@ -32,11 +33,11 @@ using namespace gt::game::structured;
 namespace {
 
 // Drops one reference of the string whose characters start at `text` (the shared empty string is left alone).
-static void release_string_705(Runtime &rt, AllegrexContext &ctx, u32 text, u32 allocator) {
+static void release_string_705(Game &game, u32 text) {
     const u32 header = text - 0xCu;
     if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {header + 8u, 0xFFFFFFFFu})) <= 0) {
-        call(rt, ctx, 0x08B8542Cu, {header, allocator});
+    if (signed_of(exchange_and_add(game, header + 8u, 0xFFFFFFFFu)) <= 0) {
+        String_free_block(game, header);
     }
 }
 
@@ -98,7 +99,7 @@ GT_FUNCTION(0x08820DF8u, post_record_event, Word, (Game &game, Ptr<Object_08820D
             if (target != address_of(holder)) gt_core_holder_reset(game, target, holder);
             gt_core_holder_destroy(game, &holder);
             const u32 characters = text;
-            release_string_705(game.rt, game.ctx, characters, frame.at(0x01u));
+            release_string_705(game, characters);
             post_event_to_callbacks(game, text_08C99558, address_of(dump));
             break;
         }
@@ -113,7 +114,7 @@ GT_FUNCTION(0x08820DF8u, post_record_event, Word, (Game &game, Ptr<Object_08820D
             if (target != address_of(holder)) gt_core_holder_reset(game, target, holder);
             gt_core_holder_destroy(game, &holder);
             const u32 characters = text;
-            release_string_705(game.rt, game.ctx, characters, frame.at(0x00u));
+            release_string_705(game, characters);
             post_event_to_callbacks(game, text_08C99564, address_of(dump));
             break;
         }
@@ -171,7 +172,7 @@ GT_FUNCTION(0x08820DF8u, post_record_event, Word, (Game &game, Ptr<Object_08820D
             if (target != address_of(holder)) gt_core_holder_reset(game, target, holder);
             gt_core_holder_destroy(game, &holder);
             post_event_to_callbacks(game, name, address_of(dump));
-            release_string_705(game.rt, game.ctx, name, frame.at(0x02u));
+            release_string_705(game, name);
             break;
         }
         default: break;

@@ -25,17 +25,10 @@ namespace {
 
 // The test of one type of a typed cell {type id, data pointer}: the id is read, then asked of `type_getter`; on a match the
 // data pointer is returned, else 0.
-static u32 matched_data_892(Runtime &rt, AllegrexContext &ctx, u32 cell, u32 type_getter) {
-    const u32 type = word(rt, cell);
-    if (type != call(rt, ctx, type_getter)) return 0u;
-    return word(rt, cell + 4u);
-}
-
-// Entry `index` of the table that `owner` points to (entries at +4, count at +8); 0 when out of range.
-static u32 table_entry_892(Runtime &rt, u32 owner, u32 index) {
-    const u32 table = word(rt, owner);
-    if (index >= word(rt, table + 8u)) return 0u;
-    return word(rt, word(rt, table + 4u) + index * 4u);
+static u32 matched_data_892(Game &game, u32 cell, u32 type_getter) {
+    const u32 type = word(game, cell);
+    if (type != call_address(game, type_getter, {}).v0) return 0u;
+    return word(game, cell + 4u);
 }
 
 } // namespace
@@ -67,35 +60,35 @@ static u32 construct_892(Game &game, u32 object, u32 value) {
 // Returns 1 when something was stored, else 0.
 GT_FUNCTION(0x08C4D7D4u, store_double_by_type, Word, (Game &game, u32 cell, u32, u32 low, u32 high)) {
     GT_FRAME(0x20u);
-    if (const u32 target = matched_data_892(game.rt, game.ctx, cell, 0x08B9DDB0u)) {
+    if (const u32 target = matched_data_892(game, cell, 0x08B9DDB0u)) {
         *Ptr<float>{target} = double_to_float(game, low, high);
-    } else if (const u32 target = matched_data_892(game.rt, game.ctx, cell, 0x08C4D18Cu)) {
+    } else if (const u32 target = matched_data_892(game, cell, 0x08C4D18Cu)) {
         Ptr<Object_08C4D7D4_target_v2>(target)->f0 = low;
         Ptr<Object_08C4D7D4_target_v2>(target)->f4 = high;
-    } else if (const u32 target = matched_data_892(game.rt, game.ctx, cell, 0x08BC473Cu)) {
+    } else if (const u32 target = matched_data_892(game, cell, 0x08BC473Cu)) {
         *Ptr<u8>{target} = convert_double_to_int(game, low, high);
-    } else if (const u32 target = matched_data_892(game.rt, game.ctx, cell, 0x08BC48B4u)) {
+    } else if (const u32 target = matched_data_892(game, cell, 0x08BC48B4u)) {
         *Ptr<u8>{target} = convert_double_to_uint32(game, low, high);
-    } else if (const u32 target = matched_data_892(game.rt, game.ctx, cell, 0x08BC45C4u)) {
+    } else if (const u32 target = matched_data_892(game, cell, 0x08BC45C4u)) {
         *Ptr<u16>{target} = convert_double_to_int(game, low, high);
-    } else if (const u32 target = matched_data_892(game.rt, game.ctx, cell, 0x08BC444Cu)) {
+    } else if (const u32 target = matched_data_892(game, cell, 0x08BC444Cu)) {
         *Ptr<u16>{target} = convert_double_to_uint32(game, low, high);
-    } else if (const u32 target = matched_data_892(game.rt, game.ctx, cell, 0x08BC42D4u)) {
+    } else if (const u32 target = matched_data_892(game, cell, 0x08BC42D4u)) {
         Ptr<Object_08C4D7D4_target_v7>(target)->f0 = convert_double_to_int(game, low, high);
-    } else if (const u32 target = matched_data_892(game.rt, game.ctx, cell, 0x08B9E8D4u)) {
+    } else if (const u32 target = matched_data_892(game, cell, 0x08B9E8D4u)) {
         Ptr<Object_08C4D7D4_target_v8>(target)->f0 = convert_double_to_uint32(game, low, high);
-    } else if (const u32 target = matched_data_892(game.rt, game.ctx, cell, 0x08BC415Cu)) {
+    } else if (const u32 target = matched_data_892(game, cell, 0x08BC415Cu)) {
         const u64 converted = convert_double_to_int64(game, low, high);
         Ptr<Object_08C4D7D4_target_v9>(target)->f0 = static_cast<u32>(converted);
         Ptr<Object_08C4D7D4_target_v9>(target)->f4 = static_cast<u32>(converted >> 32);
-    } else if (const u32 target = matched_data_892(game.rt, game.ctx, cell, 0x08BC3FE4u)) {
+    } else if (const u32 target = matched_data_892(game, cell, 0x08BC3FE4u)) {
         const u64 converted = convert_double_to_uint64(game, low, high);
         Ptr<Object_08C4D7D4_target_v10>(target)->f0 = static_cast<u32>(converted);
         Ptr<Object_08C4D7D4_target_v10>(target)->f4 = static_cast<u32>(converted >> 32);
     } else {
         // Two boolean types share the conversion.
-        Ptr<u8> flag = matched_data_892(game.rt, game.ctx, cell, 0x08B9CEBCu);
-        if (flag == 0u) flag = matched_data_892(game.rt, game.ctx, cell, 0x08BC4A2Cu);
+        Ptr<u8> flag = matched_data_892(game, cell, 0x08B9CEBCu);
+        if (flag == 0u) flag = matched_data_892(game, cell, 0x08BC4A2Cu);
         if (flag == 0u) {
             return 0u;
         }
@@ -109,40 +102,40 @@ GT_FUNCTION(0x08C4D7D4u, store_double_by_type, Word, (Game &game, u32 cell, u32,
 // Returns 1 when something was stored, else 0.
 GT_FUNCTION(0x08C4DA5Cu, set_value_from_int, Void, (Game &game, u32 cell, u32 value)) {
     GT_FRAME(0x10u);
-    if (const u32 target = matched_data_892(game.rt, game.ctx, cell, 0x08B9DDB0u)) {
+    if (const u32 target = matched_data_892(game, cell, 0x08B9DDB0u)) {
         *Ptr<float>{target} = static_cast<float>(signed_of(value));
-    } else if (const u32 target = matched_data_892(game.rt, game.ctx, cell, 0x08C4D18Cu)) {
+    } else if (const u32 target = matched_data_892(game, cell, 0x08C4D18Cu)) {
         const u64 converted = convert_int_to_double(game, value);
         Ptr<Object_08C4DA5C_target_v2>(target)->f0 = static_cast<u32>(converted);
         Ptr<Object_08C4DA5C_target_v2>(target)->f4 = static_cast<u32>(converted >> 32);
     } else {
-        Ptr<Object_08C4DA5C_destination> destination = matched_data_892(game.rt, game.ctx, cell, 0x08BC473Cu);
-        if (destination == 0u) destination = matched_data_892(game.rt, game.ctx, cell, 0x08BC48B4u);
+        Ptr<Object_08C4DA5C_destination> destination = matched_data_892(game, cell, 0x08BC473Cu);
+        if (destination == 0u) destination = matched_data_892(game, cell, 0x08BC48B4u);
         if (destination != 0u) {
             put8(game, destination, value);
             return;
         }
-        destination = matched_data_892(game.rt, game.ctx, cell, 0x08BC45C4u);
-        if (destination == 0u) destination = matched_data_892(game.rt, game.ctx, cell, 0x08BC444Cu);
+        destination = matched_data_892(game, cell, 0x08BC45C4u);
+        if (destination == 0u) destination = matched_data_892(game, cell, 0x08BC444Cu);
         if (destination != 0u) {
             put16(game, destination, value);
             return;
         }
-        destination = matched_data_892(game.rt, game.ctx, cell, 0x08BC42D4u);
-        if (destination == 0u) destination = matched_data_892(game.rt, game.ctx, cell, 0x08B9E8D4u);
+        destination = matched_data_892(game, cell, 0x08BC42D4u);
+        if (destination == 0u) destination = matched_data_892(game, cell, 0x08B9E8D4u);
         if (destination != 0u) {
             destination->low_word = value;
             return;
         }
-        destination = matched_data_892(game.rt, game.ctx, cell, 0x08BC415Cu);
-        if (destination == 0u) destination = matched_data_892(game.rt, game.ctx, cell, 0x08BC3FE4u);
+        destination = matched_data_892(game, cell, 0x08BC415Cu);
+        if (destination == 0u) destination = matched_data_892(game, cell, 0x08BC3FE4u);
         if (destination != 0u) {
             destination->low_word = value;
             destination->high_word = static_cast<u32>(signed_of(value) >> 31);
             return;
         }
-        destination = matched_data_892(game.rt, game.ctx, cell, 0x08B9CEBCu);
-        if (destination == 0u) destination = matched_data_892(game.rt, game.ctx, cell, 0x08BC4A2Cu);
+        destination = matched_data_892(game, cell, 0x08B9CEBCu);
+        if (destination == 0u) destination = matched_data_892(game, cell, 0x08BC4A2Cu);
         if (destination == 0u) {
             return;
         }
@@ -154,29 +147,29 @@ GT_FUNCTION(0x08C4DA5Cu, set_value_from_int, Void, (Game &game, u32 cell, u32 va
 // Returns 1 when something was stored, else 0.
 GT_FUNCTION(0x08C4E244u, get_value_as_int, Word, (Game &game, u32 cell, Ptr<Object_08B19ED8_1> out)) {
     GT_FRAME(0x10u);
-    if (const u32 data = matched_data_892(game.rt, game.ctx, cell, 0x08B9DDB0u)) {
+    if (const u32 data = matched_data_892(game, cell, 0x08B9DDB0u)) {
         out->truncated_value = static_cast<u32>(gt::trunc_word(*Ptr<float>{data}));
-    } else if (const u32 data = matched_data_892(game.rt, game.ctx, cell, 0x08C4D18Cu)) {
+    } else if (const u32 data = matched_data_892(game, cell, 0x08C4D18Cu)) {
         out->truncated_value = convert_double_to_int(game, Ptr<Object_08C4E244_data_v2>(data)->f0, Ptr<Object_08C4E244_data_v2>(data)->f4);
-    } else if (const u32 data = matched_data_892(game.rt, game.ctx, cell, 0x08BC473Cu)) {
+    } else if (const u32 data = matched_data_892(game, cell, 0x08BC473Cu)) {
         out->truncated_value = static_cast<u32>(*Ptr<s8>{data});
-    } else if (const u32 data = matched_data_892(game.rt, game.ctx, cell, 0x08BC48B4u)) {
+    } else if (const u32 data = matched_data_892(game, cell, 0x08BC48B4u)) {
         out->truncated_value = *Ptr<u8>{data};
-    } else if (const u32 data = matched_data_892(game.rt, game.ctx, cell, 0x08BC45C4u)) {
+    } else if (const u32 data = matched_data_892(game, cell, 0x08BC45C4u)) {
         out->truncated_value = static_cast<u32>(*Ptr<s16>{data});
-    } else if (const u32 data = matched_data_892(game.rt, game.ctx, cell, 0x08BC444Cu)) {
+    } else if (const u32 data = matched_data_892(game, cell, 0x08BC444Cu)) {
         out->truncated_value = *Ptr<u16>{data};
-    } else if (const u32 data = matched_data_892(game.rt, game.ctx, cell, 0x08BC42D4u)) {
+    } else if (const u32 data = matched_data_892(game, cell, 0x08BC42D4u)) {
         out->truncated_value = Ptr<Object_08C4E244_data_v9>(data)->f0;
-    } else if (const u32 data = matched_data_892(game.rt, game.ctx, cell, 0x08B9E8D4u)) {
+    } else if (const u32 data = matched_data_892(game, cell, 0x08B9E8D4u)) {
         out->truncated_value = Ptr<Object_08C4E244_data_v10>(data)->f0;
-    } else if (const u32 data = matched_data_892(game.rt, game.ctx, cell, 0x08BC415Cu)) {
+    } else if (const u32 data = matched_data_892(game, cell, 0x08BC415Cu)) {
         out->truncated_value = Ptr<Object_08C4E244_data_v11>(data)->f0;
-    } else if (const u32 data = matched_data_892(game.rt, game.ctx, cell, 0x08BC3FE4u)) {
+    } else if (const u32 data = matched_data_892(game, cell, 0x08BC3FE4u)) {
         out->truncated_value = Ptr<Object_08C4E244_data_v12>(data)->f0;
-    } else if (const u32 data = matched_data_892(game.rt, game.ctx, cell, 0x08B9CEBCu)) {
+    } else if (const u32 data = matched_data_892(game, cell, 0x08B9CEBCu)) {
         out->truncated_value = *Ptr<u8>{data};
-    } else if (const u32 data = matched_data_892(game.rt, game.ctx, cell, 0x08BC4A2Cu)) {
+    } else if (const u32 data = matched_data_892(game, cell, 0x08BC4A2Cu)) {
         out->truncated_value = static_cast<u32>(*Ptr<s8>{data});
     } else {
         return 0u;
