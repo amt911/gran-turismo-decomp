@@ -5137,3 +5137,10 @@ Two runs of one program gave one different picture out of a hundred (`dealer`, f
 
 - The test of `gt::PlacedMemory` runs each write on the old class and on the new one, and both write in the same bytes. With a `copy_in` one byte short it still passed: the old one had just written the byte that was missing.
 - Between the two, the test puts the bytes back. Then the fault is seen, and a real difference came out: more than 2 MB in the video memory goes round, and `memmove` does not say in which order it writes.
+
+## The tests of the played form were never built (2027-01-01)
+
+- A verdict builds and tests the form that compares with the original. In the other one (`-DGT_PLAIN_MEMORY=ON -DGT_RECOMPILED=OFF`) 11 tests of `host/platform` stopped linking with #1663, and nobody saw it: only `gt_native` and `gt_play` were built there.
+- They took the recompiler's core with objects compiled for ours. They take `GT_CORE` now, and `gt::TestRuntime` (`host/tests/test_runtime.hpp`) gives a test its console in both forms: the played one has no memory until a `GameWindow` is there.
+- CMake drops a repeated option and keeps the first one: with `-DGT_FRAME_PATTERN=ON` the tests' own `-UGT_FRAME_PATTERN` came after the only definition and took it away.
+- After a change in `host/` or `CMakeLists.txt`, build **all** targets of both forms, and run `ctest` in both.

@@ -6,6 +6,7 @@
 #include "platform/turns.hpp"
 #include "platform/user_memory.hpp"
 #include "platform_stand_in.hpp"
+#include "test_runtime.hpp"
 
 #include <cstdio>
 #include <cstring>
@@ -257,7 +258,7 @@ void by_number(psprecomp::Runtime &runtime) {
 }  // namespace
 
 int main() {
-    psprecomp::Runtime runtime;
+    gt::TestRuntime runtime;
     host::start_console(runtime);
     host::register_by_number(runtime);
     threads();

@@ -3,6 +3,7 @@
 #include "gt/functions/08B2.hpp"
 #include "gt/functions/08B3.hpp"
 #include "jump_out.hpp"
+#include "test_runtime.hpp"
 
 #include <cstdio>
 #include <cstdlib>
@@ -46,6 +47,11 @@ void check(bool condition, const char *what) {
 }
 
 constexpr uint32_t kSelf = 0x09000000u, kMethods = 0x09010000u, kStack = 0x09F00000u, kInflateFile = 0x08B181E0u;
+#ifdef GT_PLAIN_MEMORY
+constexpr uint32_t kFrame = 0u;  // the function's local variables are in the program's own stack (include/gt/locals.hpp)
+#else
+constexpr uint32_t kFrame = 0x20u;  // the original's
+#endif
 constexpr uint32_t kStart = 0x08900000u, kFinish = 0x08900100u;
 uint32_t ends_with = 0u;
 std::vector<uint32_t> order;  // 1 the tables, 2 the start, 3 the decompressor, 4 the end
@@ -77,7 +83,7 @@ void inflate_file(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
 }
 
 int main() {
-    psprecomp::Runtime rt;
+    gt::TestRuntime rt;
     rt.register_function(kInflateFile, &inflate_file, "inflate_file");
     rt.register_function(0x08B24D6Cu, &tables, "tables");
     rt.register_function(0x08B25968u, &decompressor, "decompressor");
@@ -98,7 +104,7 @@ int main() {
     check(after(0u) == Order{1u, 2u, 3u, 4u}, "a decompressor that ends by itself: the last block is waited for");
     check(after(1u) == Order{1u, 2u, 3u, 4u}, "the input is over: the same");
     check(after(2u) == Order{1u, 2u, 3u}, "the writer failed: nothing to wait for");
-    check(memory.load32(kSelf + 0x1878u + 0x28u) == 0x08B18218u && memory.load32(kSelf + 0x1878u + 0x20u) == kStack - 0x20u, "the block is the original's");
+    check(memory.load32(kSelf + 0x1878u + 0x28u) == 0x08B18218u && memory.load32(kSelf + 0x1878u + 0x20u) == kStack - kFrame, "the block is the original's");
     if (failures == 0) std::puts("inflate_streams: ok");
     return failures == 0 ? 0 : 1;
 }

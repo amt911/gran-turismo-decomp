@@ -4,6 +4,7 @@
 #include "platform/controls.hpp"
 #include "platform/user_memory.hpp"
 #include "platform_stand_in.hpp"
+#include "test_runtime.hpp"
 
 #include <cstdio>
 #include <ctime>
@@ -146,7 +147,7 @@ void from_the_registers(psprecomp::Runtime &runtime) {
 }  // namespace
 
 int main() {
-    psprecomp::Runtime runtime;
+    gt::TestRuntime runtime;
     host::start_console(runtime);
     memory_blocks();
     partitions();

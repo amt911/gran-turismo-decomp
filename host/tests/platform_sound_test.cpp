@@ -3,6 +3,7 @@
 #include "platform/answers.hpp"
 #include "platform/sound.hpp"
 #include "platform_stand_in.hpp"
+#include "test_runtime.hpp"
 
 #include <algorithm>
 #include <array>
@@ -205,7 +206,7 @@ void voices() {
 
 int main() {
     av_log_set_level(AV_LOG_QUIET);  // the song of the test has no real sound inside
-    psprecomp::Runtime runtime;
+    gt::TestRuntime runtime;
     host::start_console(runtime);
     channels();
     songs();

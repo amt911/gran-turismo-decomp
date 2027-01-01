@@ -8,6 +8,7 @@
 #include "platform/turns.hpp"
 #include "platform/user_memory.hpp"
 #include "platform_stand_in.hpp"
+#include "test_runtime.hpp"
 
 #include <cstdio>
 #include <functional>
@@ -58,7 +59,7 @@ s32 started(psprecomp::Runtime &rt, u32 priority, std::function<void()> work) {
 
 // Runs a game until all its threads end, and gives what happened.
 std::string game(const std::function<void(psprecomp::Runtime &)> &first, const char *ends = "All PSP threads completed") {
-    psprecomp::Runtime runtime;
+    gt::TestRuntime runtime;
     host::start_console(runtime);
     host::start_user_memory(kLow, kHigh);
     start_threads();
