@@ -36,7 +36,7 @@
 
 **Produces:** the CMake target `gt_imgui` (static; `imgui*.cpp` without the demo, `imgui_impl_sdl2`, `imgui_impl_vulkan`), built when `GT_PLAY` is on, warnings of its own sources off.
 
-- [ ] `tools/setup.sh` fetches the tag v1.93.1 into `tools/src/imgui` and checks the commit, like the other sources.
+- [x] `tools/setup.sh` fetches the tag v1.93.1 into `tools/src/imgui` and checks the commit, like the other sources.
 - [ ] `nice ninja -C build gt_imgui` ends with 0. A second `tools/setup.sh` downloads nothing.
 
 ### Task 2: What is shown, without a window
@@ -49,8 +49,8 @@
 - `class Exchange { void show(Screen); Screen shown() const; void act(Act); std::vector<Act> take(); }`, safe between two threads.
 - `std::vector<MenuKey> steps_to(int selected, int wanted, int count)`: the key presses that take the cursor there by the shorter way.
 
-- [ ] Test: what is shown is what was given last; the acts come out once and in order; `steps_to(1, 4, 6)` is three Down and `steps_to(0, 5, 6)` one Up; 100,000 exchanges between two threads under the thread sanitizer.
-- [ ] See it fail, write it, see it pass.
+- [x] Test: what is shown is what was given last; the acts come out once and in order; `steps_to(1, 4, 6)` is three Down and `steps_to(0, 5, 6)` one Up; 100,000 exchanges between two threads under the thread sanitizer.
+- [x] See it fail, write it, see it pass.
 
 ### Task 3: A place to draw in the presenter
 
