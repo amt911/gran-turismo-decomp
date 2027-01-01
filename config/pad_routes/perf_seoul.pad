@@ -1,5 +1,5 @@
 # Perf route — a single race at Seoul Central in the first car (Peugeot 206 S16 '99), from a new game: the scene where the user's laptop in
-# power-saver stuttered (2027-01-01). Not a gate route. Track Selection: 15 RIGHTs and a DOWN. CROSS is held for 9,000 vblanks: the car goes down the
+# power-saver stuttered (2027-01-01). Not a gate route. Track Selection: 15 RIGHTs and a DOWN. CROSS is held for 9,000 vblanks (nine presses that touch): the car goes down the
 # first straight and along the wall, and each section of the city that comes brings its textures. Pages: race.pad.
 # Route A — the race: title screen, Single Player, the default choices up to the first race (600 s).
 # Waits for the game, not for a time (host/pad_sequence.hpp): WAIT:seek=<offset> holds until the game seeks GT.VOL to
@@ -21,4 +21,4 @@ WAIT:seek=0x1cd7d200,300:RIGHT,540:RIGHT,780:RIGHT,1020:RIGHT,1260:RIGHT,1500:RI
 WAIT:seek=0x1d043c80,300:CROSS,
 WAIT:seek=0x1cf2a980,300:CROSS,
 WAIT:seek=0x1cc98cc0,400:CROSS,
-WAIT:seek=0x1d19db00,60:CROSS:9000,9200:SELECT
+WAIT:seek=0x1d19db00,60:CROSS:1000,1060:CROSS:1000,2060:CROSS:1000,3060:CROSS:1000,4060:CROSS:1000,5060:CROSS:1000,6060:CROSS:1000,7060:CROSS:1000,8060:CROSS:1000,9200:SELECT
