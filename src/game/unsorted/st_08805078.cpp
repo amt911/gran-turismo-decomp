@@ -34,6 +34,7 @@ GT_FUNCTION(0x08805C70u, func_08805C70, Void, (Game &game)) {
         initialize_threads_and_poll_entries(game);
         initialize_modules_in_order(game);
     }
+    gt::count_call(game.rt, game.ctx);  // TRY: the step that the dispatcher counted twice
     return call_listed_objects_slot_8(game);
 }
 
