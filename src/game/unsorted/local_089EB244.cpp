@@ -107,8 +107,7 @@ GT_FUNCTION(0x08BF5120u, insert_vector_element_with_reallocation, Void, (Game &g
     Ptr<Object_089A0774> end = pointer_cast<Object_089A0774>(container->end);
     if (end == container->capacity) {
         u32 count = static_cast<u32>(static_cast<s32>(end - container->begin) >> 3) * 0xCCCCCCCDu;
-        // The test below reads what the length error leaves, should it return.
-        if (count == 0x06666666u) count = static_cast<u32>(throw_length_error(game, text_08CA4B44));
+        if (count == 0x06666666u) throw_length_error(game, text_08CA4B44);
         u32 capacity = 0xFFFFFFF0u;
         if (count == 0u) {
             capacity = kElement;

@@ -185,11 +185,10 @@ void release_dtor(Game &game, u32 self, u32 vtable) {
 // The growth body was read word by word: the block, the copy (a3 = sp), the destroy (a2 = sp + 1) and the free (skipped by a `beqz` on a null old block, whose delay
 // slot only computes the capacity in words) follow the original's order, and the three stores are end of storage, end, begin.
 u32 vector_reserve(Game &game, u32 self, u32 n, u32 message, u32 copy, u32 destroy) {
-    u32 result = 0u;
     GT_FRAME(0x30u);
     if (n > 0x3FFFFFFFu) {
-        (void)(result = static_cast<u32>(throw_length_error(game, message)));
-        return result;
+        throw_length_error(game, message);
+        return 0u;  // never reached
     }
     const u32 storage_end = word(game, self + 8u);
     const u32 begin = word(game, self);

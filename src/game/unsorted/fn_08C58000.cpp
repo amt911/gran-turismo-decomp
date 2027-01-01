@@ -827,7 +827,8 @@ GT_FUNCTION(0x08C5AB68u, get_locale_entry_or_default, Word, (Game &game, Ptr<Obj
         const u32 entry = entries[index];
         if (entry != 0u) return entry;
     }
-    return static_cast<u32>(throw_bad_cast(game));
+    throw_bad_cast(game);
+    return 0u;  // never reached
 }
 
 GT_FUNCTION(0x08C5ABC4u, func_08C5ABC4, Word, (Game &game, Ptr<Object_08C5ABC4> self)) {
@@ -839,7 +840,8 @@ GT_FUNCTION(0x08C5ABC4u, func_08C5ABC4, Word, (Game &game, Ptr<Object_08C5ABC4> 
         const u32 entry = entries[index];
         if (entry != 0u) return entry;
     }
-    return static_cast<u32>(throw_bad_cast(game));
+    throw_bad_cast(game);
+    return 0u;  // never reached
 }
 
 GT_FUNCTION(0x08C5AC20u, func_08C5AC20, Word, (Game &game, Ptr<Object_08C5AC20> self)) {
@@ -851,7 +853,8 @@ GT_FUNCTION(0x08C5AC20u, func_08C5AC20, Word, (Game &game, Ptr<Object_08C5AC20> 
         const u32 entry = entries[index];
         if (entry != 0u) return entry;
     }
-    return static_cast<u32>(throw_bad_cast(game));
+    throw_bad_cast(game);
+    return 0u;  // never reached
 }
 
 GT_FUNCTION(0x08C5AC7Cu, func_08C5AC7C, Word, (Game &game, Ptr<Object_08C5AC7C> self)) {
@@ -863,7 +866,8 @@ GT_FUNCTION(0x08C5AC7Cu, func_08C5AC7C, Word, (Game &game, Ptr<Object_08C5AC7C> 
         const u32 entry = entries[index];
         if (entry != 0u) return entry;
     }
-    return static_cast<u32>(throw_bad_cast(game));
+    throw_bad_cast(game);
+    return 0u;  // never reached
 }
 
 GT_FUNCTION(0x08C5ACD8u, func_08C5ACD8, Word, (Game &game, Ptr<Object_08C5ACD8> self)) {
@@ -875,7 +879,8 @@ GT_FUNCTION(0x08C5ACD8u, func_08C5ACD8, Word, (Game &game, Ptr<Object_08C5ACD8> 
         const u32 entry = entries[index];
         if (entry != 0u) return entry;
     }
-    return static_cast<u32>(throw_bad_cast(game));
+    throw_bad_cast(game);
+    return 0u;  // never reached
 }
 
 GT_FUNCTION(0x08C5AD34u, func_08C5AD34, Word, (Game &game, Ptr<Object_08C5AD34> self)) {
@@ -887,7 +892,8 @@ GT_FUNCTION(0x08C5AD34u, func_08C5AD34, Word, (Game &game, Ptr<Object_08C5AD34> 
         const u32 entry = entries[index];
         if (entry != 0u) return entry;
     }
-    return static_cast<u32>(throw_bad_cast(game));
+    throw_bad_cast(game);
+    return 0u;  // never reached
 }
 
 GT_FUNCTION(0x08C5AD90u, func_08C5AD90, Word, (Game &game, Ptr<Object_08C5AD90> self)) {
@@ -899,7 +905,8 @@ GT_FUNCTION(0x08C5AD90u, func_08C5AD90, Word, (Game &game, Ptr<Object_08C5AD90> 
         const u32 entry = entries[index];
         if (entry != 0u) return entry;
     }
-    return static_cast<u32>(throw_bad_cast(game));
+    throw_bad_cast(game);
+    return 0u;  // never reached
 }
 
 GT_FUNCTION(0x08C5ADECu, func_08C5ADEC, Word, (Game &game, Ptr<Object_08C5ADEC> self)) {
@@ -911,7 +918,8 @@ GT_FUNCTION(0x08C5ADECu, func_08C5ADEC, Word, (Game &game, Ptr<Object_08C5ADEC> 
         const u32 entry = entries[index];
         if (entry != 0u) return entry;
     }
-    return static_cast<u32>(throw_bad_cast(game));
+    throw_bad_cast(game);
+    return 0u;  // never reached
 }
 
 GT_FUNCTION(0x08C5AE48u, func_08C5AE48, Word, (Game &game, Ptr<Object_08C5AE48> self)) {
@@ -923,7 +931,8 @@ GT_FUNCTION(0x08C5AE48u, func_08C5AE48, Word, (Game &game, Ptr<Object_08C5AE48> 
         const u32 entry = entries[index];
         if (entry != 0u) return entry;
     }
-    return static_cast<u32>(throw_bad_cast(game));
+    throw_bad_cast(game);
+    return 0u;  // never reached
 }
 
 GT_FUNCTION(0x08C5AEA4u, func_08C5AEA4, Word, (Game &game, Ptr<Object_08C5AEA4> self)) {
@@ -935,7 +944,8 @@ GT_FUNCTION(0x08C5AEA4u, func_08C5AEA4, Word, (Game &game, Ptr<Object_08C5AEA4> 
         const u32 entry = entries[index];
         if (entry != 0u) return entry;
     }
-    return static_cast<u32>(throw_bad_cast(game));
+    throw_bad_cast(game);
+    return 0u;  // never reached
 }
 
 GT_FUNCTION(0x08C5AF00u, func_08C5AF00, Word, (Game &game, Ptr<Object_08C5AF00> self)) {
@@ -947,7 +957,8 @@ GT_FUNCTION(0x08C5AF00u, func_08C5AF00, Word, (Game &game, Ptr<Object_08C5AF00> 
         const u32 entry = entries[index];
         if (entry != 0u) return entry;
     }
-    return static_cast<u32>(throw_bad_cast(game));
+    throw_bad_cast(game);
+    return 0u;  // never reached
 }
 
 GT_FUNCTION(0x08C5AF5Cu, func_08C5AF5C, Word, (Game &game, Ptr<Object_08C5AF5C> self)) {
@@ -959,7 +970,8 @@ GT_FUNCTION(0x08C5AF5Cu, func_08C5AF5C, Word, (Game &game, Ptr<Object_08C5AF5C> 
         const u32 entry = entries[index];
         if (entry != 0u) return entry;
     }
-    return static_cast<u32>(throw_bad_cast(game));
+    throw_bad_cast(game);
+    return 0u;  // never reached
 }
 
 GT_FUNCTION(0x08C5AFB8u, func_08C5AFB8, Word, (Game &game, Ptr<Object_08C5AFB8> self)) {
@@ -971,7 +983,8 @@ GT_FUNCTION(0x08C5AFB8u, func_08C5AFB8, Word, (Game &game, Ptr<Object_08C5AFB8> 
         const u32 entry = entries[index];
         if (entry != 0u) return entry;
     }
-    return static_cast<u32>(throw_bad_cast(game));
+    throw_bad_cast(game);
+    return 0u;  // never reached
 }
 
 GT_FUNCTION(0x08C5B014u, func_08C5B014, Word, (Game &game, Ptr<Object_08C5B014> self)) {

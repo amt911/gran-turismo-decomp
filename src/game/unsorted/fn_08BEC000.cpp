@@ -445,7 +445,7 @@ GT_FUNCTION(0x08BED390u, insert_30byte_element_at_position, Void, (Game &game, P
         // clamped by an overflow test (which leaves 0xFFFFFFF0 as the byte count).
         const s32 size = static_cast<s32>((static_cast<u32>(static_cast<s32>(end - self->begin) >> 4)) * 0xAAAAAAABu);
         s32 count = size;
-        if (count == 0x05555555) count = static_cast<s32>(static_cast<u32>(throw_length_error(game, text_08CA2DA8)));
+        if (count == 0x05555555) throw_length_error(game, text_08CA2DA8);
         u32 bytes;
         if (count == 0) {
             bytes = 0x30u;  // room for one element
@@ -983,9 +983,8 @@ GT_FUNCTION(0x08BEED1Cu, String_append_text, Void, (Game &game, Ptr<Object_08BEE
     GT_FRAME(0x20u);
     Ptr<u8> data = self->text;
     const u32 length = word(game, data - 0xCu);
-    u32 capacity;
-    if (0x3FFFFFFCu - length < count) capacity = static_cast<u32>(throw_length_error(game, text_08CA3454));
-    else capacity = word(game, data - 8u);
+    if (0x3FFFFFFCu - length < count) throw_length_error(game, text_08CA3454);
+    const u32 capacity = word(game, data - 8u);
     const u32 total = count + length;
     if (capacity < total || signed_of(word(game, data - 4u)) > 0) {
         if (text < data || data + length < text) {
