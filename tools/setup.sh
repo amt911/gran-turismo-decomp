@@ -213,6 +213,14 @@ checkout "$IMGUI_URL" "$IMGUI_REV" "$SRC/imgui"
 step "nativefiledialog-extended v1.4.1 @ ${NFD_REV:0:7}"
 checkout "$NFD_URL" "$NFD_REV" "$SRC/nfd"
 
+step "appimagetool 1.9.1 and its runtime 20251108 (tools/package.sh)"
+mkdir -p "$SRC/appimage"
+fetch_verified https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage \
+  ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0 "$SRC/appimage/appimagetool-x86_64.AppImage"
+fetch_verified https://github.com/AppImage/type2-runtime/releases/download/20251108/runtime-x86_64 \
+  2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d "$SRC/appimage/runtime-x86_64"
+chmod +x "$SRC/appimage/appimagetool-x86_64.AppImage"
+
 # ccache 4.10.2 (pinned release binary, GPL-3.0, sha256 below): the verdict build regenerates the recompiled units
 # every time (tools.recomp rewrites them) although most are byte-identical; ccache recompiles only units whose content
 # changed, so the result is exactly a clean build's (user 2026-11-22: faster verdicts "que no bajen la calidad").

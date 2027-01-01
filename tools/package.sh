@@ -13,4 +13,10 @@ podman build --isolation=chroot -q -t turismo-builder tools/package
 podman run --rm --cgroups=disabled --network=none -v "$in/source.tar:/in/source.tar:ro" -v "$(readlink -f tools/src):/in/src:ro" -v "$out:/out" -v "$REPO/tools/package/build.sh:/build.sh:ro" turismo-builder bash /build.sh "$version" "$jobs"
 .venv/bin/python -m tools.package_check "$out/$name"
 tar -C "$out" --sort=name --owner=0 --group=0 --numeric-owner --mtime="$(git log -1 --format=%cI)" -czf "$out/$name.tar.gz" "$name"
-ls -l "$out/$name.tar.gz"
+
+# The same folder as one file that is opened with a double click. Both programs are pinned; no network is used.
+app="$in/app"; cp -a "$out/$name" "$app"
+cp tools/package/turismo-pc.desktop tools/package/turismo-pc.png "$app/"; ln -s turismo-pc "$app/AppRun"; ln -s turismo-pc.png "$app/.DirIcon"
+.venv/bin/python -m tools.package_check "$app"
+ARCH=x86_64 tools/src/appimage/appimagetool-x86_64.AppImage --appimage-extract-and-run --no-appstream --runtime-file tools/src/appimage/runtime-x86_64 "$app" "$out/Turismo_PC-$version-x86_64.AppImage" > "$in/appimage.log" 2>&1 || { tail -20 "$in/appimage.log" >&2; exit 1; }
+ls -l "$out/$name.tar.gz" "$out/Turismo_PC-$version-x86_64.AppImage"
