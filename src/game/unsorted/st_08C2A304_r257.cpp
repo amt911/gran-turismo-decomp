@@ -84,7 +84,7 @@ GT_FUNCTION(0x08C356C8u, insert_record_at, Void, (Game &game, Ptr<Object_08C356C
     if (end == vector->capacity) {
         // Exact division by 12: a quarter of the bytes times the inverse of 3.
         u32 length = static_cast<u32>(signed_of(end - vector->begin) >> 2) * 0xAAAAAAABu;
-        if (length == 0x15555555u) length = static_cast<u32>(throw_length_error(game, text_08CB398C));
+        if (length == 0x15555555u) throw_length_error(game, text_08CB398C);
         const u32 capacity = length == 0u ? 1u : length * 2u;
         const u32 bytes = length != 0u && capacity < length ? 0xFFFFFFFCu : capacity * 12u;
         const Ptr<Object_08C35198> buffer = allocate_memory(game, bytes, 4u);
