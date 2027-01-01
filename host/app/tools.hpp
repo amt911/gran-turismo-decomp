@@ -1,0 +1,26 @@
+// What the home screen works with: the player's data folder, and what comes beside the program.
+#pragma once
+
+#include "app/launcher.hpp"
+
+#include <filesystem>
+#include <string>
+#include <utility>
+#include <vector>
+
+namespace gt::app {
+
+struct Places {
+    std::filesystem::path program;  // the folder of this program: gt_play, pspdecrypt, gt_play.ini and fonts/ are in it
+    std::filesystem::path data;     // the player's: settings.ini, savedata/, mods/, bindings.toml, the disc's path and its executable
+
+    [[nodiscard]] std::filesystem::path settings() const { return data / "settings.ini"; }
+    [[nodiscard]] std::filesystem::path mods() const { return data / "mods"; }
+    // What gt_play is told of them.
+    [[nodiscard]] std::vector<std::pair<std::string, std::string>> variables() const;
+};
+
+// Without the list of mods that can be downloaded: the program adds it.
+[[nodiscard]] Tools tools_for(const Places &places);
+
+}  // namespace gt::app

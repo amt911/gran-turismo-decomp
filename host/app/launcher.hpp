@@ -58,6 +58,8 @@ public:
     [[nodiscard]] std::optional<std::filesystem::path> take_start();  // play this disc
     [[nodiscard]] bool quit() const noexcept { return quit_; }
     void ended(int code);              // the game: 0 is a good end
+    void tell(std::string text) { say(std::move(text), true); }  // the window could not do something
+    [[nodiscard]] const std::filesystem::path &disc() const noexcept { return good_; }  // that can be played; empty if there is none
 
 private:
     enum class Does { Browse, Stop, Play, Mods, Settings, About, Home, Quit };

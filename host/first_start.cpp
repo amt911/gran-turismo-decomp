@@ -137,8 +137,10 @@ fs::path ready(const IsoDisc &disc, const fs::path &data, const fs::path &decryp
     return elf;
 }
 
+fs::path remembered_disc(const fs::path &data) { return remembered(data).path; }
+
 fs::path last_disc(const fs::path &data) {
-    const fs::path image = remembered(data).path;
+    const fs::path image = remembered_disc(data);
     std::error_code error;
     return !image.empty() && fs::is_regular_file(image, error) ? image : fs::path();
 }

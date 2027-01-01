@@ -32,6 +32,9 @@ XXHASH_COMMIT=e626a72bc2321cd320e953a0ccf1584cad60f363
 # Overlay and launcher (docs/superpowers/plans/2027-01-01-app-overlay.md): Dear ImGui v1.93.1 (MIT), with its Vulkan backend.
 IMGUI_URL=https://github.com/ocornut/imgui.git
 IMGUI_REV=1ddd7ee13d12cf2663ca175141e38398fab39711
+# The home screen's "choose a file" (host/app/): nativefiledialog-extended v1.4.1 (zlib), through the desktop's portal.
+NFD_URL=https://github.com/btzy/nativefiledialog-extended.git
+NFD_REV=65b2f070a0fcfee0d453a64e770a217ab0b6ff4f
 GHIDRA_URL=https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.1.3_build/ghidra_12.1.3_PUBLIC_20260817.zip
 GHIDRA_SHA256=93a5d11a9ad510622acaaf908c556a7b9b764d338e78a7567f3689bf5081fd54
 GHIDRA_HOME="$GHIDRA_DIR/ghidra_12.1.3_PUBLIC"
@@ -197,7 +200,7 @@ mkdir -p "$SRC/fonts" "$SRC/stb" "$SRC/xxhash"
 gf="https://raw.githubusercontent.com/google/fonts/$UIFONTS_COMMIT/ofl"
 while read -r sum name; do
   case "$name" in
-    stb_truetype.h|stb_image_write.h) fetch_verified "https://raw.githubusercontent.com/nothings/stb/$STB_COMMIT/$name" "$sum" "$SRC/stb/$name" ;;
+    stb_truetype.h|stb_image_write.h|stb_image.h) fetch_verified "https://raw.githubusercontent.com/nothings/stb/$STB_COMMIT/$name" "$sum" "$SRC/stb/$name" ;;
     xxhash.h) fetch_verified "https://raw.githubusercontent.com/Cyan4973/xxHash/$XXHASH_COMMIT/xxhash.h" "$sum" "$SRC/xxhash/$name" ;;
     BarlowCondensed-*) fetch_verified "$gf/barlowcondensed/$name" "$sum" "$SRC/fonts/$name" ;;
     *) fetch_verified "$gf/barlow/$name" "$sum" "$SRC/fonts/$name" ;;
@@ -206,6 +209,9 @@ done < "$REPO/config/ui_assets.sha256"
 
 step "Dear ImGui v1.93.1 @ ${IMGUI_REV:0:7}"
 checkout "$IMGUI_URL" "$IMGUI_REV" "$SRC/imgui"
+
+step "nativefiledialog-extended v1.4.1 @ ${NFD_REV:0:7}"
+checkout "$NFD_URL" "$NFD_REV" "$SRC/nfd"
 
 # ccache 4.10.2 (pinned release binary, GPL-3.0, sha256 below): the verdict build regenerates the recompiled units
 # every time (tools.recomp rewrites them) although most are byte-identical; ccache recompiles only units whose content

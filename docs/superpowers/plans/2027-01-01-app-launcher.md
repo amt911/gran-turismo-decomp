@@ -4,7 +4,7 @@
 
 **Goal:** `turismo-pc` without arguments opens a window that asks for the ISO once, checks it, and from then on offers Play, Mods, Settings and About, with pad, keyboard and mouse.
 
-**Architecture:** a model without a window (`gt::app::Launcher`) holds the pages and what can be chosen; a worker thread runs `first_start::ready`. `host/ui/home.cpp` draws the model with Dear ImGui on SDL's own renderer, all in one thread. Play starts this same program again with `--game FILE.iso` as another process and hides the window; when the game ends, the window comes back.
+**Architecture:** a model without a window (`gt::app::Launcher`) holds the pages and what can be chosen; a worker thread runs `first_start::ready`. `host/ui/home.cpp` draws the model with Dear ImGui on SDL's own renderer, all in one thread. Play starts `gt_play --game FILE.iso` as another process and hides the window; when the game ends, the window comes back.
 
 **Tech Stack:** Dear ImGui v1.93.1 (already pinned) with its `sdl2` and `sdlrenderer2` backends; SDL2; `nativefiledialog-extended` (zlib, pinned by `tools/setup.sh`).
 
@@ -12,7 +12,7 @@
 
 ## Decisions of this plan
 
-- **The game is another process of the same executable.** §1 asked for one process because "the runtime cannot be torn down and restarted today"; a process of its own gives a clean start each time and the return to the home screen (open question 1) at no cost. If the game fails, the home screen says so instead of disappearing.
+- **The game is another process, and another file of the package** (`gt_play`, beside `turismo-pc`; the player only starts the second). §1 asked for one process because "the runtime cannot be torn down and restarted today"; a process of its own gives a clean start each time and the return to the home screen (open question 1) at no cost. If the game fails, the home screen says so instead of disappearing.
 - **SDL's renderer, not Vulkan**, for the home screen: it has nothing of the game to draw, and it opens on a computer whose card has no Vulkan, where it can say so.
 - **New installs draw with the graphics card** (`NativeGE=true` in the settings the home screen writes). `config/gt_play.ini`, which the checks use, stays as it is.
 - **No Cheats page at home.** The cheats belong to a mod that is loaded with the game; its switch is in Mods and its menu opens over the game (F7).
@@ -25,7 +25,7 @@
 - Data folder: `$XDG_DATA_HOME/turismo-pc` (`first_start::data_folder()`): ISO path, executable, `savedata/`, `mods/`, `bindings.toml`, `settings.ini`.
 - The art of the home screen is the player's own, read from the ISO (`PSP_GAME/PIC1.PNG`), "never shipped", never in the repository.
 - "UI logic kept out of draw code (view-models), tested without a window."
-- `gt_play` and `gt_native` with arguments behave as today: every route and check uses them.
+- `gt_play` and `gt_native` do not change: every route and check uses them.
 
 ## Review Focus
 
@@ -68,12 +68,12 @@ Settings: Graphics card (`Rendering/NativeGE`), Internal resolution (`InternalRe
 
 ### Task 4: The program
 
-**Files:** create `host/app/main.cpp`, `host/app/process.{hpp,cpp}`, `host/tests/app_process_test.cpp`; modify `host/main.cpp` (its `main` becomes `gt::run_game`), `CMakeLists.txt` (`turismo-pc`), `tools/setup.sh` (the file dialog), `docs/agents/toolchain.md`.
+**Files:** create `host/app/main.cpp`, `host/app/process.{hpp,cpp}`, `host/app/tools.{hpp,cpp}` (the data folder, the settings' first file, the mods), `host/tests/app_process_test.cpp`, `host/tests/app_tools_test.cpp`; modify `CMakeLists.txt` (`turismo-pc`), `tools/setup.sh` (the file dialog), `docs/agents/toolchain.md`.
 
-**Produces:** the executable `turismo-pc`: with no arguments the home screen, with any the game as `gt_play`.
+**Produces:** the executable `turismo-pc`: the home screen; with a file, as if it had been chosen.
 
-- [ ] Test first: the child gets its arguments as they are (spaces, quotes, no shell); its exit code and its death by a signal come back; its variables (`PSPRECOMP_CONFIG`, `GT_SAVEDATA_DIR`, `GT_MODS_DIR`) point to the data folder.
-- [ ] Window, events (pad, keys, mouse, a dropped file, the file dialog), art from the ISO, Play.
+- [x] Test first: the child gets its arguments as they are (spaces, quotes, no shell); its exit code and its death by a signal come back; its variables (`PSPRECOMP_CONFIG`, `GT_SAVEDATA_DIR`, `GT_MODS_DIR`) point to the data folder.
+- [x] Window, events (pad, keys, mouse, a dropped file, the file dialog), art from the ISO, Play.
 
 ### Task 5: Proof and documents
 
