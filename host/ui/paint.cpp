@@ -7,13 +7,10 @@
 
 namespace gt::ui {
 
-namespace {
-
 float width_of(ImFont *font, float size, const std::string &text) {
     return text.empty() ? 0.0f : font->CalcTextSizeA(size, FLT_MAX, 0.0f, text.c_str(), text.c_str() + text.size()).x;
 }
 
-// Writes `text` from `at`, no wider than `width`: what does not fit ends in an ellipsis.
 void write(ImFont *font, float size, ImVec2 at, float width, ImU32 colour, const std::string &text) {
     if (text.empty() || width <= 0.0f) return;
     ImDrawList *list = ImGui::GetWindowDrawList();
@@ -27,6 +24,8 @@ void write(ImFont *font, float size, ImVec2 at, float width, ImU32 colour, const
     list->AddText(font, size, at, colour, begin, end);
     list->AddText(font, size, {at.x + taken, at.y}, colour, kMore.c_str());
 }
+
+namespace {
 
 ImU32 tone_colour(Tone tone) {
     switch (tone) {
@@ -94,9 +93,8 @@ constexpr float kBetweenRows = 6.0f;
 
 float row_height(const Theme &theme, const Row &row) { return theme.row + (row.hint.empty() ? 0.0f : theme.small * 0.9f); }
 
-void draw_row(const Theme &theme, const Screen &screen, int index, Exchange &between) {
-    const Row &row = screen.rows[static_cast<std::size_t>(index)];
-    const bool selected = index == screen.selected, adjusts = row.kind == RowKind::Choice || row.kind == RowKind::Percent;
+void draw_row(const Theme &theme, const Row &row, int index, bool selected, Exchange &between) {
+    const bool adjusts = row.kind == RowKind::Choice || row.kind == RowKind::Percent;
     const float width = ImGui::GetContentRegionAvail().x, height = row_height(theme, row);
     const ImVec2 from = ImGui::GetCursorScreenPos(), to{from.x + width, from.y + height};
     ImGui::PushID(index);
@@ -155,6 +153,46 @@ void draw_foot(const Theme &theme, const Screen &screen, float width) {
 
 }  // namespace
 
+PanelStyle::PanelStyle(const Theme &theme) {
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, theme.corner);
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(theme.margin, theme.margin));
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
+    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0.0f, kBetweenRows * theme.scale));
+    ImGui::PushStyleVar(ImGuiStyleVar_ScrollbarSize, 8.0f * theme.scale);
+    ImGui::PushStyleColor(ImGuiCol_WindowBg, colour::kPanel);
+    ImGui::PushStyleColor(ImGuiCol_Border, colour::kLine);
+    ImGui::PushStyleColor(ImGuiCol_ScrollbarBg, 0u);
+    ImGui::PushStyleColor(ImGuiCol_ScrollbarGrab, colour::kOff);
+}
+
+PanelStyle::~PanelStyle() {
+    ImGui::PopStyleColor(4);
+    ImGui::PopStyleVar(5);
+}
+
+float height_of(const Theme &theme, const std::vector<Row> &rows) {
+    float height = 0.0f;
+    for (const Row &row : rows) height += row_height(theme, row) + kBetweenRows * theme.scale;
+    return height;
+}
+
+void paint_rows(const Theme &theme, const std::vector<Row> &rows, int selected, int page, float height, Exchange &between) {
+    const float inside = ImGui::GetContentRegionAvail().x;
+    if (ImGui::BeginChild("rows", {inside, height}, ImGuiChildFlags_None, ImGuiWindowFlags_NoNav)) {
+        // The cursor moved, or the page is another: it has to be seen. Otherwise the wheel decides.
+        ImGuiStorage &kept = *ImGui::GetStateStorage();
+        const int place = selected + 1 + page * 100000;
+        const bool moved = kept.GetInt(ImGui::GetID("place")) != place;
+        kept.SetInt(ImGui::GetID("place"), place);
+        for (int i = 0; i < static_cast<int>(rows.size()); ++i) {
+            draw_row(theme, rows[static_cast<std::size_t>(i)], i, i == selected, between);
+            if (moved && i == selected) ImGui::SetScrollHereY();
+        }
+        if (rows.empty()) write(theme.regular, theme.text, ImGui::GetCursorScreenPos(), inside, colour::kQuiet, "Nothing here yet");
+    }
+    ImGui::EndChild();
+}
+
 void paint(const Screen &screen, Exchange &between, ImVec2 size) {
     if (screen.page == Screen::Page::None) return;
     const Theme theme = Theme::for_window(size);
@@ -167,39 +205,17 @@ void paint(const Screen &screen, Exchange &between, ImVec2 size) {
     if (!screen.crumb.empty()) height += theme.small + 4.0f * theme.scale;
     if (!screen.message.empty()) height += theme.row * 0.8f + gap;
     if (screen.rows.empty()) height += theme.row;
-    for (const Row &row : screen.rows) height += row_height(theme, row) + gap;
+    height += height_of(theme, screen.rows);
     ImGui::SetNextWindowSize({width, std::min(height, size.y - 2.0f * theme.margin)});
-    ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, theme.corner);
-    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(theme.margin, theme.margin));
-    ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
-    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0.0f, kBetweenRows * theme.scale));
-    ImGui::PushStyleVar(ImGuiStyleVar_ScrollbarSize, 8.0f * theme.scale);
-    ImGui::PushStyleColor(ImGuiCol_WindowBg, colour::kPanel);
-    ImGui::PushStyleColor(ImGuiCol_Border, colour::kLine);
-    ImGui::PushStyleColor(ImGuiCol_ScrollbarBg, 0u);
-    ImGui::PushStyleColor(ImGuiCol_ScrollbarGrab, colour::kOff);
+    const PanelStyle style(theme);
     if (ImGui::Begin("menu", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoNav)) {
         const float inside = ImGui::GetContentRegionAvail().x;
         draw_heading(theme, screen, inside);
         draw_message(theme, screen, inside);
-        if (ImGui::BeginChild("rows", {inside, -foot}, ImGuiChildFlags_None, ImGuiWindowFlags_NoNav)) {
-            // The cursor moved, or the page is another: it has to be seen. Otherwise the wheel decides.
-            ImGuiStorage &kept = *ImGui::GetStateStorage();
-            const int place = screen.selected + 1 + static_cast<int>(screen.page) * 100000;
-            const bool moved = kept.GetInt(ImGui::GetID("place")) != place;
-            kept.SetInt(ImGui::GetID("place"), place);
-            for (int i = 0; i < static_cast<int>(screen.rows.size()); ++i) {
-                draw_row(theme, screen, i, between);
-                if (moved && i == screen.selected) ImGui::SetScrollHereY();
-            }
-            if (screen.rows.empty()) write(theme.regular, theme.text, ImGui::GetCursorScreenPos(), inside, colour::kQuiet, "Nothing here yet");
-        }
-        ImGui::EndChild();
+        paint_rows(theme, screen.rows, screen.selected, static_cast<int>(screen.page), -foot, between);
         draw_foot(theme, screen, inside);
     }
     ImGui::End();
-    ImGui::PopStyleColor(4);
-    ImGui::PopStyleVar(5);
 }
 
 }  // namespace gt::ui

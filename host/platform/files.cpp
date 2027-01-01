@@ -134,7 +134,7 @@ constexpr u32 kDirectory = 0x1000u, kFile = 0x2000u, kEverybody = 0x01FFu;
 
 std::time_t written(const fs::path &path) {
     std::error_code error;
-    return std::chrono::system_clock::to_time_t(std::chrono::clock_cast<std::chrono::system_clock>(fs::last_write_time(path, error)));
+    return std::chrono::system_clock::to_time_t(std::chrono::time_point_cast<std::chrono::system_clock::duration>(std::chrono::file_clock::to_sys(fs::last_write_time(path, error))));
 }
 
 Date date_of(std::time_t seconds) {

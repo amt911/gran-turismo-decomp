@@ -3,11 +3,14 @@
 #include "iso_disc.hpp"
 #include "small_iso.hpp"
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <iterator>
 #include <sstream>
+#include <stdexcept>
 #include <unistd.h>
+#include <utility>
 
 namespace {
 
@@ -53,6 +56,22 @@ int main() {
     // The examples of FIPS 180, and more than one read.
     check(sha1("abc") == "a9993e364706816aba3e25717850c26c9cd0d89d" && sha1("") == "da39a3ee5e6b4b0d3255bfef95601890afd80709", "sha1 of short texts");
     check(sha1(std::string(1'000'000, 'a')) == "34aa973cd4c4daa4f61eeb2bdbad27316534016f", "sha1 of a million letters");
+
+    // The disk goes away in the middle: that is not "a different file".
+    struct Broken : std::streambuf {
+        std::streamsize xsgetn(char *to, std::streamsize wanted) override {
+            if (std::exchange(read_, true)) throw std::runtime_error("the disk");
+            std::fill_n(to, wanted, 'a');
+            return wanted;
+        }
+        bool read_ = false;
+    } broken;
+    std::istream half(&broken);
+    try {
+        check(false, "half of a file has a sum: " + first::sha1_of(half));
+    } catch (const std::runtime_error &error) {
+        check(std::string(error.what()).find("read to its end") != std::string::npos, "the text of a disk that goes away");
+    }
 
     Trial trial;
     const gt::test::SmallIso small{{{"PSP_GAME/SYSDIR/EBOOT.BIN", "secret"}, {"UMD_DATA.BIN", "a disc"}}, ""};
