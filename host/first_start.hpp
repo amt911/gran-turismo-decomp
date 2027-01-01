@@ -30,6 +30,8 @@ struct Hashes {  // SHA1, config/checksums.sha1
 [[nodiscard]] std::filesystem::path ready(const IsoDisc &disc, const std::filesystem::path &data, const std::filesystem::path &decrypter, const Progress &progress,
                                           const Hashes &hashes = {});
 
+// The image of the last good start, also if it is no longer there; empty if there was none.
+[[nodiscard]] std::filesystem::path remembered_disc(const std::filesystem::path &data);
 // The image of the last good start, if it is still there; empty if not.
 [[nodiscard]] std::filesystem::path last_disc(const std::filesystem::path &data);
 

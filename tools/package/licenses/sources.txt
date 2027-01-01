@@ -1,0 +1,8 @@
+Programs and data with a licence that asks for their source to be offered:
+
+pspdecrypt (GPL 3.0; a program apart, licenses/pspdecrypt.txt): https://github.com/John-K/pspdecrypt at c156627db7634d395c380c0a9589130f603307fc, without changes.
+The console's fonts in psp-fonts/ (from PPSSPP 1.20.4, GPL 2.0 or later): https://github.com/hrydgard/ppsspp at 3a31057b7e44270b4d5cef8c31b6559d51802a3b, assets/flash0/font.
+FFmpeg 9.0.3 (LGPL 2.1, licenses/FFmpeg.txt): https://ffmpeg.org/releases/ffmpeg-9.0.3.tar.xz, without changes; its options are in tools/package/libraries.sh of this
+program's repository. Its libraries are in lib/: others with the same names can be put in their place.
+
+Without such a condition: stb_truetype, stb_image and stb_image_write (public domain, https://github.com/nothings/stb).

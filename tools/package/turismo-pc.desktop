@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Turismo PC
+Comment=Gran Turismo for PSP, from your own disc
+Exec=turismo-pc %f
+Icon=turismo-pc
+Categories=Game;

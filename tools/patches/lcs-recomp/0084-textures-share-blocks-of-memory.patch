@@ -1,0 +1,109 @@
+diff --git a/lcs/host/ge_gpu_backend_vulkan.cpp b/lcs/host/ge_gpu_backend_vulkan.cpp
+index 7a4b6a1..a0ffaae 100644
+--- a/lcs/host/ge_gpu_backend_vulkan.cpp
++++ b/lcs/host/ge_gpu_backend_vulkan.cpp
+@@ -6,6 +6,7 @@
+ #include "lcs_render_config.hpp"
+ #include "lcs_runtime_log.hpp"
+ #include "vulkan/ge_spv.hpp"
++#include "draw/memory_blocks.hpp"
+ 
+ #include <atomic>
+ #include <cstdio>
+@@ -84,9 +85,18 @@ static_assert(sizeof(Packed0115) == 10u);
+ 
+ using Batch = GeGpuBatch;
+ 
++// GT patch 0084: memory that the textures share (draw/memory_blocks.hpp).
++struct TextureBlock {
++    VkDeviceMemory memory{};
++    std::uint32_t type{};
++    gt::draw::SharedBlock space;
++};
++
+ struct GpuImage {
+     VkImage image{};
+-    VkDeviceMemory memory{};
++    VkDeviceMemory memory{};     // of its own; null when it has a piece of `block`
++    TextureBlock *block{};       // GT patch 0084
++    std::uint64_t block_at{};
+     VkImageView view{};
+     VkDescriptorSet set{};
+     VkSampler sampler{};
+@@ -298,6 +308,7 @@ struct VulkanState {
+     VkSemaphore acquire_semaphore{};
+     // One per swapchain image. The next acquire of that image releases it.
+     std::vector<VkSemaphore> present_semaphores;
++    std::deque<TextureBlock> texture_blocks;  // GT patch 0084: a block never moves
+     GpuImage fps_overlay{};
+     GpuImage settings_overlay{};
+     const PresentPainter *painter = nullptr;  // GT patch 0082: the one that is ready
+@@ -432,6 +443,37 @@ void transition_image(VkCommandBuffer command, VkImage image, VkImageLayout &cur
+     current = next;
+ }
+ 
++// GT patch 0084: a texture takes a piece of a block. Asking the driver for the memory of each one stopped the game for 20-80 ms when a track's next
++// section brought hundreds of them in one picture. Larger images have memory of their own.
++constexpr VkDeviceSize kTextureBlockBytes = 32u << 20u;
++constexpr VkDeviceSize kLargestShared = 2u << 20u;
++
++TextureBlock *add_texture_block(VulkanState &s, std::uint32_t type) {
++    VkMemoryAllocateInfo info{};
++    info.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
++    info.allocationSize = kTextureBlockBytes;
++    info.memoryTypeIndex = type;
++    VkDeviceMemory memory = VK_NULL_HANDLE;
++    if (vkAllocateMemory(s.device, &info, nullptr, &memory) != VK_SUCCESS) return nullptr;
++    return &s.texture_blocks.emplace_back(TextureBlock{memory, type, gt::draw::SharedBlock(kTextureBlockBytes)});
++}
++
++// False: it has to have memory of its own.
++bool take_shared_memory(VulkanState &s, GpuImage &image, const VkMemoryRequirements &needs, std::uint32_t type) {
++    if (needs.size > kLargestShared) return false;
++    const auto take = [&](TextureBlock &block) {
++        const auto at = block.space.take(needs.size, needs.alignment);
++        if (!at) return false;
++        image.block = &block;
++        image.block_at = *at;
++        return true;
++    };
++    for (TextureBlock &block : s.texture_blocks)
++        if (block.type == type && take(block)) return true;
++    TextureBlock *block = add_texture_block(s, type);
++    return block != nullptr && take(*block);
++}
++
+ bool create_image(VulkanState &s, GpuImage &image, std::uint32_t width, std::uint32_t height,
+                   std::uint32_t mips, VkFormat format, VkImageUsageFlags usage,
+                   VkImageAspectFlags aspect, std::string &error) {
+@@ -461,9 +503,11 @@ bool create_image(VulkanState &s, GpuImage &image, std::uint32_t width, std::uin
+     alloc.memoryTypeIndex = find_memory_type(s, requirements.memoryTypeBits, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
+     if (alloc.memoryTypeIndex == 0xFFFFFFFFu)
+         alloc.memoryTypeIndex = find_memory_type(s, requirements.memoryTypeBits, 0);
++    const bool only_read = (usage & ~(VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT)) == 0u;
++    const bool shared = alloc.memoryTypeIndex != 0xFFFFFFFFu && only_read && take_shared_memory(s, image, requirements, alloc.memoryTypeIndex);
+     if (alloc.memoryTypeIndex == 0xFFFFFFFFu ||
+-        vkAllocateMemory(s.device, &alloc, nullptr, &image.memory) != VK_SUCCESS ||
+-        vkBindImageMemory(s.device, image.image, image.memory, 0) != VK_SUCCESS) {
++        (!shared && vkAllocateMemory(s.device, &alloc, nullptr, &image.memory) != VK_SUCCESS) ||
++        vkBindImageMemory(s.device, image.image, shared ? image.block->memory : image.memory, image.block_at) != VK_SUCCESS) {
+         error = "Vulkan image memory allocation failed";
+         return false;
+     }
+@@ -499,6 +543,7 @@ void destroy_image(VulkanState &s, GpuImage &image) noexcept {
+         if (image.view) vkDestroyImageView(s.device, image.view, nullptr);
+         if (image.image) vkDestroyImage(s.device, image.image, nullptr);
+         if (image.memory) vkFreeMemory(s.device, image.memory, nullptr);
++        if (image.block != nullptr) image.block->space.give(image.block_at);
+         if (image.sampler) vkDestroySampler(s.device, image.sampler, nullptr);
+     }
+     image = {};
+@@ -3016,6 +3061,8 @@ void destroy_backend(VulkanState &s) noexcept {
+     s.timestamps_pending = false;
+     s.frame_fence = VK_NULL_HANDLE;
+     if (s.pool) vkDestroyCommandPool(s.device, s.pool, nullptr);
++    for (const TextureBlock &block : s.texture_blocks) vkFreeMemory(s.device, block.memory, nullptr);  // GT patch 0084
++    s.texture_blocks.clear();
+     if (s.device) vkDestroyDevice(s.device, nullptr);
+     if (s.debug_messenger != VK_NULL_HANDLE && s.instance != VK_NULL_HANDLE) {
+         const auto destroy_messenger = reinterpret_cast<PFN_vkDestroyDebugUtilsMessengerEXT>(

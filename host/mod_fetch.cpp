@@ -28,6 +28,13 @@ std::size_t write_body(char *data, std::size_t size, std::size_t count, void *us
 
 } // namespace
 
+std::filesystem::path certificates(const std::filesystem::path &root) {
+    // Debian, Ubuntu, Arch, SteamOS, Gentoo; Fedora, RHEL; openSUSE; Alpine.
+    for (const char *place : {"etc/ssl/certs/ca-certificates.crt", "etc/pki/tls/certs/ca-bundle.crt", "etc/ssl/ca-bundle.pem", "etc/ssl/cert.pem"})
+        if (std::error_code error; std::filesystem::is_regular_file(root / place, error)) return root / place;
+    return {};
+}
+
 bool fetch_https(const std::string &url, std::vector<unsigned char> &body, std::size_t limit, std::string &error) {
     body.clear();
     if (url.rfind("https://", 0) != 0) {
@@ -50,6 +57,7 @@ bool fetch_https(const std::string &url, std::vector<unsigned char> &body, std::
     curl_easy_setopt(curl, CURLOPT_MAXREDIRS, 5L);
     curl_easy_setopt(curl, CURLOPT_SSL_VERIFYPEER, 1L);
     curl_easy_setopt(curl, CURLOPT_SSL_VERIFYHOST, 2L);
+    if (const std::filesystem::path trusted = certificates(); !trusted.empty()) curl_easy_setopt(curl, CURLOPT_CAINFO, trusted.c_str());
     curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 15L);
     curl_easy_setopt(curl, CURLOPT_TIMEOUT, 120L);
     curl_easy_setopt(curl, CURLOPT_USERAGENT, "gt_play-mod-downloader");
