@@ -1,0 +1,24 @@
+# Perf route — a single race at Seoul Central in the first car (Peugeot 206 S16 '99), from a new game: the scene where the user's laptop in
+# power-saver stuttered (2027-01-01). Not a gate route. Track Selection: 15 RIGHTs and a DOWN. CROSS is held for 9,000 vblanks: the car goes down the
+# first straight and along the wall, and each section of the city that comes brings its textures. Pages: race.pad.
+# Route A — the race: title screen, Single Player, the default choices up to the first race (600 s).
+# Waits for the game, not for a time (host/pad_sequence.hpp): WAIT:seek=<offset> holds until the game seeks GT.VOL to
+# <offset>, the entry of the page it is loading (FACTS § Page loads as screen signals); the time after it counts from there.
+# Margins: 2300 after the main menu's load (the Welcome screen runs first; 1700 lost presses under load, 2026-10-23), 300 elsewhere (a page is ready ~125-190 after its load).
+# Each page's offset: 1fa48900 main menu, 1cf2a980 Single Player hub, 1cdb9140 Mode Selection, 1d04fc40 Race Options,
+# 1cd6db80 Car Selection, 1d0332c0 Car Settings, 1cd7d200 Track Selection, 1d043c80 Track Options, 1cc98cc0 Starting Grid,
+# 1d19db00 the race's own pages.
+3300:START,
+WAIT:seek=0x1fa48900,2300:CROSS,
+WAIT:seek=0x1cf2a980,300:CROSS,
+WAIT:seek=0x1cdb9140,300:CROSS,
+WAIT:seek=0x1d04fc40,300:CROSS,
+WAIT:seek=0x1cf2a980,300:CROSS,
+WAIT:seek=0x1cd6db80,300:CROSS,
+WAIT:seek=0x1d0332c0,300:CROSS,
+WAIT:seek=0x1cf2a980,300:CROSS,
+WAIT:seek=0x1cd7d200,300:RIGHT,540:RIGHT,780:RIGHT,1020:RIGHT,1260:RIGHT,1500:RIGHT,1740:RIGHT,1980:RIGHT,2220:RIGHT,2460:RIGHT,2700:RIGHT,2940:RIGHT,3180:RIGHT,3420:RIGHT,3660:RIGHT,4000:DOWN,4400:CROSS,
+WAIT:seek=0x1d043c80,300:CROSS,
+WAIT:seek=0x1cf2a980,300:CROSS,
+WAIT:seek=0x1cc98cc0,400:CROSS,
+WAIT:seek=0x1d19db00,60:CROSS:9000,9200:SELECT
