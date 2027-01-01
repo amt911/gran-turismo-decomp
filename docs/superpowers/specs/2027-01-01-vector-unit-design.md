@@ -32,6 +32,24 @@ The gate also compares the 128 vector registers that a function leaves behind. A
 Other ways considered: keeping the registers as a local object per function (no change in the gate, still unreadable),
 and leaving them until the ports (every port would pay for it).
 
+## Measured (2027-01-01)
+
+Every path of the original's code was followed, not only what a route plays: which vector registers a function reads
+before it writes them, and which of those that it writes can be read after it ends, by way of its callers. It finds the same 97
+functions that our source has.
+
+| | leaves nothing that is read | leaves something |
+|---|---|---|
+| reads nothing left by another | 28 | 25 |
+| reads something | 24 | 20 |
+
+It counts too many rather than too few, with one exception: it does not follow a call through a pointer. Twelve of the 44 that read
+something have no direct caller (`088F7D54 088F82D0 08AD4B78 08B4ADBC 08B4ADEC 08B53EFC 08B54180 08B541B4 08B54264 08B56D4C
+08B57860 08B578E8`), so who leaves their values has to be seen in the played routes. Until then no function counts as one whose leftovers
+nobody reads.
+
+Order: those twelve are measured first; then the 28, the 24 and 25, and the 20 last, each group with the values it receives as parameters.
+
 ## How it is done
 
 About 20 functions per batch: CoralBricks drafts, the gate and its sabotage decide. Largest files first: `matrices.cpp`,
