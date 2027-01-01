@@ -43,8 +43,11 @@ So the drawing of another system (Vita, 3DS) does not wait for this: it is anoth
 
 **Produces:** `struct render::DrawState` (target, scissor, blending, alpha, stencil, depth, fog, texture with its levels, palette, light, material, matrices, vertex form); `void apply(DrawState &, Command, u32)`, the only place where a number of the chip becomes a field.
 
-- [ ] Test first: for 10,000 random values of each of the 89 commands, the fields are what today's renderer works out from the same numbers, and no other field changes.
-- [ ] The descriptor for the card is filled from `DrawState` beside the one of today, and both are compared on every draw of the eight routes: equal.
+- [x] Test first: each of the 256 numbers with random values, 210,000 commands; after each one what the card gets is the same byte by byte as with the reader of before (kept in `host/tests/draw_numbers_before.inc`). Four faults on purpose are seen.
+- [x] The renderer takes it (Task 4, done here).
+
+**The order changed while doing it:** the renderer takes names first (Task 4), and then the library stops writing numbers (Tasks 2 and 3). Each step can be compared alone: until then the
+executor of lists turns each command into its field. The software renderer reads the names too, so there is one reader and not two. The matrices stay in `GeTransformState`, where they always had a name.
 
 ### Task 2: A picture is made of draws
 
