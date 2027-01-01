@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <clipPath id="card"><rect x="8" y="8" width="240" height="240" rx="52"/></clipPath>
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="#111318"/>
+  <path clip-path="url(#card)" d="M44 290 C 60 158, 190 172, 184 112 C 180 70, 112 74, 122 -20" fill="none" stroke="#2b3038" stroke-width="62" stroke-linecap="butt"/>
+  <path clip-path="url(#card)" d="M44 290 C 60 158, 190 172, 184 112 C 180 70, 112 74, 122 -20" fill="none" stroke="#3b82f6" stroke-width="48" stroke-linecap="butt"/>
+  <path clip-path="url(#card)" d="M44 290 C 60 158, 190 172, 184 112 C 180 70, 112 74, 122 -20" fill="none" stroke="#f4f6fa" stroke-width="6" stroke-dasharray="20 16" stroke-linecap="butt"/>
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="none" stroke="#2b3038" stroke-width="6"/>
+</svg>

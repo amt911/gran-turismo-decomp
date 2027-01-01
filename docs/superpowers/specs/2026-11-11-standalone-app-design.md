@@ -52,7 +52,12 @@ Everything below holds for all three; only the first-start pipeline (§2) differ
 
 **Turismo PC** (name chosen by the user, 2026-11-12; executable `turismo-pc`) is a single
 process. It starts in **launcher mode** (UI only, the emulated runtime not started); **Play** starts the runtime in the
-same window. Quitting the game closes the program in version 1 (the runtime cannot be torn down and restarted today;
+same window.
+
+> **As built (2027-01-01):** the game is a program of its own (`gt_play`), so quitting it returns to the launcher, and a fault in it does not close the launcher
+> (`docs/superpowers/plans/2027-01-01-app-launcher.md`).
+
+Quitting the game closes the program in version 1 (the runtime cannot be torn down and restarted today;
 returning to the launcher is a later step).
 
 ### 2. First start: the ISO
