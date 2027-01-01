@@ -6,7 +6,9 @@
 
 **Architecture:** the models stay as they are (`Device::view`, the mods' list, the settings): only who draws them changes. The game thread leaves a copy of what is open (`ui::Screen`) once per vblank; the thread that presents draws that copy inside the present pass, and puts what the player did in a queue that the game thread empties. No model is touched by two threads, and a slow frame of the menu cannot stall the game's logic.
 
-**Tech Stack:** Dear ImGui v1.93.1 (MIT) with its SDL2 and Vulkan backends; Barlow (OFL), already fetched.
+**Tech Stack:** Dear ImGui v1.93.1 (MIT) with its Vulkan backend; Barlow (OFL), already fetched.
+
+**Changed while doing it:** the library's SDL2 backend is not used. The window's events come on the game's thread and the drawing is on another one, and the library is for a single thread: a queue of our own (`host/ui/menus.cpp`) carries the mouse.
 
 **Spec:** `docs/superpowers/specs/2026-11-11-standalone-app-design.md` §3, §4, §5 phase 1 and Testing.
 
@@ -34,7 +36,7 @@
 
 **Files:** modify `tools/setup.sh`, `CMakeLists.txt`, `docs/agents/toolchain.md`.
 
-**Produces:** the CMake target `gt_imgui` (static; `imgui*.cpp` without the demo, `imgui_impl_sdl2`, `imgui_impl_vulkan`), built when `GT_PLAY` is on, warnings of its own sources off.
+**Produces:** the CMake target `gt_imgui` (static; `imgui*.cpp` without the demo, `imgui_impl_vulkan`), built when `GT_PLAY` is on, warnings of its own sources off.
 
 - [x] `tools/setup.sh` fetches the tag v1.93.1 into `tools/src/imgui` and checks the commit, like the other sources.
 - [ ] `nice ninja -C build gt_imgui` ends with 0. A second `tools/setup.sh` downloads nothing.
@@ -57,8 +59,8 @@
 **Files:** create `tools/patches/lcs-recomp/0082-draw-in-the-present-pass.patch`; modify `docs/agents/toolchain.md` (list of patches).
 
 **Produces**, in `lcs_display_menu.hpp`:
-- `struct PresentPainter { void (*ready)(const PresentDevice &); bool (*wanted)(); void (*paint)(VkCommandBuffer, std::uint32_t width, std::uint32_t height); void (*gone)(); }` and `void host_set_present_painter(const PresentPainter *)`.
-- `void host_set_event_filter(bool (*)(const SDL_Event &))`: true when the event is used up.
+- `struct PresentPainter { bool (*wanted)(); bool (*ready)(const PresentDevice &); void (*paint)(void *command, u32 width, u32 height); void (*gone)(); }` and `host_set_present_painter`.
+- `struct HostPointer { void (*moved)(float x, float y); void (*button)(int, bool); void (*wheel)(float); bool (*wanted)(); }` and `host_set_pointer`.
 
 `ready` comes again after a new swapchain, `gone` before the device ends. `paint` is the last thing of the present pass. Not wanted: not one command more than today.
 

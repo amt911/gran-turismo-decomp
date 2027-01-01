@@ -29,7 +29,7 @@ STB_COMMIT=9600522de53973336fa033a289858a4354cbb04c
 # Texture dump (host/texture_dump.cpp): stb_image_write (public domain, same stb commit) writes the PNGs, and xxHash
 # v0.8.3 (BSD-2-Clause) gives the XXH32/XXH64 PPSSPP names its texture dumps with; both header-only, never committed.
 XXHASH_COMMIT=e626a72bc2321cd320e953a0ccf1584cad60f363
-# Overlay and launcher (docs/superpowers/plans/2027-01-01-app-overlay.md): Dear ImGui v1.93.1 (MIT), with its SDL2 and Vulkan backends.
+# Overlay and launcher (docs/superpowers/plans/2027-01-01-app-overlay.md): Dear ImGui v1.93.1 (MIT), with its Vulkan backend.
 IMGUI_URL=https://github.com/ocornut/imgui.git
 IMGUI_REV=1ddd7ee13d12cf2663ca175141e38398fab39711
 GHIDRA_URL=https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_12.1.3_build/ghidra_12.1.3_PUBLIC_20260817.zip
