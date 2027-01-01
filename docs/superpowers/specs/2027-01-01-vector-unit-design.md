@@ -1,6 +1,6 @@
 # The vector unit, in plain C++
 
-**Status:** waiting for the user's approval. No code before it.
+**Status:** approved on 2027-01-01: the user left the decision to the recommendation below. It covers the rewritten functions only, each after its measurement.
 
 ## What is left
 
