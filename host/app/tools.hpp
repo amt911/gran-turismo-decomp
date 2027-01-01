@@ -4,6 +4,7 @@
 #include "app/launcher.hpp"
 
 #include <filesystem>
+#include <memory>
 #include <string>
 #include <utility>
 #include <vector>
@@ -22,5 +23,9 @@ struct Places {
 
 // Without the list of mods that can be downloaded: the program adds it.
 [[nodiscard]] Tools tools_for(const Places &places);
+
+// This program's turn with a data folder: two games must not write the same saved games. Empty if another has it. It lasts as long as what is
+// given, or as a game that was started meanwhile; the system ends it too if they die.
+[[nodiscard]] std::shared_ptr<void> only_one(const std::filesystem::path &data);
 
 }  // namespace gt::app

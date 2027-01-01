@@ -180,7 +180,10 @@ int run(int argc, char **argv) {
     if (error) self = fs::absolute(argv[0]);
     const gt::app::Places places{self.parent_path(), gt::first_start::data_folder()};
     fs::create_directories(places.mods());
+    const auto turn = gt::app::only_one(places.data);
+    if (turn == nullptr) throw std::runtime_error("Turismo PC is already open.");
     gt::app::Tools tools = gt::app::tools_for(places);
+    tools.version = GT_APP_VERSION;
 #ifdef GT_MOD_DOWNLOADER
     gt::mods::store::configure(places.mods());
     {  // under the mods that are installed, the ones that can be

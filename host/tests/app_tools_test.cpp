@@ -1,11 +1,14 @@
 // The home screen with a player's folder (host/app/tools.hpp): nothing of the game is needed.
+#include "app/process.hpp"
 #include "app/tools.hpp"
 
+#include <chrono>
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
 #include <iterator>
 #include <stdexcept>
+#include <thread>
 
 namespace {
 
@@ -14,7 +17,7 @@ int failures = 0;
 void check(bool good, const char *what, int line) {
     if (!good) ++failures, std::cerr << "line " << line << ": " << what << "\n";
 }
-#define CHECK(x) check((x), #x, __LINE__)
+#define CHECK(x) check(static_cast<bool>(x), #x, __LINE__)
 
 std::string inside(const fs::path &path) {
     std::ifstream file(path, std::ios::binary);
@@ -71,6 +74,34 @@ int main() {
     CHECK(variables.size() == 3 && variables[1] == std::pair(std::string("GT_SAVEDATA_DIR"), (places.data / "savedata").string()));
     fs::create_directories(places.program / "fonts");
     CHECK(places.variables().size() == 4);
+    fs::create_directories(places.program / "psp-fonts");
+    CHECK(places.variables().back() == std::pair(std::string("GT_FONT_DIR"), (places.program / "psp-fonts").string()));
+
+    // One at a time for each folder, and the game keeps its place when the home screen is closed.
+    {
+        const auto first = gt::app::only_one(places.data);
+        CHECK(first && !gt::app::only_one(places.data));
+        CHECK(gt::app::only_one(fs::path(name) / "another"));
+    }
+    CHECK(gt::app::only_one(places.data));
+    {
+        gt::app::Process game;
+        {
+            const auto first = gt::app::only_one(places.data);
+            game.start("/bin/sleep", {"0.3"}, {});
+        }
+        CHECK(!gt::app::only_one(places.data));
+        while (!game.ended()) std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        CHECK(gt::app::only_one(places.data));
+    }
+
+    gt::app::Tools with = gt::app::tools_for(places);
+    with.version = "1.2.3";
+    gt::app::Launcher app(std::move(with));
+    app.choose(fs::path(name) / "photo.jpg");
+    while (app.view().page == gt::app::Page::Checking) app.tick();
+    app.press(1, gt::MenuKey::Activate);
+    CHECK(app.view().page == gt::app::Page::About && app.view().title.find("1.2.3") != std::string::npos);
     fs::remove_all(name);
     std::cout << (failures == 0 ? "app_tools tests passed\n" : "app_tools tests FAILED\n");
     return failures == 0 ? 0 : 1;

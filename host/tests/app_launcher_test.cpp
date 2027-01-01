@@ -155,6 +155,7 @@ void moving() {
     CHECK(app.view().selected == 0);
     app.press(99, MenuKey::Activate);  // a click of a picture that is no longer there
     CHECK(app.view().page == Page::Home && !app.take_start());
+    // (the version is in About: app_tools_test)
     for (const auto &[label, page] : {std::pair{"Mods", Page::Mods}, {"Settings", Page::Settings}, {"About", Page::About}}) {
         app.press(row_of(app, label), MenuKey::Activate);
         CHECK(app.view().page == page);

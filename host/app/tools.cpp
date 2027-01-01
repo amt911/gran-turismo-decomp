@@ -1,9 +1,15 @@
 #include "app/tools.hpp"
 
 #include <algorithm>
+#include <cerrno>
+#include <cstdint>
+#include <cstring>
+#include <fcntl.h>
 #include <fstream>
 #include <iterator>
 #include <stdexcept>
+#include <sys/file.h>
+#include <unistd.h>
 
 #include "first_start.hpp"
 #include "iso_disc.hpp"
@@ -53,7 +59,21 @@ std::vector<std::pair<std::string, std::string>> Places::variables() const {
     std::vector<std::pair<std::string, std::string>> all{{"PSPRECOMP_CONFIG", settings().string()}, {"GT_SAVEDATA_DIR", (data / "savedata").string()}, {"GT_MODS_DIR", mods().string()}};
     std::error_code error;
     if (fs::is_directory(program / "fonts", error)) all.emplace_back("GT_UI_FONT_DIR", (program / "fonts").string());
+    if (fs::is_directory(program / "psp-fonts", error)) all.emplace_back("GT_FONT_DIR", (program / "psp-fonts").string());
     return all;
+}
+
+std::shared_ptr<void> only_one(const fs::path &data) {
+    fs::create_directories(data);
+    const int file = open((data / "open.lock").c_str(), O_RDWR | O_CREAT, 0644);  // not closed in the game: it is its turn too
+    if (file < 0) throw std::runtime_error("The folder " + data.string() + " cannot be written: " + std::strerror(errno));
+    if (flock(file, LOCK_EX | LOCK_NB) != 0) {
+        const bool taken = errno == EWOULDBLOCK;
+        close(file);
+        if (taken) return nullptr;
+        throw std::runtime_error("The folder " + data.string() + " cannot be used: " + std::strerror(errno));
+    }
+    return {reinterpret_cast<void *>(static_cast<std::intptr_t>(file) + 1), [file](void *) { close(file); }};
 }
 
 Tools tools_for(const Places &places) {

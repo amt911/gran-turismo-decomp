@@ -101,7 +101,7 @@ View Launcher::view() const {
         break;
     case Page::Settings: view.title = "Settings"; break;
     case Page::About:
-        view.title = "About";
+        view.title = tools_.version.empty() ? "About" : "Turismo PC " + tools_.version;
         view.text = "Turismo PC is Gran Turismo for PSP written again as a program for the computer. It brings nothing of the game: the cars, the circuits and the music are read from "
                     "your own disc. It is not a product of Sony or Polyphony Digital.";
         break;

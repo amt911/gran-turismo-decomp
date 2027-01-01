@@ -38,6 +38,7 @@ struct Tools {
     std::function<bool(std::size_t row, int direction)> change_mod;  // -1 Left, 0 Enter, 1 Right
     std::function<std::string()> read_settings;
     std::function<void(const std::string &)> write_settings;
+    std::string version{};  // of this program, for the player; empty if it has none
 };
 
 class Launcher {
