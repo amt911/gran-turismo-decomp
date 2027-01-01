@@ -2,7 +2,7 @@
 # Inside the container: the libraries of the package, with only what the game uses. Each one leaves its licence in /opt/licenses.
 set -euo pipefail
 mkdir -p /opt/libraries /opt/licenses && cd /opt/libraries
-curl -sfL --remote-name-all https://github.com/libsdl-org/SDL/releases/download/release-2.32.10/SDL2-2.32.10.tar.gz \
+curl -sSfL --retry 8 --retry-all-errors --retry-delay 5 --remote-name-all https://github.com/libsdl-org/SDL/releases/download/release-2.32.10/SDL2-2.32.10.tar.gz \
   https://github.com/curl/curl/releases/download/curl-8_24_0/curl-8.24.0.tar.xz \
   https://github.com/libarchive/libarchive/releases/download/v3.8.12/libarchive-3.8.12.tar.xz https://ffmpeg.org/releases/ffmpeg-9.0.3.tar.xz
 sha256sum --quiet -c /opt/libraries.sha256
