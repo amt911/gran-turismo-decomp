@@ -18,8 +18,8 @@ GT_FUNCTION(0x08C5477Cu, func_08C5477C, Word, (Game &game, u32 self, u32 a1)) {
     Frame frame(game, 0x110u);
     const u32 object = word(game, self + 0x7Cu);
     if (object == 0u) {
-        // No object: the original's unwinder finds s1 at the null object, and its own in the frame.
-        put(game, frame.at(0x104u), game.ctx.gpr[17]);
+        // No object: the original's unwinder finds s1 at the null object, and the caller's registers and return address in the frame.
+        const Saved callers(game, frame, {{16u, 0x100u}, {17u, 0x104u}, {18u, 0x108u}, {31u, 0x10Cu}});
         VisibleRegisters registers(game);
         registers.set(1, object);
         registers.leave_to_throw();

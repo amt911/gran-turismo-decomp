@@ -24,13 +24,12 @@ static void release_chars_zr903(Game &game, u32 chars, u32 scratch, u32 empty) {
     if (signed_of(exchange_and_add(game, chars - 4u, 0xFFFFFFFFu)) > 0) return;
     func_08C74884(game, record);
 }
-// Copies the `length` characters at `first` to `out` through the ctype object's cached table (state at +0x1C, table at +0x1D).
-static void widen_zr903(Game &game, u32 ctype, u32 first, u32 last, u32 out, u32 identity,
-                        u32 identity_end) {
+// Copies the characters from `first` to `last` to `out` through the ctype object's cached table (state at +0x1C, table at +0x1D), and gives what the copy gave.
+static u32 widen_zr903(Game &game, u32 ctype, u32 first, u32 last, u32 out, u32 identity,
+                       u32 identity_end) {
     const s32 state = s8_at(game, ctype + 0x1Cu);
     if (state == 1) {
-        call_address(game, guest::memcpy, {out, first, last - first});
-        return;
+        return call_address(game, guest::memcpy, {out, first, last - first}).v0;
     }
     if (state == 0) {
         for (u32 value = 0u; value != 0x100u; ++value) put8(game, identity + value, value);
@@ -39,7 +38,7 @@ static void widen_zr903(Game &game, u32 ctype, u32 first, u32 last, u32 out, u32
         put8(game, ctype + 0x1Cu, 1u);
         if (call_address(game, guest::memcmp, {identity, table, 0x100u}).v0 != 0u) put8(game, ctype + 0x1Cu, 2u);
     }
-    call_virtual(game, ctype, 0x1Cu, {ctype, first, last, out});
+    return call_virtual(game, ctype, 0x1Cu, {ctype, first, last, out}).v0;
 }
 
 } // namespace
@@ -112,7 +111,7 @@ GT_FUNCTION(0x08C661C4u, func_08C661C4, Word, (Game &game, u32 self, u32 source)
     const u32 out_digits = word(game, &g_number_punctuation_source);
     widen_zr903(game, ctype, out_digits, out_digits + 0x24u, self + 0x26u, frame.at(0x24u), frame.at(0x124u));
     const u32 in_digits = word(game, &g_number_punctuation);
-    widen_zr903(game, ctype, in_digits, in_digits + 0x1Au, self + 0x4Au, frame.at(0x24u), frame.at(0x124u));
+    return widen_zr903(game, ctype, in_digits, in_digits + 0x1Au, self + 0x4Au, frame.at(0x24u), frame.at(0x124u));
 }
 
 } // namespace gt::game
