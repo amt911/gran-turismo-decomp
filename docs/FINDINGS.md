@@ -5144,3 +5144,9 @@ Two runs of one program gave one different picture out of a hundred (`dealer`, f
 - They took the recompiler's core with objects compiled for ours. They take `GT_CORE` now, and `gt::TestRuntime` (`host/tests/test_runtime.hpp`) gives a test its console in both forms: the played one has no memory until a `GameWindow` is there.
 - CMake drops a repeated option and keeps the first one: with `-DGT_FRAME_PATTERN=ON` the tests' own `-UGT_FRAME_PATTERN` came after the only definition and took it away.
 - After a change in `host/` or `CMakeLists.txt`, build **all** targets of both forms, and run `ctest` in both.
+
+## The game stalled at the same places of a track: an allocation for each texture (2027-01-01)
+
+- Found in Seoul, where the next part of the track brings dozens of textures at once. Every texture took its own `vkAllocateMemory`, 0.15-0.4 ms each on the desktop (RTX 3080 Ti, driver 620.85), and the worst picture made 359 of them: 50 of its 68 ms. The laptop (RTX 2080, driver 620.73) hardly shows it, and the laptop was where speed had been measured.
+- Textures of up to 2 MB share blocks of 32 MB now (`host/draw/memory_blocks.hpp`, patch 0084). On the desktop, the slowest picture of the race that repeats in two runs: 66 → 16 ms; the next ones 45 → 11, 34 → 10 and 31 → under 8.
+- An average hides this, and so does the counter of pictures a second: look at the slowest pictures of a route and ask which ones repeat between runs (`GT_FRAME_LOG`, `config/pad_routes/perf_seoul.pad`, about a minute). Measure on more than one computer.
