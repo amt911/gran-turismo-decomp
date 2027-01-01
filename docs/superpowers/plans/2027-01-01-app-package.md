@@ -31,8 +31,8 @@
 ## Review Focus
 
 - A system without Vulkan, or without a driver: a window that says so, not a program that does nothing. *(2027-01-01: it plays, drawn by the processor.)*
-- The package is on a disk that cannot be written, or in a folder with spaces and accents: it plays the same (the player's data is in another place).
-- A second start while the game is open: two games must not write the same saved game.
+- The package is on a disk that cannot be written, or in a folder with spaces and accents: it plays the same (the player's data is in another place). *(2027-01-01: the AppImage is such a disk, and its name had a space.)*
+- A second start while the game is open: two games must not write the same saved game. *(2027-01-01: "Turismo PC is already open", also when only the game is left; the AppImage stays mounted for it.)*
 - A newer version over the older data folder: settings, mods and saved games stay.
 - A system whose own libraries are newer than ours (the graphics driver needs the system's `libstdc++`): ours must not take its place if it is older.
 
@@ -42,10 +42,10 @@
 
 **Files:** modify `host/app/tools.cpp`, `host/app/main.cpp`, `host/app/launcher.cpp` (About), `host/tests/app_tools_test.cpp`; create `config/app_version.txt`.
 
-- [ ] Test first: with `psp-fonts/` beside the program, `GT_FONT_DIR` names it; without it, it is not set.
-- [ ] Test first: a second `turismo-pc` with the same data folder says that it is already open (a lock on a file of the folder, which the system frees if the program dies; `gt_play` inherits it).
-- [ ] No Vulkan: what `gt_play` says today when it cannot draw, seen from the home screen; a text for the player if it is not clear.
-- [ ] The version in About.
+- [x] Test first: with `psp-fonts/` beside the program, `GT_FONT_DIR` names it; without it, it is not set.
+- [x] Test first: a second `turismo-pc` with the same data folder says that it is already open (a lock on a file of the folder, which the system frees if the program dies; `gt_play` inherits it).
+- [x] No Vulkan: what `gt_play` says today when it cannot draw, seen from the home screen; a text for the player if it is not clear.
+- [x] The version in About.
 
 ### Task 2: The folder
 
@@ -53,18 +53,18 @@
 
 **Produces:** `tools/package.sh OUT` → `OUT/turismo-pc-VERSION-linux-x86_64.tar.gz`; `package_check.check(folder) -> list[str]` (what is wrong; empty is good).
 
-- [ ] Test first for `package_check`: a file of the list is missing; a file is there that is not in the list; a library that a program needs is neither inside nor in the list of the system's; a symbol of a C library later than 2.36; the sha1 of the game's executable, or its first bytes, in a file; a path of the builder's home in a file.
-- [ ] The container, FFmpeg with `atrac3p`, `h264` and what the movies need, and the build.
-- [ ] Each licence in `licenses/`, and a list of what is inside, with versions.
+- [x] Test first for `package_check`: a file of the list is missing; a file is there that is not in the list; a library that a program needs is neither inside nor in the list of the system's; a symbol of a C library later than 2.36; the sha1 of the game's executable, or its first bytes, in a file; a path of the builder's home in a file.
+- [x] The container, FFmpeg with `atrac3p`, `h264` and what the movies need, and the build.
+- [x] Each licence in `licenses/`, and a list of what is inside, with versions.
 
 ### Task 3: One file
 
-- [ ] The AppImage of the same folder, with its icon (drawn by us) and its `.desktop`.
-- [ ] `tools/package_check.py` over what is inside the AppImage.
+- [x] The AppImage of the same folder, with its icon (drawn by us) and its `.desktop`.
+- [x] `tools/package_check.py` over what is inside the AppImage.
 
 ### Task 4: Proof on systems that are not ours
 
-- [ ] Containers of Debian 12, Ubuntu 24.04 and Fedora, with only a virtual screen and Mesa's software Vulkan: open, give the ISO, Play, reach the title, picture of it, close.
+- [x] Containers of Debian 12, Ubuntu 24.04 and Fedora 43, with only a virtual screen and Mesa's software Vulkan: open, give the ISO, Play, reach the opening film, picture of it, close, and the home screen is back. From a folder with a space and an accent in its name.
 - [ ] The same route in the package and in the build of every day (`both_forms`, frame pattern): the same pictures and sound.
 - [ ] Each point of Review Focus, written down here.
 - [ ] A fault on purpose in each check: a library left out, a file of the game put in.
