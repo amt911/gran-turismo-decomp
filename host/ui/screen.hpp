@@ -37,6 +37,7 @@ class Exchange {
 public:
     void show(Screen screen);
     [[nodiscard]] Screen shown() const;
+    [[nodiscard]] bool open() const;  // is there a page?
     void act(Act act);
     std::vector<Act> take();
 

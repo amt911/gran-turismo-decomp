@@ -14,6 +14,11 @@ Screen Exchange::shown() const {
     return screen_;
 }
 
+bool Exchange::open() const {
+    const std::lock_guard lock(mutex_);
+    return screen_.page != Screen::Page::None;
+}
+
 void Exchange::act(Act act) {
     const std::lock_guard lock(mutex_);
     acts_.push_back(act);

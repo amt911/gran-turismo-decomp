@@ -805,6 +805,7 @@ void wait_for_vblank() {
         std::fprintf(stderr, "[pump] display_window_pump runs on tid %ld\n", static_cast<long>(::syscall(SYS_gettid)));
     }
     display_window_pump();
+    gt::frontend_menus_tick();
     if (perf) {
         const double pump = milliseconds_since(pump_begin);
         perf_log.pump_ms += pump;

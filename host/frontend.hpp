@@ -17,6 +17,9 @@ void frontend_attach();                                                  // afte
 void frontend_shutdown();                                                // after the run
 // After the decompiled functions are installed: gt_play loads native mods (host/mod_loader.hpp); gt_native never does.
 // `allowed` is false for --decomp diff and synthetic cases (the gate must compare the unmodded game).
+// Once per vblank, after the window's events: what the player did with the mouse in the menus, and what they show now.
+void frontend_menus_tick();
+
 void frontend_load_mods(psprecomp::Runtime &runtime, const char *argv0, bool allowed);
 
 } // namespace gt

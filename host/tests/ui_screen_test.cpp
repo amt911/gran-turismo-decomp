@@ -24,7 +24,9 @@ int main() {
     screen.rows[1].label = "Nitro";
     between.show(screen);
     check(between.shown().page == Screen::Page::Mods && between.shown().rows[1].label == "Nitro", "what was given last is shown");
+    check(between.open(), "and is open");
     between.show({});
+    check(!between.open(), "not open any more");
     check(between.shown().page == Screen::Page::None && between.shown().rows.empty(), "closed");
 
     between.act({MenuKey::Down}), between.act({MenuKey::Activate, 4});
