@@ -54,8 +54,8 @@ Settings: Graphics card (`Rendering/NativeGE`), Internal resolution (`InternalRe
 
 **Produces:** `enum class Page { AskDisc, Checking, Home, Mods, Settings, About }`; `class Launcher` with `View view() const` (page, title, rows as `ui::Row`, selected, message, `message_is_error`, `progress` 0 to 1), `void press(MenuKey)`, `void choose(std::filesystem::path)`, `void tick()`, `void stop()`, `std::optional<Start> take_start()` (what to play) and `void ended(int code)`. The check, the list of mods and the files are given to it as functions, so that the tests need neither disc nor window.
 
-- [ ] Test first: no disc → AskDisc; choose → Checking with progress → Home; wrong dump → AskDisc with the text; the remembered disc is gone → AskDisc saying which file; stop while checking ends in less than 100 ms; Play gives a start once; `ended` with an error shows it; Back from each page; the selection stays in range when the mods' list gets shorter.
-- [ ] Code; the tests pass, also under the thread sanitizer.
+- [x] Test first: no disc → AskDisc; choose → Checking with progress → Home; wrong dump → AskDisc with the text; the remembered disc is gone → AskDisc saying which file; stop while checking ends in less than 100 ms; Play gives a start once; `ended` with an error shows it; Back from each page; the selection stays in range when the mods' list gets shorter.
+- [x] Code; the tests pass, also under the thread sanitizer.
 
 ### Task 3: The screen
 

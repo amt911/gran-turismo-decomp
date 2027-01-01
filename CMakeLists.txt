@@ -794,6 +794,11 @@ target_link_libraries(lcs_host_menu_tests PRIVATE psprecomp_core PkgConfig::SDL2
 foreach(mode menu present f10 f9 extra fps delegated panel styled styled_nofont async_picture)
     add_test(NAME lcs_host_menu_${mode} COMMAND lcs_host_menu_tests ${mode})
 endforeach()
+# The home screen without its window (host/app/launcher.hpp).
+add_executable(app_launcher_tests host/tests/app_launcher_test.cpp host/app/launcher.cpp host/app/settings.cpp host/ui_row.cpp)
+target_include_directories(app_launcher_tests PRIVATE host)
+target_link_libraries(app_launcher_tests PRIVATE Threads::Threads)
+add_test(NAME app_launcher COMMAND app_launcher_tests)
 # The settings that the home screen changes (host/app/settings.hpp), read back by the game's own reader.
 add_executable(app_settings_tests host/tests/app_settings_test.cpp host/app/settings.cpp "${GT_LCS_HOST_DIR}/lcs_render_config.cpp" "${GT_LCS_HOST_DIR}/lcs_controls.cpp")
 target_include_directories(app_settings_tests PRIVATE host "${GT_LCS_HOST_DIR}")

@@ -82,6 +82,7 @@ std::string sha1_of(std::istream &data, const std::function<void(std::uint64_t)>
         done += static_cast<std::uint64_t>(data.gcount());
         if (progress) progress(done);
     }
+    if (data.bad()) throw std::runtime_error("it could not be read to its end");  // the disk went away: it says nothing of what the file is
     unsigned char digest[EVP_MAX_MD_SIZE];
     unsigned length = 0u;
     EVP_DigestFinal_ex(sum.get(), digest, &length);
@@ -103,7 +104,10 @@ fs::path ready(const IsoDisc &disc, const fs::path &data, const fs::path &decryp
     now.sha1 = hashes.image;
     if (now != remembered(data)) {
         std::ifstream image(disc.image(), std::ios::binary);
-        const std::string found = sha1_of(image, [&](std::uint64_t done) { if (progress) progress(done, now.bytes); });
+        if (!image) throw std::runtime_error(disc.image().string() + ": cannot be read");
+        std::uint64_t read = 0u;
+        const std::string found = sha1_of(image, [&](std::uint64_t done) { if (read = done; progress) progress(done, now.bytes); });
+        if (read != now.bytes) throw std::runtime_error(disc.image().string() + ": it could not be read to its end");
         if (found != hashes.image)
             throw std::runtime_error(disc.image().string() + " is not the game that this program knows: Gran Turismo for PSP, European version 2.00 (UCES-01245), SHA1 " + hashes.image +
                                      ". This one has " + found);
