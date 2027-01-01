@@ -3,6 +3,7 @@
 #include "platform/fonts.hpp"
 #include "platform_stand_in.hpp"
 #include "sample_font.hpp"
+#include "test_runtime.hpp"
 
 #include <array>
 #include <bit>
@@ -156,7 +157,7 @@ int main() {
     std::ofstream(folder / "ltn0.pgf", std::ios::binary).write(reinterpret_cast<const char *>(font.data()), static_cast<std::streamsize>(font.size()));
     std::ofstream(folder / "ltn2.pgf") << std::string(400u, 'x');
     ::setenv("GT_FONT_DIR", folder.c_str(), 1);
-    psprecomp::Runtime runtime;
+    gt::TestRuntime runtime;
     host::start_console(runtime);
     host::start_fonts();
     host::memory().store32(kSaid, 5u);

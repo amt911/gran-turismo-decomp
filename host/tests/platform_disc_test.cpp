@@ -4,6 +4,7 @@
 #include "platform/files.hpp"
 #include "platform_stand_in.hpp"
 #include "small_iso.hpp"
+#include "test_runtime.hpp"
 
 #include <cstdio>
 #include <memory>
@@ -99,7 +100,7 @@ int main() {
     }
     disc.write(base / "small.iso");
 
-    psprecomp::Runtime rt;
+    gt::TestRuntime rt;
     runtime = &rt;
     rt.set_game_root(base / "folder");
     host::start_console(rt);

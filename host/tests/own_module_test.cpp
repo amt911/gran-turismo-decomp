@@ -4,6 +4,7 @@
 #include "platform/answers.hpp"
 #include "platform/modules.hpp"
 #include "platform_stand_in.hpp"
+#include "test_runtime.hpp"
 #include "thread_stack.hpp"
 
 #include <cstdio>
@@ -70,7 +71,7 @@ int main(int argc, char **argv) {
           "its two parts in memory");
     check(module.code_bytes == 0x40u && module.data_bytes == 0x40u && module.zero_bytes == 0x100u, "the bytes of code, of data and of variables that start at 0");
 
-    psprecomp::Runtime rt;
+    gt::TestRuntime rt;
     auto &memory = rt.memory();
     gt::host::start_console(rt);
     gt::host::set_program(module);
@@ -103,10 +104,10 @@ int main(int argc, char **argv) {
     check(!rt.stopped(), "the game still runs");
     gt::host::exit_game();
     check(rt.stopped() && rt.stop_reason() == kEnded, "sceKernelExitGame ends it");
-    psprecomp::Runtime other;
-    gt::host::start_console(other);
+    rt.clear_stop();
+    gt::host::start_console(rt);
     gt::host::stop_unload_self_module_with_status(0u, 0u, 0u, 0u, 0u);
-    check(other.stopped() && other.stop_reason() == kEnded, "sceKernelStopUnloadSelfModuleWithStatus ends it");
+    check(rt.stopped() && rt.stop_reason() == kEnded, "sceKernelStopUnloadSelfModuleWithStatus ends it");
 
     // The stacks: this host fills a new one with 0, and writes the thread's number at its bottom.
     constexpr std::uint32_t kBottom = 0x08A00000u, kTop = 0x08A01000u;

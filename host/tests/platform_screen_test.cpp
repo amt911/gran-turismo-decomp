@@ -2,6 +2,7 @@
 #include "platform/answers.hpp"
 #include "platform/screen.hpp"
 #include "platform_stand_in.hpp"
+#include "test_runtime.hpp"
 
 #include <cstdio>
 
@@ -65,7 +66,7 @@ void lists_of_orders() {
 }  // namespace
 
 int main() {
-    psprecomp::Runtime runtime;
+    gt::TestRuntime runtime;
     host::start_console(runtime);
     host::start_screen();
     screen();

@@ -4,6 +4,7 @@
 #include "platform/dialogs.hpp"
 #include "platform/saved_games.hpp"
 #include "platform_stand_in.hpp"
+#include "test_runtime.hpp"
 
 #include <cstdio>
 #include <cstdlib>
@@ -197,7 +198,7 @@ int main() {
     const fs::path base = fs::temp_directory_path() / ("gt_platform_dialogs_test." + std::to_string(::getpid())), root = base / "saves";
     ::setenv("GT_SAVEDATA_DIR", root.c_str(), 1);
     fs::create_directories(base);
-    psprecomp::Runtime runtime;
+    gt::TestRuntime runtime;
     host::start_console(runtime);
     host::start_saved_games();
     host::start_dialogs();

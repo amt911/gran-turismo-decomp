@@ -5,6 +5,7 @@
 #include "platform/files.hpp"
 #include "platform_stand_in.hpp"
 #include "saves_folder.hpp"
+#include "test_runtime.hpp"
 
 #include <cstdio>
 #include <cstdlib>
@@ -54,7 +55,7 @@ int main() {
     std::ofstream(base / "disc/USRDIR/Alpha.dat") << std::string(2048u, 'a') + "end of alpha";
     std::ofstream(base / "disc/USRDIR/gamma.vol") << "....0015";
 
-    psprecomp::Runtime rt;
+    gt::TestRuntime rt;
     runtime = &rt;
     rt.set_game_root(base / "disc");
     int asked_for_the_disc = 0;

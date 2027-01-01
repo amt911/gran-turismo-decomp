@@ -5,6 +5,7 @@
 #include "platform_stand_in.hpp"
 #include "sample_header.hpp"
 #include "sample_packets.hpp"
+#include "test_runtime.hpp"
 
 #include <array>
 #include <cstdio>
@@ -249,7 +250,7 @@ void description() {
 
 int main() {
     av_log_set_level(AV_LOG_QUIET);
-    psprecomp::Runtime runtime;
+    gt::TestRuntime runtime;
     host::start_console(runtime);
     ring();
     film();
