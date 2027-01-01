@@ -59,7 +59,7 @@ GT_FUNCTION(0x08C75648u, get_mutable_data, Word, (Game &game, Ptr<Object_08C7564
 // String assign (a0 = string, a1 = source): length = strlen(source), then tail-calls 0x08C75AF8(a0, source, length).
 GT_FUNCTION(0x08C75C14u, assign_c_string, Word, (Game &game, u32 self, u32 source)) {
     GT_FRAME(0x10u);
-    Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
+    Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
     const u32 length = gt_libc_strlen(game, source);
     frame.close();
     return func_08C75AF8(game, self, source, length);
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08C75C14u, assign_c_string, Word, (Game &game, u32 self, u32 sourc
 // String append (a0 = string, a1 = source): length = strlen(source), then tail-calls 0x08C75AF8(a0, source, length).
 GT_FUNCTION(0x08C75C54u, func_08C75C54, Word, (Game &game, u32 self, u32 source)) {
     GT_FRAME(0x10u);
-    Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
+    Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
     const u32 length = gt_libc_strlen(game, source);
     frame.close();
     return func_08C75AF8(game, self, source, length);

@@ -12,13 +12,6 @@ namespace st_08B56530 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Writes one word into a VFPU scalar register (mtv).
-static void move_to_867(AllegrexContext &ctx, u32 bits, u32 scalar) { ctx.set_vfpu_scalar_bits(scalar, bits); }
-
-} // namespace
-
 } // namespace st_08B56530
 } // namespace gt::game
 

@@ -38,7 +38,8 @@ u32 locale_fill(Game &game, u32 self, u32 source, u32 key) {
     u32 entry = 0u;
     if (index < word(game, table + 8u)) entry = word(game, word(game, table + 4u) + index * 4u);
     if (entry == 0u) {
-        return static_cast<u32>(func_08B5A9FC(game));
+        throw_bad_cast(game);
+        return 0u;
     }
 
     // The counted string's release: an "empty" record (0x08D77498) and one whose count the decrement keeps positive

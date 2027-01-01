@@ -30,23 +30,23 @@ using namespace gt::game::structured;
 namespace {
 
 // The string of child `index` of the data node, read through the node handle at `handle` (made, read, released).
-static u32 read_child_string_026(Runtime &rt, AllegrexContext &ctx, u32 handle, u32 node, u32 index) {
-    call(rt, ctx, 0x08AC2730u, {handle, node, index});
-    const u32 text = call(rt, ctx, 0x08AC2900u, {handle});
-    call(rt, ctx, 0x08AC26DCu, {handle});
+static u32 read_child_string_026(Game &game, u32 handle, u32 node, u32 index) {
+    call_address(game, 0x08AC2730u, {handle, node, index});
+    const u32 text = func_08AC2900(game, handle);
+    func_08AC26DC(game);
     return text;
 }
 
 // Drops one use of the counted string held at `holder`: its header is 0xC before the text, the count 4 before it; the
 // shared empty string is left alone. `scratch` is the stack byte the deallocator is given.
-static void release_name_026(Runtime &rt, AllegrexContext &ctx, u32 holder, u32 scratch) {
+static void release_name_026(Game &game, u32 holder) {
     constexpr u32 empty_header = data_shared_empty_cell;
-    const u32 text = word(rt, holder);
+    const u32 text = word(game, holder);
     const u32 header = text - 0xCu;
-    give(ctx, empty_header);
+    low_word_before(game, empty_header);
     if (header == empty_header) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) > 0) return;
-    call(rt, ctx, 0x08B93554u, {header, scratch});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
+    free_memory_3(game, header);
 }
 
 } // namespace
@@ -335,8 +335,8 @@ GT_FUNCTION(0x0887FC90u, Class_08CC11C8_read_item_resource_chunk, Void, (Game &g
     func_08AC26D4(game, pointer_cast<Object_08AC26D4>(&payload), 0u);
     const u32 tag = func_08AC2690(game, node);
     if (tag == tag_itmf) {
-        const u32 value = read_child_string_026(game.rt, game.ctx, frame.at(0x8u), node, 0u);
-        const u32 label = read_child_string_026(game.rt, game.ctx, frame.at(0x4u), node, 1u);
+        const u32 value = read_child_string_026(game, frame.at(0x8u), node, 0u);
+        const u32 label = read_child_string_026(game, frame.at(0x4u), node, 1u);
         if (value != 0u && label != 0u) {
             const Ptr<Object_0887F7C8_member> slot = pointer_cast<Object_0887F7C8_member>(owner->member_cell.f0);
             const Ptr<Object_0887E268> current = slot->current_item;
@@ -350,12 +350,12 @@ GT_FUNCTION(0x0887FC90u, Class_08CC11C8_read_item_resource_chunk, Void, (Game &g
                     build_source_text_string(game, &name, owner->context, label);
                     func_0887E270(game);
                     func_0887E260(game);
-                    release_name_026(game.rt, game.ctx, address_of(name), frame.at(0x0u));
+                    release_name_026(game, address_of(name));
                 }
             }
         }
     } else if (tag == tag_resf) {
-        const Ptr<u8> kind = read_child_string_026(game.rt, game.ctx, frame.at(0x14u), node, 0u);
+        const Ptr<u8> kind = read_child_string_026(game, frame.at(0x14u), node, 0u);
         GT_LOCAL(u32, handle, 0x10u);
         lookup_variable_stride_entry(game, address_of(handle), node, 2u);
         const u32 child = handle;
@@ -368,7 +368,7 @@ GT_FUNCTION(0x0887FC90u, Class_08CC11C8_read_item_resource_chunk, Void, (Game &g
                 const u32 string = func_08AC2900(game, &payload);
                 build_source_text_string(game, &name, context, string);
                 set_member_source_from_text(game, owner, name.text);
-                release_name_026(game.rt, game.ctx, address_of(name), frame.at(0x2u));
+                release_name_026(game, address_of(name));
             } else if (libc_strcasecmp(game, kind, text_08CA03BC) == 0u) {
                 const Ptr<Object_0886AF24> context = owner->context;
                 const u32 string = func_08AC2900(game, &payload);
@@ -379,7 +379,7 @@ GT_FUNCTION(0x0887FC90u, Class_08CC11C8_read_item_resource_chunk, Void, (Game &g
                 const u32 number = func_08AC28B8(game, &extra);
                 add_entry_to_list(game, owner, entry_name, number);
                 func_08AC26DC(game);
-                release_name_026(game.rt, game.ctx, address_of(name), frame.at(0x1u));
+                release_name_026(game, address_of(name));
             } else if (libc_strcasecmp(game, kind, text_08CA03C0) != 0u) {
                 libc_strcasecmp(game, kind, text_08CA03C4);
             }

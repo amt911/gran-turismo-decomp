@@ -24,10 +24,6 @@ namespace {
 static float mul_r535(float a, float b) { return std::isnan(a) ? a + a : psp_mul(a, b); }
 static float add_r535(float a, float b) { return std::isnan(a) ? a + a : a + b; }
 
-// $s0 / $s1 as the original holds them across calls and reloads them from its frame on exit.
-static void set_s0_r535(AllegrexContext &ctx, u32 value) { ctx.gpr[16] = value; }
-static void set_s1_r535(AllegrexContext &ctx, u32 value) { ctx.gpr[17] = value; }
-
 } // namespace
 
 } // namespace st_08B4B86C

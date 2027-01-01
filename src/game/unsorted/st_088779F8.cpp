@@ -32,11 +32,11 @@ namespace {
 
 // The counted string whose characters are at `text`: unless it is the shared empty one (header 0x08D75298), a use is
 // dropped (0x08B60804) and the last one frees it (0x08B93554); `scratch` is the stack byte handed to the free.
-static void release_string_312(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
+static void release_string_312(Game &game, u32 text) {
     const u32 header = text - 0xCu;
     if (header == data_shared_empty_cell) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
-        call(rt, ctx, 0x08B93554u, {header, scratch});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
+        free_memory_3(game, header);
     }
 }
 
@@ -96,7 +96,7 @@ GT_FUNCTION(0x088779F8u, apply_float_list_command, Void, (Game &game, Ptr<Object
     if (word(game, frame.at(8u)) != 0u) gt_libc_free(game, word(game, frame.at(8u)));
 
     const u32 text = word(game, frame.at(0x14u));
-    release_string_312(game.rt, game.ctx, text, frame.at(0u));
+    release_string_312(game, text);
 }
 
 // Reads from the stream `stream`: a first name gives (through 0x088755B4 of `a0`) a value that, with arguments left, is
@@ -116,7 +116,7 @@ GT_FUNCTION(0x088782F8u, apply_parsed_value_to_part_two, Void, (Game &game, Ptr<
         }
     }
     const u32 text = word(game, frame.at(4u));
-    release_string_312(game.rt, game.ctx, text, frame.at(0u));
+    release_string_312(game, text);
 }
 
 // Reads two names from the stream `stream`; with arguments left, the first becomes an index (0x08A517A4) that is passed to
@@ -138,7 +138,7 @@ GT_FUNCTION(0x08878E14u, set_named_object_part_five, Void, (Game &game, Ptr<Obje
         }
     }
     const u32 text = word(game, frame.at(4u));
-    release_string_312(game.rt, game.ctx, text, frame.at(0u));
+    release_string_312(game, text);
 }
 
 // Reads a value and a name from the stream `stream`; with arguments left, the value goes to 0x0886F84C of what
@@ -159,7 +159,7 @@ GT_FUNCTION(0x088790C0u, apply_parsed_value_to_part_one, Void, (Game &game, Ptr<
         }
     }
     const u32 text = word(game, frame.at(4u));
-    release_string_312(game.rt, game.ctx, text, frame.at(0u));
+    release_string_312(game, text);
 }
 
 // Reads from the stream `stream` and decodes a string of hex digits into single bits (digit i gives bit i & 3 of its
@@ -209,7 +209,7 @@ GT_FUNCTION(0x08879190u, set_bits_from_hex_string, Void, (Game &game, Ptr<Object
         }
     }
     const u32 text = word(game, reader);
-    release_string_312(game.rt, game.ctx, text, frame.at(0u));
+    release_string_312(game, text);
 }
 
 // Reads a value from the stream `stream`; with arguments left, every element of the list of `a0` gets it through
@@ -230,7 +230,7 @@ GT_FUNCTION(0x088794DCu, apply_value_to_all_items, Void, (Game &game, Ptr<Object
         }
     }
     const u32 text = word(game, reader);
-    release_string_312(game.rt, game.ctx, text, frame.at(0u));
+    release_string_312(game, text);
 }
 
 // Reads an id and two numbers from the stream `stream`; with arguments left, both numbers become fixed point (x 2^20,
@@ -266,7 +266,7 @@ GT_FUNCTION(0x08879B00u, send_fixed_point_values_command, Void, (Game &game, Ptr
         if (handler != 0u) call_virtual(game, handler, 8u, {handler, id, x, y});
     }
     const u32 text = word(game, reader);
-    release_string_312(game.rt, game.ctx, text, frame.at(0u));
+    release_string_312(game, text);
 }
 
 // Reads two words from the stream `a1` and applies the second to `a0` (0x088757EC), then lets 0x08879E14 read the
@@ -280,7 +280,7 @@ GT_FUNCTION(0x0887A038u, reload_named_record, Void, (Game &game, Ptr<Object_0887
     shut_down_named_object(game, destination, name);
     read_record_with_source_setter(game, destination, source);
     const u32 text = reader.f0;
-    release_string_312(game.rt, game.ctx, text, frame.at(0u));
+    release_string_312(game, text);
 }
 
 // Reads two names from the stream `text`; with arguments left, builds a new 0x7C-byte item from the second, configures
@@ -307,9 +307,9 @@ GT_FUNCTION(0x0887A28Cu, add_item_from_text, Void, (Game &game, Ptr<Object_0887A
         apply_member_parts(game, pointer_cast<Object_0886ADEC>(block), 1u);
         func_0886B2E8(game, pointer_cast<Object_0886B2E8>(self->owner), block);
         const u32 described = local_4.text;
-        release_string_312(game.rt, game.ctx, described, frame.at(1u));
+        release_string_312(game, described);
     }
-    release_string_312(game.rt, game.ctx, word(game, reader), frame.at(0u));
+    release_string_312(game, word(game, reader));
 }
 
 // Reads a name from the stream `text`; with arguments left, the thing 0x088756F0 finds in `a0` gets (0x0886DF90) the
@@ -326,10 +326,10 @@ GT_FUNCTION(0x0887A830u, set_named_item_source, Void, (Game &game, Ptr<Object_08
             build_source_text_string(game, &local_4, self->owner, name);
             set_source_or_remove_child(game, found, local_4.text);
             const u32 described = local_4.text;
-            release_string_312(game.rt, game.ctx, described, frame.at(1u));
+            release_string_312(game, described);
         }
     }
-    release_string_312(game.rt, game.ctx, word(game, reader), frame.at(0u));
+    release_string_312(game, word(game, reader));
 }
 
 // Destructor of `a0`: releases the object at +8 (virtual +0, with the word at +4), clears both, sets the base table

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A4DD6C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08D74.hpp"
 #include "gt/types/08A1.hpp"
 #include "gt/types/08A4.hpp"
@@ -28,11 +29,11 @@ namespace {
 
 // Drops one reference of the string whose characters start at `data` (count at data-4, header at data-0xC) and frees it
 // after the last one; the shared empty string is left alone. `scratch` is a stack byte the free routine takes.
-static void release_string_zr456(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
+static void release_string_zr456(Game &game, u32 data) {
     const u32 header = data - 0xCu;
     if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) > 0) return;
-    call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
+    String_free_block(game, header);
 }
 
 } // namespace
@@ -123,8 +124,8 @@ GT_FUNCTION(0x08A8FA4Cu, record_key_change, Void, (Game &game, Ptr<Object_08A192
                     }
                     String_copy(game, pointer_cast<Object_08B88F44>(&local_10), address_of(entry->key_string));
                     if (iterator == 0u) gt_core_null_object_check(game);
-                    release_string_zr456(game.rt, game.ctx, local_10, frame.at(8u));
-                    release_string_zr456(game.rt, game.ctx, local_24, frame.at(7u));
+                    release_string_zr456(game, local_10);
+                    release_string_zr456(game, local_24);
                     entry = iterator;
                 }
                 if (entry == 0u) {
@@ -148,8 +149,8 @@ GT_FUNCTION(0x08A8FA4Cu, record_key_change, Void, (Game &game, Ptr<Object_08A192
                 String_copy(game, pointer_cast<Object_08B88F44>(&local_24), address_of(entry->key_string));
                 const u32 checked = iterator;
                 if (checked == 0u) gt_core_null_object_check(game);
-                release_string_zr456(game.rt, game.ctx, local_24, frame.at(6u));
-                release_string_zr456(game.rt, game.ctx, local_10, frame.at(5u));
+                release_string_zr456(game, local_24);
+                release_string_zr456(game, local_10);
             }
             gt_core_holder_destroy(game, &iterator);
         }
@@ -177,9 +178,9 @@ GT_FUNCTION(0x08A8FA4Cu, record_key_change, Void, (Game &game, Ptr<Object_08A192
             local_1C = static_cast<u32>(inserted);
             local_20 = u8_at(game, frame.at(0x64u));
             put(game, frame.at(0x60u), static_cast<u32>(inserted));
-            release_string_zr456(game.rt, game.ctx, data, frame.at(4u));
+            release_string_zr456(game, data);
             Symbol_release(game, frame.at(0x48u));
-            release_string_zr456(game.rt, game.ctx, local_2C[0], frame.at(3u));
+            release_string_zr456(game, local_2C[0]);
         } else {
             local_2C[1] = label;
             const Ptr<Object_08C2B064> owner = self->f58->f8;
@@ -196,9 +197,9 @@ GT_FUNCTION(0x08A8FA4Cu, record_key_change, Void, (Game &game, Ptr<Object_08A192
             local_14 = static_cast<u32>(inserted);
             local_18 = u8_at(game, frame.at(0x64u));
             put(game, frame.at(0x60u), static_cast<u32>(inserted));
-            release_string_zr456(game.rt, game.ctx, data, frame.at(2u));
+            release_string_zr456(game, data);
             Symbol_release(game, frame.at(0x34u));
-            release_string_zr456(game.rt, game.ctx, local_2C[0], frame.at(1u));
+            release_string_zr456(game, local_2C[0]);
         }
         return;
     }
@@ -221,7 +222,7 @@ GT_FUNCTION(0x08A8FA4Cu, record_key_change, Void, (Game &game, Ptr<Object_08A192
     }
     String_copy(game, frame.at(0x24u), address_of(node->text));
     const u32 data = word(game, frame.at(0x24u));
-    release_string_zr456(game.rt, game.ctx, data, frame.at(0u));
+    release_string_zr456(game, data);
 }
 
 } // namespace gt::game

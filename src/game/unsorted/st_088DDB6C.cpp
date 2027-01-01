@@ -19,18 +19,13 @@ using namespace gt::game::structured;
 
 namespace {
 
-// Writes one (key, 64-bit value) result to the race session through 0x088E4360, the value sign-extended from 32 bits.
-static void record_result_737(Runtime &rt, AllegrexContext &ctx, u32 session, u32 key, u32 value) {
-    call(rt, ctx, 0x088E4360u, {session, key, value, static_cast<u32>(signed_of(value) >> 31)});
-}
-
 // Stores the state's +0x14 word at object+0x51C, then sets +0x526 of the held object to whether its +0x11C is set (also v0).
-static void finish_state_737(Runtime &rt, AllegrexContext &ctx, u32 holder, u32 state_out, u32 object) {
-    put(rt, object + 0x51Cu, word(rt, state_out + 0x14u));
-    const u32 current = word(rt, holder);
-    const u32 present = word(rt, current + 0x11Cu) != 0u ? 1u : 0u;
-    put8(rt, current + 0x526u, present);
-    give(ctx, present);
+static void finish_state_737(Game &game, u32 holder, u32 state_out, u32 object) {
+    put(game, object + 0x51Cu, word(game, state_out + 0x14u));
+    const u32 current = word(game, holder);
+    const u32 present = word(game, current + 0x11Cu) != 0u ? 1u : 0u;
+    put8(game, current + 0x526u, present);
+    low_word_before(game, present);
 }
 
 } // namespace
@@ -120,7 +115,7 @@ GT_FUNCTION(0x088E5454u, copy_shared_state, Void, (Game &game, Ptr<Object_088E54
     const Ptr<Object_088E5454_object> owner = holder->owner;
     const u32 line = owner->line;
     if (line == 0xFFFFFFFFu) {
-        finish_state_737(game.rt, game.ctx, holder, out, owner);
+        finish_state_737(game, holder, out, owner);
         return;
     }
     const u32 other_line = owner->other_line;
@@ -131,11 +126,11 @@ GT_FUNCTION(0x088E5454u, copy_shared_state, Void, (Game &game, Ptr<Object_088E54
         out->state_records[0u].f1 = mode;
         stage_pending_entries(game, holder->owner->heap, out);
         holder->owner->f514 = 1u;
-        finish_state_737(game.rt, game.ctx, holder, out, holder->owner);
+        finish_state_737(game, holder, out, holder->owner);
         return;
     }
     if (other_line == 0xFFFFFFFFu) {
-        finish_state_737(game.rt, game.ctx, holder, out, owner);
+        finish_state_737(game, holder, out, owner);
         return;
     }
 
@@ -216,7 +211,7 @@ GT_FUNCTION(0x088E5454u, copy_shared_state, Void, (Game &game, Ptr<Object_088E54
     } else {
         object->f514 = selected == out->f1B ? 1u : 0u;
     }
-    finish_state_737(game.rt, game.ctx, holder, out, holder->owner);
+    finish_state_737(game, holder, out, holder->owner);
 }
 
 // Whether the object held by argument 0 is busy: from its +0x534, the +0x548 / +0x54C line, the count at +0x550,

@@ -28,14 +28,14 @@ using namespace gt::game::structured;
 namespace {
 
 // Puts the holder's object into *element (retaining it) unless they are the same, then destroys the holder.
-static void move_into_054(Runtime &rt, AllegrexContext &ctx, u32 element, u32 holder) {
-    if (element != holder) call(rt, ctx, guest::holder_reset, {element, word(rt, holder)});
-    call(rt, ctx, guest::holder_destroy, {holder});
+static void move_into_054(Game &game, u32 element, u32 holder) {
+    if (element != holder) call_address(game, guest::holder_reset, {element, word(game, holder)});
+    call_address(game, guest::holder_destroy, {holder});
 }
 
 // Calls the empty null check with the class name when the object is null; gives the object back.
-static u32 checked_054(Runtime &rt, AllegrexContext &ctx, u32 object, u32 class_name) {
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {class_name});
+static u32 checked_054(Game &game, u32 object, u32 class_name) {
+    if (object == 0u) call_address(game, guest::null_object_check, {class_name});
     return object;
 }
 
@@ -120,10 +120,10 @@ GT_FUNCTION(0x0896AD58u, rebuild_transform_matrix, Void, (Game &game, Ptr<Object
 
     if (slot->current == 0u) {
         mTransform_new_object_2(game, &local_0);
-        move_into_054(game.rt, game.ctx, slot, address_of(local_0));
+        move_into_054(game, slot, address_of(local_0));
     }
     if (translated) {
-        const u32 matrix = checked_054(game.rt, game.ctx, slot->current, matrix_name);
+        const u32 matrix = checked_054(game, slot->current, matrix_name);
         func_0897D7F4(game, matrix, x, y);
     }
     if (!around_pivot) return;
@@ -131,25 +131,25 @@ GT_FUNCTION(0x0896AD58u, rebuild_transform_matrix, Void, (Game &game, Ptr<Object
     get_rectangle_by_mode(game, pointer_cast<Object_08965BE0>(self), 0u, 0u, &local_4, &local_8);
     const float pivot_x = psp_mul(self->pivot_x, local_4);
     const float pivot_y = psp_mul(self->pivot_y, local_8);
-    u32 matrix = checked_054(game.rt, game.ctx, slot->current, matrix_name);
+    u32 matrix = checked_054(game, slot->current, matrix_name);
     func_0897D7F4(game, matrix, pivot_x, pivot_y);
     if (rotated) {
-        matrix = checked_054(game.rt, game.ctx, slot->current, matrix_name);
+        matrix = checked_054(game, slot->current, matrix_name);
         func_0897D7FC(game, matrix, angle);
     }
     if (scaled) {
-        matrix = checked_054(game.rt, game.ctx, slot->current, matrix_name);
+        matrix = checked_054(game, slot->current, matrix_name);
         scale_matrix_2d(game, matrix, scale_x, scale_y);
     }
     if (has_shear_second) {
-        matrix = checked_054(game.rt, game.ctx, slot->current, matrix_name);
+        matrix = checked_054(game, slot->current, matrix_name);
         func_0897D80C(game, matrix, shear_second);
     }
     if (has_shear_first) {
-        matrix = checked_054(game.rt, game.ctx, slot->current, matrix_name);
+        matrix = checked_054(game, slot->current, matrix_name);
         func_0897D804(game, matrix, shear_first);
     }
-    matrix = checked_054(game.rt, game.ctx, slot->current, matrix_name);
+    matrix = checked_054(game, slot->current, matrix_name);
     func_0897D7F4(game, matrix, -pivot_x, -pivot_y);
 }
 
@@ -173,7 +173,7 @@ GT_FUNCTION(0x0896D72Cu, tick_timer_and_post_event, Void, (Game &game, Ptr<Objec
     const u32 element = word(game, array + 0x14u);
     argument_slot = value;
     Holder_copy_2(game, boxed, address_of(argument_slot));
-    move_into_054(game.rt, game.ctx, element, boxed);
+    move_into_054(game, element, boxed);
     add_new_script_event_2(game, address_of(event), context, value, address_of(object->handler), address_of(array));
     push_event(game, context->event_listener, &event);
     gt_core_holder_destroy(game, &event);
@@ -190,23 +190,23 @@ GT_FUNCTION(0x0896DFCCu, mWidget_actor, Word, (Game &game, u32 out, Ptr<Object_0
         GT_LOCAL(u32, field, 4u);
         GT_LOCAL(u32, made, 8u);
         mWidget_holder_from(game, address_of(current), handed);
-        const Ptr<Object_0896DFCC_object> object = checked_054(game.rt, game.ctx, current, object_name);
+        const Ptr<Object_0896DFCC_object> object = checked_054(game, current, object_name);
         const u32 value = object->f90;
         field = value;
         func_08A0FD28(game, address_of(made), address_of(field));
-        move_into_054(game.rt, game.ctx, out, address_of(made));
+        move_into_054(game, out, address_of(made));
         return gt_core_holder_destroy(game, &current);
     }
     if (mode != 1u) return 1u;
     GT_LOCAL(u32, current, 0xCu);
     GT_LOCAL(u32, made, 0x10u);
     mWidget_holder_from(game, address_of(current), handed);
-    Ptr<Object_0896DFCC_object_v2> object = checked_054(game.rt, game.ctx, current, object_name);
+    Ptr<Object_0896DFCC_object_v2> object = checked_054(game, current, object_name);
     func_089B8BA0(game, address_of(object->f84));
     const u32 armed = source->holder;
     if (armed != 0u) {
         mActor_holder_from_2(game, address_of(made), source);
-        object = checked_054(game.rt, game.ctx, current, object_name);
+        object = checked_054(game, current, object_name);
         func_089B8F30(game, address_of(object->f84), made);
         gt_core_holder_destroy(game, &made);
     }
@@ -225,7 +225,7 @@ GT_FUNCTION(0x0896E614u, mWidget_pack_pad, Word, (Game &game, u32 out, Ptr<Objec
     GT_LOCAL(u32, array, 0x24u);
     mWidget_holder_from(game, address_of(current), handed);
     if (mode == 0u) {
-        const Ptr<Object_08808D54> object = checked_054(game.rt, game.ctx, current, object_name);
+        const Ptr<Object_08808D54> object = checked_054(game, current, object_name);
         get_padding(game, object, frame.at(0x14u), &local_18, &local_1C, &local_20);
         ArrayObject_make(game, &array, 4u);
         for (u32 i = 0u; i < 4u; ++i) {
@@ -233,21 +233,21 @@ GT_FUNCTION(0x0896E614u, mWidget_pack_pad, Word, (Game &game, u32 out, Ptr<Objec
             const u32 value = word(game, frame.at(0x14u + i * 4u));
             const u32 element = word(game, array + 0x14u) + i * 4u;
             adhoc_new_integer_object(game, number, value);
-            move_into_054(game.rt, game.ctx, element, number);
+            move_into_054(game, element, number);
         }
         if (out != address_of(array)) gt_core_holder_reset(game, out, array);
         gt_core_holder_destroy(game, &array);
     } else if (mode == 1u) {
         hArray_holder_from(game, &array, source);
-        const Ptr<Object_0896E614_vector> vector = checked_054(game.rt, game.ctx, array, text_08CA2ADC);
+        const Ptr<Object_0896E614_vector> vector = checked_054(game, array, text_08CA2ADC);
         const u32 begin = vector->begin;
         const u32 end = vector->end;
         if ((signed_of(end - begin) >> 2) == 4) {
-            const Ptr<Object_08808D54> object = checked_054(game.rt, game.ctx, current, object_name);
+            const Ptr<Object_08808D54> object = checked_054(game, current, object_name);
             u32 numbers[4];
             for (u32 i = 0u; i < 4u; ++i) {
                 const Ptr<u32> data = word(game, array + 0x14u);
-                const u32 element = checked_054(game.rt, game.ctx, data[i], text_08CA2878);
+                const u32 element = checked_054(game, data[i], text_08CA2878);
                 numbers[i] = call_virtual(game, element, 0x3Cu, {element}).v0;
             }
             set_padding(game, object, numbers[0], numbers[1], numbers[2], numbers[3]);
@@ -284,15 +284,15 @@ GT_FUNCTION(0x0896FC0Cu, mWidget_call_named_method_with_self, Word, (Game &game,
 
     local_10 = first;
     Holder_copy_2(game, frame.at(0x14u), address_of(local_10));
-    move_into_054(game.rt, game.ctx, arguments, frame.at(0x14u));
+    move_into_054(game, arguments, frame.at(0x14u));
     local_8 = second;
     Holder_copy_2(game, frame.at(0xCu), address_of(local_8));
-    move_into_054(game.rt, game.ctx, arguments + 4u, frame.at(0xCu));
+    move_into_054(game, arguments + 4u, frame.at(0xCu));
     local_0 = self;
     Holder_copy_2(game, frame.at(4u), address_of(local_0));
-    move_into_054(game.rt, game.ctx, arguments + 8u, frame.at(4u));
+    move_into_054(game, arguments + 8u, frame.at(4u));
 
-    const u32 callee = checked_054(game.rt, game.ctx, method, text_08CA2878);
+    const u32 callee = checked_054(game, method, text_08CA2878);
     call_virtual(game, callee, 0xCCu, {callee, address_of(answer), 3u, arguments});
     const u32 returned = answer;
     u32 result = 0u;

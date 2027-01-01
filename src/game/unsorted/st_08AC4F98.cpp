@@ -23,14 +23,6 @@ namespace st_08AC4F98 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// The guest stack pointer, for the temporary buffer 0x08AC972C places below its frame.
-static u32 stack_pointer_610(Runtime &rt, AllegrexContext &ctx) { return ctx.gpr[29]; }
-static void set_stack_pointer_610(Runtime &rt, AllegrexContext &ctx, u32 value) { ctx.gpr[29] = value; }
-
-} // namespace
-
 } // namespace st_08AC4F98
 } // namespace gt::game
 

@@ -31,26 +31,26 @@ using namespace structured;
 
 namespace {
 
-u32 load_any(Runtime &rt, u32 address) {
-    if ((address & 3u) == 0u) return word(rt, address);
+u32 load_any(Game &game, u32 address) {
+    if ((address & 3u) == 0u) return word(game, address);
     u32 value = 0u;
-    for (u32 i = 0u; i < 4u; ++i) value |= static_cast<u32>(u8_at(rt, address + i)) << (8u * i);
+    for (u32 i = 0u; i < 4u; ++i) value |= static_cast<u32>(u8_at(game, address + i)) << (8u * i);
     return value;
 }
 
-void store_any(Runtime &rt, u32 address, u32 value) {
+void store_any(Game &game, u32 address, u32 value) {
     if ((address & 3u) == 0u) {
-        put(rt, address, value);
+        put(game, address, value);
         return;
     }
-    for (u32 i = 0u; i < 4u; ++i) put8(rt, address + i, static_cast<u8>(value >> (8u * i)));
+    for (u32 i = 0u; i < 4u; ++i) put8(game, address + i, static_cast<u8>(value >> (8u * i)));
 }
 
-void copy_blocks(Runtime &rt, u32 destination, u32 source, u32 bytes) {
+void copy_blocks(Game &game, u32 destination, u32 source, u32 bytes) {
     for (u32 offset = 0u; offset != bytes; offset += 0x10u) {
         u32 group[4];
-        for (u32 i = 0u; i < 4u; ++i) group[i] = load_any(rt, source + offset + 4u * i);
-        for (u32 i = 0u; i < 4u; ++i) store_any(rt, destination + offset + 4u * i, group[i]);
+        for (u32 i = 0u; i < 4u; ++i) group[i] = load_any(game, source + offset + 4u * i);
+        for (u32 i = 0u; i < 4u; ++i) store_any(game, destination + offset + 4u * i, group[i]);
     }
 }
 

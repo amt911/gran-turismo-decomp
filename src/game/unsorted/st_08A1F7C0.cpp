@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A1F7C0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
+#include "gt/functions/08A6.hpp"
 #include "gt/globals/08CAA.hpp"
 #include "gt/globals/08CAE.hpp"
 #include "gt/globals/08CF6.hpp"
@@ -29,32 +31,32 @@ namespace {
 
 // Drops one reference to the reference-counted string whose characters start at `text`; the shared empty string is left
 // alone. `scratch` is the stack byte passed to the free call.
-static void release_string_r07(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
+static void release_string_r07(Game &game, u32 text) {
     constexpr u32 kEmptyString = &g_empty_string_sentinel;
     const u32 header = text - 0xCu;
     if (header == kEmptyString) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
-        call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
+        String_free_block(game, header);
     }
 }
 
 // Reports a null object through the release-build check and returns the object.
-static u32 checked_object_r07(Runtime &rt, AllegrexContext &ctx, u32 object, u32 class_name) {
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {class_name});
+static u32 checked_object_r07(Game &game, u32 object, u32 class_name) {
+    if (object == 0u) call_address(game, guest::null_object_check, {class_name});
     return object;
 }
 
 // Builds a string from `chars`, assigns its holder to `out` and releases the temporaries. `stack` is the frame base:
 // the string is at +4, the holder at +8, the scratch bytes at +0 and +construct_scratch. v0 ends as the release leaves it.
-static void assign_string_r07(Runtime &rt, AllegrexContext &ctx, u32 out, u32 stack, u32 chars, u32 construct_scratch) {
+static void assign_string_r07(Game &game, u32 out, u32 stack, u32 chars, u32 construct_scratch) {
     const u32 string = stack + 4u;
     const u32 holder = stack + 8u;
-    call(rt, ctx, 0x08B85EB8u, {string, chars, stack + construct_scratch});
-    call(rt, ctx, 0x08A6D2D4u, {holder, string});
-    if (out != holder) call(rt, ctx, guest::holder_reset, {out, word(rt, holder)});
-    call(rt, ctx, guest::holder_destroy, {holder});
-    give(ctx, &g_empty_string_sentinel);  // the empty string, compared against
-    release_string_r07(rt, ctx, word(rt, string), stack);
+    String_from_text(game, string, chars, stack + construct_scratch);
+    StringObject_make(game, holder, string);
+    if (out != holder) call_address(game, guest::holder_reset, {out, word(game, holder)});
+    call_address(game, guest::holder_destroy, {holder});
+    low_word_before(game, &g_empty_string_sentinel);  // the empty string, compared against
+    release_string_r07(game, word(game, string));
 }
 
 } // namespace
@@ -75,13 +77,13 @@ GT_FUNCTION(0x08A1F7C0u, MAX_LAPTIME1000_GetNumberString, Void, (Game &game, u32
     if (count <= 0) return;
     u32 middle = 0u;
     if (count >= 2) {
-        const Ptr<Object_08A1F7C0_second> second = checked_object_r07(game.rt, game.ctx, list->f4, text_08CAA480);
+        const Ptr<Object_08A1F7C0_second> second = checked_object_r07(game, list->f4, text_08CAA480);
         const Ptr<Object_08A1F7C0_second_table> second_table = second->method_table;
         const u32 second_method = second_table->f3C;
         high_word_before(game, second_table);
         middle = call_pointer(game, second_method, {second}).v0;
     }
-    const Ptr<Object_08A1F7C0_first> first = checked_object_r07(game.rt, game.ctx, list->f0, text_08CAA480);
+    const Ptr<Object_08A1F7C0_first> first = checked_object_r07(game, list->f0, text_08CAA480);
     const Ptr<Object_08A1F7C0_first_table> first_table = first->method_table;
     const u32 first_method = first_table->f40;
     high_word_before(game, first_table);
@@ -89,7 +91,7 @@ GT_FUNCTION(0x08A1F7C0u, MAX_LAPTIME1000_GetNumberString, Void, (Game &game, u32
     const u32 low = both.v0;
     const u32 high = both.v1;
     format_decimal_number(game, low, high, 3u, middle, &local_C, 0x80u);
-    assign_string_r07(game.rt, game.ctx, out, frame.at(0u), address_of(local_C), 1u);
+    assign_string_r07(game, out, frame.at(0u), address_of(local_C), 1u);
 }
 
 // (out, count, slot): with count > 0, formats the slot object's 64-bit virtual +0x40 value (instance of 0x08A82A5C) or
@@ -103,7 +105,7 @@ GT_FUNCTION(0x08A1FBA0u, MAX_LAPTIME1000_GetDateTimeString, Void, (Game &game, u
     if (value == 0u) gt_core_null_object_check(game);
     const u32 type = hLong_the_class(game);
     const bool is_instance = gt_game_isInstanceOf(game, value, type) != 0u;
-    const Ptr<Object_08A1FBA0_object> object = checked_object_r07(game.rt, game.ctx, slot->f0, text_08CAA480);
+    const Ptr<Object_08A1FBA0_object> object = checked_object_r07(game, slot->f0, text_08CAA480);
     const Ptr<Object_08A1FBA0_table> table = object->method_table;
     u32 low = 0u;
     u32 high = 0u;
@@ -118,7 +120,7 @@ GT_FUNCTION(0x08A1FBA0u, MAX_LAPTIME1000_GetDateTimeString, Void, (Game &game, u
         high = static_cast<u32>(signed_of(low) >> 31);
     }
     format_date_time_2(game, low, high, &local_C, 0x80u);
-    assign_string_r07(game.rt, game.ctx, out, frame.at(0u), address_of(local_C), 1u);
+    assign_string_r07(game, out, frame.at(0u), address_of(local_C), 1u);
 }
 
 // (out, count, slot): with count > 0, formats the slot object's virtual +0x40 (instance of 0x08A82A5C) or +0x3C (other)
@@ -131,12 +133,12 @@ GT_FUNCTION(0x08A1FCECu, MAX_LAPTIME1000_GetDiffTimeString, Void, (Game &game, u
     if (value == 0u) gt_core_null_object_check(game);
     const u32 type = hLong_the_class(game);
     const bool is_instance = gt_game_isInstanceOf(game, value, type) != 0u;
-    const Ptr<Object_08A1FCEC_object> object = checked_object_r07(game.rt, game.ctx, slot->f0, text_08CAA480);
+    const Ptr<Object_08A1FCEC_object> object = checked_object_r07(game, slot->f0, text_08CAA480);
     const u32 table = object->method_table;
     const u32 method = word(game, table + (is_instance ? 0x40u : 0x3Cu));
     const u32 number = call_pointer(game, method, {object}).v0;
     format_signed_time(game, number, &local_C, 0x80u);
-    assign_string_r07(game.rt, game.ctx, out, frame.at(0u), address_of(local_C), 1u);
+    assign_string_r07(game, out, frame.at(0u), address_of(local_C), 1u);
 }
 
 // (out, -, count, args): opens a block from 0x08ABC2B8 filled by 0x08ABC608. With count > 0 looks up the string of
@@ -151,7 +153,7 @@ GT_FUNCTION(0x08A235F8u, mSoundContext_spu_effect_type, Void, (Game &game, u32 o
     const u32 index = word(game, block);
     if (count > 0) {
         GT_LOCAL(u32, text_holder, 0xCu);
-        const Ptr<Object_08A235F8_object> object = checked_object_r07(game.rt, game.ctx, *args, text_08CAAA48);
+        const Ptr<Object_08A235F8_object> object = checked_object_r07(game, *args, text_08CAAA48);
         const Ptr<Object_08A235F8_table> table = object->f0;
         const u32 method = table->method;
         low_word_before(game, table);
@@ -161,11 +163,11 @@ GT_FUNCTION(0x08A235F8u, mSoundContext_spu_effect_type, Void, (Game &game, u32 o
             put(game, block, found);
             forward_block_to_held_object(game, handle, block);
         }
-        release_string_r07(game.rt, game.ctx, text_holder, frame.at(1u));
+        release_string_r07(game, text_holder);
         return;
     }
     const u32 name = find_value_by_numeric_key(game, pointer_cast<Object_08B20968>(&g_m_sound_context_spu_effect_type_map), index);
-    assign_string_r07(game.rt, game.ctx, out, frame.at(0u), name, 2u);
+    assign_string_r07(game, out, frame.at(0u), name, 2u);
 }
 
 // (out, count, args): builds a default text, replaced by what args[0]'s virtual +0xC writes when count > 0, turns it into
@@ -175,18 +177,18 @@ GT_FUNCTION(0x08A4AAA4u, pdistd_GetFileSystemVersion, Void, (Game &game, u32 out
     GT_LOCAL(u32, text, 0xCu);
     String_from_text(game, pointer_cast<Object_08B85EB8>(&text), table_filesystem_version_text, frame.at(2u));
     if (count > 0) {
-        const u32 source = checked_object_r07(game.rt, game.ctx, *args, text_08CAED38);
+        const u32 source = checked_object_r07(game, *args, text_08CAED38);
         GT_LOCAL(u32, written, 8u);
         call_virtual(game, source, 0xCu, {address_of(written), source});
         String_assign(game, &text, &written);
-        release_string_r07(game.rt, game.ctx, written, frame.at(1u));
+        release_string_r07(game, written);
     }
     const u64 number = func_08B0E9B0(game, text);
     GT_LOCAL(u32, holder, 4u);
     new_long_holder_from_words(game, &holder, 0u, static_cast<u32>(number), static_cast<u32>(number >> 32));
     if (out != address_of(holder)) gt_core_holder_reset(game, out, holder);
     gt_core_holder_destroy(game, &holder);
-    release_string_r07(game.rt, game.ctx, text, frame.at(0u));
+    release_string_r07(game, text);
 }
 
 } // namespace gt::game

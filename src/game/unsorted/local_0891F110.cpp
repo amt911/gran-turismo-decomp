@@ -17,23 +17,23 @@ using namespace structured;
 
 namespace {
 
-void put_matrix(Runtime &rt, u32 at, float x, float y, float z) {
-    put_float(rt, at + 0x00u, 1.0f);
-    put_float(rt, at + 0x04u, 0.0f);
-    put_float(rt, at + 0x08u, 0.0f);
-    put_float(rt, at + 0x0Cu, 0.0f);
-    put_float(rt, at + 0x10u, 0.0f);
-    put_float(rt, at + 0x14u, 1.0f);
-    put_float(rt, at + 0x18u, 0.0f);
-    put_float(rt, at + 0x1Cu, 0.0f);
-    put_float(rt, at + 0x20u, 0.0f);
-    put_float(rt, at + 0x24u, 0.0f);
-    put_float(rt, at + 0x28u, 1.0f);
-    put_float(rt, at + 0x2Cu, 0.0f);
-    put_float(rt, at + 0x30u, x);
-    put_float(rt, at + 0x34u, y);
-    put_float(rt, at + 0x38u, z);
-    put_float(rt, at + 0x3Cu, 1.0f);
+void put_matrix(Game &game, u32 at, float x, float y, float z) {
+    put_float(game, at + 0x00u, 1.0f);
+    put_float(game, at + 0x04u, 0.0f);
+    put_float(game, at + 0x08u, 0.0f);
+    put_float(game, at + 0x0Cu, 0.0f);
+    put_float(game, at + 0x10u, 0.0f);
+    put_float(game, at + 0x14u, 1.0f);
+    put_float(game, at + 0x18u, 0.0f);
+    put_float(game, at + 0x1Cu, 0.0f);
+    put_float(game, at + 0x20u, 0.0f);
+    put_float(game, at + 0x24u, 0.0f);
+    put_float(game, at + 0x28u, 1.0f);
+    put_float(game, at + 0x2Cu, 0.0f);
+    put_float(game, at + 0x30u, x);
+    put_float(game, at + 0x34u, y);
+    put_float(game, at + 0x38u, z);
+    put_float(game, at + 0x3Cu, 1.0f);
 }
 
 } // namespace

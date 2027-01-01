@@ -83,7 +83,7 @@ GT_FUNCTION(0x088676F0u, update_voice_weights, Void, (Game &game, Ptr<Object_088
 // (object, self[0xC]) for the object at self[0x10] and clears both fields, then sets the vtable 0x08CBF428.
 GT_FUNCTION(0x088742C8u, Class_08CBFA98_destroy, Word, (Game &game, Ptr<Object_088738E8> self)) {
     GT_FRAME(0x10u);
-    const Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
+    const Saved saved(game, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
     self->method_table = methods_08CBFA98;
     clear_record_holders(game, self->held_object);
     const u32 object = self->f10;

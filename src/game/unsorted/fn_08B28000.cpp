@@ -1013,7 +1013,7 @@ GT_FUNCTION(0x08B2AD5Cu, construct_counted_bitset_table, Word, (Game &game, Ptr<
     self->f4 = 0u;
     self->f8 = 0u;
     self->fC = 0u;
-    if (too_big) func_08B5A9C8(game);
+    if (too_big) throw_bad_alloc(game);
     const u32 bytes = groups << 2;
     const Ptr<u32> base = static_cast<u32>(operator_new(game, bytes));
     self->fC = base + bytes;
@@ -1026,7 +1026,7 @@ GT_FUNCTION(0x08B2AD5Cu, construct_counted_bitset_table, Word, (Game &game, Ptr<
 }
 
 // construct_bitset_for_pool(bitset *this, n): constructor — n bits in words (operator_new, cleared by func_08C503D4),
-// clear_all_bits to finish; too many raises func_08B5A9C8.
+// clear_all_bits to finish; too many raises throw_bad_alloc.
 GT_FUNCTION(0x08B2AE10u, construct_bitset_for_pool, Word, (Game &game, Ptr<Object_08B2A908> self, u32 n)) {
     const u32 words = (n + 31u) >> 5;
     const Ptr<Object_08B2AE10_storage_end> storage_end = address_of(self->storage);
@@ -1036,7 +1036,7 @@ GT_FUNCTION(0x08B2AE10u, construct_bitset_for_pool, Word, (Game &game, Ptr<Objec
     storage_end->f8 = 0u;
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08C503AC_2, local_4, 4u);
-    if (0x3FFFFFFFu < words) (void)func_08B5A9C8(game);
+    if (0x3FFFFFFFu < words) (void)throw_bad_alloc(game);
     const u32 bytes = words << 2;
     const Ptr<Object_08B2A934_address> storage = static_cast<u32>(operator_new(game, bytes));
     storage_end->f8 = storage + bytes;

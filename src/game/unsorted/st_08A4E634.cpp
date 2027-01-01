@@ -32,15 +32,15 @@ namespace {
 
 // The position both string lookups below compute: the offset at +0x10 of the entry in `cell`, plus the word at strings+0x1C or,
 // when that is 0, the word at +0xC of the object at strings+0x18.
-static u32 string_position_094(Runtime &rt, AllegrexContext &ctx, u32 cell, u32 strings) {
-    u32 entry = word(rt, cell);
-    if (entry == 0u) call(rt, ctx, guest::null_object_check, {text_08CAF594});
-    const u32 offset = word(rt, entry + 0x10u);
-    u32 start = word(rt, strings + 0x1Cu);
+static u32 string_position_094(Game &game, u32 cell, u32 strings) {
+    u32 entry = word(game, cell);
+    if (entry == 0u) call_address(game, guest::null_object_check, {text_08CAF594});
+    const u32 offset = word(game, entry + 0x10u);
+    u32 start = word(game, strings + 0x1Cu);
     if (start == 0u) {
-        const u32 fallback = word(rt, strings + 0x18u);
-        if (fallback == 0u) call(rt, ctx, guest::null_object_check, {text_08CAF540});
-        start = word(rt, fallback + 0xCu);
+        const u32 fallback = word(game, strings + 0x18u);
+        if (fallback == 0u) call_address(game, guest::null_object_check, {text_08CAF540});
+        start = word(game, fallback + 0xCu);
     }
     return start + offset;
 }
@@ -270,7 +270,7 @@ GT_FUNCTION(0x08A54830u, stStructure_get_member_value, Word, (Game &game, Ptr<st
         return self;
     }
     const Ptr<Object_08A54830_cell> cell = address_of(node->cell);
-    const u32 position = string_position_094(game.rt, game.ctx, cell, strings);
+    const u32 position = string_position_094(game, cell, strings);
     const Ptr<Object_08A54830_entry> entry = cell->f0;
     if (entry == 0u) gt_core_null_object_check(game);
     construct_st_record(game, address_of(local_0), address_of(entry->key), address_of(strings->string_table), position);
@@ -292,7 +292,7 @@ GT_FUNCTION(0x08A54958u, stStructure_lookup_structure_entry, Word, (Game &game, 
     const Ptr<Object_08A54958_node> node = find_structure_member_node(game, address_of(self->member_tree), key);
     if (node == self + 0x3Cu) return node;
     const Ptr<Object_08A54958_cell> cell = address_of(node->cell);
-    const u32 position = string_position_094(game.rt, game.ctx, cell, strings);
+    const u32 position = string_position_094(game, cell, strings);
     const Ptr<Object_08A54958_entry> entry = cell->f0;
     if (entry == 0u) gt_core_null_object_check(game);
     construct_st_record(game, address_of(local_0), address_of(entry->key), address_of(strings->string_table), position);

@@ -16774,7 +16774,20 @@
 08B5A2F8	call_first_callback	-	ours	Calls the optional callback stored at the first slot (read by a model; likely)
 08B5A314	call_second_callback	-	ours	Calls the optional callback stored at the second slot (read by a model; likely)
 08B5A878	draw_flat_rectangle	-	ours	Draws a current-colour sprite between two 2D corner points (read by a model; likely)
+08B5A960	throw_bad_typeid	-	library	libstdc++ std::__throw_bad_typeid: makes that exception and gives it to throw_exception
+08B5A994	throw_bad_exception	-	library	libstdc++ std::__throw_bad_exception: makes that exception and gives it to throw_exception
+08B5A9C8	throw_bad_alloc	-	library	libstdc++ std::__throw_bad_alloc: makes that exception and gives it to throw_exception
+08B5A9FC	throw_bad_cast	-	library	libstdc++ std::__throw_bad_cast: makes that exception and gives it to throw_exception
+08B5AA30	throw_ios_failure	-	library	libstdc++ std::__throw_ios_failure: makes that exception and gives it to throw_exception
+08B5AADC	throw_logic_error	-	library	libstdc++ std::__throw_logic_error: makes that exception and gives it to throw_exception
+08B5ABDC	throw_domain_error	-	library	libstdc++ std::__throw_domain_error: makes that exception and gives it to throw_exception
+08B5ACDC	throw_invalid_argument	-	library	libstdc++ std::__throw_invalid_argument: makes that exception and gives it to throw_exception
 08B5ADDC	throw_length_error	-	library	libstdc++ __throw_length_error: String::append_text calls it with its name when there is no room
+08B5AEDC	throw_out_of_range	-	library	libstdc++ std::__throw_out_of_range: makes that exception and gives it to throw_exception
+08B5AFDC	throw_runtime_error	-	library	libstdc++ std::__throw_runtime_error: makes that exception and gives it to throw_exception
+08B5B0DC	throw_range_error	-	library	libstdc++ std::__throw_range_error: makes that exception and gives it to throw_exception
+08B5B1DC	throw_overflow_error	-	library	libstdc++ std::__throw_overflow_error: makes that exception and gives it to throw_exception
+08B5B2DC	throw_underflow_error	-	library	libstdc++ std::__throw_underflow_error: makes that exception and gives it to throw_exception
 08B5B3DC	what	IosFailure	library	libstdc++: place 08 of the method table 08CDAE40, whose type is called NSt8ios_base7failureE
 08B5B3E4	destroy_and_free	IosFailure	library	libstdc++: place 04 of the method table 08CDAE40, whose type is called NSt8ios_base7failureE
 08B5B48C	construct	IosFailure	ours	Sets the method table and shares the source's counted buffer (read by a model; likely)

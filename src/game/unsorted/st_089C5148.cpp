@@ -17,14 +17,6 @@ namespace st_089C5148 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// add.s / mul.s with the first operand's NaN winning, as the original: the host compiler may swap the operands of + and *.
-static float add_zr455(float a, float b) { return std::isnan(a) ? a + 0.0f : a + b; }
-static float mul_zr455(float a, float b) { return std::isnan(a) ? a + 0.0f : psp_mul(a, b); }
-
-} // namespace
-
 } // namespace st_089C5148
 } // namespace gt::game
 

@@ -159,7 +159,7 @@ GT_FUNCTION(0x08A75ED8u, duplicate_single_symbol, Void, (Game &game, Ptr<Object_
     Ptr<u32> tail_end = 0u;
     {
         GT_FRAME(0x10u);
-        const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
+        const Saved saved(game, frame, {{16u, 0x0u}, {31u, 0x4u}});
         u32 end = range->end;
         const u32 count = static_cast<u32>(signed_of(end - begin) >> 2);
         if (count != 1u) {

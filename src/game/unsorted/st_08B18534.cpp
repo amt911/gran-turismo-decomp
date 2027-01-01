@@ -12,20 +12,6 @@ namespace st_08B18534 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Copies `count` words (rounded up to a pair of words, 16 bytes at a time) from `source` to `destination`.
-static void copy_words_r411(Runtime &rt, u32 destination, u32 source, u32 count) {
-    u32 offset = 0u;
-    while (offset < count) {
-        put(rt, destination + offset * 4u, word(rt, source + offset * 4u));
-        put(rt, destination + offset * 4u + 4u, word(rt, source + offset * 4u + 4u));
-        offset += 2u;
-    }
-}
-
-} // namespace
-
 } // namespace st_08B18534
 } // namespace gt::game
 

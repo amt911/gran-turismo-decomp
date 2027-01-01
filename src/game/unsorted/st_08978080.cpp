@@ -34,26 +34,6 @@ namespace st_08978080 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Takes the scoped object that `make_scope` builds, copies its pair of floats at +0x130 / +0x134 to +0x1AC / +0x1B0 (as raw words)
-// and destroys the scope. `class_name` is what the null check is given.
-static void copy_scoped_float_pair_564(Runtime &rt, AllegrexContext &ctx, u32 make_scope, u32 class_name) {
-    GuestFrame frame(ctx, 0x20u);
-    call(rt, ctx, make_scope, {frame.at(0u)});
-    const u32 object = word(rt, frame.at(0u));
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {class_name});
-    const u32 member = object + 0xF0u;
-    const u32 first = word(rt, member + 0x40u);
-    const u32 second = word(rt, member + 0x44u);
-    put(rt, member + 0xBCu, first);
-    put(rt, member + 0xC0u, second);
-    give(ctx, member);
-    call(rt, ctx, guest::holder_destroy, {frame.at(0u)});
-}
-
-} // namespace
-
 } // namespace st_08978080
 } // namespace gt::game
 

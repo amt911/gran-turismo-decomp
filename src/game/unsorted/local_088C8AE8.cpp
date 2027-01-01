@@ -15,20 +15,20 @@ using namespace structured;
 
 namespace {
 
-void copy3(Runtime &rt, u32 to, u32 from) {
-    put_float(rt, to, float_at(rt, from));
-    put_float(rt, to + 4u, float_at(rt, from + 4u));
-    put_float(rt, to + 8u, float_at(rt, from + 8u));
+void copy3(Game &game, u32 to, u32 from) {
+    put_float(game, to, float_at(game, from));
+    put_float(game, to + 4u, float_at(game, from + 4u));
+    put_float(game, to + 8u, float_at(game, from + 8u));
 }
 
-bool push_vertex(Runtime &rt, u32 self, u32 from) {
-    const s32 index = static_cast<s32>(word(rt, self + 0xACCu));
+bool push_vertex(Game &game, u32 self, u32 from) {
+    const s32 index = static_cast<s32>(word(game, self + 0xACCu));
     if (index >= 0x8C) return false;
     const u32 entry = self + 0x250u + static_cast<u32>(index) * 12u;
-    put(rt, self + 0xACCu, static_cast<u32>(index + 1));
-    put_float(rt, entry + 4u, float_at(rt, from));
-    put_float(rt, entry + 8u, float_at(rt, from + 4u));
-    put_float(rt, entry + 12u, float_at(rt, from + 8u));
+    put(game, self + 0xACCu, static_cast<u32>(index + 1));
+    put_float(game, entry + 4u, float_at(game, from));
+    put_float(game, entry + 8u, float_at(game, from + 4u));
+    put_float(game, entry + 12u, float_at(game, from + 8u));
     return true;
 }
 

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08979C60 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CCE.hpp"
 #include "gt/globals/08CF4.hpp"
 #include "gt/globals/08CF6.hpp"
@@ -32,11 +33,11 @@ using namespace gt::game::structured;
 
 namespace {
 
-static void release_key_text_r509(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
+static void release_key_text_r509(Game &game, u32 text) {
     const u32 header = text - 0xCu;
-    give(ctx, &g_empty_string_sentinel);  // the shared empty string
+    low_word_before(game, &g_empty_string_sentinel);  // the shared empty string
     if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 } // namespace
@@ -166,7 +167,7 @@ GT_FUNCTION(0x089A4EFCu, insert_weak_ref_if_expired, Void, (Game &game, Ptr<Obje
             node = insert_weak_ref_hinted(game, map, node, entry);
             const u32 pending = word(game, entry + 4u);
             if (pending != 0u) gt_core_object_release_weak(game, pending);
-            release_key_text_r509(game.rt, game.ctx, word(game, entry), frame.at(0u));
+            release_key_text_r509(game, word(game, entry));
         }
         slot = node + 0x14u;
     }

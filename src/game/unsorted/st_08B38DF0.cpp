@@ -22,10 +22,10 @@ using namespace gt::game::structured;
 namespace {
 
 // The first active node in the slots after `index` of a four-slot map (values at +0, flags at +0x20), or 0.
-static u32 first_active_after_639(Runtime &rt, u32 map, u32 index, u32 count) {
+static u32 first_active_after_639(Game &game, u32 map, u32 index, u32 count) {
     for (u32 next = index + 1u; next < 4u; ++next) {
-        if (signed_of(next) < signed_of(count) && signed_of(next) >= 0 && u8_at(rt, map + 0x20u + next) != 0u) {
-            const u32 node = word(rt, map + next * 4u);
+        if (signed_of(next) < signed_of(count) && signed_of(next) >= 0 && u8_at(game, map + 0x20u + next) != 0u) {
+            const u32 node = word(game, map + next * 4u);
             if (node != 0u) return node;
         }
     }

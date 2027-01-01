@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A189C0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CA9.hpp"
 #include "gt/globals/08CF6.hpp"
 #include "gt/globals/08D74.hpp"
@@ -30,10 +31,10 @@ using namespace gt::game::structured;
 namespace {
 
 // Drops one reference of a copy-on-write string (its header sits 0xC below the text); the shared empty one is left alone.
-static void release_string_793(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
+static void release_string_793(Game &game, u32 text) {
     const u32 header = text - 0xCu;
     if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 } // namespace
@@ -69,9 +70,9 @@ GT_FUNCTION(0x08A189C0u, Class_08CCED90_parse_named_item_from_stream, Void, (Gam
         const Ptr<Object_08A189C0_shorter> shorter = literal_length < name_length ? frame.at(0x28u) : frame.at(0x2Cu);
         difference = signed_of(gt_libc_memcmp(game, name, literal, shorter->f0));
         if (difference == 0) difference = signed_of(name_length - literal_length);
-        release_string_793(game.rt, game.ctx, literal, frame.at(8u));
+        release_string_793(game, literal);
     }
-    release_string_793(game.rt, game.ctx, word(game, frame.at(0x24u)), frame.at(7u));
+    release_string_793(game, word(game, frame.at(0x24u)));
     if (difference == 0) return;
 
     String_copy(game, frame.at(0x20u), source);
@@ -86,9 +87,9 @@ GT_FUNCTION(0x08A189C0u, Class_08CCED90_parse_named_item_from_stream, Void, (Gam
         put(game, frame.at(0x2Cu), literal_length);
         difference = signed_of(gt_libc_memcmp(game, name, literal, shorter->f0));
         if (difference == 0) difference = signed_of(name_length - literal_length);
-        release_string_793(game.rt, game.ctx, literal, frame.at(5u));
+        release_string_793(game, literal);
     }
-    release_string_793(game.rt, game.ctx, word(game, frame.at(0x20u)), frame.at(4u));
+    release_string_793(game, word(game, frame.at(0x20u)));
 
     GT_LOCAL(u32, item, 0x34u);
     if (difference == 0) {
@@ -106,9 +107,9 @@ GT_FUNCTION(0x08A189C0u, Class_08CCED90_parse_named_item_from_stream, Void, (Gam
                 object->flags |= 0x10u;
             }
             skip_brace_block(game, other, 1u);
-            release_string_793(game.rt, game.ctx, item, frame.at(3u));
+            release_string_793(game, item);
         }
-        release_string_793(game.rt, game.ctx, word(game, text), frame.at(2u));
+        release_string_793(game, word(game, text));
         return;
     }
 
@@ -122,7 +123,7 @@ GT_FUNCTION(0x08A189C0u, Class_08CCED90_parse_named_item_from_stream, Void, (Gam
     get_value_clone_by_key(game, &local_1C, key, address_of(local_14));
     if (target != address_of(local_1C)) gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(target), local_1C);
     gt_core_holder_destroy(game, &local_1C);
-    release_string_793(game.rt, game.ctx, local_14, frame.at(1u));
+    release_string_793(game, local_14);
     gt_core_holder_destroy(game, &local_18);
 
     const Ptr<Object_08A189C0_holder> holder = self->object_id;
@@ -138,7 +139,7 @@ GT_FUNCTION(0x08A189C0u, Class_08CCED90_parse_named_item_from_stream, Void, (Gam
             if (call_virtual(game, listener, 8u, {listener, other, address_of(item)}).v0 == 0u) skip_brace_block(game, other, 0u);
         }
     }
-    release_string_793(game.rt, game.ctx, item, frame.at(0u));
+    release_string_793(game, item);
 }
 
 // Hands the value at self+0x14 to the smart pointer `destination`, unless that is the member itself.

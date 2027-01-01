@@ -184,7 +184,7 @@ GT_DECLARE(0x088CB26Cu, refresh_mesh_if_dirty, Word, (Game &game, Ptr<Object_088
 GT_DECLARE(0x088CB320u, refresh_global_mesh_if_ready, Word, (Game &game), (game))
 GT_DECLARE(0x088CB344u, func_088CB344, Word, (Game &game), (game))
 GT_DECLARE(0x088CB34Cu, func_088CB34C, Void, (Game &game, Ptr<Object_088CB34C> self, u32 value), (game, self, value))
-GT_DECLARE_GUEST(0x088CB360u, func_088CB360, Word, (Game &game, u32 a0), (game, a0))
+GT_DECLARE(0x088CB360u, func_088CB360, Word, (Game &game, u32 index), (game, index))
 GT_DECLARE(0x088CB37Cu, clear_four_state_words, Void, (Game &game), (game))
 GT_DECLARE(0x088CB3A4u, set_all_entry_flags, Void, (Game &game), (game))
 GT_DECLARE(0x088CB3F0u, toggle_entry_flag, DoubleWord, (Game &game, u32 a0, u32 entry_index), (game, a0, entry_index))

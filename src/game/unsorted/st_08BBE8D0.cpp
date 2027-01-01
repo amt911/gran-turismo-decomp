@@ -26,56 +26,56 @@ namespace {
 
 // Copy-constructs the 0x10-byte records of [source, end) at dest (0x08B9432C, then the words at +0xC, +4, +8); a null
 // destination is skipped. Returns the end of the copies.
-static u32 copy_records_143(Runtime &rt, AllegrexContext &ctx, u32 source, u32 end, u32 dest) {
+static u32 copy_records_143(Game &game, u32 source, u32 end, u32 dest) {
     for (; source != end; source += 0x10u, dest += 0x10u) {
         if (dest == 0u) continue;
-        call(rt, ctx, 0x08B9432Cu, {dest, source});
-        const u32 field_C = word(rt, source + 0xCu);
-        const u32 field_4 = word(rt, source + 4u);
-        const u32 field_8 = word(rt, source + 8u);
-        put(rt, dest + 0xCu, field_C);
-        put(rt, dest + 4u, field_4);
-        put(rt, dest + 8u, field_8);
+        copy_construct_string(game, dest, source);
+        const u32 field_C = word(game, source + 0xCu);
+        const u32 field_4 = word(game, source + 4u);
+        const u32 field_8 = word(game, source + 8u);
+        put(game, dest + 0xCu, field_C);
+        put(game, dest + 4u, field_4);
+        put(game, dest + 8u, field_8);
     }
     return dest;
 }
 
 // Releases the counted string whose characters start at `data`, unless it is the static empty one.
-static void release_text_143(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
+static void release_text_143(Game &game, u32 data) {
     const u32 text = data - 0xCu;
     if (text == data_shared_empty_cell) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B93554u, {text, scratch});
+    if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) free_memory_3(game, text);
 }
 
 // Removes every node from `node` on (next at +4) from `list` with 0x08BBD1B8 and runs its virtual +4. `entry` and `copy` are
 // stack slots for the iterator passed in and the one returned. Leaves the last node (or 0) in v0.
-static void destroy_nodes_143(Runtime &rt, AllegrexContext &ctx, u32 list, u32 node, u32 entry, u32 copy) {
+static void destroy_nodes_143(Game &game, u32 list, u32 node, u32 entry, u32 copy) {
     u32 previous = 0u;
     while (node != 0u) {
-        const u32 next = word(rt, node + 4u);
-        put(rt, entry, node);
-        put(rt, entry + 4u, previous);
-        give(ctx, previous);
-        const u64 result = call_wide(rt, ctx, 0x08BBD1B8u, {list, entry});
+        const u32 next = word(game, node + 4u);
+        put(game, entry, node);
+        put(game, entry + 4u, previous);
+        low_word_before(game, previous);
+        const u64 result = unlink_list_node(game, list, entry);
         const u32 low = static_cast<u32>(result);
         const u32 high = static_cast<u32>(result >> 32);
-        put(rt, entry + 8u, low);
-        put(rt, entry + 0xCu, high);
-        put(rt, copy, low);
-        put(rt, copy + 4u, high);
-        call_virtual(rt, ctx, node, 4u, {node});
+        put(game, entry + 8u, low);
+        put(game, entry + 0xCu, high);
+        put(game, copy, low);
+        put(game, copy + 4u, high);
+        call_virtual(game, node, 4u, {node});
         previous = node;
         node = next;
     }
-    give(ctx, previous);
+    low_word_before(game, previous);
 }
 
 // The function a member pointer names: `function` itself, or with bit 0 of `adjust` set the vtable entry at that offset.
-static u32 member_target_143(Runtime &rt, u32 self, u32 adjust, u32 object) {
-    if ((adjust & 1u) == 0u) return word(rt, object + 0x30u);
-    const u32 table = word(rt, self);
-    const u32 slot = word(rt, object + 0x30u);
-    return word(rt, table + slot);
+static u32 member_target_143(Game &game, u32 self, u32 adjust, u32 object) {
+    if ((adjust & 1u) == 0u) return word(game, object + 0x30u);
+    const u32 table = word(game, self);
+    const u32 slot = word(game, object + 0x30u);
+    return word(game, table + slot);
 }
 
 } // namespace
@@ -91,7 +91,7 @@ using namespace st_08BBE8D0;
 // Copy-constructs the records of [a0, a1) into the storage at a2 and returns the end of the copies.
 GT_FUNCTION(0x08BBE8D0u, copy_construct_record_range, Word, (Game &game, u32 first, u32 end, Ptr<Object_088B0AA0> dest)) {
     GT_FRAME(0x20u);
-    return copy_records_143(game.rt, game.ctx, first, end, dest);
+    return copy_records_143(game, first, end, dest);
 }
 
 // Fills the 0x14-byte records of [a0, a1) with copies of the one record at a2.
@@ -122,7 +122,7 @@ GT_FUNCTION(0x08BBEF50u, copy_construct_string_records, Void, (Game &game, u32 s
 // Copy-constructs the records of [a0, a1) into the storage at a2 and returns the end of the copies.
 GT_FUNCTION(0x08BBF048u, copy_construct_record_range_2, Void, (Game &game, Ptr<Object_088B0AA0> first, Ptr<Object_088B0AA0> end, Ptr<Object_088B0AA0> dest)) {
     GT_FRAME(0x20u);
-    (void)(copy_records_143(game.rt, game.ctx, first, end, dest));
+    (void)(copy_records_143(game, first, end, dest));
 }
 
 // Destroys the 0x14-byte records of [a0, a1): 0x08BBEBE4 on the range at +4 / +8, frees the buffer at +4 and releases the
@@ -134,7 +134,7 @@ GT_FUNCTION(0x08BBF3A8u, destroy_named_list_range, Void, (Game &game, Ptr<Object
         const u32 buffer = word(game, record + 4u);
         if (buffer != 0u) gt_libc_free(game, buffer);
         const u32 data = word(game, record);
-        release_text_143(game.rt, game.ctx, data, frame.at(0u));
+        release_text_143(game, data);
     }
 }
 
@@ -175,11 +175,11 @@ GT_FUNCTION(0x08BBFE68u, destroy_and_free_entry, Word, (Game &game, u32, Ptr<Obj
     const Ptr<Object_08BBEA18> field_0 = object->next;
     func_08B5C094(game, pointer_cast<Object_08B5C094>(object));
     const Ptr<Object_08BBD5F8> first_node = object->list.head;
-    destroy_nodes_143(game.rt, game.ctx, object + 0x18u, first_node, frame.at(4u), frame.at(0x20u));
+    destroy_nodes_143(game, object + 0x18u, first_node, frame.at(4u), frame.at(0x20u));
     const Ptr<Object_08BBEA18_owner> block = object->slot.previous_value;
     if (block != 0u && count_down(game, block + 8u)) call_virtual(game, block, 0xCu, {block});
     const Ptr<Object_08838DA8_1> data = object->name;
-    release_text_143(game.rt, game.ctx, data, frame.at(0u));
+    release_text_143(game, data);
     gt_libc_free(game, object);
     return field_0;
 }
@@ -268,7 +268,7 @@ GT_FUNCTION(0x08BC1CB4u, clear_handlers_by_name, Void, (Game &game, Ptr<Object_0
     }
     const Ptr<Object_08BBD5F8> first_node = entry->list.head;
     entry->enabled = 0u;
-    destroy_nodes_143(game.rt, game.ctx, entry + 0x18u, first_node, frame.at(8u), frame.at(0x20u));
+    destroy_nodes_143(game, entry + 0x18u, first_node, frame.at(8u), frame.at(0x20u));
     release_held_lock(game, holder);
 }
 
@@ -283,7 +283,7 @@ GT_FUNCTION(0x08BC1E90u, Class_08CC5270_destroy_and_free, Void, (Game &game, Ptr
         String_construct_characters(game, &local_4, pointer_cast<u8>(object->string_data), frame.at(1u));
         clear_handlers_by_name(game, member, pointer_cast<Object_08BC1CB4_1>(&local_4));
         const u32 data = local_4.string_data;
-        release_text_143(game.rt, game.ctx, data, frame.at(0u));
+        release_text_143(game, data);
     }
     object->method_table = pointer_cast<Object_08BBD540_table>(methods_08CC5288);
     operator_delete(game, object);

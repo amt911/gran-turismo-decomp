@@ -29,5 +29,10 @@
 08B35DA0	u32	1	0	malloc returns the pointer of memalign
 08B52A48	u32	1	0	calls itself for ever with the a0 it got; 08AFA498 passes its object + 0x2C
 08B52D24	u32	1	0	hands its a0 to 08B52A48, which never comes back; 08AFA6AC passes its object + 0x2C
+08B5A9FC	void	0	0	throws (libstdc++ __throw_*): never comes back
+08B5AA30	void	1	0	throws (libstdc++ __throw_*): never comes back
+08B5ADDC	void	1	0	throws (libstdc++ __throw_*): never comes back
+08B5AEDC	void	1	0	throws (libstdc++ __throw_*): never comes back
+08B5AFDC	void	1	0	throws (libstdc++ __throw_*): never comes back
 08B62260	void	0	0	__cxa_end_catch, `void` in the C++ ABI; v0 is what a callee left
 08B8CDC4	void	3	0	ends with the setter of a pair of member functions; v0 is what an empty one leaves

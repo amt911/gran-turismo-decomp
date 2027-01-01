@@ -1196,8 +1196,9 @@ void install_decompiled(psprecomp::Runtime &runtime, DecompMode mode, unsigned c
     // GT_DIRECT_CALLS=0 sends the calls between converted functions through the dispatcher in play too: a route run both ways has to
     // leave the same trace.
     const char *const direct_text = std::getenv("GT_DIRECT_CALLS");
-    const bool direct_calls = mode == DecompMode::On && (direct_text == nullptr || std::string_view(direct_text) != "0");
     exceptions_in_cpp = mode == DecompMode::On && !only;  // no recompiled function on the way of a throw
+    // Without C++ exceptions a function that throws leaves through the dispatcher (leave_through), which a direct caller would not see.
+    const bool direct_calls = exceptions_in_cpp && (direct_text == nullptr || std::string_view(direct_text) != "0");
     for (const auto &function : decompiled_functions()) {
         if (only && !only->contains(function.address)) continue;
         const auto original = runtime.function_at(function.address);

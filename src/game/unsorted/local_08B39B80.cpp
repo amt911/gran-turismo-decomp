@@ -26,8 +26,8 @@ void own_release_block(Game &game, u32 block) {
     if (count == 0u) own_call_virtual(game, block, 4u);
 }
 
-void own_retain_block(Runtime &rt, u32 block) {
-    if (block != 0u) put(rt, block + 4u, word(rt, block + 4u) + 1u);
+void own_retain_block(Game &game, u32 block) {
+    if (block != 0u) put(game, block + 4u, word(game, block + 4u) + 1u);
 }
 
 void assign_handle(Game &game, u32 destination, u32 source) {
@@ -38,10 +38,10 @@ void assign_handle(Game &game, u32 destination, u32 source) {
     own_retain_block(game, block);
 }
 
-void empty_handle(Runtime &rt, u32 object) {
+void empty_handle(Game &game, u32 object) {
     constexpr u32 kEmptyHandle = methods_08CDA908;
-    put(rt, object, kEmptyHandle);
-    put(rt, object + 4u, 0u);
+    put(game, object, kEmptyHandle);
+    put(game, object + 4u, 0u);
 }
 
 } // namespace

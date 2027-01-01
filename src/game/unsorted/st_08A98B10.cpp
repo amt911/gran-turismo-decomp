@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A98B10 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CB2.hpp"
 #include "gt/globals/08CB7.hpp"
 #include "gt/globals/08CD4.hpp"
@@ -34,10 +35,10 @@ namespace {
 
 // Drops one reference to the string whose characters are at `data` (header 0xC bytes before, count at data-4); the empty
 // string is left alone, and `sink` is scratch stack for the free. False for the empty string.
-static bool release_string_600(Runtime &rt, AllegrexContext &ctx, u32 data, u32 sink) {
+static bool release_string_600(Game &game, u32 data) {
     const u32 header = data - 0xCu;
     if (header == &g_empty_string_sentinel) return false;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, sink});
+    if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
     return true;
 }
 
@@ -75,7 +76,7 @@ GT_FUNCTION(0x08A9D0D4u, load_and_run_script, Void, (Game &game, u32 object, Ptr
     const u32 length = word(game, *name - 0xCu);
     if (signed_of(length) >= 4) {
         const u32 start = length - 4u;
-        if (length < start) func_08B5AEDC(game, text_08CB2680);
+        if (length < start) throw_out_of_range(game, text_08CB2680);
         construct_substring(game, &local_10, pointer_cast<Object_08B8D8B4_1>(name), start, 4u);
         String_from_text(game, frame.at(0x4u), text_08CB2698, frame.at(0x2u));
         Ptr<Object_08838DA8_1> suffix = local_10.string_data;
@@ -88,8 +89,8 @@ GT_FUNCTION(0x08A9D0D4u, load_and_run_script, Void, (Game &game, u32 object, Ptr
         s32 order = signed_of(suffix_length - expected_length);
         const u32 compared = gt_libc_memcmp(game, suffix, expected, shorter->length);
         if (compared != 0u) order = signed_of(compared);
-        if (release_string_600(game.rt, game.ctx, expected, frame.at(0x1u))) suffix = local_10.string_data;
-        release_string_600(game.rt, game.ctx, suffix, frame.at(0x0u));
+        if (release_string_600(game, expected)) suffix = local_10.string_data;
+        release_string_600(game, suffix);
         if (order == 0) {
             GT_LOCAL(u32, replacement, 0xCu);
             load_code_from_file(game, &replacement, text, name);

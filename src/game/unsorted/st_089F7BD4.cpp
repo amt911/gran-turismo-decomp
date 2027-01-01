@@ -33,11 +33,11 @@ namespace {
 
 // Drops one use of the counted string whose characters are at `text` (count at text-4, header at text-0xC); the shared empty
 // header 0x08D74FD0 is not counted. v0 is that address, or what the last call left.
-static void release_text_354(Runtime &rt, AllegrexContext &ctx, u32 text, u32 sink) {
+static void release_text_354(Game &game, u32 text) {
     const u32 header = text - 0xCu;
-    give(ctx, &g_empty_string_sentinel);
+    low_word_before(game, &g_empty_string_sentinel);
     if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, sink});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 } // namespace
@@ -171,7 +171,7 @@ GT_FUNCTION(0x089FB48Cu, register_named_entries_2, Void, (Game &game, u32 index,
     put(game, frame.at(4u), static_cast<u32>(answer));
     put(game, frame.at(0x20u), static_cast<u32>(answer));
     put8(game, frame.at(8u), static_cast<u32>(answer >> 32));
-    release_text_354(game.rt, game.ctx, text, frame.at(0u));
+    release_text_354(game, text);
 }
 
 // Walks from `key` through 0x08968A38 until 0x08A00448(object, key) accepts one, then hands it to 0x0896726C.
@@ -202,7 +202,7 @@ GT_FUNCTION(0x089FCD60u, mExternalNode_construct, Void, (Game &game, Ptr<Object_
     func_08A5D414(game, object + 0x68u, &g_empty_holder);
     String_from_text(game, pointer_cast<Object_08B85EB8>(&local_4), source, frame.at(1u));
     func_089FCA70(game, object, &local_4);
-    release_text_354(game.rt, game.ctx, local_4, frame.at(0u));
+    release_text_354(game, local_4);
 }
 
 // Only for mode (a2) 1: gets a handle with 0x089FCC58(&handle, a1), asks the source held at a3 for a string (virtual +0xC),
@@ -219,7 +219,7 @@ GT_FUNCTION(0x089FD0D8u, apply_string_argument, Word, (Game &game, u32, u32 cont
     if (source == 0u) gt_core_null_object_check(game);
     call_virtual(game, source, 0xCu, {address_of(local_4), source});
     func_089FCA70(game, handle, &local_4);
-    release_text_354(game.rt, game.ctx, local_4, frame.at(0u));
+    release_text_354(game, local_4);
     return gt_core_holder_destroy(game, &local_8);
 }
 

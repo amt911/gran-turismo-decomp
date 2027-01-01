@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AAAB6C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08C8F.hpp"
 #include "gt/globals/08C90.hpp"
 #include "gt/globals/08CB3.hpp"
@@ -31,10 +32,10 @@ using namespace gt::game::structured;
 namespace {
 
 // Drops one use of the reference-counted string whose characters are at `data`; the shared empty string is left alone.
-static void release_string_104(Runtime &rt, AllegrexContext &ctx, u32 data, u32 allocator) {
+static void release_string_104(Game &game, u32 data) {
     const u32 header = data - 0xCu;
     if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, allocator});
+    if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 } // namespace
@@ -53,7 +54,7 @@ GT_FUNCTION(0x08AAE7D4u, Class_08CD55E8_destroy_and_free, Void, (Game &game, Ptr
     GT_FRAME(0x20u);
     const u32 text = self->f18;
     self->method_table = methods_08CD55E8;
-    release_string_104(game.rt, game.ctx, text, frame.at(0u));
+    release_string_104(game, text);
     Symbol_release(game, address_of(self->symbol));
     const Ptr<Object_08AAE5F0> weak = self->weak_reference;
     if (weak != 0u) gt_core_object_release_weak(game, weak);
@@ -86,7 +87,7 @@ GT_FUNCTION(0x08AAF9C8u, hVoid_register_members, Word, (Game &game, Ptr<Object_0
     const u32 method = object->method_table->registration_method;
     String_from_text(game, text, text_08CB3A60, frame.at(1u));
     call_address(game, method, {object, text});
-    release_string_104(game.rt, game.ctx, word(game, text), frame.at(0u));
+    release_string_104(game, word(game, text));
 
     const Ptr<Object_08808D54> handle = hObject_the_class(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
@@ -148,7 +149,7 @@ GT_FUNCTION(0x08AB27D8u, hUByte_register_members, Word, (Game &game, Ptr<Object_
     const u32 method = object->method_table->registration_method;
     String_from_text(game, text, text_08CB3B58, frame.at(1u));
     call_address(game, method, {object, text});
-    release_string_104(game.rt, game.ctx, word(game, text), frame.at(0u));
+    release_string_104(game, word(game, text));
 
     const Ptr<Object_08808D54> handle = hObject_the_class(game);
     if (handle != 0u) gt_core_object_retain_weak(game, handle);
@@ -209,8 +210,8 @@ GT_FUNCTION(0x08AB5264u, Class_08CD5798_destroy, Word, (Game &game, Ptr<Object_0
     const Ptr<Object_08C37A54> elements = address_of(self->elements);
     const u32 second_text = self->second_text;
     self->method_table = methods_08CD5798;
-    release_string_104(game.rt, game.ctx, second_text, frame.at(2u));
-    release_string_104(game.rt, game.ctx, self->first_text, frame.at(1u));
+    release_string_104(game, second_text);
+    release_string_104(game, self->first_text);
     func_08C2BF24(game, elements->begin, elements->end);
     const Ptr<u8> begin = elements->begin;
     if (begin != 0u) free_memory(game, begin);

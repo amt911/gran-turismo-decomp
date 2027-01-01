@@ -21,9 +21,9 @@ using namespace gt::game::structured;
 namespace {
 
 // Hands the shared holder built on the stack to `out` (unless it already is `out`) and destroys the temporary.
-static void hand_over_holder_004(Runtime &rt, AllegrexContext &ctx, u32 out, u32 holder) {
-    if (out != holder) call(rt, ctx, guest::holder_reset, {out, word(rt, holder)});
-    call(rt, ctx, guest::holder_destroy, {holder});
+static void hand_over_holder_004(Game &game, u32 out, u32 holder) {
+    if (out != holder) call_address(game, guest::holder_reset, {out, word(game, holder)});
+    call_address(game, guest::holder_destroy, {holder});
 }
 
 } // namespace
@@ -98,14 +98,14 @@ GT_FUNCTION(0x0881CDC4u, MCarCollection_addCar, Void, (Game &game, u32 out, u32 
     if (low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) {
         const u32 holder = frame.at(4u);
         adhoc_new_bool_object(game, holder, 0u);
-        hand_over_holder_004(game.rt, game.ctx, out, holder);
+        hand_over_holder_004(game, out, holder);
         return;
     }
     const u32 found = add_owned_car(game, owner, 0u, low, high, extra.index);
     insert_added_car_entry(game, owner, 0u, id.code_low, id.code_high, extra.index);
     const u32 holder = frame.at(0u);
     adhoc_new_bool_object(game, holder, found);
-    hand_over_holder_004(game.rt, game.ctx, out, holder);
+    hand_over_holder_004(game, out, holder);
 }
 
 // For a positive count (argument 2): looks up a 64-bit id with argument 3 and returns in *argument 0 a boolean object,
@@ -128,13 +128,13 @@ GT_FUNCTION(0x0881CEF4u, MCarCollection_removeCar, Void, (Game &game, u32 out, u
     if (low == 0xFFFFFFFFu && high == 0xFFFFFFFFu) {
         const u32 holder = frame.at(4u);
         adhoc_new_bool_object(game, holder, 0u);
-        hand_over_holder_004(game.rt, game.ctx, out, holder);
+        hand_over_holder_004(game, out, holder);
         return;
     }
     const u32 found = remove_owned_car(game, owner, 0u, low, high, extra.index);
     const u32 holder = frame.at(0u);
     adhoc_new_bool_object(game, holder, found);
-    hand_over_holder_004(game.rt, game.ctx, out, holder);
+    hand_over_holder_004(game, out, holder);
 }
 
 // For a positive count (argument 2): selects the 64-bit id looked up with argument 3, keeping it at +0x10 and its extra word
@@ -179,7 +179,7 @@ GT_FUNCTION(0x0881D004u, MCarCollection_rideCar, Void, (Game &game, u32 out, u32
             adhoc_new_bool_object(game, holder, 0u);
         }
     }
-    hand_over_holder_004(game.rt, game.ctx, out, holder);
+    hand_over_holder_004(game, out, holder);
 }
 
 } // namespace gt::game

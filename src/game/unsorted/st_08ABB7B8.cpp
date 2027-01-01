@@ -12,26 +12,6 @@ namespace st_08ABB7B8 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Tail call of the virtual function at `slot` of *holder, as (object, holder, the caller's second argument, last).
-// A null holder leaves v0 alone, a null object gives 0.
-static void forward_to_object_605(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 last) {
-    const u32 holder = argument(ctx, 0);
-    const u32 value = argument(ctx, 1);
-    if (holder == 0u) return;
-    const u32 object = word(rt, holder);
-    if (object == 0u) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 table = word(rt, object);
-    give(ctx, table);
-    tail_call(ctx, word(rt, table + slot), {object, holder, value, last});
-}
-
-} // namespace
-
 } // namespace st_08ABB7B8
 } // namespace gt::game
 

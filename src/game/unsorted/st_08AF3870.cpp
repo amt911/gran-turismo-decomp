@@ -12,36 +12,6 @@ namespace st_08AF3870 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-static void copy_vector_r301(Runtime &rt, u32 to, u32 from) {
-    put(rt, to, word(rt, from));
-    put(rt, to + 4u, word(rt, from + 4u));
-    put(rt, to + 8u, word(rt, from + 8u));
-}
-
-static void copy_column_r301(Runtime &rt, u32 to, u32 from) {
-    put_float(rt, to, float_at(rt, from));
-    put_float(rt, to + 4u, float_at(rt, from + 0x10u));
-    put_float(rt, to + 8u, float_at(rt, from + 0x20u));
-}
-
-static void look_at_r301(Runtime &rt, AllegrexContext &ctx, u32 view, u32 eye, u32 centre, u32 up, u32 stack) {
-    const float up_z = float_at(rt, up + 8u);
-    const float eye_x = float_at(rt, eye);
-    const float eye_y = float_at(rt, eye + 4u);
-    const float eye_z = float_at(rt, eye + 8u);
-    const float centre_x = float_at(rt, centre);
-    const float centre_y = float_at(rt, centre + 4u);
-    const float centre_z = float_at(rt, centre + 8u);
-    const float up_x = float_at(rt, up);
-    const float up_y = float_at(rt, up + 4u);
-    call(rt, ctx, 0x08B509ECu, {view}, {centre_x, centre_y, centre_z, eye_x, eye_y, eye_z, up_x, up_y, up_z});
-    put_float(rt, stack, up_z);
-}
-
-} // namespace
-
 } // namespace st_08AF3870
 } // namespace gt::game
 

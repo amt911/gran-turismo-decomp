@@ -28,14 +28,14 @@ using namespace gt::game::structured;
 namespace {
 
 // ORs `bits` into the byte or word at `address` and answers the new value.
-static u32 set_byte_bits_048(Runtime &rt, u32 address, u32 bits) {
-    const u32 value = u8_at(rt, address) | bits;
-    put8(rt, address, value);
+static u32 set_byte_bits_048(Game &game, u32 address, u32 bits) {
+    const u32 value = u8_at(game, address) | bits;
+    put8(game, address, value);
     return value;
 }
-static u32 set_word_bits_048(Runtime &rt, u32 address, u32 bits) {
-    const u32 value = word(rt, address) | bits;
-    put(rt, address, value);
+static u32 set_word_bits_048(Game &game, u32 address, u32 bits) {
+    const u32 value = word(game, address) | bits;
+    put(game, address, value);
     return value;
 }
 

@@ -17,29 +17,6 @@ namespace st_08863D8C {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// The counted pair at `slot` (data) / `slot + 4` (count): data stored, the new count retained, the replaced one released, count stored.
-static void counted_assign_511(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 data, u32 counted) {
-    put(rt, slot, data);
-    if (counted == word(rt, slot + 4u)) return;
-    retain_block(rt, ctx, counted);
-    release_block(rt, ctx, word(rt, slot + 4u));
-    put(rt, slot + 4u, counted);
-}
-
-// Copies one 0x10-byte element (two counted pairs) and retains both counts.
-static void counted_pair_copy_511(Runtime &rt, AllegrexContext &ctx, u32 destination, u32 source) {
-    put(rt, destination, word(rt, source));
-    put(rt, destination + 4u, word(rt, source + 4u));
-    retain_block(rt, ctx, word(rt, source + 4u));
-    put(rt, destination + 8u, word(rt, source + 8u));
-    put(rt, destination + 0xCu, word(rt, source + 0xCu));
-    retain_block(rt, ctx, word(rt, source + 0xCu));
-}
-
-} // namespace
-
 } // namespace st_08863D8C
 } // namespace gt::game
 

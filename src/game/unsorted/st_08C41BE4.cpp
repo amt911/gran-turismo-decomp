@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08C41BE4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08C7.hpp"
 #include "gt/globals/08CB5.hpp"
 #include "gt/globals/08CD7.hpp"
 #include "gt/globals/08CD9.hpp"
@@ -28,31 +29,31 @@ namespace {
 
 // The text of the 0x10-byte element at `dest` becomes a copy of the one at `source` ({bytes +0, length +4}); whatever `dest`
 // held is not freed. Returns the length.
-static u32 assign_text_447(Runtime &rt, AllegrexContext &ctx, u32 dest, u32 source) {
-    const u32 length = word(rt, source + 4u);
-    put(rt, dest, 0u);
-    put(rt, dest + 4u, length);
+static u32 assign_text_447(Game &game, u32 dest, u32 source) {
+    const u32 length = word(game, source + 4u);
+    put(game, dest, 0u);
+    put(game, dest + 4u, length);
     if (signed_of(length) > 0) {
-        put(rt, dest, call(rt, ctx, 0x08B6461Cu, {length}));
-        for (s32 i = 0; i < s32_at(rt, dest + 4u); ++i) put8(rt, word(rt, dest) + i, u8_at(rt, word(rt, source) + i));
+        put(game, dest, operator_new_array(game, length));
+        for (s32 i = 0; i < s32_at(game, dest + 4u); ++i) put8(game, word(game, dest) + i, u8_at(game, word(game, source) + i));
     }
     return length;
 }
 // The two flag bytes (+8, +9) and the word (+0xC) of such an element.
-static void copy_fields_447(Runtime &rt, u32 dest, u32 source) {
-    const u32 value = word(rt, source + 0xCu);
-    const u32 first_flag = u8_at(rt, source + 8u);
-    const u32 second_flag = u8_at(rt, source + 9u);
-    put(rt, dest + 0xCu, value);
-    put8(rt, dest + 8u, first_flag);
-    put8(rt, dest + 9u, second_flag);
+static void copy_fields_447(Game &game, u32 dest, u32 source) {
+    const u32 value = word(game, source + 0xCu);
+    const u32 first_flag = u8_at(game, source + 8u);
+    const u32 second_flag = u8_at(game, source + 9u);
+    put(game, dest + 0xCu, value);
+    put8(game, dest + 8u, first_flag);
+    put8(game, dest + 9u, second_flag);
 }
 // Drops the counted string whose characters are at `text` (its header is 0xC before them), unless it is the shared empty one.
-static void release_text_447(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
-    give(ctx, text);
+static void release_text_447(Game &game, u32 text) {
+    low_word_before(game, text);
     const u32 header = text - 0xCu;
     if (header == &g_empty_string_rep) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08C74884u, {header, scratch});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) func_08C74884(game, header);
 }
 
 } // namespace
@@ -168,8 +169,8 @@ GT_FUNCTION(0x08C4E874u, destroy_string_tree_subtree, Void, (Game &game, Ptr<Obj
     while (node != 0u) {
         destroy_string_tree_subtree(game, allocator, node->child);
         const Ptr<Object_08C4E874_1> next = node->next;
-        release_text_447(game.rt, game.ctx, node->f14, frame.at(1u));
-        release_text_447(game.rt, game.ctx, node->first_text_id, frame.at(0u));
+        release_text_447(game, node->f14);
+        release_text_447(game, node->first_text_id);
         operator_delete(game, node);
         node = next;
     }
@@ -209,7 +210,7 @@ GT_FUNCTION(0x08C5086Cu, insert_text_record, Void, (Game &game, Ptr<Object_08C50
         const Ptr<Object_08C5086C_inserted> inserted = uninitialized_copy_records_2(game, vector->begin, position, block);
         if (inserted != 0u) {
             inserted->f4 = 0u;
-            assign_text_447(game.rt, game.ctx, inserted, source);
+            assign_text_447(game, inserted, source);
             copy_fields_447(game, inserted, source);
         }
         const u32 new_end =
@@ -227,7 +228,7 @@ GT_FUNCTION(0x08C5086Cu, insert_text_record, Void, (Game &game, Ptr<Object_08C50
     if (end != 0u) {
         const u32 last = end - 0x10u;
         end->f4 = 0u;
-        assign_text_447(game.rt, game.ctx, end, last);
+        assign_text_447(game, end, last);
         copy_fields_447(game, end, last);
         end = vector->end;
     }
@@ -236,7 +237,7 @@ GT_FUNCTION(0x08C5086Cu, insert_text_record, Void, (Game &game, Ptr<Object_08C50
 
     // `source` may be one of the elements about to move, so it is copied aside first.
     const u32 copy = frame.at(4u);
-    if (signed_of(assign_text_447(game.rt, game.ctx, copy, source)) > 0) end = vector->end;
+    if (signed_of(assign_text_447(game, copy, source)) > 0) end = vector->end;
     const u32 first_flag = source->f8;
     const u32 value = source->fC;
     const u32 second_flag = source->f9;
@@ -251,7 +252,7 @@ GT_FUNCTION(0x08C5086Cu, insert_text_record, Void, (Game &game, Ptr<Object_08C50
             const u32 from = target - 0x10u;
             const u32 old_text = Ptr<Object_08C5086C_target>(target)->f0;
             if (old_text != 0u) operator_delete_array(game, old_text);
-            assign_text_447(game.rt, game.ctx, target, from);
+            assign_text_447(game, target, from);
             copy_fields_447(game, target, from);
         }
     }
@@ -259,7 +260,7 @@ GT_FUNCTION(0x08C5086Cu, insert_text_record, Void, (Game &game, Ptr<Object_08C50
     if (position != copy) {
         const u32 old_text = position->old_text;
         if (old_text != 0u) operator_delete_array(game, old_text);
-        assign_text_447(game.rt, game.ctx, position, copy);
+        assign_text_447(game, position, copy);
     }
     const u32 copy_first_flag = u8_at(game, copy + 8u);
     const u32 copy_value = word(game, copy + 0xCu);

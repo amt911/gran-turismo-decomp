@@ -18,28 +18,6 @@ namespace st_08BEC948 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Picks the function pointer at a pointer-to-member `adjust`/`function` applied to `object`: odd `adjust` selects a virtual
-// entry from the vtable at word(object + (adjust >> 1)) offset by `function`, otherwise `function` is the plain address.
-static u32 member_function_r422(Runtime &rt, u32 object, u32 adjust, u32 function) {
-    const u32 target = object + static_cast<u32>(signed_of(adjust) >> 1);
-    if ((adjust & 1u) != 0u) return word(rt, word(rt, target) + function);
-    return function;
-}
-
-// Releases the reference-counted string whose characters start at `text`; the shared empty string (header 0x08D74FD0) is left
-// alone. `scratch` is the stack slot the free routine takes.
-static void release_string_r422(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
-    const u32 header = text - 0xCu;
-    if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
-        call(rt, ctx, 0x08B8542Cu, {header, scratch});
-    }
-}
-
-} // namespace
-
 } // namespace st_08BEC948
 } // namespace gt::game
 

@@ -50,10 +50,10 @@ struct Member {
     u32 update;       // the table's updater (0x08C46854 / 0x08C47DFC)
 };
 
-void copy_record(Runtime &rt, u32 destination, u32 source, u32 element_size) {
-    put(rt, destination, word(rt, source));
-    if (element_size == 8u) put(rt, destination + 4u, word(rt, source + 4u));
-    else put16(rt, destination + 4u, u16_at(rt, source + 4u));
+void copy_record(Game &game, u32 destination, u32 source, u32 element_size) {
+    put(game, destination, word(game, source));
+    if (element_size == 8u) put(game, destination + 4u, word(game, source + 4u));
+    else put16(game, destination + 4u, u16_at(game, source + 4u));
 }
 
 u32 member_record(Game &game, const Member &member, u32 frame, u32 record) {
@@ -101,7 +101,7 @@ u32 call_through(Game &game, u32 v0_before, u32 target, std::initializer_list<u3
     return result;
 }
 
-void release_cell(Game &game, u32 data, u32 flag_address) {
+void release_cell(Game &game, u32 data) {
     const u32 cell = data - 0xCu;
     if (cell == &g_empty_string_sentinel) return;
     if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
@@ -133,7 +133,7 @@ GT_FUNCTION(0x089CA474u, MManager_loadWidget, Void, (Game &game, u32 out, u32 na
         const u32 target = vtable->fC;
         call_through(game, vtable, target, {address_of(local_8), inner});
         String_assign(game, &local_C, &local_8);
-        release_cell(game, local_8, frame.at(2u));
+        release_cell(game, local_8);
     }
     const u32 handle = local_C;
     if (word(game, handle - 0xCu) == 0u) {
@@ -150,12 +150,12 @@ GT_FUNCTION(0x089CA474u, MManager_loadWidget, Void, (Game &game, u32 out, u32 na
         const u32 target = vtable->fC;
         call_through(game, vtable, target, {address_of(local_4), inner});
         load_object_from_path(game, first, &value, address_of(local_4), pointer_cast<Object_089C8818_2>(&local_C));
-        release_cell(game, local_4, frame.at(1u));
+        release_cell(game, local_4);
         if (out != address_of(value)) gt_core_holder_reset(game, out, value.f0);
         gt_core_holder_destroy(game, &value.f0);
         gt_core_holder_destroy(game, &text);
     }
-    release_cell(game, local_C, frame.at(0u));
+    release_cell(game, local_C);
 }
 
 // --- 0x08A24E54 ---
@@ -184,10 +184,10 @@ GT_FUNCTION(0x08A24E54u, refresh_stream_name_strings, Void, (Game &game, Ptr<Obj
     String_from_text(game, pointer_cast<Object_08B85EB8>(&text), name, frame.at(5u));
     concatenate_strings(game, address_of(local_C), address_of(self->string), &text);
     String_assign(game, &local_10, &local_C);
-    release_cell(game, local_C, frame.at(4u));
+    release_cell(game, local_C);
     concatenate_strings(game, address_of(local_8), self + 0x68u, &text);
     String_assign(game, &local_14, &local_8);
-    release_cell(game, local_8, frame.at(3u));
+    release_cell(game, local_8);
     // The two two-base temporaries over self + 0x10 and self + 0x34 (0x08AB930C / 0x08AB91D8 per base pair).
     local_2C.lower_first = 0x08AB930Cu;
     local_2C.lower_second = self + 0x10u;
@@ -200,9 +200,9 @@ GT_FUNCTION(0x08A24E54u, refresh_stream_name_strings, Void, (Game &game, Ptr<Obj
     local_1C.upper_second = self + 0x34u;
     forward_with_zeroed_record(game, local_14, &local_1C);
     run_two_steps(game);
-    release_cell(game, text, frame.at(2u));
-    release_cell(game, local_14, frame.at(1u));
-    release_cell(game, local_10, frame.at(0u));
+    release_cell(game, text);
+    release_cell(game, local_14);
+    release_cell(game, local_10);
 }
 
 GT_FUNCTION(0x08B01934u, add_tagged_record, Word, (Game &game, Ptr<Object_08AFD994_1> self, u32 value, u32 tag)) {

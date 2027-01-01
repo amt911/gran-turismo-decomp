@@ -17,44 +17,6 @@ namespace st_0890A78C {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Lowers the count at block+0x2C; when it hits zero, takes the child (+0x34) and extra (+0x38) out and drops them, then
-// unlocks the block (0x08B34B24) and disposes of the taken pair through their tables.
-static void lower_block_count_549(Runtime &rt, AllegrexContext &ctx, u32 block, u32 &child, u32 &extra) {
-    put(rt, block + 0x2Cu, word(rt, block + 0x2Cu) - 1u);
-    child = 0u;
-    extra = 0u;
-    if (word(rt, block + 0x2Cu) == 0u) {
-        if (word(rt, block + 0x34u) != 0u) {
-            extra = word(rt, block + 0x38u);
-            child = word(rt, block + 0x34u);
-            put(rt, block + 0x34u, 0u);
-            put(rt, block + 0x38u, 0u);
-        }
-        if (u8_at(rt, block + 0x30u) != 0u) call(rt, ctx, 0x08B34C1Cu, {block});
-    }
-    call(rt, ctx, 0x08B34B24u, {block});
-    if (child != 0u) call_pointer(rt, ctx, word(rt, word(rt, child) + 8u), {child});
-    if (extra != 0u) call_pointer(rt, ctx, word(rt, word(rt, extra)), {extra, child});
-}
-
-// Unlocks the block (0x08B34B24), drops the child at +0x38 through slot 0 of its table (passing the +0x34 word as a1),
-// then tears the block down with 0x08B28BE0 and 0x08B64654.
-static void unlock_and_drop_549(Runtime &rt, AllegrexContext &ctx, u32 block) {
-    call(rt, ctx, 0x08B34B24u, {block});
-    const u32 child = word(rt, block + 0x38u);
-    if (child != 0u) {
-        call_pointer(rt, ctx, word(rt, word(rt, child)), {child, word(rt, block + 0x34u)});
-        put(rt, block + 0x38u, 0u);
-        put(rt, block + 0x34u, 0u);
-    }
-    call(rt, ctx, 0x08B28BE0u, {block});
-    call(rt, ctx, 0x08B64654u, {block});
-}
-
-} // namespace
-
 } // namespace st_0890A78C
 } // namespace gt::game
 
@@ -67,7 +29,7 @@ using namespace st_0890A78C;
 // stores 0x08AB7F5C(global, a2) at a1 and returns a0, otherwise returns 0.
 GT_FUNCTION(0x0890AD68u, open_entry_by_key, Word, (Game &game, Ptr<Object_0890AD68> object, Ptr<Object_0890AD68_1> word_pointer, Ptr<u8> third)) {
     GT_FRAME(0x20u);
-    Saved saved(game.rt, game.ctx, frame, {{19u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0x10u}});
+    Saved saved(game, frame, {{19u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0x10u}});
     word_pointer->f0 = 0u;
     const Ptr<Object_08AB7EC4> global = g_entry_key;
     if (global == 0u) {
@@ -88,7 +50,7 @@ GT_FUNCTION(0x0890AD68u, open_entry_by_key, Word, (Game &game, Ptr<Object_0890AD
 // Tests bit (0x0890B06C(value) & 31) of the word pointed to by the object read from *self: returns 1 when set, 0 otherwise.
 GT_FUNCTION(0x0890B0B8u, is_named_bit_set, Word, (Game &game, Ptr<Object_0890B0B8> self, u32 value, u32, u32)) {
     GT_FRAME(0x10u);
-    Saved saved(game.rt, game.ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
+    Saved saved(game, frame, {{31u, 0x4u}, {16u, 0x0u}});
     const Ptr<Object_0890B0B8_object> object = self->f0;
     const u32 bit = find_flag_bit_index(game, value);
     const u32 mask = 1u << (bit & 31u);
@@ -100,7 +62,7 @@ GT_FUNCTION(0x0890B0B8u, is_named_bit_set, Word, (Game &game, Ptr<Object_0890B0B
 // pointed to before the call.
 GT_FUNCTION(0x0890B0F4u, set_named_bit, Void, (Game &game, Ptr<Object_0890B0F4> holder, Ptr<s8> item, u32 enable)) {
     GT_FRAME(0x10u);
-    Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
+    Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
     const u32 flag = enable & 0xFFu;
     const Ptr<Object_0890B0F4_object> object = holder->f0;
     const u32 bit = find_flag_bit_index(game, item);
@@ -112,7 +74,7 @@ GT_FUNCTION(0x0890B0F4u, set_named_bit, Void, (Game &game, Ptr<Object_0890B0F4> 
 // -128..127 (below -128 clamps to -128, 127 or above keeps 127); returns the byte address.
 GT_FUNCTION(0x089107A0u, store_clamped_level, Void, (Game &game, u32 self, u32 index, float amount)) {
     GT_FRAME(0x10u);
-    Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
+    Saved saved(game, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
     const float value = round_float(game, amount);
     u32 level = 0x7Fu;
     if (value < -128.0f) {

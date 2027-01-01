@@ -17,20 +17,6 @@ using namespace gt::game::structured;
 
 namespace {
 
-// Rounds a significand to nearest-even on its low byte, before the caller drops those 8 bits.
-static u64 round_low_byte_427(u64 value) {
-    if ((value & 0xFFu) != 0x80u) return value + 0x7Fu;
-    return (value & 0x100u) != 0u ? value + 0x80u : value;
-}
-
-// Gives the two words of an IEEE double from its sign, biased exponent, high fraction bits and low word.
-static void give_double_427(AllegrexContext &ctx, u32 sign, u32 exponent, u32 fraction, u32 low) {
-    u32 high = with_bit_field(0u, fraction, 0u, 20u);
-    high = with_bit_field(high, exponent, 20u, 11u);
-    high = with_bit_field(high, sign, 31u, 1u);
-    give_pair(ctx, low, high);
-}
-
 // The function that converts a selector code 0, 1 or 2; 0 for any other code, which stays as it is.
 static u32 selector_converter_427(u32 code) {
     if (code == 0u) return platform::stub::standard_input;

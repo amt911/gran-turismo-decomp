@@ -20,25 +20,25 @@ using namespace gt::game::structured;
 namespace {
 
 // Copy-constructs the 8-byte shared pointers {object, control block} of [source, end) into out (a null out slot is skipped); returns the output end.
-static u32 copy_shared_pointers_877(Runtime &rt, AllegrexContext &ctx, u32 source, u32 end, u32 out) {
+static u32 copy_shared_pointers_877(Game &game, u32 source, u32 end, u32 out) {
     for (; source != end; source += 8u, out += 8u) {
         if (out == 0u) continue;
-        put(rt, out, word(rt, source));
-        const u32 block = word(rt, source + 4u);
-        put(rt, out + 4u, block);
-        retain_block(rt, ctx, block);
+        put(game, out, word(game, source));
+        const u32 block = word(game, source + 4u);
+        put(game, out + 4u, block);
+        retain_block(game, block);
     }
     return out;
 }
 
 // Writes the vtable 0x08CC1AA8 at +0xA4 of every 0xAC-byte record in [first, end).
-static void set_record_vtables_877(Runtime &rt, AllegrexContext &ctx, u32 first, u32 end) {
+static void set_record_vtables_877(Game &game, u32 first, u32 end) {
     if (first == end) {
-        give(ctx, 0x08CC0000u);  // the high half of the address, loaded before the test
+        low_word_before(game, 0x08CC0000u);  // the high half of the address, loaded before the test
         return;
     }
-    for (u32 record = first; record != end; record += 0xACu) put(rt, record + 0xA4u, methods_08CC1AA8);
-    give(ctx, methods_08CC1AA8);
+    for (u32 record = first; record != end; record += 0xACu) put(game, record + 0xA4u, methods_08CC1AA8);
+    low_word_before(game, methods_08CC1AA8);
 }
 
 } // namespace
@@ -98,22 +98,22 @@ GT_FUNCTION(0x08BA58F4u, Class_08CC14D8_set_vtable_pointers_2, Word, (Game &game
 
 // Uninitialized copy of the shared pointers [source, end) to out; returns the output end.
 GT_FUNCTION(0x08BA7FD4u, copy_shared_pointers_for_reserve, Void, (Game &game, u32 source, Ptr<Object_08BA76B8_1> old_end, Ptr<Object_08BA76B8_1> destination)) {
-    (void)(copy_shared_pointers_877(game.rt, game.ctx, source, old_end, destination));
+    (void)(copy_shared_pointers_877(game, source, old_end, destination));
 }
 
 // Uninitialized copy of the shared pointers [source, end) to out; returns the output end.
 GT_FUNCTION(0x08BA90B8u, copy_shared_pointers_uninitialized, Void, (Game &game, Ptr<Object_08BA8D90_1> position, Ptr<Object_08BA8D90_1> old_end, Ptr<Object_08BA8D90_1> grown)) {
-    (void)(copy_shared_pointers_877(game.rt, game.ctx, position, old_end, grown));
+    (void)(copy_shared_pointers_877(game, position, old_end, grown));
 }
 
 // Sets the vtable of the member at +0xA4 in each 0xAC-byte record of [first, end).
 GT_FUNCTION(0x08BAA4E0u, set_record_vtables, Void, (Game &game, Ptr<Object_08BAA4E0> a0, Ptr<Object_08BAA4E0_1> end)) {
-    set_record_vtables_877(game.rt, game.ctx, a0, end);
+    set_record_vtables_877(game, a0, end);
 }
 
 // Sets the vtable of the member at +0xA4 in each 0xAC-byte record of [first, end).
 GT_FUNCTION(0x08BAAD78u, set_record_vtables_2, Void, (Game &game, Ptr<Object_08BAA4E0> to, Ptr<Object_08BAAD78_1> end)) {
-    set_record_vtables_877(game.rt, game.ctx, to, end);
+    set_record_vtables_877(game, to, end);
 }
 
 // Calls 0x08894CC8 with the difference of two byte values (third minus second argument).

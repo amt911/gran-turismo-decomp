@@ -25,25 +25,11 @@ namespace {
 
 // Drops one use of the reference-counted string whose characters start at `text` (length at -0xC, count at -4).
 // The empty string is shared and never counted; `allocator` is the stack byte handed to the deallocation.
-static void release_string_716(Runtime &rt, AllegrexContext &ctx, u32 text, u32 allocator) {
+static void release_string_716(Game &game, u32 text) {
     const u32 header = text - 0xCu;
     if (header == data_shared_empty_cell) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) > 0) return;
-    call(rt, ctx, 0x08B93554u, {header, allocator});
-}
-
-// Shared destructor body: the owner at +0x10 releases the block at +0x0C through its first virtual, then the base vtable is set.
-static void destroy_owned_716(Runtime &rt, AllegrexContext &ctx, u32 object, u32 vtable) {
-    GuestFrame frame(ctx, 0x10u);
-    put(rt, object, vtable);
-    const u32 owner = word(rt, object + 0x10u);
-    if (owner != 0u) {
-        call_virtual(rt, ctx, owner, 0u, {owner, word(rt, object + 0xCu)});
-        put(rt, object + 0xCu, 0u);
-        put(rt, object + 0x10u, 0u);
-    }
-    put(rt, object, methods_08CBF428);
-    give(ctx, methods_08CBF428);
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) > 0) return;
+    free_memory_3(game, header);
 }
 
 } // namespace
@@ -126,18 +112,18 @@ GT_FUNCTION(0x0886CBE8u, invoke_method_by_dotted_path, Word, (Game &game, Ptr<Ob
     if (dot == 0xFFFFFFFFu || dot >= colon) {
         copy_source_substring_range(game, address_of(local_C), address_of(whole), 0u, colon);
         object = func_0886B9A4(game, pointer_cast<Object_0886B920>(target), local_C, 0u);
-        release_string_716(game.rt, game.ctx, local_C, frame.at(3u));
+        release_string_716(game, local_C);
     } else {
         copy_source_substring_range(game, address_of(local_C), address_of(whole), 0u, dot);
         const u32 start = dot + 1u;
         const u32 count = colon - dot - 1u;
         if (word(game, whole.string_data - 0xCu) < start) {
-            func_08B5AEDC(game, text_08C9F728);
+            throw_out_of_range(game, text_08C9F728);
         }
         copy_source_substring_range(game, frame.at(0x10u), address_of(whole), start, count);
         object = func_0886B9A4(game, pointer_cast<Object_0886B920>(target), local_C, word(game, frame.at(0x10u)));
-        release_string_716(game.rt, game.ctx, word(game, frame.at(0x10u)), frame.at(2u));
-        release_string_716(game.rt, game.ctx, local_C, frame.at(1u));
+        release_string_716(game, word(game, frame.at(0x10u)));
+        release_string_716(game, local_C);
     }
     if (object != 0u) {
         const Ptr<Object_0886CBE8_vtable> vtable = Ptr<Object_0886CBE8_object>(object)->f0;
@@ -150,7 +136,7 @@ GT_FUNCTION(0x0886CBE8u, invoke_method_by_dotted_path, Word, (Game &game, Ptr<Ob
         high_word_before(game, method);
         result = call_address(game, method, {object, out, rest}).v0;
     }
-    release_string_716(game.rt, game.ctx, whole.string_data, frame.at(0u));
+    release_string_716(game, whole.string_data);
     return result;
 }
 

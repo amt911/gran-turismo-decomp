@@ -21,16 +21,16 @@ using namespace gt::game::structured;
 namespace {
 
 // Copies the 18 entries of 16 bytes at `source` to `destination`, four words at a time.
-static void copy_entries_326(Runtime &rt, u32 source, u32 destination) {
+static void copy_entries_326(Game &game, u32 source, u32 destination) {
     for (u32 offset = 0u; offset < 0x120u; offset += 0x10u) {
-        const u32 first = word(rt, source + offset);
-        const u32 second = word(rt, source + offset + 4u);
-        const u32 third = word(rt, source + offset + 8u);
-        const u32 fourth = word(rt, source + offset + 0xCu);
-        put(rt, destination + offset, first);
-        put(rt, destination + offset + 4u, second);
-        put(rt, destination + offset + 8u, third);
-        put(rt, destination + offset + 0xCu, fourth);
+        const u32 first = word(game, source + offset);
+        const u32 second = word(game, source + offset + 4u);
+        const u32 third = word(game, source + offset + 8u);
+        const u32 fourth = word(game, source + offset + 0xCu);
+        put(game, destination + offset, first);
+        put(game, destination + offset + 4u, second);
+        put(game, destination + offset + 8u, third);
+        put(game, destination + offset + 0xCu, fourth);
     }
 }
 

@@ -20,13 +20,13 @@ using namespace gt::game::structured;
 namespace {
 
 // True when the words at +0x14 and +0x18 of `self` match those of the object `*slot` points to; a null object is reported first.
-static bool same_key_words_815(Runtime &rt, AllegrexContext &ctx, u32 self, u32 slot) {
-    const u32 first = word(rt, slot);
-    if (first == 0u) call(rt, ctx, guest::null_object_check, {text_08CB1538});
-    if (word(rt, self + 0x14u) != word(rt, first + 0x14u)) return false;
-    const u32 second = word(rt, slot);
-    if (second == 0u) call(rt, ctx, guest::null_object_check, {text_08CB1538});
-    return word(rt, self + 0x18u) == word(rt, second + 0x18u);
+static bool same_key_words_815(Game &game, u32 self, u32 slot) {
+    const u32 first = word(game, slot);
+    if (first == 0u) call_address(game, guest::null_object_check, {text_08CB1538});
+    if (word(game, self + 0x14u) != word(game, first + 0x14u)) return false;
+    const u32 second = word(game, slot);
+    if (second == 0u) call_address(game, guest::null_object_check, {text_08CB1538});
+    return word(game, self + 0x18u) == word(game, second + 0x18u);
 }
 
 } // namespace
@@ -80,14 +80,14 @@ GT_FUNCTION(0x08A8045Cu, hMethodObject_enlist_at_start, Word, (Game &game)) {
 // Returns 1 when `self` and the object `*slot` have equal words at +0x14 and +0x18, else 0.
 GT_FUNCTION(0x08A8091Cu, is_equal_to, Word, (Game &game, u32 self, u32 slot)) {
     GT_FRAME(0x10u);
-    const bool same = same_key_words_815(game.rt, game.ctx, self, slot);
+    const bool same = same_key_words_815(game, self, slot);
     return same ? 1u : 0u;
 }
 
 // The inverse of 0x08A8091C: returns 1 when the words at +0x14 or +0x18 of `self` and `*slot` differ, else 0.
 GT_FUNCTION(0x08A809A8u, is_not_equal_to, Word, (Game &game, u32 self, u32 slot)) {
     GT_FRAME(0x10u);
-    const bool same = same_key_words_815(game.rt, game.ctx, self, slot);
+    const bool same = same_key_words_815(game, self, slot);
     return same ? 0u : 1u;
 }
 

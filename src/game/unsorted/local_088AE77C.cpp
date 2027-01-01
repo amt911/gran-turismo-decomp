@@ -14,8 +14,8 @@ using namespace structured;
 
 namespace {
 
-void put_slot(Runtime &rt, const GuestFrame &frame, u32 offset, float value) {
-    put_float(rt, frame.at(offset), value);
+void put_slot(Game &game, const GuestFrame &frame, u32 offset, float value) {
+    put_float(game, frame.at(offset), value);
 }
 
 } // namespace

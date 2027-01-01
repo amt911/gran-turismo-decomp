@@ -52,7 +52,7 @@ GT_FUNCTION(0x088A36C0u, is_pair_flag_set_2, Word, (Game &game, Ptr<Object_088A3
 // Resets the part at this+0x270 (0x088AB024, 0x088AA698), clears this+0x18 and returns 1.
 GT_FUNCTION(0x088A3750u, Class_08CC29A8_reset_and_detach_car, Word, (Game &game, Ptr<Object_088A3654> self)) {
     GT_FRAME(0x10u);
-    Saved saved(game.rt, game.ctx, frame, {{16u, 0u}, {17u, 4u}, {31u, 8u}});
+    Saved saved(game, frame, {{16u, 0u}, {17u, 4u}, {31u, 8u}});
     const Ptr<Object_088AA698> part = self + 0x270u;
     func_088AB024(game, part);
     destroy_both_members(game, part);

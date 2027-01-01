@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08867DE8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B9.hpp"
 #include "gt/types/0885.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0889.hpp"
@@ -25,28 +26,28 @@ using namespace gt::game::structured;
 namespace {
 
 // A call to the float-returning virtual function `slot` of the object.
-static float float_method_r2004(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot) {
-    return call_float(rt, ctx, word(rt, word(rt, object) + slot), {object});
+static float float_method_r2004(Game &game, u32 object, u32 slot) {
+    return call_address(game, word(game, word(game, object) + slot), {object}).f0;
 }
 
 // Makes the {float, word} vector hold `count` elements; `fill` is a zeroed 8-byte stack element for the new ones.
-static void resize_pairs_r2004(Runtime &rt, AllegrexContext &ctx, u32 vector, u32 count, u32 fill) {
-    const u32 begin = word(rt, vector);
-    const u32 end = word(rt, vector + 4u);
-    put(rt, fill, 0u);
-    put(rt, fill + 4u, 0u);
+static void resize_pairs_r2004(Game &game, u32 vector, u32 count, u32 fill) {
+    const u32 begin = word(game, vector);
+    const u32 end = word(game, vector + 4u);
+    put(game, fill, 0u);
+    put(game, fill + 4u, 0u);
     const u32 size = static_cast<u32>(signed_of(end - begin) >> 3);
     if (count < size) {
-        call(rt, ctx, 0x08B90DB0u, {vector, begin + count * 8u, end});
+        erase_eight_byte_element_range(game, vector, begin + count * 8u, end);
     } else {
-        call(rt, ctx, 0x08B931BCu, {vector, end, count - size, fill});
+        insert_pair_copies(game, vector, end, count - size, fill);
     }
 }
 
 // Sorts the vector (introsort with a depth limit of 2*log2(n), then the insertion pass).
-static void sort_pairs_r2004(Runtime &rt, AllegrexContext &ctx, u32 vector) {
-    const u32 begin = word(rt, vector);
-    const u32 end = word(rt, vector + 4u);
+static void sort_pairs_r2004(Game &game, u32 vector) {
+    const u32 begin = word(game, vector);
+    const u32 end = word(game, vector + 4u);
     if (begin == end) return;
     s32 size = signed_of(end - begin) >> 3;
     u32 depth = 0u;
@@ -57,34 +58,34 @@ static void sort_pairs_r2004(Runtime &rt, AllegrexContext &ctx, u32 vector) {
         } while (size != 1);
         depth *= 2u;
     }
-    call(rt, ctx, 0x08B92F48u, {begin, end, depth});
-    call(rt, ctx, 0x08B92D1Cu, {begin, end});
+    introsort_float_tag_pairs(game, begin, end, depth);
+    final_insertion_sort(game, begin, end);
 }
 
 // Copies the settings of the setup object into the record.
-static void copy_setup_r2004(Runtime &rt, AllegrexContext &ctx, u32 record, u32 setup) {
-    put(rt, record + 0x8Cu, call(rt, ctx, 0x088CFA54u, {setup}));
-    put(rt, record + 0x94u, call(rt, ctx, 0x088CEF68u, {setup}));
-    put(rt, record + 0x98u, call(rt, ctx, 0x088CEF70u, {setup}));
-    put(rt, record + 0x9Cu, call(rt, ctx, 0x088CEF78u, {setup}));
-    put8(rt, record + 0x108u, call(rt, ctx, 0x088CEF48u, {setup}));
-    put(rt, record + 0x90u, call(rt, ctx, 0x088CEF60u, {setup}));
-    put(rt, record + 0xA0u, call(rt, ctx, 0x088CFA8Cu, {setup}));
-    if (call(rt, ctx, 0x088CFA94u, {setup}) == 1u) {
-        put(rt, record + 0xA4u, call(rt, ctx, 0x088CF6D0u, {setup}) + 1u);
+static void copy_setup_r2004(Game &game, u32 record, u32 setup) {
+    put(game, record + 0x8Cu, get_total_or_stored_value(game, setup));
+    put(game, record + 0x94u, func_088CEF68(game, setup));
+    put(game, record + 0x98u, func_088CEF70(game, setup));
+    put(game, record + 0x9Cu, func_088CEF78(game, setup));
+    put8(game, record + 0x108u, func_088CEF48(game, setup));
+    put(game, record + 0x90u, func_088CEF60(game, setup));
+    put(game, record + 0xA0u, func_088CFA8C(game, setup));
+    if (func_088CFA94(game, setup) == 1u) {
+        put(game, record + 0xA4u, func_088CF6D0(game, setup) + 1u);
     } else {
-        put(rt, record + 0xA4u, call(rt, ctx, 0x088CF6D0u, {setup}));
+        put(game, record + 0xA4u, func_088CF6D0(game, setup));
     }
-    put(rt, record + 0xA8u, call(rt, ctx, 0x088CFA94u, {setup}));
-    put(rt, record + 0xACu, call(rt, ctx, 0x088CEF80u, {setup}));
-    put(rt, record + 0xB4u, call(rt, ctx, 0x088CF00Cu, {setup}));
-    if (signed_of(call(rt, ctx, 0x088CFA94u, {setup})) >= 2) {
-        const u32 first = call(rt, ctx, 0x088CF6D0u, {setup});
-        put(rt, record + first * 4u + 0xB4u, call(rt, ctx, 0x088CFA54u, {setup}));
-        const u32 second = call(rt, ctx, 0x088CF6D0u, {setup});
-        put(rt, record + second * 4u + 0xDCu, call(rt, ctx, 0x088CEF80u, {setup}));
+    put(game, record + 0xA8u, func_088CFA94(game, setup));
+    put(game, record + 0xACu, func_088CEF80(game, setup));
+    put(game, record + 0xB4u, get_mean_grade(game, setup));
+    if (signed_of(func_088CFA94(game, setup)) >= 2) {
+        const u32 first = func_088CF6D0(game, setup);
+        put(game, record + first * 4u + 0xB4u, get_total_or_stored_value(game, setup));
+        const u32 second = func_088CF6D0(game, setup);
+        put(game, record + second * 4u + 0xDCu, func_088CEF80(game, setup));
     }
-    put_float(rt, record + 0xB0u, call_float(rt, ctx, 0x088CEFE8u, {setup}));
+    put_float(game, record + 0xB0u, get_value_by_mode(game, setup));
 }
 
 } // namespace
@@ -273,7 +274,7 @@ GT_FUNCTION(0x08867DE8u, build_race_session_data, Void, (Game &game, Ptr<Object_
         const u32 player = call_virtual(game, member, 0x64u, {member}).v0;
         if (player != 0xFFFFFFFFu) {
             const u32 player_entry = call_virtual(game, event, 0x18u, {event, player}).v0;
-            const float player_value = float_method_r2004(game.rt, game.ctx, player_entry, 0x50u);
+            const float player_value = float_method_r2004(game, player_entry, 0x50u);
             const float scale = get_course_length(game, self->f5AC);
             const Ptr<Object_088676F0_2> behind = address_of(self->behind);
             const Ptr<Object_088676F0_2> ahead = address_of(self->ahead);
@@ -283,7 +284,7 @@ GT_FUNCTION(0x08867DE8u, build_race_session_data, Void, (Game &game, Ptr<Object_
                 u32 i = 0u;
                 do {
                     const u32 entry = call_virtual(game, event, 0x18u, {event, i}).v0;
-                    const float value = float_method_r2004(game.rt, game.ctx, entry, 0x50u);
+                    const float value = float_method_r2004(game, entry, 0x50u);
                     const float gap = wrap_difference_by_period(game, player_value, value, scale);
                     if (i != player) {
                         const u32 other = call_virtual(game, event, 0x18u, {event, i}).v0;
@@ -303,10 +304,10 @@ GT_FUNCTION(0x08867DE8u, build_race_session_data, Void, (Game &game, Ptr<Object_
                 } while (i != count);
             }
 
-            resize_pairs_r2004(game.rt, game.ctx, behind, behind_count, frame.at(0x10u));
-            resize_pairs_r2004(game.rt, game.ctx, ahead, ahead_count, frame.at(0x8u));
-            sort_pairs_r2004(game.rt, game.ctx, behind);
-            sort_pairs_r2004(game.rt, game.ctx, ahead);
+            resize_pairs_r2004(game, behind, behind_count, frame.at(0x10u));
+            resize_pairs_r2004(game, ahead, ahead_count, frame.at(0x8u));
+            sort_pairs_r2004(game, behind);
+            sort_pairs_r2004(game, ahead);
             local_4.f0 = 0u;
             local_0.voice_count = 0u;
             update_voice_weights(game, self, event, behind, &local_4, &local_0, player);
@@ -410,14 +411,14 @@ GT_FUNCTION(0x08867DE8u, build_race_session_data, Void, (Game &game, Ptr<Object_
         }
 
         // The specification of the car.
-        const float field_7C = float_method_r2004(game.rt, game.ctx, car, 0x7Cu);
+        const float field_7C = float_method_r2004(game, car, 0x7Cu);
         const u32 field_80 = call_virtual(game, car, 0x80u, {car}).v0;
         const u32 field_84 = call_virtual(game, car, 0x84u, {car}).v0;
         record->f8 = field_7C;
         record->fE = gt::trunc_word(static_cast<float>(signed_of(field_84)));
         record->fC = gt::trunc_word(static_cast<float>(signed_of(field_80)));
         const u32 converted = call_virtual(game, car, 0x94u, {car}).v0;
-        float field_90 = float_method_r2004(game.rt, game.ctx, car, 0x90u);
+        float field_90 = float_method_r2004(game, car, 0x90u);
         const float field_98 = static_cast<float>(signed_of(call_virtual(game, car, 0x98u, {car}).v0));
         if (converted != 0u) field_90 /= float_of(0x3FCDFEFCu);
         const float scaled = field_90 * float_of(0x40666666u);
@@ -426,16 +427,16 @@ GT_FUNCTION(0x08867DE8u, build_race_session_data, Void, (Game &game, Ptr<Object_
         record->f10 = scaled;
         record->f14 = gt::trunc_word(field_98);
 
-        const float field_68 = float_method_r2004(game.rt, game.ctx, car, 0x68u);
-        const float field_6C = float_method_r2004(game.rt, game.ctx, car, 0x6Cu);
-        record->f20 = float_method_r2004(game.rt, game.ctx, car, 0x70u);
+        const float field_68 = float_method_r2004(game, car, 0x68u);
+        const float field_6C = float_method_r2004(game, car, 0x6Cu);
+        record->f20 = float_method_r2004(game, car, 0x70u);
         record->f1C = field_6C;
         record->f18 = field_68;
-        const float field_58 = float_method_r2004(game.rt, game.ctx, car, 0x58u);
-        record->f28 = float_method_r2004(game.rt, game.ctx, car, 0x5Cu);
+        const float field_58 = float_method_r2004(game, car, 0x58u);
+        record->f28 = float_method_r2004(game, car, 0x5Cu);
         record->f24 = field_58;
-        record->f2C = float_method_r2004(game.rt, game.ctx, car, 0xE0u);
-        record->f30 = float_method_r2004(game.rt, game.ctx, car, 0xE4u);
+        record->f2C = float_method_r2004(game, car, 0xE0u);
+        record->f30 = float_method_r2004(game, car, 0xE4u);
 
         const u32 field_B4 = call_virtual(game, car, 0xB4u, {car}).v0;
         const u32 field_BC = call_virtual(game, car, 0xBCu, {car}).v0;
@@ -486,7 +487,7 @@ GT_FUNCTION(0x08867DE8u, build_race_session_data, Void, (Game &game, Ptr<Object_
         if (RaceParameter_race_type(game, self->f5AC + 4u) == 2u) {
             record->f146 = 1u;
             const Ptr<Object_088CEA34> setup = pointer_cast<Object_088CEA34>(self->f5AC->race_session.channel.owner_thread);
-            if (setup != 0u) copy_setup_r2004(game.rt, game.ctx, record, setup);
+            if (setup != 0u) copy_setup_r2004(game, record, setup);
         } else {
             record->f146 = 0u;
             record->fA0 = 0u;

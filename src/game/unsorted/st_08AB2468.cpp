@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AB2468 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08C90.hpp"
 #include "gt/globals/08CD4.hpp"
 #include "gt/globals/08CD5.hpp"
@@ -29,12 +30,12 @@ namespace {
 
 // Drops one reference to the reference-counted string whose characters start at `text` (its header is 0xC bytes before
 // it); the shared empty string 0x08D74FD0 is never counted. Leaves v0 = 0x08D74FD0, or the last call's result.
-static void release_string_385(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
+static void release_string_385(Game &game, u32 text) {
     const u32 header = text - 0xCu;
-    give(ctx, &g_empty_string_sentinel);
+    low_word_before(game, &g_empty_string_sentinel);
     if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
-        call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
+        String_free_block(game, header);
     }
 }
 
@@ -91,7 +92,7 @@ GT_FUNCTION(0x08AB3168u, adhoc_init_2AF034_readChar, Void, (Game &game, u32 out,
     StringObject_make(game, &text_slot, &record);
     if (out != address_of(text_slot)) gt_core_holder_reset(game, out, text_slot);
     gt_core_holder_destroy(game, &text_slot);
-    release_string_385(game.rt, game.ctx, record, frame.at(0u));
+    release_string_385(game, record);
 }
 
 // Sets the vtable 0x08CD5768 on the object at `object` after 0x08A9E820, and stores the three arguments at +0x20, +0x24,
@@ -139,7 +140,7 @@ GT_FUNCTION(0x08AB45B4u, apply_source_text_to_regexp, Word, (Game &game, u32, u3
     if (source == 0u) gt_core_null_object_check(game);
     call_virtual(game, source, 0xCu, {text_slot, source});
     func_08AB3DF8(game, handle, text_slot);
-    release_string_385(game.rt, game.ctx, word(game, text_slot), frame.at(0u));
+    release_string_385(game, word(game, text_slot));
     return gt_core_holder_destroy(game, &handle_slot);
 }
 
@@ -148,7 +149,7 @@ GT_FUNCTION(0x08AB45B4u, apply_source_text_to_regexp, Word, (Game &game, u32, u3
 GT_FUNCTION(0x08AB4698u, hRegexp_destroy_and_free, Void, (Game &game, Ptr<hRegexp> self)) {
     GT_FRAME(0x20u);
     self->method_table = methods_of_hRegexp;
-    release_string_385(game.rt, game.ctx, self->string_data, frame.at(0u));
+    release_string_385(game, self->string_data);
     destroy_hregexp_member(game, address_of(self->f14));
     SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
     free_memory(game, self);
@@ -164,7 +165,7 @@ GT_FUNCTION(0x08AB4864u, create_regexp_object, Void, (Game &game, Ptr<u32> self)
     hRegexp_construct(game, node);
     put(game, frame.at(8u), node);
     Holder_copy(game, self, frame.at(8u));
-    release_string_385(game.rt, game.ctx, word(game, name_slot), frame.at(0u));
+    release_string_385(game, word(game, name_slot));
 }
 
 // Destructor for the object at `self`: sets the vtable 0x08CD5798, releases the two reference-counted strings at +0x2C and
@@ -173,8 +174,8 @@ GT_FUNCTION(0x08AB5174u, destroy_string_vector_object, Word, (Game &game, Ptr<Ob
     GT_FRAME(0x30u);
     const Ptr<Object_08C37A54> vector = address_of(self->elements);
     self->method_table = methods_08CD5798;
-    release_string_385(game.rt, game.ctx, self->second_text, frame.at(2u));
-    release_string_385(game.rt, game.ctx, self->first_text, frame.at(1u));
+    release_string_385(game, self->second_text);
+    release_string_385(game, self->first_text);
     func_08C2BF24(game, self->elements.begin, vector->end);
     const Ptr<u32> begin = pointer_cast<u32>(self->elements.begin);
     if (begin != 0u) free_memory(game, begin);

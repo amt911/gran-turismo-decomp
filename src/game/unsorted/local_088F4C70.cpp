@@ -18,8 +18,8 @@ using namespace structured;
 
 namespace {
 
-void put_half(Runtime &rt, u32 address, u32 value) {
-    put16(rt, address, value);
+void put_half(Game &game, u32 address, u32 value) {
+    put16(game, address, value);
 }
 
 u32 trunc_unsigned(float value) {

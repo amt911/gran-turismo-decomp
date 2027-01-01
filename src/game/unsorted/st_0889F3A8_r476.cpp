@@ -13,24 +13,6 @@ namespace st_0889F3A8_r476 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// The original keeps values in s0-s6 while it calls; its callees save them on their frames. hold(n, value) puts `value` in s<n>
-// until the end of the scope.
-struct HeldRegisters_r476 {
-    AllegrexContext &context;
-    u32 before[7];
-    explicit HeldRegisters_r476(AllegrexContext &ctx) : context(ctx) {
-        for (unsigned n = 0u; n < 7u; ++n) before[n] = context.gpr[16u + n];
-    }
-    ~HeldRegisters_r476() {
-        for (unsigned n = 0u; n < 7u; ++n) context.gpr[16u + n] = before[n];
-    }
-    void hold(unsigned n, u32 value) { context.gpr[16u + n] = value; }
-};
-
-} // namespace
-
 } // namespace st_0889F3A8_r476
 } // namespace gt::game
 
@@ -64,7 +46,7 @@ GT_FUNCTION(0x088A24D0u, relink_entry_pair, Word, (Game &game, Ptr<Object_088A11
 // an a1-byte array at +0xC set to 0xFF. v0 ends as the address of the last filled byte.
 GT_FUNCTION(0x088A2B1Cu, Class_08CC27E8_construct, Word, (Game &game, Ptr<Object_088A11F8> object, u32 count)) {
     GT_FRAME(0x20u);
-    Saved saved(game.rt, game.ctx, frame, {{20u, 0x10u}, {19u, 0xCu}, {18u, 0x8u}, {31u, 0x14u}, {17u, 0x4u}, {16u, 0x0u}});
+    Saved saved(game, frame, {{20u, 0x10u}, {19u, 0xCu}, {18u, 0x8u}, {31u, 0x14u}, {17u, 0x4u}, {16u, 0x0u}});
     object->method_table = pointer_cast<Object_089590A4_table>(methods_08CC27E8);
     const Ptr<Object_088A2B1C_block> block = static_cast<u32>(operator_new_array(game, count * 0x7Cu + 4u));
     block->count = count;

@@ -18,14 +18,8 @@ using namespace gt::game::structured;
 namespace {
 
 // Bit `index` of the set at object + 0x2C: a set bit means that slot is left out.
-static bool slot_is_skipped_042(Runtime &rt, u32 object, u32 index) {
-    return ((word(rt, object + 0x2Cu + (index >> 5) * 4u) >> (index & 31u)) & 1u) != 0u;
-}
-
-// The float widened to a double by 0x08B70F28, as the two words of the double.
-static u64 to_double_042(Runtime &rt, AllegrexContext &ctx, float value) {
-    const auto result = call_full(rt, ctx, 0x08B70F28u, {}, {value});
-    return static_cast<u64>(result.v1) << 32 | result.v0;
+static bool slot_is_skipped_042(Game &game, u32 object, u32 index) {
+    return ((word(game, object + 0x2Cu + (index >> 5) * 4u) >> (index & 31u)) & 1u) != 0u;
 }
 
 } // namespace

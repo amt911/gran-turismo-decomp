@@ -22,9 +22,9 @@ struct Range {
     u32 count;
 };
 
-Range range_at(Runtime &rt, u32 value) {
-    return Range{u8_at(rt, value), word(rt, value + 4u), word(rt, value + 8u), word(rt, value + 0xCu),
-                 word(rt, value + 0x10u)};
+Range range_at(Game &game, u32 value) {
+    return Range{u8_at(game, value), word(game, value + 4u), word(game, value + 8u), word(game, value + 0xCu),
+                 word(game, value + 0x10u)};
 }
 
 u32 duplicate(Game &game, u32 source, u32 count) {

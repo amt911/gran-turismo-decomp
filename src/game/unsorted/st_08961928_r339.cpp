@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08961928 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B2.hpp"
 #include "gt/globals/08CC6.hpp"
 #include "gt/types/0896.hpp"
 #include "gt/types/08BE.hpp"
@@ -21,48 +23,48 @@ using namespace gt::game::structured;
 namespace {
 
 // Raises the control block's count at +0x2C between its lock (0x08B34888) and unlock (0x08B34B24).
-static void add_control_reference_r339(Runtime &rt, AllegrexContext &ctx, u32 control) {
-    call(rt, ctx, 0x08B34888u, {control});
-    put(rt, control + 0x2Cu, word(rt, control + 0x2Cu) + 1u);
-    call(rt, ctx, 0x08B34B24u, {control});
+static void add_control_reference_r339(Game &game, u32 control) {
+    call_address(game, 0x08B34888u, {control});
+    put(game, control + 0x2Cu, word(game, control + 0x2Cu) + 1u);
+    RecursiveLock_release(game, control);
 }
 
 // Under the lock: a zero count destroys the control block, else the count drops and at zero the pair at +0x34 / +0x38 is
 // taken and released after the unlock. `pass_owner` hands `owner` as third argument to the second object's release.
-static void drop_control_reference_r339(Runtime &rt, AllegrexContext &ctx, u32 control, bool pass_owner, u32 owner) {
-    call(rt, ctx, 0x08B34888u, {control});
-    if (word(rt, control + 0x2Cu) == 0u) {
-        call(rt, ctx, 0x08B34B24u, {control});
-        const u32 item = word(rt, control + 0x38u);
+static void drop_control_reference_r339(Game &game, u32 control, bool pass_owner, u32 owner) {
+    call_address(game, 0x08B34888u, {control});
+    if (word(game, control + 0x2Cu) == 0u) {
+        RecursiveLock_release(game, control);
+        const u32 item = word(game, control + 0x38u);
         if (item != 0u) {
-            call_virtual(rt, ctx, item, 0u, {item, word(rt, control + 0x34u)});
-            put(rt, control + 0x38u, 0u);
-            put(rt, control + 0x34u, 0u);
+            call_virtual(game, item, 0u, {item, word(game, control + 0x34u)});
+            put(game, control + 0x38u, 0u);
+            put(game, control + 0x34u, 0u);
         }
-        call(rt, ctx, 0x08B28BE0u, {control});
-        call(rt, ctx, 0x08B64654u, {control});
+        func_08B28BE0(game);
+        operator_delete(game, control);
         return;
     }
-    put(rt, control + 0x2Cu, word(rt, control + 0x2Cu) - 1u);
+    put(game, control + 0x2Cu, word(game, control + 0x2Cu) - 1u);
     u32 first = 0u;
     u32 second = 0u;
-    if (word(rt, control + 0x2Cu) == 0u) {
-        const u32 pending = word(rt, control + 0x34u);
+    if (word(game, control + 0x2Cu) == 0u) {
+        const u32 pending = word(game, control + 0x34u);
         if (pending != 0u) {
-            second = word(rt, control + 0x38u);
+            second = word(game, control + 0x38u);
             first = pending;
-            put(rt, control + 0x34u, 0u);
-            put(rt, control + 0x38u, 0u);
+            put(game, control + 0x34u, 0u);
+            put(game, control + 0x38u, 0u);
         }
-        if (u8_at(rt, control + 0x30u) != 0u) call(rt, ctx, 0x08B34C1Cu, {control});
+        if (u8_at(game, control + 0x30u) != 0u) pulse_first_waiter(game, control);
     }
-    call(rt, ctx, 0x08B34B24u, {control});
-    if (first != 0u) call_virtual(rt, ctx, first, 8u, {first});
+    RecursiveLock_release(game, control);
+    if (first != 0u) call_virtual(game, first, 8u, {first});
     if (second == 0u) return;
     if (pass_owner) {
-        call_virtual(rt, ctx, second, 0u, {second, first, owner});
+        call_virtual(game, second, 0u, {second, first, owner});
     } else {
-        call_virtual(rt, ctx, second, 0u, {second, first});
+        call_virtual(game, second, 0u, {second, first});
     }
 }
 
@@ -84,7 +86,7 @@ GT_FUNCTION(0x08961928u, create_and_step_load_task, Void, (Game &game, Ptr<Objec
     const u32 block = pair->block;
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_8, 8u);
-    const Saved saved(game.rt, game.ctx, frame, {{30u, 0x30u}, {23u, 0x2Cu}, {22u, 0x28u}, {21u, 0x24u}, {20u, 0x20u},
+    const Saved saved(game, frame, {{30u, 0x30u}, {23u, 0x2Cu}, {22u, 0x28u}, {21u, 0x24u}, {20u, 0x20u},
                                       {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}, {31u, 0x34u}});
     retain_block(game, body);
     const Ptr<Object_08BE0828_2> self = static_cast<u32>(operator_new(game, 0x6Cu));
@@ -114,25 +116,25 @@ GT_FUNCTION(0x08961928u, create_and_step_load_task, Void, (Game &game, Ptr<Objec
     self->f64 = 0u;
     self->f68 = 0u;
     const Ptr<Object_0890A188_user> control = holder->user;
-    add_control_reference_r339(game.rt, game.ctx, control);
+    add_control_reference_r339(game, control);
     put(game, frame.at(4u), self);
-    add_control_reference_r339(game.rt, game.ctx, control);
-    add_control_reference_r339(game.rt, game.ctx, control);
+    add_control_reference_r339(game, control);
+    add_control_reference_r339(game, control);
     const Ptr<Object_08BE0668> wrapper = static_cast<u32>(operator_new(game, 0x14u));
     wrapper->f4 = 1u;
     wrapper->f8 = 1u;
     wrapper->method_table = methods_08CC6910;
     wrapper->child = self;
     wrapper->control = control;
-    add_control_reference_r339(game.rt, game.ctx, control);
+    add_control_reference_r339(game, control);
     local_8 = wrapper;
-    drop_control_reference_r339(game.rt, game.ctx, control, false, 0u);
+    drop_control_reference_r339(game, control, false, 0u);
     if (local_8 == 0u) call_virtual(game, self, 4u, {self});
-    drop_control_reference_r339(game.rt, game.ctx, control, true, self);
+    drop_control_reference_r339(game, control, true, self);
     assign_counted_node_pointer(game, address_of(local_8), self + 0x20u, self);
     step_load_task(game, word(game, frame.at(4u)));
     release_block(game, local_8);
-    drop_control_reference_r339(game.rt, game.ctx, control, false, 0u);
+    drop_control_reference_r339(game, control, false, 0u);
     release_block(game, body);
 }
 

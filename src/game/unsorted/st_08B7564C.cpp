@@ -1,97 +1,21 @@
 // Structured rewrites of functions from 08B7564C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B3.hpp"
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08B9.hpp"
 #include "gt/globals/08C96.hpp"
 #include "gt/globals/08C9F.hpp"
 #include "gt/types/08B7.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
+#include "gt/functions/08B5.hpp"
+#include "game_exception.hpp"
 #include "gt/game/structured.hpp"
 
 #include <algorithm>
 
 namespace gt::game {
-namespace st_08B7564C {
-
-using namespace gt::game::structured;
-
-// Looks up a word of `object` (a1) by the high bits of a selector byte (a0): 0x20 gives +4, 0x30 gives +8, 0x00/0x10/0x50
-// and 0xFF give 0; the other kinds (0x40, 0x60, 0x70) are reported to 0x08B77B04, the fatal path, which does not return.
-void func_08B75EDC(Runtime &rt, AllegrexContext &ctx) {
-    const u32 selector = argument(ctx, 0) & 0xFFu;
-    const u32 object = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x10u);
-    const Saved saved(rt, ctx, frame, {{31u, 0u}});
-    if (selector == 0xFFu) {
-        give(ctx, 0u);
-        return;
-    }
-    const u32 kind = selector & 0x70u;
-    if (kind == 0x20u) {
-        give(ctx, word(rt, object + 4u));
-        return;
-    }
-    if (kind == 0x30u) {
-        give(ctx, word(rt, object + 8u));
-        return;
-    }
-    if (kind < 0x21u || kind == 0x50u) {
-        give(ctx, 0u);
-        return;
-    }
-    give(ctx, 0x50u);
-    throw_call(frame, ctx, 0x08B77B04u, 0x08B75F20u, {kind, object});
-}
-
-// reserve(vector, count) for 16-byte elements (begin, end, capacity end): moves the elements to a new block of `count` if the
-// capacity is smaller. More than 0x0FFFFFFF elements raises the length error (0x08B5ADDC does not return).
-void func_08B904D8(Runtime &rt, AllegrexContext &ctx) {
-    const u32 vector = argument(ctx, 0);
-    const u32 count = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    const Saved saved(rt, ctx, frame,
-                      {{16u, 0x10u}, {31u, 0x28u}, {21u, 0x24u}, {20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}});
-    if (0x0FFFFFFFu < count) {
-        give(ctx, 1u);
-        throw_call(frame, ctx, 0x08B5ADDCu, 0x08B90518u, {text_08C9F59C});
-        return;
-    }
-    const u32 capacity_end = word(rt, vector + 8u);
-    const u32 begin = word(rt, vector);
-    const u32 capacity = static_cast<u32>(signed_of(capacity_end - begin) >> 4);
-    if (!(capacity < count)) {
-        give(ctx, 0u);  // the failed `capacity < count` test
-        return;
-    }
-    const u32 end = word(rt, vector + 4u);
-    const u32 used = static_cast<u32>(signed_of(end - begin) >> 4);
-    u32 block = 0u;
-    u32 bytes = 0u;
-    give(ctx, end - begin);
-    if (count != 0u) {
-        bytes = count * 16u;
-        block = call(rt, ctx, 0x08B35DA0u, {bytes});
-    }
-    call(rt, ctx, 0x08B9045Cu, {begin, end, block, frame.at(0u)});
-    const u32 old_begin = word(rt, vector);
-    const u32 old_end = word(rt, vector + 4u);
-    call(rt, ctx, 0x08B8FE44u, {old_begin, old_end, frame.at(1u)});
-    const u32 old_block = word(rt, vector);
-    if (old_block != 0u) {
-        give(ctx, used * 16u);
-        call(rt, ctx, 0x08B35254u, {old_block});
-    }
-    put(rt, vector + 8u, block + bytes);
-    put(rt, vector + 4u, block + used * 16u);
-    put(rt, vector, block);
-    give(ctx, block + used * 16u);
-}
-
-} // namespace st_08B7564C
-} // namespace gt::game
-
-namespace gt::game {
 
 using namespace structured;
-using namespace st_08B7564C;
 
 // Advances the 64-bit LCG state at +0xA8 (multiplier 0x5851F42D4C957F2D, +1) and returns the new high word with bit 31
 // cleared. 0x08B796C4 gives the object: the state is read from the second answer, stored in the first and read back
@@ -121,7 +45,7 @@ GT_FUNCTION(0x08B7E014u, parse_signed_int64, DoubleWord, (Game &game, u32 errno_
     GT_FRAME(0x40u);
     put(game, frame.at(4u), errno_out);
     put(game, frame.at(8u), end_out);
-    const Saved saved(game.rt, game.ctx, frame, {{23u, 0x2Cu}, {22u, 0x28u}, {31u, 0x34u}, {30u, 0x30u}, {21u, 0x24u}, {20u, 0x20u},
+    const Saved saved(game, frame, {{23u, 0x2Cu}, {22u, 0x28u}, {31u, 0x34u}, {30u, 0x30u}, {21u, 0x24u}, {20u, 0x20u},
                                        {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}});
     constexpr Ptr<u8> character_classes = table_character_classes;  // 1 upper, 2 lower, 4 digit, 8 space
 
@@ -194,5 +118,69 @@ GT_FUNCTION(0x08B7E014u, parse_signed_int64, DoubleWord, (Game &game, u32 errno_
 
 } // namespace gt::game
 
-GT_DECOMP(0x08B75EDCu, gt::game::st_08B7564C::func_08B75EDC, gt::ReturnKind::Word);
-GT_DECOMP(0x08B904D8u, gt::game::st_08B7564C::func_08B904D8, gt::ReturnKind::Word);
+namespace gt::game {
+
+using namespace structured;
+
+// Looks up a word of `object` (a1) by the high bits of a selector byte (a0): 0x20 gives +4, 0x30 gives +8, 0x00/0x10/0x50
+// and 0xFF give 0; the other kinds (0x40, 0x60, 0x70) are reported to 0x08B77B04, the fatal path, which does not return.
+GT_FUNCTION(0x08B75EDCu, func_08B75EDC, Word, (Game &game, u32 a0, u32 object)) {
+    const u32 selector = a0 & 0xFFu;
+    Frame frame(game, 0x10u);
+    const Saved saved(game, frame, {{31u, 0u}});
+    if (selector == 0xFFu) {
+        return 0u;
+    }
+    const u32 kind = selector & 0x70u;
+    if (kind == 0x20u) {
+        return word(game, object + 4u);
+    }
+    if (kind == 0x30u) {
+        return word(game, object + 8u);
+    }
+    if (kind < 0x21u || kind == 0x50u) {
+        return 0u;
+    }
+    leave_through(game, frame, 0x08B77B04u, 0x08B75F20u, {kind, object});
+    return 0x50u;
+}
+
+// reserve(vector, count) for 16-byte elements (begin, end, capacity end): moves the elements to a new block of `count` if the
+// capacity is smaller. More than 0x0FFFFFFF elements raises the length error (0x08B5ADDC does not return).
+GT_FUNCTION(0x08B904D8u, func_08B904D8, Void, (Game &game, u32 vector, u32 count)) {
+    Frame frame(game, 0x30u);
+    const Saved saved(game, frame,
+                      {{16u, 0x10u}, {31u, 0x28u}, {21u, 0x24u}, {20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u}});
+    if (0x0FFFFFFFu < count) {
+        leave_through(game, frame, throw_length_error_address, 0x08B90518u, {text_08C9F59C});
+        return;
+    }
+    const u32 capacity_end = word(game, vector + 8u);
+    const u32 begin = word(game, vector);
+    const u32 capacity = static_cast<u32>(signed_of(capacity_end - begin) >> 4);
+    if (!(capacity < count)) {
+          // the failed `capacity < count` test
+        return;
+    }
+    const u32 end = word(game, vector + 4u);
+    const u32 used = static_cast<u32>(signed_of(end - begin) >> 4);
+    u32 block = 0u;
+    u32 bytes = 0u;
+    if (count != 0u) {
+        bytes = count * 16u;
+        block = gt_libc_malloc(game, bytes);
+    }
+    uninitialized_copy_shared_entries_3(game, begin, end, block);
+    const u32 old_begin = word(game, vector);
+    const u32 old_end = word(game, vector + 4u);
+    destroy_shared_entry_range_2(game, old_begin, old_end, frame.at(1u));
+    const u32 old_block = word(game, vector);
+    if (old_block != 0u) {
+        gt_libc_free(game, old_block);
+    }
+    put(game, vector + 8u, block + bytes);
+    put(game, vector + 4u, block + used * 16u);
+    put(game, vector, block);
+}
+
+} // namespace gt::game

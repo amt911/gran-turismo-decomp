@@ -12,7 +12,6 @@
 #include "gt/functions/08C7.hpp"
 #include "gt/game/typed.hpp"
 
-
 namespace gt::game {
 
 using namespace structured;
@@ -20,15 +19,14 @@ using namespace structured;
 namespace {
 
 // Builds in `destination` the substring [position, position + count) of the string at `source` (length at data - 12), through `copy`.
-// A position past the end calls the out-of-range thrower; with `carry_on` the body goes on with the v1 it leaves as the length.
-u32 substring_of(Game &game, u32 destination, u32 source, u32 position, u32 count, u32 message, u32 (*copy)(Game &, u32, u32), bool carry_on) {
+// A position past the end calls the out-of-range thrower, which does not come back.
+u32 substring_of(Game &game, u32 destination, u32 source, u32 position, u32 count, u32 message, u32 (*copy)(Game &, u32, u32)) {
     const u32 data = word(game, source);
     u32 length = word(game, data - 12u);
     GT_FRAME(0x20u);
     if (length < position) {
-        const u64 thrown = func_08B5AEDC(game, message);
-        if (!carry_on) return static_cast<u32>(thrown);
-        length = static_cast<u32>(thrown >> 32);
+        throw_out_of_range(game, message);
+        return 0u;
     }
     const u32 rest = length - position;
     const u32 cut = rest < count ? rest : count;
@@ -41,7 +39,7 @@ u32 substring_of(Game &game, u32 destination, u32 source, u32 position, u32 coun
 
 // destination = substring of *source from `position`, at most `count` characters.
 GT_FUNCTION(0x08B9479Cu, copy_source_substring_range, Void, (Game &game, u32 destination, u32 source, u32 position, u32 count)) {
-    substring_of(game, destination, source, position, count, text_08C9F6F4, with_words<func_08B946E4>, true);
+    substring_of(game, destination, source, position, count, text_08C9F6F4, with_words<func_08B946E4>);
 }
 
 // Sorts 8-byte records [begin, middle) and [middle, end): sifts the left part into a heap, inserts each smaller
@@ -120,12 +118,12 @@ GT_FUNCTION(0x08C00610u, Class_08CCF080_call_methods_with_float, Word, (Game &ga
 
 // destination = substring of *source from `position`, at most `count` characters.
 GT_FUNCTION(0x08C76860u, get_substring_2, Word, (Game &game, u32 destination, u32 source, u32 position, u32 count)) {
-    return substring_of(game, destination, source, position, count, text_08CB594C, with_words<func_08C76750>, false);
+    return substring_of(game, destination, source, position, count, text_08CB594C, with_words<func_08C76750>);
 }
 
 // destination = substring of *source from `position`, at most `count` characters.
 GT_FUNCTION(0x08C768C8u, get_substring_3, Word, (Game &game, u32 destination, u32 source, u32 position, u32 count)) {
-    return substring_of(game, destination, source, position, count, text_08CB594C, with_words<func_08C76750>, false);
+    return substring_of(game, destination, source, position, count, text_08CB594C, with_words<func_08C76750>);
 }
 
 } // namespace gt::game

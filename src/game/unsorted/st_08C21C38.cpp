@@ -34,25 +34,25 @@ struct Method_443 {
     u32 object;
     u32 function;
 };
-static Method_443 bound_method_443(Runtime &rt, u32 record, u32 object) {
-    const u32 adjustment = word(rt, record + 4u);
-    u32 function = word(rt, record);
+static Method_443 bound_method_443(Game &game, u32 record, u32 object) {
+    const u32 adjustment = word(game, record + 4u);
+    u32 function = word(game, record);
     const u32 target = object + static_cast<u32>(signed_of(adjustment) >> 1);
-    if ((adjustment & 1u) != 0u) function = word(rt, word(rt, target) + function);
+    if ((adjustment & 1u) != 0u) function = word(game, word(game, target) + function);
     return {target, function};
 }
 // The call of the getter held at self+0x14 on `object`; a virtual one leaves the address of its vtable entry in v0.
-static u32 call_getter_443(Runtime &rt, AllegrexContext &ctx, u32 self, u32 object) {
-    const u32 adjustment = word(rt, self + 0x18u);
-    const u32 pointer = word(rt, self + 0x14u);
+static u32 call_getter_443(Game &game, u32 self, u32 object) {
+    const u32 adjustment = word(game, self + 0x18u);
+    const u32 pointer = word(game, self + 0x14u);
     const u32 target = object + static_cast<u32>(signed_of(adjustment) >> 1);
     u32 function = pointer;
     if ((adjustment & 1u) != 0u) {
-        const u32 entry = word(rt, target) + pointer;
-        give(ctx, entry);
-        function = word(rt, entry);
+        const u32 entry = word(game, target) + pointer;
+        low_word_before(game, entry);
+        function = word(game, entry);
     }
-    return call(rt, ctx, function, {target, adjustment, pointer, function});
+    return call_address(game, function, {target, adjustment, pointer, function}).v0;
 }
 
 } // namespace
@@ -119,7 +119,7 @@ GT_FUNCTION(0x08C26328u, Class_08CD3F18_call_method_with_two_strings, Word, (Gam
     GT_LOCAL(u32, local_4, 4u);
     Holder_copy_3(game, address_of(local_4), pointer_cast<u32>(names));
     Holder_copy_3(game, address_of(local_0), address_of(names->holder));
-    const u32 value = call_getter_443(game.rt, game.ctx, self, *source);
+    const u32 value = call_getter_443(game, self, *source);
     const Method_443 method = bound_method_443(game, self + 0x1Cu, value);
     call_pointer(game, method.function, {method.object, address_of(local_4), address_of(local_0)});
     gt_core_holder_destroy(game, &local_0);
@@ -133,7 +133,7 @@ GT_FUNCTION(0x08C26414u, Class_08CD3DF8_call_setter_with_two_arguments, Word, (G
     GT_LOCAL(u32, local_0, 0u);
     const u32 converted = get_held_uint(game, names);
     Holder_copy_3(game, address_of(local_0), address_of(names->f4));
-    const u32 value = call_getter_443(game.rt, game.ctx, self, *source);
+    const u32 value = call_getter_443(game, self, *source);
     const Method_443 method = bound_method_443(game, self + 0x1Cu, value);
     call_pointer(game, method.function, {method.object, converted, address_of(local_0)});
     return gt_core_holder_destroy(game, &local_0);
@@ -146,7 +146,7 @@ GT_FUNCTION(0x08C26B8Cu, Class_08CD3DB0_call_string_method_with_uint, Word, (Gam
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     const u32 converted = get_held_uint(game, method_argument);
-    const u32 value = call_getter_443(game.rt, game.ctx, self, *source);
+    const u32 value = call_getter_443(game, self, *source);
     const Method_443 method = bound_method_443(game, self + 0x1Cu, value);
     call_pointer(game, method.function, {address_of(local_0), method.object, converted});
     copy_holder_via_temporary(game, address_of(local_4), &local_0);
@@ -185,7 +185,7 @@ GT_FUNCTION(0x08C282B0u, Class_08CD4180_call_bool_chain_with_method_object, Word
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
     hMethodObject_holder_from_2(game, &local_4, string_source);
-    const u32 value = call_getter_443(game.rt, game.ctx, self, *source);
+    const u32 value = call_getter_443(game, self, *source);
     const Method_443 method = bound_method_443(game, self + 0x1Cu, value);
     const u32 result = call_pointer(game, method.function, {method.object, address_of(local_4)}).v0;
     assign_bool_value(game, address_of(local_0), result);

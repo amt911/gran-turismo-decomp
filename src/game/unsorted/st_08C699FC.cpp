@@ -27,54 +27,54 @@ struct Iterator_zr916 {
     s32 cached;
 };
 // _M_get(): the cached character, else the streambuf's (in-pointer +8, end +0xC, virtual +0x24); eof drops the streambuf.
-static u32 iterator_get_zr916(Runtime &rt, AllegrexContext &ctx, Iterator_zr916 &it) {
+static u32 iterator_get_zr916(Game &game, Iterator_zr916 &it) {
     if (it.buffer == 0u) return 0xFFFFFFFFu;
     if (it.cached != -1) return static_cast<u32>(it.cached);
     const u32 buffer = it.buffer;
-    const u32 current = word(rt, buffer + 8u);
-    const u32 fetched = current < word(rt, buffer + 0xCu) ? u8_at(rt, current) : call_virtual(rt, ctx, buffer, 0x24u, {buffer});
+    const u32 current = word(game, buffer + 8u);
+    const u32 fetched = current < word(game, buffer + 0xCu) ? u8_at(game, current) : call_virtual(game, buffer, 0x24u, {buffer}).v0;
     if (fetched != 0xFFFFFFFFu) it.cached = signed_of(fetched);
     else it.buffer = 0u;
     return fetched;
 }
-static bool iterators_equal_zr916(Runtime &rt, AllegrexContext &ctx, Iterator_zr916 &left, Iterator_zr916 &right,
+static bool iterators_equal_zr916(Game &game, Iterator_zr916 &left, Iterator_zr916 &right,
                                   u32 right_slot) {
-    const bool left_eof = iterator_get_zr916(rt, ctx, left) == 0xFFFFFFFFu;
-    right.buffer = word(rt, right_slot);  // the end iterator's streambuf stays on the stack
+    const bool left_eof = iterator_get_zr916(game, left) == 0xFFFFFFFFu;
+    right.buffer = word(game, right_slot);  // the end iterator's streambuf stays on the stack
     const bool had_buffer = right.buffer != 0u;
-    const bool right_eof = iterator_get_zr916(rt, ctx, right) == 0xFFFFFFFFu;
-    if (had_buffer && right.buffer == 0u) put(rt, right_slot, 0u);
+    const bool right_eof = iterator_get_zr916(game, right) == 0xFFFFFFFFu;
+    if (had_buffer && right.buffer == 0u) put(game, right_slot, 0u);
     return left_eof == right_eof;
 }
-static s32 iterator_char_zr916(Runtime &rt, AllegrexContext &ctx, Iterator_zr916 &it) {
-    return static_cast<s8>(iterator_get_zr916(rt, ctx, it));
+static s32 iterator_char_zr916(Game &game, Iterator_zr916 &it) {
+    return static_cast<s8>(iterator_get_zr916(game, it));
 }
 // `if (++beg != end) c = *beg;` -- true at the end of the input. The slow path of the increment is virtual +0x28.
-static bool advance_zr916(Runtime &rt, AllegrexContext &ctx, Iterator_zr916 &beg, Iterator_zr916 &end, u32 end_slot, s32 &c) {
+static bool advance_zr916(Game &game, Iterator_zr916 &beg, Iterator_zr916 &end, u32 end_slot, s32 &c) {
     if (beg.buffer != 0u) {
         const u32 buffer = beg.buffer;
-        const u32 current = word(rt, buffer + 8u);
-        if (current < word(rt, buffer + 0xCu)) put(rt, buffer + 8u, current + 1u);
-        else call_virtual(rt, ctx, buffer, 0x28u, {buffer});
+        const u32 current = word(game, buffer + 8u);
+        if (current < word(game, buffer + 0xCu)) put(game, buffer + 8u, current + 1u);
+        else call_virtual(game, buffer, 0x28u, {buffer}).v0;
         beg.cached = -1;
     }
-    if (iterators_equal_zr916(rt, ctx, beg, end, end_slot)) return true;
-    c = iterator_char_zr916(rt, ctx, beg);
+    if (iterators_equal_zr916(game, beg, end, end_slot)) return true;
+    c = iterator_char_zr916(game, beg);
     return false;
 }
 // push_back on the copy-on-write string at `slot` (length at data-12, capacity -8, references -4).
-static void push_back_zr916(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 value, u32 nul) {
-    u32 data = word(rt, slot);
-    const u32 wanted = word(rt, data - 12u) + 1u;
-    if (word(rt, data - 8u) < wanted || s32_at(rt, data - 4u) > 0) {
-        call(rt, ctx, 0x08C75840u, {slot, wanted});
-        data = word(rt, slot);
+static void push_back_zr916(Game &game, u32 slot, u32 value, u32 nul) {
+    u32 data = word(game, slot);
+    const u32 wanted = word(game, data - 12u) + 1u;
+    if (word(game, data - 8u) < wanted || s32_at(game, data - 4u) > 0) {
+        reserve_string_capacity_2(game, slot, wanted);
+        data = word(game, slot);
     }
-    put8(rt, data + word(rt, data - 12u), value);
-    data = word(rt, slot);
-    put(rt, data - 4u, 0u);
-    put(rt, data - 12u, wanted);
-    put8(rt, data + wanted, u8_at(rt, nul));
+    put8(game, data + word(game, data - 12u), value);
+    data = word(game, slot);
+    put(game, data - 4u, 0u);
+    put(game, data - 12u, wanted);
+    put8(game, data + wanted, u8_at(game, nul));
 }
 
 } // namespace
@@ -94,9 +94,6 @@ GT_FUNCTION(0x08C699FCu, extract_long, DoubleWord, (Game &game, Ptr<Object_08C59
     // Most of the locals live in the frame: the original reads them again after its calls.
     const u32 grouping = frame.at(4u);  // the string of group lengths that were found
     GT_LOCAL(u32[14], end_slot, 0x10u);
-    const u32 digits_slot = frame.at(0x14u);
-    const u32 result_slot = frame.at(0x18u);
-    const u32 limit_slot = frame.at(0x1Cu);
     const u32 overflow_slot = frame.at(0x20u);
     const u32 count_slot = frame.at(0x24u);
     const u32 zero_slot = frame.at(0x28u);
@@ -149,17 +146,17 @@ GT_FUNCTION(0x08C699FCu, extract_long, DoubleWord, (Game &game, Ptr<Object_08C59
     end_slot[9] = cache + 0x4Au;
     end_slot[8] = basefield == 0x40u ? 8u : basefield == 8u ? 16u : 10u;
 
-    iterator_get_zr916(game.rt, game.ctx, beg);
+    iterator_get_zr916(game, beg);
     end_slot[0] = end.buffer;
     const bool end_is_read = end.buffer != 0u && end.cached == -1;
-    bool at_end = iterators_equal_zr916(game.rt, game.ctx, beg, end, address_of(end_slot[0]));
+    bool at_end = iterators_equal_zr916(game, beg, end, address_of(end_slot[0]));
     if (end_is_read) end_slot[0] = end.buffer;  // this first comparison stores it again after the read
     s32 c = 0;
     bool negative = false;
 
     // The optional sign, unless that character is the thousands separator or the decimal point.
     if (!at_end) {
-        c = iterator_char_zr916(game.rt, game.ctx, beg);
+        c = iterator_char_zr916(game, beg);
         negative = c == atom(0u);
         end_slot[7] = negative ? 1u : 0u;
         bool is_sign = negative;
@@ -168,7 +165,7 @@ GT_FUNCTION(0x08C699FCu, extract_long, DoubleWord, (Game &game, Ptr<Object_08C59
             if (!is_sign) end_slot[7] = 0u;
         }
         if (is_sign && !(cache->sign_flag != 0u && c == cache->alternate_sign_char) && c != cache->sign_char) {
-            at_end = advance_zr916(game.rt, game.ctx, beg, end, address_of(end_slot[0]), c);
+            at_end = advance_zr916(game, beg, end, address_of(end_slot[0]), c);
         }
     } else {
         end_slot[7] = 0u;
@@ -193,7 +190,7 @@ GT_FUNCTION(0x08C699FCu, extract_long, DoubleWord, (Game &game, Ptr<Object_08C59
             }
             break;
         }
-        at_end = advance_zr916(game.rt, game.ctx, beg, end, address_of(end_slot[0]), c);
+        at_end = advance_zr916(game, beg, end, address_of(end_slot[0]), c);
         if (end_slot[6] == 0u) break;
     }
 
@@ -216,7 +213,7 @@ GT_FUNCTION(0x08C699FCu, extract_long, DoubleWord, (Game &game, Ptr<Object_08C59
                 add_state(4u);
                 break;
             }
-            push_back_zr916(game.rt, game.ctx, grouping, end_slot[5], frame.at(0x48u));
+            push_back_zr916(game, grouping, end_slot[5], frame.at(0x48u));
             end_slot[5] = 0u;
         } else if (c == cache->sign_char) {
             break;
@@ -236,12 +233,12 @@ GT_FUNCTION(0x08C699FCu, extract_long, DoubleWord, (Game &game, Ptr<Object_08C59
                 end_slot[2] = shifted + static_cast<u32>(digit);
             }
         }
-        at_end = advance_zr916(game.rt, game.ctx, beg, end, address_of(end_slot[0]), c);
+        at_end = advance_zr916(game, beg, end, address_of(end_slot[0]), c);
     }
 
     // The grouping found has to match the locale's.
     if (word(game, word(game, grouping) - 12u) != 0u) {
-        push_back_zr916(game.rt, game.ctx, grouping, end_slot[5], &g_text_terminator);
+        push_back_zr916(game, grouping, end_slot[5], &g_text_terminator);
         if (verify_digit_grouping(game, cache->grouping_first, cache->fC, grouping) == 0u) add_state(4u);
     }
 

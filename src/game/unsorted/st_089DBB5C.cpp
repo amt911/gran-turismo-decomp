@@ -18,18 +18,6 @@ namespace st_089DBB5C {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Consumes a one-shot flag: if the word at `address` is 1 it is cleared to 0; returns the old value (v0 = 1 after the sc).
-static u32 take_flag_782(Runtime &rt, AllegrexContext &ctx, u32 address) {
-    const u32 old = word(rt, address);
-    if (old == 1u) put(rt, address, 0u);
-    give(ctx, 1u);
-    return old;
-}
-
-} // namespace
-
 } // namespace st_089DBB5C
 } // namespace gt::game
 

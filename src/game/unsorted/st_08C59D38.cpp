@@ -21,38 +21,12 @@ using namespace gt::game::structured;
 
 namespace {
 
-// Calls the method at `slot` of the object's vtable with a copy of the record (word + tag byte). v0 is the method's result;
-// v1 is the stack word whose low byte is the low byte of the method's v1.
-static void call_on_record_210(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 option, u32 extra) {
-    const u32 object = argument(ctx, 0);
-    const u32 record = argument(ctx, 1);
-    const u32 mode = static_cast<u32>(static_cast<s32>(static_cast<s8>(argument(ctx, 3))));
-    GuestFrame frame(ctx, 0x30u);
-    const u32 table = word(rt, object);
-    const u32 tag = u8_at(rt, record + 4u);
-    const u32 value = word(rt, record);
-    const u32 method = word(rt, table + slot);
-    put8(rt, frame.at(0xCu), tag);
-    put(rt, frame.at(8u), value);
-    give_pair(ctx, method, tag);  // what a method that leaves v0 / v1 alone gives back
-    const GuestResult result = call_full(rt, ctx, method,
-                                         {object, frame.at(8u), argument(ctx, 2), mode, argument(ctx, 4), option, extra});
-    put8(rt, frame.at(4u), result.v1);
-    give_pair(ctx, result.v0, word(rt, frame.at(4u)));
-}
-
-// The current character of a stream buffer read at `position`: that byte while it is before the end, else virtual +0x24.
-static u32 peek_210(Runtime &rt, AllegrexContext &ctx, u32 stream, u32 position) {
-    if (position < word(rt, stream + 0xCu)) return u8_at(rt, position);
-    return call_virtual(rt, ctx, stream, 0x24u, {stream});
-}
-
 // Drops one reference to the shared string whose text is at `data` (the shared empty one at 0x08D77498 is left alone).
-static void release_string_210(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
+static void release_string_210(Game &game, u32 data) {
     const u32 header = data - 0xCu;
     if (header == &g_empty_string_rep) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0)
-        call(rt, ctx, 0x08C74884u, {header, scratch});
+    if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0)
+        func_08C74884(game, header);
 }
 
 } // namespace
@@ -68,7 +42,7 @@ using namespace st_08C59D38;
 // sprintf(a0 = buffer, a2 = format, t3, format_value as left, t0, t1) with locale category 4 switched to "C" for the call.
 static u32 format_in_c_locale_210(Game &game, u32 buffer, u32 format, u32 format_value, u32 third_value, u32 fourth_value, u32 first_value) {
     GT_FRAME(0x30u);
-    const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {22u, 0x18u}, {23u, 0x1Cu}, {31u, 0x20u}});
+    const Saved callers(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {22u, 0x18u}, {23u, 0x1Cu}, {31u, 0x20u}});
     u32 saved_locale = 0u;
     const u32 locale = set_name_if_known(game, 4u, 0u);
     if (gt_libc_strcmp(game, locale, table_08CB5818) != 0u) {
@@ -112,7 +86,7 @@ GT_FUNCTION(0x08C6EE0Cu, Collate_do_compare, Word, (Game &game, u32 collator, Pt
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
-    const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u}, {21u, 0x24u}, {31u, 0x28u}});
+    const Saved callers(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u}, {21u, 0x24u}, {31u, 0x28u}});
     construct_string_for_collation(game, &local_4, range_begin, range_end, frame.at(3u));
     construct_string_for_collation(game, &local_8, second_begin, second_end, frame.at(2u));
     Ptr<u8> left = local_4;
@@ -136,8 +110,8 @@ GT_FUNCTION(0x08C6EE0Cu, Collate_do_compare, Word, (Game &game, u32 collator, Pt
         ++left;
         right = address_of(right_stop->f1);
     }
-    release_string_210(game.rt, game.ctx, local_8, frame.at(1u));
-    release_string_210(game.rt, game.ctx, local_4, frame.at(0u));
+    release_string_210(game, local_8);
+    release_string_210(game, local_4);
     return order;
 }
 

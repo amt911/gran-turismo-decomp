@@ -20,9 +20,9 @@ using namespace structured;
 
 namespace {
 
-void resolve_member(Runtime &rt, u32 base, u32 adjust, u32 pointer, u32 &object, u32 &target) {
+void resolve_member(Game &game, u32 base, u32 adjust, u32 pointer, u32 &object, u32 &target) {
     object = base + static_cast<u32>(static_cast<s32>(adjust) >> 1);
-    target = (adjust & 1u) != 0u ? word(rt, word(rt, object) + pointer) : pointer;
+    target = (adjust & 1u) != 0u ? word(game, word(game, object) + pointer) : pointer;
 }
 
 // --- two-stage constructor: a0 = this, a1 = a string, flag_value = a flag; `base(this, 0, 0)` runs under the first vtable, the second

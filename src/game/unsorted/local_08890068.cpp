@@ -39,9 +39,9 @@ void ref_release(Game &game, u32 block) {
     }
 }
 
-u32 relocate_word(Runtime &rt, u32 address, u32 delta) {
-    const u32 native = delta + __builtin_bswap32(word(rt, address));
-    put(rt, address, __builtin_bswap32(native));
+u32 relocate_word(Game &game, u32 address, u32 delta) {
+    const u32 native = delta + __builtin_bswap32(word(game, address));
+    put(game, address, __builtin_bswap32(native));
     return native;
 }
 

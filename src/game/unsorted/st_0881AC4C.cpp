@@ -21,47 +21,6 @@ namespace st_0881AC4C {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Script accessor of the integer at field of the object the engine hands out: with write > 0 the value of *value_holder
-// (virtual +0x3C) is stored there; otherwise a new integer object with it is left in *result.
-static void integer_field_accessor_704(Runtime &rt, AllegrexContext &ctx, u32 field) {
-    const u32 result = argument(ctx, 0);
-    const s32 write = signed_of(argument(ctx, 2));
-    const u32 value_holder = argument(ctx, 3);
-    GuestFrame frame(ctx, 0x30u);
-    if (write > 0) {
-        const u32 owner_holder = frame.at(8u);
-        call(rt, ctx, 0x0881BD98u, {owner_holder});
-        const u32 owner = word(rt, owner_holder);
-        if (owner == 0u) call(rt, ctx, guest::null_object_check, {text_08C98F48});
-        const u32 object = call(rt, ctx, 0x0881B068u, {owner});
-        call(rt, ctx, guest::holder_destroy, {owner_holder});
-        const u32 subject = word(rt, value_holder);
-        if (subject == 0u) call(rt, ctx, guest::null_object_check, {text_08C98EFC});
-        const u32 value = call_virtual(rt, ctx, subject, 0x3Cu, {subject});
-        put(rt, object + field, value);
-        return;
-    }
-    const u32 owner_holder = frame.at(4u);
-    call(rt, ctx, 0x0881BD98u, {owner_holder});
-    const u32 owner = word(rt, owner_holder);
-    if (owner == 0u) call(rt, ctx, guest::null_object_check, {text_08C98F48});
-    const u32 object = call(rt, ctx, 0x0881B068u, {owner});
-    call(rt, ctx, guest::holder_destroy, {owner_holder});
-    const u32 made_holder = frame.at(0u);
-    call(rt, ctx, guest::new_integer_object, {made_holder, word(rt, object + field)});
-    const u32 made = word(rt, made_holder);
-    if (result != made_holder) {
-        call(rt, ctx, guest::holder_reset, {result, made});
-        call(rt, ctx, guest::holder_destroy, {made_holder});
-    } else {
-        call(rt, ctx, guest::holder_destroy, {made_holder, made});  // a1 still holds the object here
-    }
-}
-
-} // namespace
-
 } // namespace st_0881AC4C
 } // namespace gt::game
 

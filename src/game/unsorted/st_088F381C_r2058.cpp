@@ -62,7 +62,7 @@ GT_FUNCTION(0x08907634u, add_offset_and_relocate, Void, (Game &game, Ptr<Object_
 GT_FUNCTION(0x08908A14u, intersect_ray_with_tree_2, Word, (Game &game, Ptr<Object_088D2D10_1> out, Ptr<Object_08900DE8> path, Ptr<float> control)) {
     GT_FRAME(0x4F0u);
     GT_LOCAL(float, local_4, 4u);
-    const Saved saved(game.rt, game.ctx, frame,
+    const Saved saved(game, frame,
                       {{21u, 0x4D4u}, {22u, 0x4D8u}, {20u, 0x4D0u}, {31u, 0x4DCu}, {19u, 0x4CCu}, {18u, 0x4C8u},
                        {17u, 0x4C4u}, {16u, 0x4C0u}});
     const u32 answer = intersect_ray_with_box(game, address_of(path->bounds), control, frame.at(0u), &local_4);

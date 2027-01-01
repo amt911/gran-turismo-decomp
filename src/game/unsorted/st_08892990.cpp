@@ -25,13 +25,13 @@ namespace {
 
 // Runs the one-time set-up of a guarded static: the first caller to take `guard` stores `value` in `holder`.
 // v0 ends as the guard byte (already set), 0 (not taken) or whatever the release leaves.
-static void init_static_317(Runtime &rt, AllegrexContext &ctx, u32 guard, u32 holder, u32 value) {
-    const s32 state = s8_at(rt, guard);
-    give(ctx, static_cast<u32>(state));
-    if (state != 0 || call(rt, ctx, 0x08B6441Cu, {guard}) == 0u) return;
-    put(rt, holder, value);
-    give(ctx, value);
-    call(rt, ctx, 0x08B64494u, {guard});
+static void init_static_317(Game &game, u32 guard, u32 holder, u32 value) {
+    const s32 state = s8_at(game, guard);
+    low_word_before(game, static_cast<u32>(state));
+    if (state != 0 || call_address(game, 0x08B6441Cu, {guard}).v0 == 0u) return;
+    put(game, holder, value);
+    low_word_before(game, value);
+    cxa_guard_release(game, guard);
 }
 
 } // namespace
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08892990u, Class_08CC1D48_construct, Word, (Game &game, Ptr<Object
     object->fAC = 0u;
     object->fAD = 0u;
     handle->f0 = object;
-    init_static_317(game.rt, game.ctx, &g_08D75E98, holder, methods_08CC1D48);
+    init_static_317(game, &g_08D75E98, holder, methods_08CC1D48);
     const Ptr<Object_08892990_result> stored = handle->f0;
     handle->holder = holder;
     stored->f14.f0 = handle;
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08892A7Cu, Class_08CC1D48_construct_2, Void, (Game &game, Ptr<Obje
     object->fAC = 0u;
     object->fAD = 0u;
     handle->f0 = pointer_cast<Object_08893280>(object);
-    init_static_317(game.rt, game.ctx, &g_08D75E98, holder, methods_08CC1D48);
+    init_static_317(game, &g_08D75E98, holder, methods_08CC1D48);
     const Ptr<Object_08892A7C_object> stored = pointer_cast<Object_08892A7C_object>(handle->f0);
     handle->deleter = holder;
     stored->entry_record.f0 = handle;
@@ -158,7 +158,7 @@ GT_FUNCTION(0x08893F7Cu, Class_08CC1DA8_construct_2, Void, (Game &game, Ptr<Obje
         block->count = 0u;
         block->f8 = 0u;
         handle->record = block;
-        init_static_317(game.rt, game.ctx, table_08D75EB8, holder, methods_08CC1DA8);
+        init_static_317(game, table_08D75EB8, holder, methods_08CC1DA8);
         handle->f4 = holder;
     }
     reallocate_cleared_entries(game, pointer_cast<Object_08893BAC>(handle), 0x40u);
@@ -173,7 +173,7 @@ GT_FUNCTION(0x08894444u, Class_08CC1DD8_construct, Void, (Game &game, Ptr<Object
         const Ptr<Object_088940EC_result> block = static_cast<u32>(operator_new(game, 0x24u));
         block->f1C = 0u;
         handle->f0 = block;
-        init_static_317(game.rt, game.ctx, data_singleton_guard, holder, methods_08CC1DD8);
+        init_static_317(game, data_singleton_guard, holder, methods_08CC1DD8);
         handle->f4 = holder;
     }
     clear_block(game, pointer_cast<Object_0889406C>(handle));
@@ -187,7 +187,7 @@ GT_FUNCTION(0x08894574u, copy_condition_handle, Void, (Game &game, Ptr<Object_08
     const Ptr<Object_08894574_block> block = static_cast<u32>(operator_new(game, 0x24u));
     block->f1C = 0u;
     handle->block = block;
-    init_static_317(game.rt, game.ctx, data_singleton_guard, holder, methods_08CC1DD8);
+    init_static_317(game, data_singleton_guard, holder, methods_08CC1DD8);
     const Ptr<Object_08894574_source> source = other->source;
     const Ptr<Object_08894574_block> target = handle->block;
     handle->method_table = holder;

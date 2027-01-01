@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0890A188 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B3.hpp"
 #include "gt/globals/08CC5.hpp"
 #include "gt/globals/08CF2.hpp"
 #include "gt/types/0889.hpp"
@@ -27,50 +28,50 @@ using namespace gt::game::structured;
 namespace {
 
 // One more hold on `user` (+0x2C) taken under its guard (0x08B34888 enters, 0x08B34B24 leaves).
-static void hold_user_046(Runtime &rt, AllegrexContext &ctx, u32 user) {
-    call(rt, ctx, 0x08B34888u, {user});
-    put(rt, user + 0x2Cu, word(rt, user + 0x2Cu) + 1u);
-    call(rt, ctx, 0x08B34B24u, {user});
+static void hold_user_046(Game &game, u32 user) {
+    call_address(game, 0x08B34888u, {user});
+    put(game, user + 0x2Cu, word(game, user + 0x2Cu) + 1u);
+    RecursiveLock_release(game, user);
 }
 
 // Drops one hold on `user`. With none left on entry the user is torn down; when the last one goes, the pair at +0x34/+0x38 is
 // taken out and its two objects are told after the guard is left.
-static void drop_user_046(Runtime &rt, AllegrexContext &ctx, u32 user) {
-    call(rt, ctx, 0x08B34888u, {user});
-    if (word(rt, user + 0x2Cu) == 0u) {
-        give(ctx, 0u);
-        call(rt, ctx, 0x08B34B24u, {user});
-        const u32 owner = word(rt, user + 0x38u);
+static void drop_user_046(Game &game, u32 user) {
+    call_address(game, 0x08B34888u, {user});
+    if (word(game, user + 0x2Cu) == 0u) {
+        low_word_before(game, 0u);
+        RecursiveLock_release(game, user);
+        const u32 owner = word(game, user + 0x38u);
         if (owner != 0u) {
-            call_virtual(rt, ctx, owner, 0u, {owner, word(rt, user + 0x34u)});
-            put(rt, user + 0x38u, 0u);
-            put(rt, user + 0x34u, 0u);
+            call_virtual(game, owner, 0u, {owner, word(game, user + 0x34u)});
+            put(game, user + 0x38u, 0u);
+            put(game, user + 0x34u, 0u);
         }
-        call(rt, ctx, 0x08B28BE0u, {user});
-        call(rt, ctx, 0x08B64654u, {user});
+        func_08B28BE0(game);
+        operator_delete(game, user);
         return;
     }
     u32 held = 0u;
     u32 owner = 0u;
-    put(rt, user + 0x2Cu, word(rt, user + 0x2Cu) - 1u);
-    const u32 remaining = word(rt, user + 0x2Cu);
-    give(ctx, remaining);
+    put(game, user + 0x2Cu, word(game, user + 0x2Cu) - 1u);
+    const u32 remaining = word(game, user + 0x2Cu);
+    low_word_before(game, remaining);
     if (remaining == 0u) {
-        const u32 pending = word(rt, user + 0x34u);
-        give(ctx, pending);
+        const u32 pending = word(game, user + 0x34u);
+        low_word_before(game, pending);
         if (pending != 0u) {
-            owner = word(rt, user + 0x38u);
+            owner = word(game, user + 0x38u);
             held = pending;
-            put(rt, user + 0x34u, 0u);
-            put(rt, user + 0x38u, 0u);
+            put(game, user + 0x34u, 0u);
+            put(game, user + 0x38u, 0u);
         }
-        const u32 notify = u8_at(rt, user + 0x30u);
-        give(ctx, notify);
-        if (notify != 0u) call(rt, ctx, 0x08B34C1Cu, {user});
+        const u32 notify = u8_at(game, user + 0x30u);
+        low_word_before(game, notify);
+        if (notify != 0u) pulse_first_waiter(game, user);
     }
-    call(rt, ctx, 0x08B34B24u, {user});
-    if (held != 0u) call_virtual(rt, ctx, held, 8u, {held});
-    if (owner != 0u) call_virtual(rt, ctx, owner, 0u, {owner, held});
+    RecursiveLock_release(game, user);
+    if (held != 0u) call_virtual(game, held, 8u, {held});
+    if (owner != 0u) call_virtual(game, owner, 0u, {owner, held});
 }
 
 } // namespace
@@ -124,10 +125,10 @@ GT_FUNCTION(0x0890A188u, start_cached_resource_load, Void,
     }
 
     const Ptr<Object_0890A188_user> user = user_holder->user;
-    hold_user_046(game.rt, game.ctx, user);
+    hold_user_046(game, user);
     put(game, frame.at(4u), task);
-    hold_user_046(game.rt, game.ctx, user);
-    hold_user_046(game.rt, game.ctx, user);
+    hold_user_046(game, user);
+    hold_user_046(game, user);
 
     const Ptr<Object_08BD5EFC> control = static_cast<u32>(operator_new(game, 0x14u));
     control->f4 = 1u;
@@ -135,16 +136,16 @@ GT_FUNCTION(0x0890A188u, start_cached_resource_load, Void,
     control->f0 = methods_08CC55C8;
     control->fC = task;
     control->f10 = user;
-    hold_user_046(game.rt, game.ctx, user);
+    hold_user_046(game, user);
     local_8 = control;
 
-    drop_user_046(game.rt, game.ctx, user);
+    drop_user_046(game, user);
     if (local_8 == 0u) call_virtual(game, task, 4u, {task});
-    drop_user_046(game.rt, game.ctx, user);
+    drop_user_046(game, user);
     assign_counted_task_pointer(game, address_of(local_8), task + 0x20u, task);
     step_cached_resource_load(game, word(game, frame.at(4u)));
     release_block(game, local_8);
-    drop_user_046(game.rt, game.ctx, user);
+    drop_user_046(game, user);
     release_block(game, block);
 }
 

@@ -27,25 +27,25 @@ namespace {
 
 // Gives the item its method at table +8 (fed by 0x0887BD94(kind)), then calls slot 0x14 (owner) and slot 0x18 (name) of the
 // item found again at offset `field` of the pair that `pair_slot` points to.
-static void set_up_item_023(Runtime &rt, AllegrexContext &ctx, u32 owner, u32 pair_slot, u32 field, u32 item, u32 kind, u32 name) {
-    const u32 method = word(rt, word(rt, item) + 8u);
-    const u32 code = call(rt, ctx, 0x0887BD94u, {kind});
-    call(rt, ctx, method, {item, code});
-    const u32 attached = word(rt, word(rt, pair_slot) + field);
-    call_virtual(rt, ctx, attached, 0x14u, {attached, owner});
-    const u32 pair = word(rt, pair_slot);
-    const u32 named = word(rt, pair + field);
-    call_virtual(rt, ctx, named, 0x18u, {named, name, pair});
+static void set_up_item_023(Game &game, u32 owner, u32 pair_slot, u32 field, u32 item, u32 kind, u32 name) {
+    const u32 method = word(game, word(game, item) + 8u);
+    const u32 code = get_offset_table_value(game, kind);
+    call_address(game, method, {item, code});
+    const u32 attached = word(game, word(game, pair_slot) + field);
+    call_virtual(game, attached, 0x14u, {attached, owner});
+    const u32 pair = word(game, pair_slot);
+    const u32 named = word(game, pair + field);
+    call_virtual(game, named, 0x18u, {named, name, pair});
 }
 
 // Copies three words (a float vector) from one address to another.
-static void copy_vector_023(Runtime &rt, u32 from, u32 to) {
-    const u32 x = word(rt, from);
-    const u32 y = word(rt, from + 4u);
-    const u32 z = word(rt, from + 8u);
-    put(rt, to, x);
-    put(rt, to + 4u, y);
-    put(rt, to + 8u, z);
+static void copy_vector_023(Game &game, u32 from, u32 to) {
+    const u32 x = word(game, from);
+    const u32 y = word(game, from + 4u);
+    const u32 z = word(game, from + 8u);
+    put(game, to, x);
+    put(game, to + 4u, y);
+    put(game, to + 8u, z);
 }
 
 } // namespace
@@ -155,7 +155,7 @@ GT_FUNCTION(0x088721DCu, Class_08CBFA00_rebuild_item_pair, Void, (Game &game, Pt
         pair = pair_slot->pair;
         const Ptr<Object_088721DC_first> first = pair->f0;
         if (first != 0u) {
-            set_up_item_023(game.rt, game.ctx, object, pair_slot, 0u, first, 3u, 0x08B96E54u);
+            set_up_item_023(game, object, pair_slot, 0u, first, 3u, 0x08B96E54u);
             const Ptr<Object_088721DC_first> item = pair_slot->pair->f0;
             const Ptr<Object_088721DC_methods> methods = item->method_table;
             call_pointer(game, methods->callback, {item, methods});
@@ -167,7 +167,7 @@ GT_FUNCTION(0x088721DCu, Class_08CBFA00_rebuild_item_pair, Void, (Game &game, Pt
         const Ptr<Object_08872548> current = pair_slot->pair;
         const Ptr<Object_088721DC_last> second = current->last;
         if (second == 0u) return;
-        set_up_item_023(game.rt, game.ctx, object, pair_slot, 4u, second, 4u, 0x08B96E5Cu);
+        set_up_item_023(game, object, pair_slot, 4u, second, 4u, 0x08B96E5Cu);
         last = pair_slot->pair->last;
         table = Ptr<Object_088721DC_last>(last)->f0;
     }

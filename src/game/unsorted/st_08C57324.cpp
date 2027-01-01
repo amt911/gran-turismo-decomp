@@ -20,20 +20,10 @@ using namespace gt::game::structured;
 namespace {
 
 // The next byte of the stream buffer without consuming it; the virtual reader at +0x24 when the buffer is used up.
-static u32 peek_byte_673(Runtime &rt, AllegrexContext &ctx, u32 reader) {
-    const u32 position = word(rt, reader + 8u);
-    if (position < word(rt, reader + 0xCu)) return u8_at(rt, position);
-    return call_virtual(rt, ctx, reader, 0x24u, {reader});
-}
-
-// The narrow form of a character, cached in the facet at +0x11D; virtual +0x20 (default 0) fills an empty entry.
-static s32 narrow_character_673(Runtime &rt, AllegrexContext &ctx, u32 facet, s32 character) {
-    const u32 entry = facet + (static_cast<u32>(character) & 0xFFu) + 0x11Du;
-    const s32 cached = s8_at(rt, entry);
-    if (cached != 0) return cached;
-    const u32 result = call_virtual(rt, ctx, facet, 0x20u, {facet, static_cast<u32>(character), 0u});
-    if (result != 0u) put8(rt, entry, result);
-    return static_cast<s8>(result);
+static u32 peek_byte_673(Game &game, u32 reader) {
+    const u32 position = word(game, reader + 8u);
+    if (position < word(game, reader + 0xCu)) return u8_at(game, position);
+    return call_virtual(game, reader, 0x24u, {reader}).v0;
 }
 
 } // namespace
@@ -93,7 +83,7 @@ GT_FUNCTION(0x08C58700u, skip_whitespace, Word, (Game &game, Ptr<u32> stream)) {
     const Ptr<Object_08C58700_classes> classes = get_entry_for_locale_id(game, pointer_cast<Object_08B64C80>(&local_0));
     release_reference_3(game, &local_0);
     const Ptr<Object_08C58700_reader> reader = word(game, stream + word(game, *stream - 0xCu) + 0x78u);
-    u32 character = peek_byte_673(game.rt, game.ctx, reader);
+    u32 character = peek_byte_673(game, reader);
     if (character != 0xFFFFFFFFu) {
         if ((s8_at(game, classes->f18 + (character & 0xFFu)) & 8) == 0) {
             return stream;
@@ -107,7 +97,7 @@ GT_FUNCTION(0x08C58700u, skip_whitespace, Word, (Game &game, Ptr<u32> stream)) {
                 character = call_virtual(game, reader, 0x28u, {reader}).v0;
             }
             if (character == 0xFFFFFFFFu) break;
-            character = peek_byte_673(game.rt, game.ctx, reader);
+            character = peek_byte_673(game, reader);
             if (character == 0xFFFFFFFFu) break;
             if ((s8_at(game, classes->f18 + (character & 0xFFu)) & 8) == 0) {
                 return stream;

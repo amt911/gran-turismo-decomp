@@ -13,14 +13,6 @@ namespace st_08B17E18 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-static void copy_words_r180(Runtime &rt, u32 from, u32 to, u32 count) {
-    for (u32 i = 0u; i < count; ++i) put(rt, to + i * 4u, word(rt, from + i * 4u));
-}
-
-} // namespace
-
 } // namespace st_08B17E18
 } // namespace gt::game
 

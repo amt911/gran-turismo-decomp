@@ -26,12 +26,12 @@ namespace {
 
 // When the cell is given and the test says so for the target, hands a staged copy of the cell to 0x0896A9C4 as its
 // output pointer number `channel` (0-3), the other three null.
-static void apply_cell_579(Runtime &rt, AllegrexContext &ctx, u32 test, u32 target, u32 cell, u32 channel, u32 staging) {
-    if (cell == 0u || call(rt, ctx, test, {target}) == 0u) return;
-    put(rt, staging, word(rt, cell));
+static void apply_cell_579(Game &game, u32 test, u32 target, u32 cell, u32 channel, u32 staging) {
+    if (cell == 0u || call_address(game, test, {target}).v0 == 0u) return;
+    put(game, staging, word(game, cell));
     u32 values[4] = {0u, 0u, 0u, 0u};
     values[channel] = staging;
-    call(rt, ctx, 0x0896A9C4u, {target, values[0], values[1], values[2], values[3]});
+    set_bounds_2(game, target, values[0], values[1], values[2], values[3]);
 }
 
 } // namespace
@@ -138,10 +138,10 @@ GT_FUNCTION(0x08A18270u, apply_optional_rect, Void, (Game &game, Ptr<Object_08A1
     GT_FRAME(0x30u);
     const Ptr<Object_08A17D24_answer> answer = object->answer;
     const bool swapped = answer->f0 != 0u;
-    apply_cell_579(game.rt, game.ctx, 0x08966FB0u, target, swapped ? y : x, 0u, frame.at(0u));
-    apply_cell_579(game.rt, game.ctx, 0x08966FECu, target, swapped ? x : y, 1u, frame.at(0u));
-    apply_cell_579(game.rt, game.ctx, 0x08967028u, target, swapped ? height : width, 2u, frame.at(0u));
-    apply_cell_579(game.rt, game.ctx, 0x08967064u, target, swapped ? width : height, 3u, frame.at(0u));
+    apply_cell_579(game, 0x08966FB0u, target, swapped ? y : x, 0u, frame.at(0u));
+    apply_cell_579(game, 0x08966FECu, target, swapped ? x : y, 1u, frame.at(0u));
+    apply_cell_579(game, 0x08967028u, target, swapped ? height : width, 2u, frame.at(0u));
+    apply_cell_579(game, 0x08967064u, target, swapped ? width : height, 3u, frame.at(0u));
 }
 
 // 0x08A18270 with four float values instead of cells: they are stored on the stack and passed by address.

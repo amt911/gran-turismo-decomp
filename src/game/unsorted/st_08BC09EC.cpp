@@ -19,13 +19,13 @@ using namespace gt::game::structured;
 namespace {
 
 // Copies count 2-byte elements, stepping both by 2 (nothing stored while destination is null); v0 is the last first byte read.
-static void copy_pairs_r139(Runtime &rt, AllegrexContext &ctx, u32 destination, u32 count, u32 source) {
+static void copy_pairs_r139(Game &game, u32 destination, u32 count, u32 source) {
     for (u32 index = 0u; index != count; ++index) {
         if (destination != 0u) {
-            const u32 first = u8_at(rt, source);
-            put8(rt, destination, first);
-            put8(rt, destination + 1u, u8_at(rt, source + 1u));
-            give(ctx, first);
+            const u32 first = u8_at(game, source);
+            put8(game, destination, first);
+            put8(game, destination + 1u, u8_at(game, source + 1u));
+            low_word_before(game, first);
         }
         destination += 2u;
     }
@@ -127,22 +127,22 @@ GT_FUNCTION(0x08BC09ECu, insert_shared_pair, Void, (Game &game, Ptr<Object_08BC0
 
 // Copies argument 1 2-byte elements from argument 2 to argument 0 (every element copies the same source pair).
 GT_FUNCTION(0x08BDD948u, func_08BDD948, Void, (Game &game, u32 destination, u32 count, u32 source)) {
-    copy_pairs_r139(game.rt, game.ctx, destination, count, source);
+    copy_pairs_r139(game, destination, count, source);
 }
 
 // Copies argument 1 2-byte elements from argument 2 to argument 0 (every element copies the same source pair).
 GT_FUNCTION(0x08BDD9ACu, func_08BDD9AC, Void, (Game &game, u32 destination, u32 count, u32 source)) {
-    copy_pairs_r139(game.rt, game.ctx, destination, count, source);
+    copy_pairs_r139(game, destination, count, source);
 }
 
 // Copies argument 1 2-byte elements from argument 2 to argument 0 (every element copies the same source pair).
 GT_FUNCTION(0x08BDDB70u, func_08BDDB70, Void, (Game &game, u32 destination, u32 count, u32 source)) {
-    copy_pairs_r139(game.rt, game.ctx, destination, count, source);
+    copy_pairs_r139(game, destination, count, source);
 }
 
 // Copies argument 1 2-byte elements from argument 2 to argument 0 (every element copies the same source pair).
 GT_FUNCTION(0x08BDDC38u, func_08BDDC38, Void, (Game &game, u32 destination, u32 count, u32 source)) {
-    copy_pairs_r139(game.rt, game.ctx, destination, count, source);
+    copy_pairs_r139(game, destination, count, source);
 }
 
 } // namespace gt::game

@@ -12,33 +12,6 @@ namespace st_08B49628 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Writes to out[0..2] twice the product of the matrix built from the quaternion [q0, q1, q2, q3] and the vector at `vector`.
-// The vector is read again for each row, after the store of the row before: the output may be the input.
-static void rotate_by_quaternion_864(Runtime &rt, u32 quaternion, u32 out, u32 vector) {
-    const float q1 = float_at(rt, quaternion + 4u);
-    const float q0 = float_at(rt, quaternion);
-    const float q2 = float_at(rt, quaternion + 8u);
-    const float q3 = float_at(rt, quaternion + 0xCu);
-    const float half = 0.5f;
-    const float q0q1 = psp_mul(q0, q1), q0q2 = psp_mul(q0, q2), q0q3 = psp_mul(q0, q3);
-    const float q1q2 = psp_mul(q1, q2), q1q3 = psp_mul(q1, q3), q2q3 = psp_mul(q2, q3);
-    const float q0q0 = psp_mul(q0, q0), q1q1 = psp_mul(q1, q1), q2q2 = psp_mul(q2, q2);
-    const auto row = [&](u32 index, float m0, float m1, float m2) {
-        const float x = float_at(rt, vector);
-        const float y = float_at(rt, vector + 4u);
-        const float z = float_at(rt, vector + 8u);
-        const float sum = psp_mul(m0, x) + psp_mul(m1, y) + psp_mul(m2, z);
-        put_float(rt, out + index * 4u, sum + sum);
-    };
-    row(0u, (half - q1q1) - q2q2, q0q1 - q2q3, q0q2 + q1q3);
-    row(1u, q0q1 + q2q3, (half - q2q2) - q0q0, q1q2 - q0q3);
-    row(2u, q0q2 - q1q3, q0q3 + q1q2, (half - q0q0) - q1q1);
-}
-
-} // namespace
-
 } // namespace st_08B49628
 } // namespace gt::game
 

@@ -13,16 +13,6 @@ namespace st_08A2DFE4 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Stores the holder that was just built in `temporary` into `destination`, then destroys the temporary.
-static void assign_and_destroy_797(Runtime &rt, AllegrexContext &ctx, u32 destination, u32 temporary) {
-    if (destination != temporary) call(rt, ctx, guest::holder_reset, {destination, word(rt, temporary)});
-    call(rt, ctx, guest::holder_destroy, {temporary});
-}
-
-} // namespace
-
 } // namespace st_08A2DFE4
 } // namespace gt::game
 

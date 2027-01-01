@@ -19,21 +19,21 @@ using namespace structured;
 
 namespace {
 
-void element_copy_value(Runtime &rt, u32 dest, u32 source) {
-    const u32 first = word(rt, source + 4u);
-    const u32 second = word(rt, source + 8u);
-    const float f0 = float_at(rt, source + 0xCu);
-    const float f1 = float_at(rt, source + 0x10u);
-    const float f2 = float_at(rt, source + 0x14u);
-    const float f3 = float_at(rt, source + 0x18u);
-    const float f4 = float_at(rt, source + 0x1Cu);
-    put(rt, dest + 4u, first);
-    put(rt, dest + 8u, second);
-    put_float(rt, dest + 0xCu, f0);
-    put_float(rt, dest + 0x10u, f1);
-    put_float(rt, dest + 0x14u, f2);
-    put_float(rt, dest + 0x18u, f3);
-    put_float(rt, dest + 0x1Cu, f4);
+void element_copy_value(Game &game, u32 dest, u32 source) {
+    const u32 first = word(game, source + 4u);
+    const u32 second = word(game, source + 8u);
+    const float f0 = float_at(game, source + 0xCu);
+    const float f1 = float_at(game, source + 0x10u);
+    const float f2 = float_at(game, source + 0x14u);
+    const float f3 = float_at(game, source + 0x18u);
+    const float f4 = float_at(game, source + 0x1Cu);
+    put(game, dest + 4u, first);
+    put(game, dest + 8u, second);
+    put_float(game, dest + 0xCu, f0);
+    put_float(game, dest + 0x10u, f1);
+    put_float(game, dest + 0x14u, f2);
+    put_float(game, dest + 0x18u, f3);
+    put_float(game, dest + 0x1Cu, f4);
 }
 
 } // namespace

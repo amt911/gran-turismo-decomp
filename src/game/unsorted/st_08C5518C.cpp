@@ -15,28 +15,6 @@ namespace st_08C5518C {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Calls the virtual at `slot` of the object in the first argument with a stack copy of the 5-byte record in the second one.
-// Returns the callee's v0 and, as v1, the frame word at +4 after the low byte of the callee's v1 was stored there.
-static void call_with_record_209(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 count, u32 extra, u32 flags) {
-    const u32 object = argument(ctx, 0);
-    const u32 record = argument(ctx, 1);
-    GuestFrame frame(ctx, 0x30u);
-    const u32 table = word(rt, object);
-    const u32 tag = u8_at(rt, record + 4u);
-    const u32 head = word(rt, record);
-    const u32 method = word(rt, table + slot);
-    put8(rt, frame.at(0xCu), tag);
-    put(rt, frame.at(8u), head);
-    give_pair(ctx, method, tag);
-    call_pointer(rt, ctx, method, {object, frame.at(8u), count, extra, flags});
-    put8(rt, frame.at(4u), given_high(ctx));
-    give_pair(ctx, given(ctx), word(rt, frame.at(4u)));
-}
-
-} // namespace
-
 } // namespace st_08C5518C
 } // namespace gt::game
 
@@ -49,7 +27,7 @@ using namespace st_08C5518C;
 // offsets at -0xC of its tables, then finishes with 0x08C54A7C on a base, passing argument 2.
 GT_FUNCTION(0x08C5518Cu, construct_from_source_record, Word, (Game &game, Ptr<Object_08C5518C> self, Ptr<Object_08C5518C_1> source, u32 option)) {
     GT_FRAME(0x20u);
-    const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {31u, 0x18u}, {16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {31u, 0x18u}});
+    const Saved callers(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {31u, 0x18u}, {16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {31u, 0x18u}});
     // Every source word is read before the first store through an offset (the objects may overlap).
     const u32 second_table = source->second_table;
     const u32 first_table = source->first_table;
@@ -82,7 +60,7 @@ GT_FUNCTION(0x08C55490u, destroy_and_delete, Void, (Game &game, Ptr<Object_08C55
         const u32 member_table = layout->member_table;
         const u32 main_table = layout->main_table;
         GT_FRAME(0x10u);
-        const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
+        const Saved callers(game, frame, {{16u, 0x0u}, {31u, 0x4u}});
         const u32 member_offset = word(game, member_table - 0xCu);
         const u32 main_offset = word(game, main_table - 0xCu);
         const u32 main_value = layout->main_value;
@@ -105,7 +83,7 @@ GT_FUNCTION(0x08C55490u, destroy_and_delete, Void, (Game &game, Ptr<Object_08C55
 GT_FUNCTION(0x08C565F4u, flush_stream_buffer, Word, (Game &game, Ptr<u32> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u8, local_0, 0u);
-    const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
+    const Saved callers(game, frame, {{16u, 0x10u}, {31u, 0x14u}});
     forward_locale_digit_step(game, &local_0, pointer_cast<Object_08C55FDC_1>(object), 1u);
     if (local_0 == 0u) {
         return 0xFFFFFFFFu;
@@ -133,7 +111,7 @@ GT_FUNCTION(0x08C565F4u, flush_stream_buffer, Word, (Game &game, Ptr<u32> object
 GT_FUNCTION(0x08C575B8u, write_stream_buffer, Word, (Game &game, Ptr<u32> object, Ptr<Object_08B6065C_1> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u8, local_0, 0u);
-    const Saved callers(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
+    const Saved callers(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     forward_locale_digit_step(game, &local_0, pointer_cast<Object_08C55FDC_1>(object), 0u);
     return catching(game, [&]() -> u32 {
         bool failed = source == 0u;

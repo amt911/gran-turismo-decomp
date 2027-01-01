@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A31244 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08C8E.hpp"
 #include "gt/globals/08CAC.hpp"
 #include "gt/globals/08CB8.hpp"
@@ -32,12 +33,12 @@ using namespace gt::game::structured;
 namespace {
 
 // Drops one reference of the string whose characters start at `text` (header 12 bytes before) and frees it on the last one.
-static void release_text_583(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
+static void release_text_583(Game &game, u32 text) {
     constexpr u32 empty_header = &g_empty_string_sentinel;
     const u32 header = text - 0xCu;
-    give(ctx, empty_header);
+    low_word_before(game, empty_header);
     if (header == empty_header) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 } // namespace
 
@@ -102,7 +103,7 @@ GT_FUNCTION(0x08A31244u, MNetworkInterface_getMacAddress, Void, (Game &game, u32
         StringObject_make(game, &made, &text);
         if (out != address_of(made)) gt_core_holder_reset(game, out, made);
         gt_core_holder_destroy(game, &made);
-        release_text_583(game.rt, game.ctx, text, frame.at(0x11u));
+        release_text_583(game, text);
         return;
     }
     if (object != 0u) {
@@ -118,7 +119,7 @@ GT_FUNCTION(0x08A31244u, MNetworkInterface_getMacAddress, Void, (Game &game, u32
     StringObject_make(game, &made, &text);
     if (out != address_of(made)) gt_core_holder_reset(game, out, made);
     gt_core_holder_destroy(game, &made);
-    release_text_583(game.rt, game.ctx, text, frame.at(0x10u));
+    release_text_583(game, text);
 }
 
 // Constructor of the object in a0: base constructor, vtable 0x08CB8AC8, the member at +0x14, the one at +0x18 built from it.
@@ -147,7 +148,7 @@ GT_FUNCTION(0x08A32F9Cu, pop_stack_entry, Word, (Game &game, Ptr<Object_08A3233C
         GT_LOCAL(u32, text, 4u);
         String_from_text(game, pointer_cast<Object_08B85EB8>(&text), answer, frame.at(0x1u));
         String_assign(game, address_of(element->text), &text);
-        release_text_583(game.rt, game.ctx, text, frame.at(0x0u));
+        release_text_583(game, text);
         gt_core_holder_destroy(game, &holder);
     }
     object->f0 = 0u;

@@ -14,8 +14,8 @@ namespace {
 
 enum class KeyLoad { UnsignedByte, SignedByte };
 
-u32 load_key(Runtime &rt, u32 address, KeyLoad kind) {
-    const u32 value = u8_at(rt, address);
+u32 load_key(Game &game, u32 address, KeyLoad kind) {
+    const u32 value = u8_at(game, address);
     return kind == KeyLoad::SignedByte ? static_cast<u32>(static_cast<s32>(static_cast<s8>(value))) : value;
 }
 
@@ -40,7 +40,7 @@ u32 multimap_insert(Game &game, u32 map, u32 holder, u32 prepare, u32 insert, Ke
 
 enum class PairOrder { UnsignedLess, UnsignedGreater, SignedLess, SignedGreater };
 
-u32 pair_compare_emit(Game &game, u32 pair_value, u32 out, u32 holder_ref, u32 assert_text, u32 slot, PairOrder order) {
+u32 pair_compare_emit(Game &game, u32 pair_value, u32 out, u32 holder_ref, u32 slot, PairOrder order) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     const u32 low = word(game, pair_value + 0x18u);
@@ -72,7 +72,7 @@ u32 pair_compare_emit(Game &game, u32 pair_value, u32 out, u32 holder_ref, u32 a
 } // namespace
 
 GT_FUNCTION(0x08A5E7BCu, compare_less, Word, (Game &game, Ptr<Object_08A5E7BC> pair_value, u32 out, u32, Ptr<Object_08A5E7BC_3> holder_ref)) {
-    return pair_compare_emit(game, pair_value, out, holder_ref, text_08CB0080, 0x50u, PairOrder::UnsignedLess);
+    return pair_compare_emit(game, pair_value, out, holder_ref, 0x50u, PairOrder::UnsignedLess);
 }
 
 GT_FUNCTION(0x08C32724u, Class_08CD53E8_insert_multi_s8_key, Word, (Game &game, Ptr<Object_08C3140C>, u32 map, Ptr<Object_08C32724_2> holder)) {

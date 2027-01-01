@@ -14,7 +14,7 @@ using namespace structured;
 
 namespace {
 
-bool last_bit_set(Runtime &rt, u32 bitset, s32 count) {
+bool last_bit_set(Game &game, u32 bitset, s32 count) {
     const s32 index = count - 1;
     const u32 correction = static_cast<u32>(index >> 31) >> 27;  // 31 when negative, else 0
     const s32 adjusted = index < 0 ? count + 0x1E : index;
@@ -24,7 +24,7 @@ bool last_bit_set(Runtime &rt, u32 bitset, s32 count) {
         bit += 0x20;
         address -= 4u;
     }
-    return (word(rt, address) & (1u << static_cast<u32>(bit))) != 0u;
+    return (word(game, address) & (1u << static_cast<u32>(bit))) != 0u;
 }
 
 } // namespace

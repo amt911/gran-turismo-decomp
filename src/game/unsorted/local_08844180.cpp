@@ -23,7 +23,6 @@
 #include "gt/functions/08BA.hpp"
 #include "gt/game/typed.hpp"
 
-
 namespace gt::game {
 
 using namespace structured;
@@ -89,7 +88,7 @@ GT_FUNCTION(0x08B945C4u, assign_chars_2, Void, (Game &game, Ptr<Object_089F09EC_
     {
         GT_FRAME(0x10u);
         u32 length = word(game, data - 0xCu);
-        if (count > 0x3FFFFFFCu) length = static_cast<u32>(throw_length_error(game, text_08C9F6DC) >> 32);
+        if (count > 0x3FFFFFFCu) throw_length_error(game, text_08C9F6DC);
         const bool outside = begin < data || data + length < begin;
         if (!outside && s32_at(game, data - 4u) <= 0) {
             const u32 offset = begin - data;
@@ -124,12 +123,10 @@ GT_FUNCTION(0x08BAFD74u, replace_string_bytes, Void, (Game &game, Ptr<Object_088
     GT_FRAME(0x20u);
     const Ptr<Object_08838DA8_1> data = self->f0;
     u32 length = word(game, data - 0xCu);
-    if (length < position) length = static_cast<u32>(func_08B5AEDC(game, text_08CA09E0) >> 32);
+    if (length < position) throw_out_of_range(game, text_08CA09E0);
     bool before = false;
     if (0x3FFFFFFCu - length < count) {
-        const u64 result = throw_length_error(game, text_08CA09E0);
-        before = static_cast<u32>(result) != 0u;
-        length = static_cast<u32>(result >> 32);
+        throw_length_error(game, text_08CA09E0);
     } else {
         before = source < data;
     }

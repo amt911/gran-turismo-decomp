@@ -15,7 +15,7 @@ using namespace structured;
 // and returns f0 = x*x + z*z + y*y.
 GT_FUNCTION(0x088F6AE4u, compute_normalized_direction, Void, (Game &game, Ptr<Object_088F6AE4> vec)) {
     GT_FRAME(0x30u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}, {20u, 0x10u}, {21u, 0x14u}, {22u, 0x18u},
+    const Saved saved(game, frame, {{16u, 0x0u}, {31u, 0x4u}, {20u, 0x10u}, {21u, 0x14u}, {22u, 0x18u},
                                         {23u, 0x1Cu}, {24u, 0x20u}, {25u, 0x24u}});
     const float x = vec->x;
     const float y = vec->y;

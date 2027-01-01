@@ -23,12 +23,6 @@ enum Vector_r185 : u32 {
     C000 = 0x00u, C010 = 0x01u, C020 = 0x02u, C030 = 0x03u, C100 = 0x04u,
     C400 = 0x10u, C410 = 0x11u, C420 = 0x12u, C430 = 0x13u
 };
-constexpr u32 lane_r185(u32 column, u32 index) { return column + index * 0x20u; }
-
-// Sets the four lanes of a vector from float bits.
-void set_vector_r185(AllegrexContext &ctx, u32 vector, const u32 (&bits)[4]) {
-    for (u32 i = 0u; i < 4u; ++i) v::move_to(ctx, bits[i], lane_r185(vector, i));
-}
 
 } // namespace
 

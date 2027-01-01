@@ -29,18 +29,7 @@ GT_FUNCTION(0x08C60DE8u, TimeGet_do_get_date, DoubleWord, (Game &game, u32 self,
     Ptr<Object_08C60DE8_entry> entry = 0u;
     if (index < table->count) entry = table->entries[index];
     if (entry == 0u) {
-        // 08B5A9FC is not meant to return (no facet). If it does, the code falls into the read of `right`, with the high word
-        // of its result as the read position, and gives back `context` and `self`.
-        const Ptr<u8> position = static_cast<u32>(func_08B5A9FC(game) >> 32);
-        u32 last = 0u;
-        if (position < right_stream->end) {
-            last = *position;
-        } else {
-            last = call_virtual(game, right_stream, 0x24u, {right_stream}).v0;
-        }
-        if ((extra_argument == 0xFFFFFFFFu) == (last == 0xFFFFFFFFu)) {
-            put(game, word(game, frame.at(0x30u)), word(game, word(game, frame.at(0x30u))) | 2u);
-        }
+        throw_bad_cast(game);  // no such facet: does not come back
         return pair(context, self);
     }
     const u32 facet = entry->f8->f8;

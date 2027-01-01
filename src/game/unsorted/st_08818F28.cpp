@@ -21,16 +21,16 @@ using namespace gt::game::structured;
 namespace {
 
 // The object held by a pointer slot, reported through the release-build check when it is null.
-static u32 checked_holder_505(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 class_name) {
-    const u32 object = word(rt, slot);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {class_name});
+static u32 checked_holder_505(Game &game, u32 slot, u32 class_name) {
+    const u32 object = word(game, slot);
+    if (object == 0u) call_address(game, guest::null_object_check, {class_name});
     return object;
 }
 
 // Moves the holder in `slot` into `destination` (unless they are the same slot) and destroys the slot.
-static void move_holder_505(Runtime &rt, AllegrexContext &ctx, u32 destination, u32 slot) {
-    if (destination != slot) call(rt, ctx, guest::holder_reset, {destination, word(rt, slot)});
-    call(rt, ctx, guest::holder_destroy, {slot});
+static void move_holder_505(Game &game, u32 destination, u32 slot) {
+    if (destination != slot) call_address(game, guest::holder_reset, {destination, word(game, slot)});
+    call_address(game, guest::holder_destroy, {slot});
 }
 
 } // namespace
@@ -154,7 +154,7 @@ GT_FUNCTION(0x0881E7D0u, MCarCollection_getFavorite, Void, (Game &game, u32 resu
     if (signed_of(argc) <= 0) return;
     GT_LOCAL(u32, owner_slot, 8u);
     mCarCollection_holder_from(game, &owner_slot, source);
-    const Ptr<Object_0881A880> owner = func_0881B068(game, checked_holder_505(game.rt, game.ctx, address_of(owner_slot), text_08C98F48));
+    const Ptr<Object_0881A880> owner = func_0881B068(game, checked_holder_505(game, address_of(owner_slot), text_08C98F48));
     gt_core_holder_destroy(game, &owner_slot);
     parse_car_argument(game, address_of(owner->row_count), argc, argv, &local_10, &local_C);
     const u32 key_low = local_10.code_low;
@@ -163,12 +163,12 @@ GT_FUNCTION(0x0881E7D0u, MCarCollection_getFavorite, Void, (Game &game, u32 resu
     if (key_low == 0xFFFFFFFFu && key_high == 0xFFFFFFFFu) {
         const u32 slot = frame.at(4u);
         adhoc_new_bool_object(game, slot, 0u);
-        move_holder_505(game.rt, game.ctx, result, slot);
+        move_holder_505(game, result, slot);
         return;
     }
     const Ptr<Object_08857B24_1> entry = CarCollection_get_favorite(game, owner, 0u, key_low, key_high, extra);
     make_car_parameter_holder(game, address_of(local_0), entry, 0u);
-    move_holder_505(game.rt, game.ctx, result, address_of(local_0));
+    move_holder_505(game, result, address_of(local_0));
 }
 
 // Binary search of `count` (a2) entries from offset a1 in the table at base (a0) with entry stride a3: asks

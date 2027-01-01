@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0896B750 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08C8B.hpp"
 #include "gt/globals/08CA2.hpp"
 #include "gt/globals/08CBA.hpp"
@@ -31,22 +33,22 @@ namespace {
 
 // Has the stream object fill a temporary string (and the byte value beside it) through its virtual +8, then drops the
 // string's body again. Returns that byte; the frame is the caller's 0x30 bytes.
-static u32 read_stream_byte_563(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame, u32 stream) {
+static u32 read_stream_byte_563(Game &game, const GuestFrame &frame, u32 stream) {
     const u32 emptyBody = &g_empty_string_sentinel;
-    put(rt, frame.at(8u), emptyBody + 0xCu);
-    put(rt, frame.at(0xCu), 0xFFFFFFFFu);
-    put(rt, frame.at(0x10u), frame.at(1u));
-    put(rt, frame.at(4u), methods_08CCD9C0);
-    call_virtual(rt, ctx, stream, 8u, {stream, frame.at(4u), word(rt, stream)});
-    const u32 data = word(rt, frame.at(8u));
+    put(game, frame.at(8u), emptyBody + 0xCu);
+    put(game, frame.at(0xCu), 0xFFFFFFFFu);
+    put(game, frame.at(0x10u), frame.at(1u));
+    put(game, frame.at(4u), methods_08CCD9C0);
+    call_virtual(game, stream, 8u, {stream, frame.at(4u), word(game, stream)});
+    const u32 data = word(game, frame.at(8u));
     const u32 body = data - 0xCu;
-    put(rt, frame.at(4u), methods_08CCD990);
-    give(ctx, methods_08CCD990);
+    put(game, frame.at(4u), methods_08CCD990);
+    low_word_before(game, methods_08CCD990);
     if (body != emptyBody) {
-        const s32 references = signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu}));
-        if (references <= 0) call(rt, ctx, 0x08B8542Cu, {body, frame.at(0u)});
+        const s32 references = signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+        if (references <= 0) String_free_block(game, body);
     }
-    return u8_at(rt, frame.at(1u));
+    return u8_at(game, frame.at(1u));
 }
 
 } // namespace
@@ -84,14 +86,14 @@ GT_FUNCTION(0x0896B97Cu, mWidget_get_offset_x, Float, (Game &game, Ptr<Object_08
 // Reads a byte from the stream (argument 1) and hands it to 0x0896A824 for the object (argument 0).
 GT_FUNCTION(0x08972420u, mWidget_load_packing, Void, (Game &game, u32 object, u32 stream)) {
     Frame frame(game, 0x30u);
-    const u32 value = read_stream_byte_563(game.rt, game.ctx, frame, stream);
+    const u32 value = read_stream_byte_563(game, frame, stream);
     mWidget_set_packing(game, object, value);
 }
 
 // Reads a byte from the stream (argument 1) and hands it to 0x08965DDC for the object (argument 0).
 GT_FUNCTION(0x08972AB0u, mWidget_load_active, Word, (Game &game, Ptr<Object_08808D54> object, u32 stream)) {
     Frame frame(game, 0x30u);
-    const u32 value = read_stream_byte_563(game.rt, game.ctx, frame, stream);
+    const u32 value = read_stream_byte_563(game, frame, stream);
     return set_low_flag_bits_2(game, object, value);
 }
 

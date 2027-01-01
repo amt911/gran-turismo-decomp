@@ -114,7 +114,7 @@ GT_FUNCTION(0x08B5C154u, check_category, Word, (Game &game, u32 category)) {
     if (category == 0u) return category;
     if ((category & ~kCategoryMask) != 0u) {
         // A bit outside the six category bits: the throw.
-        return static_cast<u32>(func_08B5AFDC(game, kBadCategoryText));
+        return static_cast<u32>(throw_runtime_error(game, kBadCategoryText));
     }
     // The low-bit mask check passes for 1..63 (and 0 above): the category is returned as given.
     return category;

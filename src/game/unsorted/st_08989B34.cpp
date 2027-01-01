@@ -17,46 +17,6 @@ namespace st_08989B34 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Drops one use of the counted string whose text pointer is at `slot`; the header sits 0xC bytes before the text.
-static void release_string_059(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 scratch) {
-    const u32 text = word(rt, slot);
-    const u32 header = text - 0xCu;
-    give(ctx, &g_empty_string_sentinel);  // the header of the shared empty string, which is never released
-    if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
-}
-
-// Makes the current object in the frame and hands `setter` the string of the first argument held at `holder` (its virtual
-// +0xC), or the fixed text 0x08C8C0C4 when there is no argument.
-static void pass_text_059(Runtime &rt, AllegrexContext &ctx, GuestFrame &frame, u32 holder, u32 setter) {
-    const u32 work = frame.at(0x10u);
-    call(rt, ctx, 0x089896CCu, {work, argument(ctx, 1)});
-    u32 source = word(rt, holder);
-    const u32 object = word(rt, work);
-    if (source != 0u) {
-        if (object == 0u) {
-            call(rt, ctx, guest::null_object_check, {text_08CA39F0});
-            source = word(rt, holder);
-        }
-        if (source == 0u) call(rt, ctx, guest::null_object_check, {text_08CA39E8});
-        const u32 text = frame.at(0x8u);
-        call_virtual(rt, ctx, source, 0xCu, {text, source});
-        call(rt, ctx, setter, {object, text});
-        release_string_059(rt, ctx, text, frame.at(0x1u));
-    } else {
-        if (object == 0u) call(rt, ctx, guest::null_object_check, {text_08CA39F0});
-        const u32 text = frame.at(0x4u);
-        call(rt, ctx, 0x08B85EB8u, {text, table_text_face_default_text, frame.at(0x2u)});
-        call(rt, ctx, setter, {object, text});
-        release_string_059(rt, ctx, text, frame.at(0x0u));
-    }
-    call(rt, ctx, guest::holder_destroy, {work});
-}
-
-} // namespace
-
 } // namespace st_08989B34
 } // namespace gt::game
 

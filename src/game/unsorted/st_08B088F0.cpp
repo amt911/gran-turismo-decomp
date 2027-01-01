@@ -17,39 +17,6 @@ namespace st_08B088F0 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Copies `size` bytes from source to destination, 16 bytes per step: word by word when both are 4-aligned, byte by byte otherwise.
-static void copy_chunks_626(Runtime &rt, u32 destination, u32 source, u32 size) {
-    const u32 end = source + size;
-    const bool aligned = ((source | destination) & 3u) == 0u;
-    do {
-        if (aligned) {
-            const u32 w0 = word(rt, source);
-            const u32 w1 = word(rt, source + 4u);
-            const u32 w2 = word(rt, source + 8u);
-            const u32 w3 = word(rt, source + 0xCu);
-            put(rt, destination, w0);
-            put(rt, destination + 4u, w1);
-            put(rt, destination + 8u, w2);
-            put(rt, destination + 0xCu, w3);
-        } else {
-            const u32 w0 = unaligned_word(rt, source);
-            const u32 w1 = unaligned_word(rt, source + 4u);
-            const u32 w2 = unaligned_word(rt, source + 8u);
-            const u32 w3 = unaligned_word(rt, source + 0xCu);
-            put_unaligned(rt, destination, w0);
-            put_unaligned(rt, destination + 4u, w1);
-            put_unaligned(rt, destination + 8u, w2);
-            put_unaligned(rt, destination + 0xCu, w3);
-        }
-        source += 0x10u;
-        destination += 0x10u;
-    } while (source != end);
-}
-
-} // namespace
-
 } // namespace st_08B088F0
 } // namespace gt::game
 

@@ -31,8 +31,8 @@ void init_static_float(Game &game, u32 guard, u32 value_address, u32 value_bits)
     cxa_guard_release(game, guard);
 }
 
-void add_reference(Runtime &rt, u32 control) {
-    if (control != 0u) put(rt, control + 4u, word(rt, control + 4u) + 1u);
+void add_reference(Game &game, u32 control) {
+    if (control != 0u) put(game, control + 4u, word(game, control + 4u) + 1u);
 }
 
 u32 release_reference(Game &game, u32 control) {

@@ -23,12 +23,12 @@ namespace {
 
 // Copies `bytes` bytes (a multiple of 4) the way the compiler copies a structure: blocks of 16 read whole and then
 // written, and the words left over likewise.
-static void copy_struct_120(Runtime &rt, u32 to, u32 from, u32 bytes) {
+static void copy_struct_120(Game &game, u32 to, u32 from, u32 bytes) {
     for (u32 done = 0u; done < bytes;) {
         const u32 count = bytes - done >= 16u ? 4u : (bytes - done) / 4u;
         u32 block[4] = {};
-        for (u32 i = 0u; i < count; ++i) block[i] = word(rt, from + done + i * 4u);
-        for (u32 i = 0u; i < count; ++i) put(rt, to + done + i * 4u, block[i]);
+        for (u32 i = 0u; i < count; ++i) block[i] = word(game, from + done + i * 4u);
+        for (u32 i = 0u; i < count; ++i) put(game, to + done + i * 4u, block[i]);
         done += count * 4u;
     }
 }

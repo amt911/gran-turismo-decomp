@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08BDA87C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0896.hpp"
 #include "gt/types/08BD.hpp"
 #include "gt/types/08BE.hpp"
 #include "gt/types/08BF.hpp"
@@ -25,21 +26,21 @@ using namespace gt::game::structured;
 namespace {
 
 // Copies the words at +4 / +8 and the five floats from +0xC of a record: all are read before any is written.
-static void copy_record_head_r190(Runtime &rt, u32 to, u32 from) {
-    const u32 field_4 = word(rt, from + 4u);
-    const u32 field_8 = word(rt, from + 8u);
+static void copy_record_head_r190(Game &game, u32 to, u32 from) {
+    const u32 field_4 = word(game, from + 4u);
+    const u32 field_8 = word(game, from + 8u);
     float values[5];
-    for (u32 i = 0u; i < 5u; ++i) values[i] = float_at(rt, from + 0xCu + i * 4u);
-    put(rt, to + 4u, field_4);
-    put(rt, to + 8u, field_8);
-    for (u32 i = 0u; i < 5u; ++i) put_float(rt, to + 0xCu + i * 4u, values[i]);
+    for (u32 i = 0u; i < 5u; ++i) values[i] = float_at(game, from + 0xCu + i * 4u);
+    put(game, to + 4u, field_4);
+    put(game, to + 8u, field_8);
+    for (u32 i = 0u; i < 5u; ++i) put_float(game, to + 0xCu + i * 4u, values[i]);
 }
 
 // Assigns one sub-object through 0x089641C4 (skipped on self-assignment), then copies its word at +0x10.
-static void assign_member_r190(Runtime &rt, AllegrexContext &ctx, u32 to, u32 from) {
+static void assign_member_r190(Game &game, u32 to, u32 from) {
     if (to == from) return;
-    call(rt, ctx, 0x089641C4u, {to, from});
-    put(rt, to + 0x10u, word(rt, from + 0x10u));
+    Vector4_assign(game, to, from);
+    put(game, to + 0x10u, word(game, from + 0x10u));
 }
 
 } // namespace
@@ -57,7 +58,7 @@ using namespace st_08BDA87C;
 GT_FUNCTION(0x08BDA87Cu, adjust_heap_by_string, Void, (Game &game, Ptr<Object_08BDA784> base, u32 top, u32 size, Ptr<Object_08BDA87C_3> pair, u32 comparator)) {
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_20, 0x20u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x20u}});
+    const Saved saved(game, frame, {{16u, 0x20u}});
     u32 child = top * 2u + 2u;
     u32 hole = top;
     const u32 value = pair->f4;
@@ -114,8 +115,8 @@ GT_FUNCTION(0x08BE6244u, erase_entry_range, Void, (Game &game, Ptr<Object_08BE62
         u32 from = source;
         for (s32 i = 0; i != count; ++i) {
             copy_record_head_r190(game, to, from);
-            assign_member_r190(game.rt, game.ctx, to + 0x20u, from + 0x20u);
-            assign_member_r190(game.rt, game.ctx, to + 0x40u, from + 0x40u);
+            assign_member_r190(game, to + 0x20u, from + 0x20u);
+            assign_member_r190(game, to + 0x40u, from + 0x40u);
             from += 0x60u;
             to += 0x60u;
         }

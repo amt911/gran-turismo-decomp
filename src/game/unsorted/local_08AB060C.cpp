@@ -47,14 +47,14 @@ struct Dispatch {
     u32 v1;         // and in v1
 };
 
-Dispatch second_dispatch(Runtime &rt, u32 invoker, u32 pointer) {
-    const u32 tag = word(rt, invoker + 0x28u);
+Dispatch second_dispatch(Game &game, u32 invoker, u32 pointer) {
+    const u32 tag = word(game, invoker + 0x28u);
     const u32 half = static_cast<u32>(static_cast<s32>(tag) >> 1);
     const u32 at = pointer + half;
-    if ((tag & 1u) == 0u) return {word(rt, invoker + 0x24u), at, 0u, half};
-    const u32 base = word(rt, invoker + 0x24u);
-    const u32 sum = word(rt, at) + base;
-    return {word(rt, sum), at, sum, base};
+    if ((tag & 1u) == 0u) return {word(game, invoker + 0x24u), at, 0u, half};
+    const u32 base = word(game, invoker + 0x24u);
+    const u32 sum = word(game, at) + base;
+    return {word(game, sum), at, sum, base};
 }
 
 u32 first_dispatch(Game &game, u32 invoker, u32 index) {
@@ -70,18 +70,18 @@ u32 first_dispatch(Game &game, u32 invoker, u32 index) {
 
 enum class Field { Word, SignedHalf, UnsignedHalf, SignedByte, UnsignedByte };
 
-u32 field_at(Runtime &rt, u32 address, Field kind) {
+u32 field_at(Game &game, u32 address, Field kind) {
     switch (kind) {
-    case Field::Word: return word(rt, address);
-    case Field::SignedHalf: return static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(rt, address))));
-    case Field::UnsignedHalf: return u16_at(rt, address);
-    case Field::SignedByte: return static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(rt, address))));
-    case Field::UnsignedByte: return u8_at(rt, address);
+    case Field::Word: return word(game, address);
+    case Field::SignedHalf: return static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, address))));
+    case Field::UnsignedHalf: return u16_at(game, address);
+    case Field::SignedByte: return static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, address))));
+    case Field::UnsignedByte: return u8_at(game, address);
     }
     return 0u;
 }
 
-u32 divide_through(Game &game, u32 self, u32 out, u32 arguments, u32 vtable_offset, u32 guard_text, Field kind, bool is_signed, bool quotient, u32 builder) {
+u32 divide_through(Game &game, u32 self, u32 out, u32 arguments, u32 vtable_offset, Field kind, bool is_signed, bool quotient, u32 builder) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     u32 holder = word(game, arguments);
@@ -131,11 +131,11 @@ u32 copy_pair(Game &game, u32 self, u32 text, u32 mode) {
 } // namespace
 
 GT_FUNCTION(0x08AB060Cu, divide_value_2, Word, (Game &game, u32 self, u32 out, u32, u32 arguments)) {
-    return divide_through(game, self, out, arguments, 0x48u, text_08CB3A78, Field::UnsignedHalf, false, true, 0x08A85B1Cu);
+    return divide_through(game, self, out, arguments, 0x48u, Field::UnsignedHalf, false, true, 0x08A85B1Cu);
 }
 
 GT_FUNCTION(0x08AB1D90u, divide_value_3, Word, (Game &game, u32 self, u32 out, u32, u32 arguments)) {
-    return divide_through(game, self, out, arguments, 0x44u, text_08CB3AF0, Field::UnsignedByte, false, true, 0x08A85B1Cu);
+    return divide_through(game, self, out, arguments, 0x44u, Field::UnsignedByte, false, true, 0x08A85B1Cu);
 }
 
 GT_FUNCTION(0x08ACBDF0u, create_adhoc, Word, (Game &game, Ptr<Object_08ACB910> self, Ptr<u8> text)) {

@@ -20,10 +20,6 @@ namespace st_08AAAB6C_r2137 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-} // namespace
-
 } // namespace st_08AAAB6C_r2137
 } // namespace gt::game
 

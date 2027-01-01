@@ -52,7 +52,7 @@ GT_FUNCTION(0x08ADAFACu, set_threshold_callback, Word, (Game &game, u32 index, u
 GT_FUNCTION(0x08ADB508u, register_sgxd_bank, Word, (Game &game, Ptr<Object_08ADB33C> self)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08ADB33C_2, local_0, 0u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
+    const Saved saved(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     constexpr u32 kFile = text_08C90D44;
     constexpr u32 kList = &g_listed_record_list;
     constexpr u32 kLogFile = text_08C90DB0;

@@ -30,9 +30,9 @@ using namespace gt::game::structured;
 namespace {
 
 // The little-endian halfword at any address.
-static u32 packed_half_670(Runtime &rt, u32 address) { return u8_at(rt, address) | u8_at(rt, address + 1u) << 8; }
-static u32 signed_packed_half_670(Runtime &rt, u32 address) {
-    return static_cast<u32>(static_cast<s32>(static_cast<s16>(packed_half_670(rt, address))));
+static u32 packed_half_670(Game &game, u32 address) { return u8_at(game, address) | u8_at(game, address + 1u) << 8; }
+static u32 signed_packed_half_670(Game &game, u32 address) {
+    return static_cast<u32>(static_cast<s32>(static_cast<s16>(packed_half_670(game, address))));
 }
 
 } // namespace

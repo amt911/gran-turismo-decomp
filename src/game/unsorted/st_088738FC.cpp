@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 088738FC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B9.hpp"
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CA0.hpp"
 #include "gt/globals/08D75.hpp"
 #include "gt/types/08AB.hpp"
@@ -23,20 +25,15 @@ using namespace gt::game::structured;
 
 namespace {
 
-// The word of the current 8-byte slot of a table: the slot index is the byte at +0x25.
-static u32 current_entry_024(Runtime &rt, u32 table) {
-    return word(rt, table + u8_at(rt, table + 0x25u) * 8u + 0x14u);
-}
-
 // Drops a reference-counted string (`text` points at its characters, the header is 0xC bytes before): unless it is the shared
 // empty one, the count at text - 4 goes down and with none left the header is freed. v0 is the empty header or the last call's.
-static void release_string_024(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
+static void release_string_024(Game &game, u32 text) {
     constexpr u32 empty_header = data_shared_empty_cell;
     const u32 header = text - 0xCu;
-    give(ctx, empty_header);
+    low_word_before(game, empty_header);
     if (header == empty_header) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
-        call(rt, ctx, 0x08B93554u, {header, scratch});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
+        free_memory_3(game, header);
     }
 }
 
@@ -61,7 +58,7 @@ GT_FUNCTION(0x08876C7Cu, start_transition_command, Void, (Game &game, Ptr<Object
     const float start = double_to_float(game, static_cast<u32>(first), static_cast<u32>(first >> 32));
     const float seconds = double_to_float(game, static_cast<u32>(second), static_cast<u32>(second >> 32));
     start_value_transition(game, object->target, start, seconds * 60.0f, 0.0f);
-    release_string_024(game.rt, game.ctx, values.f0, frame.at(0u));
+    release_string_024(game, values.f0);
 }
 
 // Script command (a0 = the object, text = the script arguments): reads one float and, if the named item of the object is found,
@@ -78,7 +75,7 @@ GT_FUNCTION(0x08876E04u, set_item_value_from_text, Void, (Game &game, Ptr<Object
             if (item != 0u) item->f44 = number;
         }
     }
-    release_string_024(game.rt, game.ctx, word(game, values), frame.at(0u));
+    release_string_024(game, word(game, values));
 }
 
 // Script command (a0 = the object, text = the script arguments): reads three floats and, if the named item of the object is
@@ -103,7 +100,7 @@ GT_FUNCTION(0x08876F98u, set_item_negated_vector, Void, (Game &game, Ptr<Object_
             }
         }
     }
-    release_string_024(game.rt, game.ctx, word(game, values), frame.at(0u));
+    release_string_024(game, word(game, values));
 }
 
 // Script command (a0 = the object, text = the script arguments): reads a vector and a switch, normalises the vector and passes
@@ -134,7 +131,7 @@ GT_FUNCTION(0x08877FB0u, set_target_direction, Void, (Game &game, Ptr<Object_088
             func_0887C930(game);
         }
     }
-    release_string_024(game.rt, game.ctx, word(game, values), frame.at(0u));
+    release_string_024(game, word(game, values));
 }
 
 // Script command (a0 = the object, text = the script arguments): turns the first argument into an index (0x08A517A4) and passes it
@@ -154,7 +151,7 @@ GT_FUNCTION(0x088780E8u, set_named_item_part_five, Void, (Game &game, Ptr<Object
             }
         }
     }
-    release_string_024(game.rt, game.ctx, word(game, values), frame.at(0u));
+    release_string_024(game, word(game, values));
 }
 
 // Script command (a0 = the object, text = the script arguments): reads a float and passes it to 0x08881D04 on part 2 of every
@@ -175,7 +172,7 @@ GT_FUNCTION(0x088783D4u, set_value_on_all_children_command, Void, (Game &game, P
             }
         }
     }
-    release_string_024(game.rt, game.ctx, word(game, values), frame.at(0u));
+    release_string_024(game, word(game, values));
 }
 
 // Script command (a0 = the object, text = the script arguments): reads a float and a second value and passes the float to
@@ -194,7 +191,7 @@ GT_FUNCTION(0x088784F0u, set_value_on_named_item_command, Void, (Game &game, Ptr
             if (part != 0u) func_08881D04(game, part, value);
         }
     }
-    release_string_024(game.rt, game.ctx, word(game, values), frame.at(0u));
+    release_string_024(game, word(game, values));
 }
 
 // Script command (a0 = the object, text = the script arguments): reads an item, four floats and a last value, and passes the four
@@ -217,7 +214,7 @@ GT_FUNCTION(0x088785C8u, set_override_values_command, Void, (Game &game, Ptr<Obj
             if (part != 0u) set_four_override_values(game, part, wanted != 0u ? numbers : 0u);
         }
     }
-    release_string_024(game.rt, game.ctx, word(game, values), frame.at(0u));
+    release_string_024(game, word(game, values));
 }
 
 // Script command (a0 = the object, text = the script arguments): reads a float, clamped to zero when negative or missing, and
@@ -237,7 +234,7 @@ GT_FUNCTION(0x08878B68u, apply_float_to_all_child_parts, Void, (Game &game, Ptr<
             if (part != 0u) func_0886F89C(game);
         }
     }
-    release_string_024(game.rt, game.ctx, word(game, values), frame.at(0u));
+    release_string_024(game, word(game, values));
 }
 
 } // namespace gt::game

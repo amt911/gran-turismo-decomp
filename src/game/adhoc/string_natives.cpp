@@ -11,7 +11,6 @@
 #include "gt/game/typed.hpp"
 #include "gt/game/natives.hpp"
 
-
 namespace gt::game {
 
 using namespace structured;
@@ -128,7 +127,7 @@ GT_FUNCTION(0x08A6E0DCu, adhoc_init_26B010_substr, Void, (Game &game, u32 result
         if (argument == 0u) check_null_object(game);
         const u32 pos = to_int(game, argument);
         if (word(game, word(game, frame.at(0x18u)) - 0xCu) < pos) {
-            (void)func_08B5AEDC(game, kSubstrWhat);
+            (void)throw_out_of_range(game, kSubstrWhat);
             (void)call_address(game, construct_substring_address, {address_of(local_C)});
             return_string(game, result, address_of(local_8), address_of(local_C));
             release_string(game, local_4);
@@ -149,7 +148,7 @@ GT_FUNCTION(0x08A6E0DCu, adhoc_init_26B010_substr, Void, (Game &game, u32 result
     if (second_argument == 0u) check_null_object(game);
     const u32 count = to_int(game, second_argument);
     if (word(game, word(game, frame.at(0x18u)) - 0xCu) < pos) {
-        (void)func_08B5AEDC(game, kSubstrWhat);
+        (void)throw_out_of_range(game, kSubstrWhat);
         (void)call_address(game, construct_substring_address, {address_of(local_4), frame.at(0x18u), pos});
         return_string(game, result, address_of(local_8), address_of(local_4));
         release_string(game, local_4);

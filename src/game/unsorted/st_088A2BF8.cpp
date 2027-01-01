@@ -16,7 +16,7 @@ using namespace structured;
 // 0x088A10B4 at +8 and a `count`-byte array set to 0xFF at +0xC. Arguments: object, count.
 GT_FUNCTION(0x088A2BF8u, Class_08CC27E8_construct_2, Void, (Game &game, Ptr<Object_088A11F8> object, u32 count)) {
     GT_FRAME(0x20u);
-    const Saved callers(game.rt, game.ctx, frame, {{20u, 0x10u}, {19u, 0xCu}, {18u, 0x8u}, {31u, 0x14u}, {17u, 0x4u}, {16u, 0x0u}});
+    const Saved callers(game, frame, {{20u, 0x10u}, {19u, 0xCu}, {18u, 0x8u}, {31u, 0x14u}, {17u, 0x4u}, {16u, 0x0u}});
     object->method_table = pointer_cast<Object_089590A4_table>(methods_08CC27E8);
     const Ptr<Object_088A2BF8_block> block = static_cast<u32>(operator_new_array(game, count * 0x7Cu + 4u));
     block->count = count;

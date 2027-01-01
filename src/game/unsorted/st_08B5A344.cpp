@@ -30,7 +30,7 @@ using namespace structured;
 GT_FUNCTION(0x08B5CFFCu, construct_copy_from_source, Word, (Game &game, Ptr<Object_08B5CFFC> object, Ptr<Object_08B5CFFC_1> source, u32 value)) {
     GT_FRAME(0x20u);
     const OnException nothing_leaves([&] { func_08B6459C(game); });
-    const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {31u, 0x18u}});
+    const Saved callers(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {31u, 0x18u}});
     u32 count = source->count;
     object->f0 = value;
     object->elements = 0u;
@@ -239,7 +239,7 @@ GT_FUNCTION(0x08B61DF4u, free_pooled_block, Void, (Game &game, u32 block)) {
     constexpr Ptr<Object_08B61DF4_used_mask> used_mask = &g_pool_used_mask;
     {
         GT_FRAME(0x10u);
-        const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
+        const Saved callers(game, frame, {{16u, 0x0u}, {31u, 0x4u}});
         if (block >= pool_begin && block < pool_end) {
             const u32 offset = block - pool_begin;
             const u32 slot = offset >> 9;

@@ -21,7 +21,7 @@ using namespace structured;
 // `owner` is the allocator object. Returns the array (its new block after a growth).
 GT_FUNCTION(0x08B81378u, multiply_add_big_integer, Word, (Game &game, Ptr<Object_08B35E30> owner, Ptr<Object_08B81378_1> record, u32 multiplier, u32 carry)) {
     GT_FRAME(0x20u);
-    const Saved saved(game.rt, game.ctx, frame, {{20u, 0x10u}, {19u, 0xCu}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0x14u}, {16u, 0x0u}});
+    const Saved saved(game, frame, {{20u, 0x10u}, {19u, 0xCu}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0x14u}, {16u, 0x0u}});
     const u32 count = record->count;
     Ptr<u32> data = address_of(record->f14[0u]);
     u32 index = 0u;

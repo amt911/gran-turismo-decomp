@@ -18,9 +18,9 @@ using namespace structured;
 
 namespace {
 
-u32 refcount_decrement(Runtime &rt, u32 address) {
-    const u32 old = word(rt, address);
-    put(rt, address, old - 1u);
+u32 refcount_decrement(Game &game, u32 address) {
+    const u32 old = word(game, address);
+    put(game, address, old - 1u);
     return old;
 }
 

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08AAE4E4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CB3.hpp"
 #include "gt/globals/08CD5.hpp"
 #include "gt/globals/08CF6.hpp"
@@ -26,29 +27,20 @@ using namespace gt::game::structured;
 
 namespace {
 
-// Calls the member function at slot `slot` of `object`: v0 and v1 start as the function and its table, so a callee that
-// never writes them hands them back; a1 is passed on as given.
-static GuestResult call_slot_384(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, u32 second_argument) {
-    const u32 table = word(rt, object);
-    const u32 target = word(rt, table + slot);
-    give_pair(ctx, target, table);
-    return call_full(rt, ctx, target, {object, second_argument});
-}
-
 // Drops one reference to the shared text whose characters pointer is at `text`: nothing for the shared empty string
 // (block 0x08D74FD0); otherwise the count at characters-4 down, and when it reaches zero the block's destroy with `flag`.
-static void release_text_384(Runtime &rt, AllegrexContext &ctx, u32 text, u32 flag) {
-    const u32 characters = word(rt, text);
+static void release_text_384(Game &game, u32 text) {
+    const u32 characters = word(game, text);
     const u32 block = characters - 0xCu;
     if (block == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {block, flag});
+    if (signed_of(exchange_and_add(game, characters - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, block);
 }
 
 // Drops one reference to the shared block of a string temporary at `text`, leaving v0 = the block.
-static void drop_block_384(Runtime &rt, AllegrexContext &ctx, u32 text, u32 flag) {
-    const u32 block = word(rt, text);
-    give(ctx, block);
-    release_text_384(rt, ctx, text, flag);
+static void drop_block_384(Game &game, u32 text) {
+    const u32 block = word(game, text);
+    low_word_before(game, block);
+    release_text_384(game, text);
 }
 
 } // namespace
@@ -107,7 +99,7 @@ GT_FUNCTION(0x08AAF720u, hVoid_to_string, Word, (Game &game, Ptr<hVoid> output, 
     append_c_string_3(game, sixth, table_void_sixth_text);
     const Ptr<u32> assembled = func_08AAB540(game, &message);
     String_copy(game, pointer_cast<Object_08B88F44>(output), assembled);
-    drop_block_384(game.rt, game.ctx, address_of(message), frame.at(0x0u));
+    drop_block_384(game, address_of(message));
     return output;
 }
 

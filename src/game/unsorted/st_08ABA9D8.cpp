@@ -20,28 +20,6 @@ using namespace gt::game::structured;
 
 namespace {
 
-// The saved registers a callee may spill into its own frame: filled as the original holds them, put back on leaving.
-struct KeptRegisters_r2260 {
-    AllegrexContext &ctx;
-    const u32 first;
-    const u32 second;
-    const u32 third;
-    const float kept_float;
-    explicit KeptRegisters_r2260(AllegrexContext &c)
-        : ctx(c), first(c.gpr[16]), second(c.gpr[17]), third(c.gpr[18]), kept_float(c.fpr[20]) {}
-    ~KeptRegisters_r2260() {
-        ctx.gpr[16] = first;
-        ctx.gpr[17] = second;
-        ctx.gpr[18] = third;
-        ctx.fpr[20] = kept_float;
-    }
-    void hold_first(u32 value) { ctx.gpr[16] = value; }
-    void hold_second(u32 value) { ctx.gpr[17] = value; }
-    void hold_third(u32 value) { ctx.gpr[18] = value; }
-    void hold_float(float value) { ctx.fpr[20] = value; }
-    float callers_float() const { return kept_float; }
-};
-
 // A NaN operand wins in the order of the asm: the first one, else the second one.
 static bool nan_operand_r2260(float a, float b, float &result) {
     if (std::isnan(a)) { result = float_of(bits_of(a) | 0x00400000u); return true; }
@@ -123,7 +101,7 @@ GT_FUNCTION(0x08B86CA8u, stArray_forward_to_held_object, Word, (Game &game, Ptr<
         u32 method;
         {
             GT_FRAME(0x10u);
-            const Saved saved(game.rt, game.ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
+            const Saved saved(game, frame, {{31u, 0x4u}, {16u, 0x0u}});
             holder = self->holder;
             if (holder == 0u) gt_core_null_object_check(game);
             method = Ptr<stArray>(holder)->method_table->f124;

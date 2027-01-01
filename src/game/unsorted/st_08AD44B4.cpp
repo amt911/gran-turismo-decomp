@@ -17,31 +17,6 @@ namespace st_08AD44B4 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Takes `node` out of the ring it is in (words +0 and +4 are its links) and leaves it linked to itself.
-static void unlink_node_r25(Runtime &rt, u32 node) {
-    const u32 first = word(rt, node);
-    if (first == node) return;
-    put(rt, first + 4u, word(rt, node + 4u));
-    const u32 second = word(rt, node + 4u);
-    put(rt, node + 4u, node);
-    put(rt, second, first);
-    put(rt, node, node);
-}
-
-// Links `node` into the ring of the sentinel `head`.
-static void link_node_r25(Runtime &rt, u32 node, u32 head) {
-    const u32 first = word(rt, head);
-    put(rt, node + 4u, head);
-    put(rt, first + 4u, node);
-    const u32 second = word(rt, node + 4u);
-    put(rt, node, first);
-    put(rt, second, node);
-}
-
-} // namespace
-
 } // namespace st_08AD44B4
 } // namespace gt::game
 
