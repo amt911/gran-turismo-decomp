@@ -435,6 +435,11 @@ add_executable(ge_blend_tests host/tests/ge_blend_test.cpp "${GT_LCS_HOST_DIR}/g
 target_include_directories(ge_blend_tests PRIVATE host include "${GT_LCS_HOST_DIR}")
 target_link_libraries(ge_blend_tests PRIVATE psprecomp_core)
 add_test(NAME ge_blend COMMAND ge_blend_tests)
+# The state of a draw with names, against the reader of numbers: the renderer's source is inside the test.
+add_executable(draw_state_tests host/tests/draw_state_test.cpp host/draw/draw_state.cpp host/draw/card_draw.cpp host/headless_backends.cpp)
+target_include_directories(draw_state_tests PRIVATE host include "${GT_LCS_HOST_DIR}")
+target_link_libraries(draw_state_tests PRIVATE psprecomp_core)
+add_test(NAME draw_state COMMAND draw_state_tests)
 add_executable(ge_stencil_tests host/tests/ge_stencil_test.cpp "${GT_LCS_HOST_DIR}/ge_renderer.cpp" host/headless_backends.cpp)
 target_include_directories(ge_stencil_tests PRIVATE host include "${GT_LCS_HOST_DIR}")
 target_link_libraries(ge_stencil_tests PRIVATE psprecomp_core)
