@@ -1,0 +1,76 @@
+# Drawing without the chip's numbers — Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** in the program that is played, the drawing goes from the game's library to the graphics card with names and types, and no command of the PSP's chip is made or read on the way.
+
+**Architecture:** the library's functions change a `render::DrawState` with typed fields and ask for draws; a picture is a list of those draws, not of words. The models of the disc, which are themselves lists of commands, are turned into the same form the first time they are drawn. The software renderer and the program that compares with the original keep the commands: they are the reference.
+
+**Tech Stack:** C++20; lcs-recomp's renderer by patch (0083 on); `both_forms.sh` and `gpu_gate.sh` for the pictures.
+
+**Spec:** `docs/superpowers/specs/2026-12-28-platform-layer-design.md`, step 3 (approved 2026-12-28). It takes up Task 5 of `2026-12-29-platform-4-drawing-without-lists.md`, which was put off until "the renderer stops taking the 256 numbers". The user asked for it on 2027-01-01: first what is left of the console, then the ports.
+
+## What was measured (2027-01-01)
+
+| | |
+| --- | --- |
+| Places of the library that write commands | 63, in 9 sources of `src/render/psp_lists/` |
+| Places that read them by number | 220 in `ge_renderer.cpp` (73 different numbers) and 17 in `host/gt_ge_exec.cpp` |
+| Places in the Vulkan code that read them | 0: it gets `GeGpuDrawDescriptor`, with names |
+
+So the drawing of another system (Vita, 3DS) does not wait for this: it is another implementation of `ge_gpu_backend.hpp`. What this gives is no console in between, a place where a mod can change a draw by its name, and less work for the processor, which is what the slow systems lack. How much less is measured in Task 4, before the old way is taken out.
+
+## Global Constraints
+
+- The same pictures: every route of `both_forms.sh` and `gpu_gate.sh`, and the same records for the card (`GT_DRAW_LOG`), before and after each task.
+- No slower. The median of five races, drawing thread and game's thread; if it is slower, the task is not merged and the user hears it.
+- The comparison with the original does not change: the library's functions still write words when no picture is open.
+- A rule of the user (2026-11-10): each call of the interface stands for one command of the PSP's chip, or a few. Nothing that the chip cannot do.
+
+## Review Focus
+
+- A model whose commands the game changes after the first draw (dents, paint, the mods' meshes): the kept form must not be used again.
+- A list of the disc that leaves a state changed for the draws that come after it.
+- A draw that the library asks for before the first state is set, at the start and after a film.
+- The dump of textures and the mods' hooks on a mesh, which look at addresses and numbers today.
+- Two lists open one inside the other.
+
+---
+
+### Task 1: The state has names
+
+**Files:** create `include/gt/render/draw_state.hpp`, `host/draw/draw_state.cpp`, `host/tests/draw_state_test.cpp`.
+
+**Produces:** `struct render::DrawState` (target, scissor, blending, alpha, stencil, depth, fog, texture with its levels, palette, light, material, matrices, vertex form); `void apply(DrawState &, Command, u32)`, the only place where a number of the chip becomes a field.
+
+- [ ] Test first: for 10,000 random values of each of the 89 commands, the fields are what today's renderer works out from the same numbers, and no other field changes.
+- [ ] The descriptor for the card is filled from `DrawState` beside the one of today, and both are compared on every draw of the eight routes: equal.
+
+### Task 2: A picture is made of draws
+
+**Files:** modify `include/gt/render/picture.hpp`, `output.hpp`, the 9 sources of `src/render/psp_lists/`, `host/draw/direct.cpp`, `host/gt_ge_exec.cpp`.
+
+**Produces:** `Picture::{draw, draw_model, copy_block, end}`; each holds which fields changed since the one before, so that the caches of the renderer (the revision) still hit.
+
+- [ ] Test first: each function of the library leaves the same state and the same draws with words and without.
+- [ ] `render::write` is only used when no picture is open; a check in the build of the played form fails if a word is made there.
+
+### Task 3: The models
+
+**Produces:** `render::Model`, what a list of the disc draws: its strips, its state, and what it leaves changed.
+
+- [ ] Test first: a list with calls inside, one that changes a state and does not put it back, one whose words change between two draws.
+- [ ] The models are read once. The same watch on the memory that the strips have today says when one has changed.
+
+### Task 4: The renderer takes names
+
+**Files:** patch `0083` of lcs-recomp: `render_ge_primitive` takes a `DrawState`. The software renderer fills one from its numbers.
+
+- [ ] Every route gives the same pictures; speed measured against `main`.
+- [ ] A fault on purpose: a field that is not copied, a model that is kept too long. The comparisons fail.
+- [ ] The dump of textures and the mods' mesh hooks with names.
+- [ ] Results in the spec, FINDINGS, ROADMAP. One pull request with its full verdict.
+
+## After this
+
+The places of `src/` that still pass values in the processor's registers (about 400) and the calls by address (138), with the gate of always. Then the design for Android.
