@@ -22,6 +22,10 @@ struct DrawState {
         bool whole = true;  // no end was given: as wide as the picture, and the 272 lines of the screen
         bool operator==(const Scissor &) const = default;
     };
+    struct Region {  // of the screen, for a box that is looked at to know whether something is seen
+        std::uint32_t x0 = 0u, y0 = 0u, x1 = 1023u, y1 = 1023u;
+        bool operator==(const Region &) const = default;
+    };
     struct Clear {
         bool on = false, colour = false, alpha = false, depth = false;
         bool operator==(const Clear &) const = default;
@@ -42,6 +46,7 @@ struct DrawState {
         bool operator==(const StencilAction &) const = default;
     };
     struct Depth {
+        std::uint32_t address = 0x04000000u, stride = 0u;  // the picture of depths
         bool test = false, write = true;
         std::uint32_t comparison = 0u;
         bool operator==(const Depth &) const = default;
@@ -103,6 +108,7 @@ struct DrawState {
     bool normals_reversed = false;
     Target target{};
     Scissor scissor{};
+    Region region{};
     Clear clear{};
     Blend blend{};
     Test alpha{}, stencil{};

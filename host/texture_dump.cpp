@@ -184,11 +184,11 @@ struct Dumper {
     }
 
     // Returns true when the picture went into the pack's own folder (not vram/).
-    bool write(const gt::Memory &memory, const std::array<std::uint32_t, 256> &commands,
+    bool write(const gt::Memory &memory, const gt::render::DrawState &drawing,
                const std::string &stem, bool vram, const std::vector<std::array<float, 4>> &rects, bool whole) {
         std::vector<std::byte> rgba;
         std::uint32_t width = 0, height = 0;
-        if (!lcs::ge_decode_texture_level0_rgba(memory, commands, rgba, width, height) || rgba.empty()) {
+        if (!lcs::ge_decode_texture_level0_rgba(memory, drawing, rgba, width, height) || rgba.empty()) {
             ++failed;
             return false;
         }
@@ -257,7 +257,7 @@ void on_clut_load(const gt::Memory &memory, const std::array<std::uint32_t, 256>
     texture_name::load_clut(d->clut, source, source != nullptr ? bytes : 0u, bytes);
 }
 
-void on_textured_draw(const gt::Memory &memory, const std::array<std::uint32_t, 256> &commands,
+void on_textured_draw(const gt::Memory &memory, const std::array<std::uint32_t, 256> &commands, const gt::render::DrawState &drawing,
                       std::uint32_t vertex_address, std::uint32_t index_address, std::uint32_t primitive_data) {
     Dumper *d = dumper();
     if (d == nullptr) return;
@@ -294,13 +294,13 @@ void on_textured_draw(const gt::Memory &memory, const std::array<std::uint32_t, 
     // environment mapping) show it all.
     std::vector<std::array<float, 4>> rects;
     const bool whole =
-        like_ppsspp || !lcs::ge_texel_rects(memory, commands, vertex_address, index_address, primitive_data, rects);
+        like_ppsspp || !lcs::ge_texel_rects(memory, drawing, vertex_address, index_address, primitive_data, rects);
     if (!fresh) {
         d->grow(stem, rects, whole);
         return;
     }
     d->seen.insert(stem);
-    if (d->write(memory, commands, stem, in_vram(address), rects, whole))
+    if (d->write(memory, drawing, stem, in_vram(address), rects, whole))
         d->slots[(std::uint64_t{address} << 32u) | (dim << 4u) | format].recent.push_back(stem);
     // GT_TEXTURE_DUMP_RAW=1: the hashed bytes (and as many again after them) and the registers, to compare with PPSSPP.
     static const bool raw = std::getenv("GT_TEXTURE_DUMP_RAW") != nullptr;

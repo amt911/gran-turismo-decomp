@@ -69,7 +69,8 @@ private:
     std::uint32_t block_base_ = 0xFFFFFFFFu;
 };
 
-std::array<std::uint32_t, 256> ge_commands{};
+std::array<std::uint32_t, 256> ge_commands{};  // the last value of each: for the copies of blocks, and to know whether one changes
+gt::render::DrawState ge_drawing{};
 gt::GeStateRevision ge_revision;  // bumped when a draw-state register changes (host/ge_state_revision.hpp)
 GeTransformState ge_transform{};
 std::uint32_t ge_base_register = 0u;
@@ -154,6 +155,7 @@ Next execute_command(gt::Memory &memory, std::uint32_t word, std::uint32_t op_pc
     const std::uint32_t data = word & 0x00FFFFFFu;
     ge_revision.on_command(command, ge_commands[command], data);
     ge_commands[command] = data;
+    apply(ge_drawing, static_cast<gt::render::Command>(command), data);
 
     if (command >= 0x2Au && command <= 0x3Fu)
         update_ge_transform_state(ge_transform, command, data);
@@ -199,14 +201,14 @@ Next execute_command(gt::Memory &memory, std::uint32_t word, std::uint32_t op_pc
         GeRenderStats stats{};
         std::string error;
         lcs_set_ge_command(op_pc);
-        if (gt::texture_dump::enabled() && (ge_commands[0x1Eu] & 1u) != 0u)
-            gt::texture_dump::on_textured_draw(memory, ge_commands, ge_vertex_address, ge_index_address, data);
+        if (gt::texture_dump::enabled() && ge_drawing.texture.on)
+            gt::texture_dump::on_textured_draw(memory, ge_commands, ge_drawing, ge_vertex_address, ge_index_address, data);
         // The revision lets the renderer reuse the draw state, lighting and transform of the previous draw
         // (docs/superpowers/specs/2026-10-16-ge-fast-path-design.md).
         // GT_GE_NO_REVISION=1 passes none (the caches never hit), to measure what they save.
         static const bool no_revision = std::getenv("GT_GE_NO_REVISION") != nullptr;
         const std::uint64_t revision = no_revision ? 0u : ge_revision.value();
-        if (!render_ge_primitive(memory, ge_commands, ge_transform, ge_vertex_address,
+        if (!render_ge_primitive(memory, ge_drawing, ge_transform, ge_vertex_address,
                                  ge_index_address, data, stats, error, 1u, revision, revision, revision)) {
             return {Next::End};
         }
@@ -234,7 +236,7 @@ bool execute_from(gt::Memory &memory, std::uint32_t pc, bool called) {
         // The strips of a model that follow this one with its state: all at once (GT patch 0080). The dump of textures looks at each strip, for the part
         // of the texture that it shows.
         if (!gt::texture_dump::enabled() && (called || call_depth != 0u) && word >> 24u == 0x04u && next.kind == Next::Follows)
-            pc += 4u * ge_renderer_following_strips(memory, ge_commands, pc, ge_vertex_address, ge_revision.value(), ge_transform);
+            pc += 4u * ge_renderer_following_strips(memory, ge_drawing, pc, ge_vertex_address, ge_revision.value(), ge_transform);
         switch (next.kind) {
         case Next::Follows:
             break;
@@ -327,9 +329,9 @@ bool rendered_list_finished() { return ge_finish_seen; }
 std::uint32_t rendered_finish_argument() { return ge_finish_arg; }
 
 std::uint32_t rendered_render_target() {
-    return 0x04000000u | (ge_commands[0x9Cu] & 0x001FFFF0u);
+    return ge_drawing.target.address;
 }
 
-std::uint32_t rendered_render_stride() { return ge_commands[0x9Du] & 0x7FCu; }
+std::uint32_t rendered_render_stride() { return ge_drawing.target.stride; }
 
 }

@@ -83,6 +83,10 @@ void apply(DrawState &state, Command which, std::uint32_t value) {
 
     case Command::Picture: state.target.address = 0x04000000u | (value & 0x001FFFF0u); break;
     case Command::PictureWidth: state.target.stride = value & 0x7FCu; break;
+    case Command::Depth: state.depth.address = 0x04000000u | (value & 0x001FFFF0u); break;
+    case Command::DepthWidth: state.depth.stride = value & 0x7FCu; break;
+    case Command::RegionStart: state.region.x0 = bits(value, 0u, 10u), state.region.y0 = bits(value, 10u, 10u); break;
+    case Command::RegionEnd: state.region.x1 = value == 0u ? 1023u : bits(value, 0u, 10u), state.region.y1 = value == 0u ? 1023u : bits(value, 10u, 10u); break;
     case Command::PictureFormat: state.target.format = bits(value, 0u, 2u); break;
     case Command::ScissorStart:
         state.scissor.x0 = static_cast<std::int32_t>(bits(value, 0u, 10u)), state.scissor.y0 = static_cast<std::int32_t>(bits(value, 10u, 10u));

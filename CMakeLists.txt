@@ -241,6 +241,8 @@ add_library(gt_host_objs OBJECT
     host/absent_answers.cpp
     host/gt_ge_exec.cpp
     host/draw/direct.cpp
+    host/draw/draw_state.cpp
+    host/draw/card_draw.cpp
     host/texture_dump.cpp
     host/texture_name.cpp
     host/texture_coverage.cpp
@@ -431,20 +433,22 @@ add_test(NAME vblank_pacer COMMAND vblank_pacer_tests)
 add_executable(display_phase_tests host/tests/display_phase_test.cpp host/vblank_pacer.cpp host/display_phase.cpp)
 target_include_directories(display_phase_tests PRIVATE host include)
 add_test(NAME display_phase COMMAND display_phase_tests)
-add_executable(ge_blend_tests host/tests/ge_blend_test.cpp "${GT_LCS_HOST_DIR}/ge_renderer.cpp" host/headless_backends.cpp)
+# The renderer takes the state of a draw with names.
+set(GT_DRAW_STATE_SOURCES host/draw/draw_state.cpp host/draw/card_draw.cpp)
+add_executable(ge_blend_tests host/tests/ge_blend_test.cpp "${GT_LCS_HOST_DIR}/ge_renderer.cpp" ${GT_DRAW_STATE_SOURCES} host/headless_backends.cpp)
 target_include_directories(ge_blend_tests PRIVATE host include "${GT_LCS_HOST_DIR}")
 target_link_libraries(ge_blend_tests PRIVATE psprecomp_core)
 add_test(NAME ge_blend COMMAND ge_blend_tests)
-# The state of a draw with names, against the reader of numbers: the renderer's source is inside the test.
-add_executable(draw_state_tests host/tests/draw_state_test.cpp host/draw/draw_state.cpp host/draw/card_draw.cpp host/headless_backends.cpp)
+# The state of a draw with names, against the reader of numbers that the renderer had before.
+add_executable(draw_state_tests host/tests/draw_state_test.cpp ${GT_DRAW_STATE_SOURCES} "${GT_LCS_HOST_DIR}/ge_renderer.cpp" host/headless_backends.cpp)
 target_include_directories(draw_state_tests PRIVATE host include "${GT_LCS_HOST_DIR}")
 target_link_libraries(draw_state_tests PRIVATE psprecomp_core)
 add_test(NAME draw_state COMMAND draw_state_tests)
-add_executable(ge_stencil_tests host/tests/ge_stencil_test.cpp "${GT_LCS_HOST_DIR}/ge_renderer.cpp" host/headless_backends.cpp)
+add_executable(ge_stencil_tests host/tests/ge_stencil_test.cpp "${GT_LCS_HOST_DIR}/ge_renderer.cpp" ${GT_DRAW_STATE_SOURCES} host/headless_backends.cpp)
 target_include_directories(ge_stencil_tests PRIVATE host include "${GT_LCS_HOST_DIR}")
 target_link_libraries(ge_stencil_tests PRIVATE psprecomp_core)
 add_test(NAME ge_stencil COMMAND ge_stencil_tests)
-add_executable(strip_groups_tests host/tests/strip_groups_test.cpp "${GT_LCS_HOST_DIR}/ge_renderer.cpp")
+add_executable(strip_groups_tests host/tests/strip_groups_test.cpp "${GT_LCS_HOST_DIR}/ge_renderer.cpp" ${GT_DRAW_STATE_SOURCES})
 target_include_directories(strip_groups_tests PRIVATE host include "${GT_LCS_HOST_DIR}")
 target_link_libraries(strip_groups_tests PRIVATE psprecomp_core)
 add_test(NAME strip_groups COMMAND strip_groups_tests)
@@ -704,7 +708,7 @@ foreach(form checked plain)
         GT_COMMANDS_HEADER="${CMAKE_SOURCE_DIR}/include/gt/render/commands.hpp")
     add_test(NAME render_names_${form} COMMAND render_names_${form}_tests)
     # The same calls with lists and without them: the renderer has to get the same draws.
-    add_executable(direct_draw_${form}_tests host/tests/direct_draw_test.cpp ${GT_RENDER_SOURCES} host/draw/direct.cpp host/gt_ge_exec.cpp
+    add_executable(direct_draw_${form}_tests host/tests/direct_draw_test.cpp ${GT_RENDER_SOURCES} host/draw/direct.cpp host/draw/draw_state.cpp host/gt_ge_exec.cpp
         host/ge_state_revision.cpp host/game_window.cpp host/direct_call.cpp host/guest_call.cpp host/platform/turns.cpp host/kernel_isolation.cpp)
     target_include_directories(direct_draw_${form}_tests PRIVATE host include "${GT_LCS_HOST_DIR}")
     target_link_libraries(direct_draw_${form}_tests PRIVATE psprecomp_core)
