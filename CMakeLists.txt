@@ -268,7 +268,7 @@ set_source_files_properties("${GT_LCS_HOST_DIR}/lcs_host_style.cpp" PROPERTIES
 # gt_native: headless (no window, audio or input; GT_PAD scripts the pad). The differential harness
 # and the boot checks run this one.
 add_executable(gt_native $<TARGET_OBJECTS:gt_main_obj> $<TARGET_OBJECTS:gt_host_objs> $<TARGET_OBJECTS:gt_platform> $<TARGET_OBJECTS:gt_game_objs> host/headless_backends.cpp)
-target_include_directories(gt_native PRIVATE host "${GT_LCS_HOST_DIR}")
+target_include_directories(gt_native PRIVATE host include "${GT_LCS_HOST_DIR}")
 target_link_libraries(gt_native PRIVATE ${GT_FUNCTIONS} ${GT_CORE} PkgConfig::FFMPEG PkgConfig::LIBCRYPTO Threads::Threads)
 
 # gt_play: the same game with lcs-recomp's real host backends (SDL2 window and input, audio output,
@@ -408,7 +408,7 @@ if(GT_PLAY)
         target_include_directories(gt_play BEFORE PRIVATE "${CMAKE_SOURCE_DIR}/tools/src/Vulkan-Headers/include")
     endif()
     target_include_directories(gt_play BEFORE PRIVATE "${GT_PLAY_GENERATED}")
-    target_include_directories(gt_play PRIVATE host "${GT_LCS_HOST_DIR}")
+    target_include_directories(gt_play PRIVATE host include "${GT_LCS_HOST_DIR}")
     target_link_libraries(gt_play PRIVATE ${GT_FUNCTIONS} ${GT_CORE} PkgConfig::FFMPEG PkgConfig::LIBCRYPTO PkgConfig::SDL2
                           PkgConfig::VULKAN Threads::Threads ${CMAKE_DL_LIBS})
     # The user's settings live in build/gt_play.ini: copy the template only when there is none, so a reconfigure or a
