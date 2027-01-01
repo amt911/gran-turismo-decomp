@@ -31,6 +31,9 @@ and listed here once they exist. Until then this is the contract.
   real-PSP behaviour. Say which one you ran.
 - **Determinism first** — fixed seeds, recorded input, no wall-clock dependence in the compared
   window; a flaky state is fixed in the harness, not retried until green.
+- **A change of what draws also runs `tools/speed_check.sh BUILD_DIR OUT_DIR`** (two to three minutes, the played form, nothing heavy beside it): two routes
+  in Seoul, and no picture over 33 ms that repeats between runs. The other checks compare what comes out, and a stall or a slow-down changes none of it
+  (two reached a player on 2027-01-01). Say in the pull request on which graphics card it ran.
 - **One agent per game instance / emulator / debugger port** — each is an exclusive resource.
 
 ## Recording a pad route by playing (pad route recorder, 2026-11-30)
