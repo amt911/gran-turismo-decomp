@@ -12,7 +12,7 @@ make -C /tmp/pspdecrypt -j "$jobs" CC=clang CXX="clang++ -static-libstdc++ -stat
 # What is inside the program comes last for the linker; what is beside it is looked for in lib/.
 cmake -S . -B /build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGT_PLAIN_MEMORY=ON -DGT_RECOMPILED=OFF -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON '-DCMAKE_INSTALL_RPATH=$ORIGIN/lib' \
   -DCMAKE_EXE_LINKER_FLAGS="-fuse-ld=lld -static-libstdc++ -static-libgcc -Wl,--as-needed" -DCMAKE_CXX_STANDARD_LIBRARIES="-lssl -lcrypto -lz -ldl -lpthread" > /tmp/cmake.log 2>&1 || { tail -30 /tmp/cmake.log; exit 1; }
-ninja -C /build -j "$jobs" turismo-pc gt_play > /tmp/build.log 2>&1 || { grep -a "error\|undefined" /tmp/build.log | head -30; exit 1; }
+ninja -C /build -k 0 -j "$jobs" turismo-pc gt_play > /tmp/build.log 2>&1 || { grep -a "error\|undefined" /tmp/build.log | head -30; exit 1; }
 
 P=/out/turismo-pc-$version-linux-x86_64
 mkdir "$P" "$P/lib" "$P/fonts" "$P/psp-fonts" "$P/licenses"
