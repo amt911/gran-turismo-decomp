@@ -24,6 +24,7 @@
 #include "scripted_run.hpp"
 #include "audio_dump.hpp"
 #include "frame_dump.hpp"
+#include "frontend.hpp"
 #include "frame_log.hpp"
 #include "diff_harness.hpp"
 #include "pad_script.hpp"
