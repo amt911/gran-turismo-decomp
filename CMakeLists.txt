@@ -453,7 +453,7 @@ target_include_directories(gpu_words_tests PRIVATE include)
 target_link_libraries(gpu_words_tests PRIVATE psprecomp_core)
 add_test(NAME gpu_words COMMAND gpu_words_tests)
 # The state of a draw with names, against the reader of numbers that the renderer had before.
-add_executable(draw_state_tests host/tests/draw_state_test.cpp ${GT_DRAW_STATE_SOURCES} "${GT_LCS_HOST_DIR}/ge_renderer.cpp" host/headless_backends.cpp)
+add_executable(draw_state_tests host/tests/draw_state_test.cpp host/ge_state_revision.cpp ${GT_DRAW_STATE_SOURCES} "${GT_LCS_HOST_DIR}/ge_renderer.cpp" host/headless_backends.cpp)
 target_include_directories(draw_state_tests PRIVATE host include "${GT_LCS_HOST_DIR}")
 target_link_libraries(draw_state_tests PRIVATE psprecomp_core)
 add_test(NAME draw_state COMMAND draw_state_tests)

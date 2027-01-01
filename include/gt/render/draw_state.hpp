@@ -132,6 +132,10 @@ constexpr bool of_state(Command which) {
     return number >= static_cast<std::uint32_t>(Command::VertexFormat) && which != Command::Offset && !(which >= Command::BoneMatrixRow && which <= Command::TextureMatrix) && number < static_cast<std::uint32_t>(Command::CopyStart);
 }
 
+// Of the state and nothing else: said again with the value that it has, there is nothing to do. The level of the texture is changed by others too, and who
+// writes the textures on the disk looks at the load of the palette.
+constexpr bool only_state(Command which) { return of_state(which) && which != Command::TextureLevel && which != Command::PaletteLoad; }
+
 // A command that is not of the state changes nothing.
 void apply(DrawState &state, Command which, std::uint32_t value);
 

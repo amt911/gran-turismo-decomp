@@ -2,6 +2,7 @@
 // random values, go to both, and after each one what the card gets is the same byte by byte. What is not for the card's descriptor (lights, material, the
 // screen) is looked at against the numbers.
 #include "draw/card_draw.hpp"
+#include "ge_state_revision.hpp"
 #include "gt/render/draw_state.hpp"
 
 #include <algorithm>
@@ -94,6 +95,24 @@ int main() {
     both.write(0xD5u, 0u);  // the whole width of the picture, which can change after
     both.write(0x9Du, 480u);
     both.compare(0x9Du);
+
+    // What the executor leaves at once when it says the same again: nothing else may look at it.
+    unsigned quick = 0u;
+    for (std::uint32_t number = 0; number < 256u; ++number) {
+        if (!only_state(static_cast<Command>(number))) continue;
+        ++quick;
+        check(of_state(static_cast<Command>(number)), "only_state is of the state", number);
+        check(!gt::GeStateRevision::per_draw_register(number) && !gt::GeStateRevision::matrix_stream_register(number), "only_state counts as a change", number);
+        gt::GeStateRevision revision;
+        const std::uint64_t was = revision.value();
+        revision.on_command(number, 5u, 5u);
+        check(revision.value() == was, "the same value again is no change", number);
+        revision.on_command(number, 5u, 6u);
+        check(revision.value() != was, "another value is a change", number);
+    }
+    check(quick > 100u, "most of the state's commands are only_state", quick);
+    for (const Command which : {Command::TextureLevel, Command::PaletteLoad, Command::Draw, Command::WorldMatrix, Command::Offset, Command::CopyStart, Command::Finish})
+        check(!only_state(which), "the executor does something more with it", static_cast<unsigned>(which));
 
     DrawState state{};  // not the one of before: random bits can be "not a number", which is not equal to itself
     for (const Command which : {Command::Vertices, Command::Draw, Command::Call, Command::End, Command::Base, Command::ViewMatrix, Command::CopyStart, Command::Dither0})

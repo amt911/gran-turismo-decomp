@@ -152,15 +152,27 @@ struct Next {
     std::uint32_t address = 0u;
 };
 
+constexpr auto kOnlyState = [] {  // by number: most of what is read is one of these, with the value that it had
+    std::array<bool, 256> table{};
+    for (std::uint32_t number = 0u; number != table.size(); ++number) table[number] = gt::render::only_state(static_cast<Command>(number));
+    return table;
+}();
+
 // Does one command. `op_pc`: where it is, 0 when it is not in memory.
 Next execute_command(gt::Memory &memory, std::uint32_t word, std::uint32_t op_pc) {
     const std::uint32_t command = word >> 24u;
     const Command which = gt::render::which_of(word);
     const std::uint32_t data = word & 0x00FFFFFFu;
-    ge_revision.on_command(command, ge_commands[command], data);
-    // Most commands say again what was already so. The size of the texture is always done: a group of strips (ge_renderer_following_strips) changes it too.
-    if (of_state(which) && (ge_commands[command] != data || which == Command::TextureLevel))
+    if (kOnlyState[command]) {
+        if (ge_commands[command] == data) return {};
+        ge_revision.on_command(command, ge_commands[command], data);
         apply(ge_drawing, which, data);
+        ge_commands[command] = data;
+        return {};
+    }
+    ge_revision.on_command(command, ge_commands[command], data);
+    // The size of the texture is always done: a group of strips (ge_renderer_following_strips) changes it too.
+    if (of_state(which)) apply(ge_drawing, which, data);
     ge_commands[command] = data;
 
     if (which >= Command::BoneMatrixRow && which <= Command::LensMatrix)  // the texture's matrix is not read
