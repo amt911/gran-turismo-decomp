@@ -153,3 +153,7 @@ Prior community work this builds on: PSPRecomp (jessicanataliagta) and lcs-recom
 
 Non-profit research project, not affiliated with Sony Interactive Entertainment or Polyphony
 Digital. *Gran Turismo* is a trademark of Sony Interactive Entertainment.
+
+## Licencia
+
+Nuestro código es [MIT](LICENSE). El juego no está aquí y no es nuestro: cada persona pone su propio disco. Lo que viene de otros proyectos conserva su licencia (`docs/agents/toolchain.md`).

@@ -70,8 +70,9 @@
 - [ ] A fault on purpose in each check: a library left out, a file of the game put in.
 - [ ] `docs/COMPILAR.md`, ROADMAP, and a text for the download page for the user to read.
 
-## For the user to decide before anything is published
+## Decided by the user, 2027-01-01 ("lo que tú recomiendes")
 
-1. The licence of our own code: the repository has none today, so nobody else may legally use or change it. MIT is what the projects that it comes from use.
-2. Where it is published, and when.
-3. Whether the package may carry `pspdecrypt` (it has the console's public keys inside) and the key with which the game's saved games are written (`kirk_slot_keys.hpp`, which the repository does not have either).
+1. The licence of our own code: MIT (`LICENSE`).
+2. The package carries `pspdecrypt` and the key of the saved games, as PPSSPP has done for years with the same public keys. Nothing of the game goes with them.
+3. Where: the releases of this repository, as `0.1.0`, a trial version. When: after the overlay, the home screen and the package are in `main` with a clean verdict, a whole race has been
+   played with the package, and the user has tried it. The text and the files are shown to the user before they are public.
