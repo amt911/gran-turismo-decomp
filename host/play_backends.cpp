@@ -145,8 +145,8 @@ void gt::frontend_attach() {
     std::string error;
     if (!lcs::initialize_ge_gpu_backend(error)) std::cerr << "[ge] GPU backend unavailable: " << error << "\n";
     lcs::display_window_attach_gpu_backend();
-    // Without Vulkan, SDL draws the rasterized picture of the menus.
-    if (error.empty()) ui::start_menus(std::getenv("GT_UI_FONT_DIR") != nullptr ? std::getenv("GT_UI_FONT_DIR") : GT_UI_FONT_DIR);
+    // When the window is not Vulkan's (NativeGE=false, or no such card), SDL draws the rasterized picture of the menus.
+    if (lcs::ge_gpu_backend_guest_present_available()) ui::start_menus(std::getenv("GT_UI_FONT_DIR") != nullptr ? std::getenv("GT_UI_FONT_DIR") : GT_UI_FONT_DIR);
 }
 
 void gt::frontend_shutdown() { lcs::audio_output_shutdown(); }
