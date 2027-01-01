@@ -21,7 +21,7 @@
 #include "gt/functions/08B8.hpp"
 #include "gt/functions/08C5.hpp"
 #include "gt/game/typed.hpp"
-#include "gt/vfpu.hpp"
+#include "gt/vector_math.hpp"
 
 
 namespace gt::game {
@@ -79,24 +79,13 @@ GT_FUNCTION(0x0899261Cu, mScrolledWindow_request_child_layout, Word, (Game &game
 // The point (s, t) of a 2D quad, written to a0: by s (f12) along the edges from corner 0 to 1 and from corner 3 to 2,
 // then by t (f13) between those two points. a1 = the four corners, x and y each.
 GT_FUNCTION(0x089A900Cu, interpolate_quad_point_2d, Void, (Game &game, u32 result, u32 corners, float s, float t)) {
-    vfpu::move_to(game.ctx, bits_of(s), 0x03u);
-    vfpu::load_scalar(game.rt, game.ctx, 0x01u, corners);
-    vfpu::load_scalar(game.rt, game.ctx, 0x21u, corners + 4u);
-    vfpu::load_scalar(game.rt, game.ctx, 0x02u, corners + 8u);
-    vfpu::load_scalar(game.rt, game.ctx, 0x22u, corners + 0xCu);
-    vfpu::load_scalar(game.rt, game.ctx, 0x41u, corners + 0x18u);
-    vfpu::load_scalar(game.rt, game.ctx, 0x61u, corners + 0x1Cu);
-    vfpu::load_scalar(game.rt, game.ctx, 0x42u, corners + 0x10u);
-    vfpu::load_scalar(game.rt, game.ctx, 0x62u, corners + 0x14u);
-    vfpu::binary(game.ctx, vfpu::Binary::Sub, 0x00u, 0x02u, 0x01u, 4u);
-    vfpu::scale(game.ctx, 0x00u, 0x00u, 0x03u, 4u);
-    vfpu::binary(game.ctx, vfpu::Binary::Add, 0x01u, 0x01u, 0x00u, 4u);
-    vfpu::move_to(game.ctx, bits_of(t), 0x03u);
-    vfpu::binary(game.ctx, vfpu::Binary::Sub, 0x00u, 0x41u, 0x01u, 2u);
-    vfpu::scale(game.ctx, 0x00u, 0x00u, 0x03u, 2u);
-    vfpu::binary(game.ctx, vfpu::Binary::Add, 0x01u, 0x01u, 0x00u, 2u);
-    vfpu::store_scalar(game.rt, game.ctx, 0x01u, result);
-    vfpu::store_scalar(game.rt, game.ctx, 0x21u, result + 4u);
+    // The corners: 0 and 1 one side, 3 and 2 the other one.
+    const math::Vector start{math::load_float(game, corners), math::load_float(game, corners + 4u), math::load_float(game, corners + 0x18u), math::load_float(game, corners + 0x1Cu)};
+    const math::Vector end{math::load_float(game, corners + 8u), math::load_float(game, corners + 0xCu), math::load_float(game, corners + 0x10u), math::load_float(game, corners + 0x14u)};
+    const math::Vector sides = start + (end - start) * s;
+    const float x = sides.x + (sides.z - sides.x) * t, y = sides.y + (sides.w - sides.y) * t;
+    math::store_float(game, result, x);
+    math::store_float(game, result + 4u, y);
 }
 
 // Walks the box list at self+0x3C..0x40 back to its last 16-byte entry. When that box has a positive

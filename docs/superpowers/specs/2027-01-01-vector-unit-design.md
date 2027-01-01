@@ -34,26 +34,31 @@ and leaving them until the ports (every port would pay for it).
 
 ## Measured (2027-01-01)
 
-Every path of the original's code was followed, not only what a route plays: which vector registers a function reads
-before it writes them, and which of those that it writes can be read after it ends, by way of its callers. It finds 100
-functions: 95 of the 97 that our source has (the other two, `08B57AB8` and `08B57C00`, go through these registers only in our version) and five that
-in our source call a helper which has the vector operations.
+Every path of the original's code was followed, the tables of jumps and of functions included, not only what a route plays: which vector
+registers a function reads before it writes them, and which of those that it writes can be read after it ends, by way of its
+callers. It finds 102 functions:
 
 | | leaves nothing that is read | leaves something |
 |---|---|---|
-| reads nothing left by another | 55 | 26 |
+| reads nothing left by another | 49 | 34 |
 | reads something | 10 | 9 |
 
-(The first count, 28/25/24/20, was wrong: it did not see the loads of a single number, so it took registers that had just been loaded for
-registers left by another function.)
+(Two earlier counts were wrong. 28/25/24/20 did not see the loads of a single number, so it took registers that had just been loaded
+for registers left by another function; 55/26/10/9 did not follow the tables of jumps, so it missed callers.)
 
-It counts too many rather than too few, with one exception: it does not follow a call through a pointer. Five of the readers
-have no direct caller (`088F7D54 08AD4B78 08B53EFC 08B57860 08B578E8`), so who leaves their values has to be seen in the played routes. Until
-then no function counts as one whose leftovers nobody reads.
+It counts too many rather than too few, with one exception: who calls through a pointer is not known. Three of the readers have no
+direct caller. `088F7D54` and `08AD4B78` only copy on what they find in lanes that nobody uses, which the comparison itself will show;
+nothing in the executable names `08B53EFC`. `08B57860` and `08B578E8` receive a position and a direction in C000 from `08B57AB8`
+and `08B57C00`.
 
-Order: those five first; then the 55; then the others, each group with the values it receives as parameters.
+Order: the 49 first; then the others, each group with the values it receives as parameters.
 
 ## How it is done
+
+The list of what the gate does not ask for is `config/vector_leftovers.txt`: one line per function, with its registers. It is stricter than
+"do not compare": after our function the gate writes a mark in them, a "not a number" that signals, so a function that
+does read one gives a mismatch of its own (`host/vector_leftovers.hpp`). The operations that take the place of the unit's are in
+`include/gt/vector_math.hpp`; `vector_math_test` compares them with the unit's, bit by bit, on random numbers.
 
 About 20 functions per batch: CoralBricks drafts, the gate and its sabotage decide. Largest files first: `matrices.cpp`,
 `shapes.cpp`, `fn_08B4C000.cpp`, `fn_08AD4000.cpp`. Each batch also runs the pictures' gate and `speed_check.sh`. If a batch is

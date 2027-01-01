@@ -19,7 +19,7 @@
 #include "gt/functions/08BA.hpp"
 #include "gt/functions/08BB.hpp"
 #include "gt/game/typed.hpp"
-#include "gt/vfpu.hpp"
+#include "gt/vector_math.hpp"
 
 
 namespace gt::game {
@@ -27,10 +27,6 @@ namespace gt::game {
 using namespace structured;
 
 namespace {
-
-namespace vfpu {
-inline u32 read_scalar_bits(auto &context, u32 index) { return context.vfpu_scalar_bits(index); }
-} // namespace vfpu
 
 } // namespace
 
@@ -60,13 +56,7 @@ GT_FUNCTION(0x089593B8u, clear_two_word_triples, Void, (Game &game, Ptr<Object_0
 // nearest) with 23 fractional bits, pack the four bytes (vi2uc) and move the word to v0.
 // 0x0896422C: the vector comes from the four floats at a0.
 GT_FUNCTION(0x0896422Cu, pack_color, Word, (Game &game, u32 color)) {
-    ::gt::vfpu::load_quad(game.rt, game.ctx, 0x00u, color);
-    ::gt::vfpu::unary(game.ctx, 4u, 0x00u, 0x00u, 4u);
-    ::gt::vfpu::move_to(game.ctx, 0x437F0000u, 0x01u);
-    ::gt::vfpu::scale(game.ctx, 0x00u, 0x00u, 0x01u, 4u);
-    ::gt::vfpu::float_to_int(game.ctx, 17u, 0x00u, 0x00u, 23u, 4u);
-    ::gt::vfpu::pack_ints(game.ctx, 0u, 0x00u, 0x00u, 4u);
-    return vfpu::read_scalar_bits(game.ctx, 0x00u);
+    return math::colour_word<math::ToByte::Lower>(math::load_vector(game, color));
 }
 
 // Copies the four floats at object+0x1C8..0x1D4 to the four pointer arguments that follow the object.

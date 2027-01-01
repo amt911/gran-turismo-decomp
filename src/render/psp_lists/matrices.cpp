@@ -7,6 +7,7 @@
 #include "gt/globals/08D6C.hpp"
 #include "gt/render/state.hpp"
 #include "gt/types/08B5.hpp"
+#include "gt/vector_math.hpp"
 #include "gt/vfpu.hpp"
 
 #include <bit>
@@ -331,27 +332,14 @@ GT_FUNCTION(0x08B56250u, PspLists_rotate, Void, (Game &game, float angle, float 
 // a0 + 0xD00 + 4 * word(a0 + 0xD10); its column C020 is scaled by f12, C030 by f13 and C010 by f14, and the four words
 // at +0xD18..+0xD24 are ORed in pairs (v0 = the first pair, v1 = the second). No frame.
 GT_FUNCTION(0x08B56270u, scale_matrix, Void, (Game &game, Ptr<render::Matrices> self, float scale_x, float scale_y, float scale_z)) {
-    const u32 matrix = self->top[self->stack];
-    vfpu::move_to(game.ctx, std::bit_cast<u32>(scale_x), 0u);        // mtv v0, S000
-    vfpu::load_quad(game.rt, game.ctx, 2u, matrix);                           // lv.q C020, 0x0
-    vfpu::move_to(game.ctx, std::bit_cast<u32>(scale_y), 32u);       // mtv a1, S001
-    vfpu::load_quad(game.rt, game.ctx, 3u, matrix + 0x10u);                   // lv.q C030, 0x10
-    vfpu::load_quad(game.rt, game.ctx, 1u, matrix + 0x20u);                   // lv.q C010, 0x20
-    vfpu::move_to(game.ctx, std::bit_cast<u32>(scale_z), 64u);       // mtv a1, S002
-    const u32 low = self->unsent_word;
-    const u32 high = self->stale;
-    vfpu::scale(game.ctx, 1u, 1u, 64u, 4u);                              // vscl.q C010, C010, S002
-    const u32 extra_low = self->touches_unsent_word;
-    vfpu::scale(game.ctx, 2u, 2u, 0u, 4u);                               // vscl.q C020, C020, S000
-    const u32 extra_high = self->touches_stale;
-    vfpu::scale(game.ctx, 3u, 3u, 32u, 4u);                              // vscl.q C030, C030, S001
-    self->unsent_word = low | extra_low;
-    self->stale = high | extra_high;
-    vfpu::store_quad(game.rt, game.ctx, 1u, matrix + 0x20u);
-    vfpu::store_quad(game.rt, game.ctx, 2u, matrix);
-    vfpu::store_quad(game.rt, game.ctx, 3u, matrix + 0x10u);
-    // The registers the asm leaves behind on the exit: a1 = f14's bits (the last `mfc1 a1, f14`), a2 = the
-    // second word of the first OR, a3 = the second word of the second OR, t0 = the matrix pointer.
+    const u32 address = self->top[self->stack];
+    math::Matrix matrix = math::load_matrix(game, address);
+    matrix.column[0] = matrix.column[0] * scale_x;
+    matrix.column[1] = matrix.column[1] * scale_y;
+    matrix.column[2] = matrix.column[2] * scale_z;
+    self->unsent_word = self->unsent_word | self->touches_unsent_word;
+    self->stale = self->stale | self->touches_stale;
+    for (u32 i = 0u; i != 3u; ++i) math::store(game, address + 0x10u * i, matrix.column[i]);
 }
 
 GT_FUNCTION(0x08B562E0u, PspLists_scale, Void, (Game &game, float x, float y, float z)) {
@@ -405,15 +393,11 @@ GT_FUNCTION(0x08B563C0u, PspLists_invert_matrix, Void, (Game &game)) {
 
 // 0x08B563E0: transposes the current matrix in place and merges the pending words.
 GT_FUNCTION(0x08B563E0u, transpose_matrix_2, Void, (Game &game, Ptr<render::Matrices> block)) {
-    const u32 matrix = block->top[block->stack];
-    for (unsigned column = 0u; column < 4u; ++column) vfpu::load_column(game.rt, game.ctx, 0u, column, matrix + 16u * column);
-    {
-        const u32 low = block->unsent_word | block->touches_unsent_word;
-        const u32 high = block->stale | block->touches_stale;
-        block->unsent_word = low;
-        block->stale = high;
-    }
-    for (unsigned row = 0u; row < 4u; ++row) vfpu::store_quad(game.rt, game.ctx, 0x20u + 0u * 4u + row, matrix + 16u * row);
+    const u32 address = block->top[block->stack];
+    const math::Matrix matrix = math::load_matrix(game, address);
+    block->unsent_word = block->unsent_word | block->touches_unsent_word;
+    block->stale = block->stale | block->touches_stale;
+    math::store(game, address, math::transposed(matrix));
 }
 
 // PspLists_transpose_matrix(): transpose_matrix_2(0x08D6D0E0) and then the graphics library's flag word (+0x6C of its state) gets bit 1 set. v0 = the new flags, v1 = the state's
@@ -551,21 +535,7 @@ GT_FUNCTION(0x08B56790u, PspLists_get_matrix, Void, (Game &game, u32 which, u32 
 // ---- 0x08B567B0: the 0x40-byte record selected by a0->+0xD10 at a0 + 0xD00 is copied to a1 (a column a row at a time,
 // svl/svr); v0 = a0 + the index * 4. ----
 GT_FUNCTION(0x08B567B0u, store_matrix_2, Void, (Game &game, Ptr<render::Matrices> self, u32 destination)) {
-    const u32 index = self->stack;
-    const u32 source = self->top[index];
-    ; // lw $v1, 0xD00($v0): v1 stays the record pointer at exit
-    vfpu::load_column(game.rt, game.ctx, 0u, 0u, source);
-    vfpu::load_column(game.rt, game.ctx, 0u, 1u, source + 0x10u);
-    vfpu::load_column(game.rt, game.ctx, 0u, 2u, source + 0x20u);
-    vfpu::load_column(game.rt, game.ctx, 0u, 3u, source + 0x30u);
-    vfpu::store_quad_left(game.rt, game.ctx, 0u, destination + 0xCu);
-    vfpu::store_quad_right(game.rt, game.ctx, 0u, destination);
-    vfpu::store_quad_left(game.rt, game.ctx, 1u, destination + 0x1Cu);
-    vfpu::store_quad_right(game.rt, game.ctx, 1u, destination + 0x10u);
-    vfpu::store_quad_left(game.rt, game.ctx, 2u, destination + 0x2Cu);
-    vfpu::store_quad_right(game.rt, game.ctx, 2u, destination + 0x20u);
-    vfpu::store_quad_left(game.rt, game.ctx, 3u, destination + 0x3Cu);
-    vfpu::store_quad_right(game.rt, game.ctx, 3u, destination + 0x30u);
+    math::store(game, destination, math::load_matrix(game, self->top[self->stack]));
 }
 
 GT_FUNCTION(0x08B567F4u, PspLists_store_matrix, Void, (Game &game, u32 out)) {
@@ -575,37 +545,25 @@ GT_FUNCTION(0x08B567F4u, PspLists_store_matrix, Void, (Game &game, u32 out)) {
 // a0 = the object, a1 = a matrix: copies it to the current entry ([a0 + 0xD00 + 4 * [a0 + 0xD10]]) and merges the
 // dirty bits of +0xD20 / +0xD24 into +0xD18 / +0xD1C.
 GT_FUNCTION(0x08B56804u, load_aligned_matrix, DoubleWord, (Game &game, Ptr<Object_08B56804> self, u32 source)) {
-    const u32 depth = self->depth;
-    u32 low = self->low;
-    u32 high = self->high;
-    const u32 extraLow = self->extra_low;
-    const u32 extraHigh = self->fD24;
-    low |= extraLow;
-    high |= extraHigh;
-    for (u32 column = 0u; column < 4u; ++column) vfpu::load_quad(game.rt, game.ctx, column, source + 0x10u * column);
+    const u32 target = self->targets[self->depth];
+    const u32 low = self->low | self->extra_low;
+    const u32 high = self->high | self->fD24;
+    const math::Matrix matrix = math::load_matrix(game, source);
     self->low = low;
     self->high = high;
-    const u32 target = self->targets[depth];
-    for (u32 column = 0u; column < 4u; ++column) vfpu::store_quad(game.rt, game.ctx, column, target + 0x10u * column);
+    math::store(game, target, matrix);
     return pair(low, high);
 }
 
 // load_aligned_matrix for a source that need not be 16-byte aligned: sixteen lv.s.
 GT_FUNCTION(0x08B56858u, load_matrix_2, Word, (Game &game, Ptr<render::Matrices> self, u32 source)) {
-    const u32 depth = self->stack;
-    u32 low = self->unsent_word;
-    u32 high = self->stale;
-    const u32 extraLow = self->touches_unsent_word;
-    const u32 extraHigh = self->touches_stale;
-    const u32 target = self->top[depth];
-    low |= extraLow;
-    high |= extraHigh;
-    for (u32 column = 0u; column < 4u; ++column)
-        for (u32 row = 0u; row < 4u; ++row)
-            vfpu::load_scalar(game.rt, game.ctx, column + row * 0x20u, source + 0x10u * column + 4u * row);
+    const u32 target = self->top[self->stack];
+    const u32 low = self->unsent_word | self->touches_unsent_word;
+    const u32 high = self->stale | self->touches_stale;
+    const math::Matrix matrix = math::load_matrix(game, source);
     self->unsent_word = low;
     self->stale = high;
-    for (u32 column = 0u; column < 4u; ++column) vfpu::store_quad(game.rt, game.ctx, column, target + 0x10u * column);
+    math::store(game, target, matrix);
     return low;
 }
 
@@ -688,18 +646,11 @@ GT_FUNCTION(0x08B56A10u, reset_two_floats_and_word, Void, (Game &game, Ptr<Objec
 
 // a0 = the object: copies the matrix at [a0 + 0xD00] to +0x700 and sets the dirty bits 0x01C001C0 / 0x01C00180.
 GT_FUNCTION(0x08B56A30u, keep_world_matrix, DoubleWord, (Game &game, Ptr<render::Matrices> self)) {
-    u32 high = self->stale;
-    u32 low = self->unsent_word;
-    const u32 source = self->world;
-    for (u32 column = 0u; column < 4u; ++column) vfpu::load_quad(game.rt, game.ctx, column, source + 0x10u * column);
-    low |= 0x01C001C0u;
-    high |= 0x01C00180u;
-    vfpu::store_quad(game.rt, game.ctx, 0x00u, address_of(self->kept_world));
+    const u32 low = self->unsent_word | 0x01C001C0u;
+    const u32 high = self->stale | 0x01C00180u;
+    math::store(game, address_of(self->kept_world), math::load_matrix(game, self->world));
     self->unsent_word = low;
-    vfpu::store_quad(game.rt, game.ctx, 0x01u, address_of(self->kept_world.column[1u]));
-    vfpu::store_quad(game.rt, game.ctx, 0x02u, address_of(self->kept_world.column[2u]));
     self->stale = high;
-    vfpu::store_quad(game.rt, game.ctx, 0x03u, address_of(self->kept_world.column[3u]));
     return pair(low, high);
 }
 
@@ -718,18 +669,10 @@ GT_FUNCTION(0x08B56A88u, get_flattened_ortho_matrix, Word, (Game &game, Ptr<rend
         const float farthest = block->fD2C;
         block->stale = flags & ~0x200u;
         build_ortho_matrix_2(game, frame.at(0u), left, right, bottom, top, nearest, farthest);
-        {
-            u32 address = frame.at(0u);
-            for (unsigned column = 0u; column < 4u; ++column) vfpu::load_column(game.rt, game.ctx, 0u, column, address + 16u * column);
-        }
-        vfpu::load_scalar(game.rt, game.ctx, 4u, address_of(block->fD38));
-        vfpu::scale(game.ctx, 4u, 2u, 4u, 4u);
-        vfpu::vector_init(game.ctx, 2u, 4u, false);
-        vfpu::binary(game.ctx, vfpu::Binary::Add, 3u, 3u, 4u, 4u);
-        {
-            u32 address = address_of(block->f7C0);
-            for (unsigned column = 0u; column < 4u; ++column) vfpu::store_quad(game.rt, game.ctx, 0u * 4u + column, address + 16u * column);
-        }
+        math::Matrix matrix = math::load_matrix(game, frame.at(0u));
+        matrix.column[3] = matrix.column[3] + matrix.column[2] * block->fD38;
+        matrix.column[2] = {};
+        math::store(game, address_of(block->f7C0), matrix);
     }
     return address_of(block->f7C0);
 }
@@ -767,12 +710,7 @@ GT_FUNCTION(0x08B56B70u, initialize_matrix_state, Void, (Game &game, Ptr<render:
     block->touches_stale = 0x0CB10CB0u;
     block->fD22 = 0xCB1u;
     reset_two_floats_and_word(game, pointer_cast<Object_08B56A10>(address_of(block->fD28)));
-    vfpu::matrix_init(game.ctx, 0u, 4u, 3u);
-    for (unsigned column = 0u; column < 4u; ++column) {
-        vfpu::store_quad(game.rt, game.ctx, column, address_of(block->identity) + 16u * column);
-        vfpu::store_quad(game.rt, game.ctx, column, address_of(block->kept_world) + 16u * column);
-        vfpu::store_quad(game.rt, game.ctx, column, address_of(block->inverse[6u]) + 16u * column);
-    }
+    for (const u32 matrix : {u32{address_of(block->identity)}, u32{address_of(block->kept_world)}, u32{address_of(block->inverse[6u])}}) math::store(game, matrix, math::kIdentity);
 }
 
 GT_FUNCTION(0x08B56C34u, get_projection_world_matrix, Word, (Game &game, Ptr<render::Matrices> block)) {

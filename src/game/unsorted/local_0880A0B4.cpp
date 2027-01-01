@@ -2221,7 +2221,6 @@ GT_FUNCTION(0x08956408u, blend_base_z_by_progress, Float, (Game &game, Ptr<Car> 
 GT_FUNCTION(0x08964154u, copy_vec4_over_default, Word, (Game &game, u32 destination, u32 source)) {
     constexpr u32 kDefaultVec4 = data_default_vec4;
     copy_words(game, destination, kDefaultVec4);
-    vfpu::load_column(game.rt, game.ctx, 0u, 0u, source);  // lv.q C000 after the default is stored (from may be to)
     copy_words(game, destination, source);
     return kDefaultVec4;
 }
@@ -2230,7 +2229,6 @@ GT_FUNCTION(0x08964154u, copy_vec4_over_default, Word, (Game &game, u32 destinat
 GT_FUNCTION(0x0896418Cu, copy_vec4_over_default_2, Void, (Game &game, u32 destination, u32 source)) {
     constexpr u32 kDefaultVec4 = data_default_vec4;
     copy_words(game, destination, kDefaultVec4);
-    vfpu::load_column(game.rt, game.ctx, 0u, 0u, source);  // lv.q C000 after the default is stored (from may be to)
     copy_words(game, destination, source);
 }
 
