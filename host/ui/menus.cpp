@@ -49,9 +49,9 @@ bool wanted() {
     return now;
 }
 
+extern const lcs::HostPointer kPointer;
+
 bool ready(const lcs::PresentDevice &device) {
-    static bool failed = false;
-    if (failed) return false;
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
     ImGui::GetIO().IniFilename = nullptr;
@@ -75,14 +75,16 @@ bool ready(const lcs::PresentDevice &device) {
     if (!ImGui_ImplVulkan_Init(&info)) {
         std::cerr << "[ui] the menus cannot be drawn on this card\n";
         ImGui::DestroyContext();
-        failed = true;
+        lcs::host_set_present_painter(nullptr);  // the rasterized menus again
         return false;
     }
     std::cerr << "[ui] the menus are drawn by Dear ImGui " << IMGUI_VERSION << "\n";
+    lcs::host_set_pointer(&kPointer);  // only now: when SDL presents, its rasterized menus know nothing of a mouse
     return true;
 }
 
 void gone() {
+    lcs::host_set_pointer(nullptr);
     ImGui_ImplVulkan_Shutdown();
     ImGui::DestroyContext();
     opened = false;
@@ -114,7 +116,7 @@ void paint_picture(void *command, std::uint32_t width, std::uint32_t height) {
 }
 
 constexpr lcs::PresentPainter kPainter{&wanted, &ready, &paint_picture, &gone};
-constexpr lcs::HostPointer kPointer{[](float x, float y) { add({PointerEvent::Kind::Move, x, y}); },
+const lcs::HostPointer kPointer{[](float x, float y) { add({PointerEvent::Kind::Move, x, y}); },
                                     [](int button, bool down) { add({.kind = PointerEvent::Kind::Button, .button = button, .down = down}); },
                                     [](float lines) { add({PointerEvent::Kind::Wheel, 0.0f, lines}); }, [] { return menus().open(); }};
 
@@ -128,7 +130,6 @@ Exchange &menus() {
 void start_menus(const std::filesystem::path &fonts) {
     fonts_folder = fonts;
     lcs::host_set_present_painter(&kPainter);
-    lcs::host_set_pointer(&kPointer);
 }
 
 }  // namespace gt::ui
