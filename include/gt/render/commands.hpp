@@ -20,6 +20,7 @@ enum class Command : std::uint8_t {
     Call = 0x0A,           // read another list and come back
     Return = 0x0B,
     End = 0x0C,            // the list ends
+    Signal = 0x0E,  // (*)
     Finish = 0x0F,         // tells the game that the list was read
     Base = 0x10,           // bits 16-19: bits 24-27 of the addresses that come after
     VertexFormat = 0x12,   // which data each vertex has, and in which form
@@ -39,10 +40,18 @@ enum class Command : std::uint8_t {
     DepthTestOn = 0x23,
     StencilTestOn = 0x24,
     // Matrices: which row comes next, and the rows, one number at a time.
+    BoneMatrixRow = 0x2A,
+    BoneMatrix = 0x2B,
     Morph0 = 0x2C,         // to 0x33, how much of each shape of a vertex
     Morph1 = 0x2D,
+    WorldMatrixRow = 0x3A,
+    WorldMatrix = 0x3B,
     ViewMatrixRow = 0x3C,
     ViewMatrix = 0x3D,
+    LensMatrixRow = 0x3E,
+    LensMatrix = 0x3F,
+    TextureMatrixRow = 0x40,
+    TextureMatrix = 0x41,
     // From the picture's space to the screen. Numbers in floating point without their low 8 bits.
     ScreenScaleX = 0x42,
     ScreenScaleY = 0x43,
@@ -100,6 +109,7 @@ enum class Command : std::uint8_t {
     TextureShade = 0xC1,   // which two lights lay the texture: bits 0-1 and 8-9
     TextureMode = 0xC2,    // bit 0: in blocks; bits 16-18: the smallest size
     TextureFormat = 0xC3,
+    PaletteLoad = 0xC4,  // how many blocks of 8 colours are read from it
     PaletteFormat = 0xC5,  // bits 0-1 the format, 2-6 a shift, 8-15 a mask, 16-20 the first colour / 16
     TextureFilter = 0xC6,  // bits 0-2 when it is small, bit 8 when it is big
     TextureWrap = 0xC7,    // bits 0 and 8: the edge goes on instead of starting again
@@ -136,6 +146,8 @@ enum class Command : std::uint8_t {
 };
 
 constexpr Command operator+(Command first, std::uint32_t further) { return static_cast<Command>(static_cast<std::uint32_t>(first) + further); }
+
+constexpr Command which_of(std::uint32_t word) { return static_cast<Command>(word >> 24u); }
 
 constexpr std::uint32_t command(Command which, std::uint32_t value = 0u) { return static_cast<std::uint32_t>(which) << 24u | (value & 0x00FFFFFFu); }
 

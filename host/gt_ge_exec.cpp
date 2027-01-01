@@ -39,6 +39,8 @@
 namespace lcs {
 namespace {
 
+using gt::render::Command;
+
 // Reads display-list words through a raw pointer into the current 4 KiB block: GuestMemory::load32 resolves the
 // address on every call, and a frame's lists are thousands of words, walked twice (prescan_ge_list on the game's
 // thread, then execute_ge_list_rendered on the GE thread).
@@ -70,6 +72,7 @@ private:
 };
 
 std::array<std::uint32_t, 256> ge_commands{};  // the last value of each: for the copies of blocks, and to know whether one changes
+std::uint32_t last_of(Command which) { return ge_commands[static_cast<std::size_t>(which)]; }
 gt::render::DrawState ge_drawing{};
 gt::GeStateRevision ge_revision;  // bumped when a draw-state register changes (host/ge_state_revision.hpp)
 GeTransformState ge_transform{};
@@ -110,14 +113,14 @@ void execute_block_transfer(gt::Memory &memory, std::uint32_t kick) {
     const auto full = [](std::uint32_t low, std::uint32_t width_command) {
         return (((width_command >> 16u) & 0xFFu) << 24u | (low & 0x00FFFFFFu)) & 0x0FFFFFFFu;
     };
-    const std::uint32_t source = full(ge_commands[0xB2u], ge_commands[0xB3u]);
-    const std::uint32_t source_width = ge_commands[0xB3u] & 0xFFFFu;
-    const std::uint32_t destination = full(ge_commands[0xB4u], ge_commands[0xB5u]);
-    const std::uint32_t destination_width = ge_commands[0xB5u] & 0xFFFFu;
-    const std::uint32_t sx = ge_commands[0xEBu] & 0x3FFu, sy = (ge_commands[0xEBu] >> 10u) & 0x3FFu;
-    const std::uint32_t dx = ge_commands[0xECu] & 0x3FFu, dy = (ge_commands[0xECu] >> 10u) & 0x3FFu;
-    const std::uint32_t width = (ge_commands[0xEEu] & 0x3FFu) + 1u;
-    const std::uint32_t height = ((ge_commands[0xEEu] >> 10u) & 0x3FFu) + 1u;
+    const std::uint32_t source = full(last_of(Command::CopyFrom), last_of(Command::CopyFromWidth));
+    const std::uint32_t source_width = last_of(Command::CopyFromWidth) & 0xFFFFu;
+    const std::uint32_t destination = full(last_of(Command::CopyTo), last_of(Command::CopyToWidth));
+    const std::uint32_t destination_width = last_of(Command::CopyToWidth) & 0xFFFFu;
+    const std::uint32_t sx = last_of(Command::CopyFromPlace) & 0x3FFu, sy = (last_of(Command::CopyFromPlace) >> 10u) & 0x3FFu;
+    const std::uint32_t dx = last_of(Command::CopyToPlace) & 0x3FFu, dy = (last_of(Command::CopyToPlace) >> 10u) & 0x3FFu;
+    const std::uint32_t width = (last_of(Command::CopySize) & 0x3FFu) + 1u;
+    const std::uint32_t height = ((last_of(Command::CopySize) >> 10u) & 0x3FFu) + 1u;
     const std::uint32_t bytes_per_pixel = (kick & 1u) != 0u ? 4u : 2u;
     note_block_transfer_stats(source, destination, width, height, bytes_per_pixel);
     std::array<std::uint8_t, 1024u * 4u> row{};
@@ -152,54 +155,53 @@ struct Next {
 // Does one command. `op_pc`: where it is, 0 when it is not in memory.
 Next execute_command(gt::Memory &memory, std::uint32_t word, std::uint32_t op_pc) {
     const std::uint32_t command = word >> 24u;
+    const Command which = gt::render::which_of(word);
     const std::uint32_t data = word & 0x00FFFFFFu;
     ge_revision.on_command(command, ge_commands[command], data);
     // Most commands say again what was already so. The size of the texture is always done: a group of strips (ge_renderer_following_strips) changes it too.
-    if (const auto which = static_cast<gt::render::Command>(command); of_state(which) && (ge_commands[command] != data || which == gt::render::Command::TextureLevel))
+    if (of_state(which) && (ge_commands[command] != data || which == Command::TextureLevel))
         apply(ge_drawing, which, data);
     ge_commands[command] = data;
 
-    if (command >= 0x2Au && command <= 0x3Fu)
+    if (which >= Command::BoneMatrixRow && which <= Command::LensMatrix)  // the texture's matrix is not read
         update_ge_transform_state(ge_transform, command, data);
 
-    switch (command) {
-    case 0x00u:
-        break;
-    case 0x01u:
+    switch (which) {
+    case Command::Vertices:
         ge_vertex_address = relative_address(data);
         break;
-    case 0x02u:
+    case Command::Indices:
         ge_index_address = relative_address(data);
         break;
-    case 0x10u:
+    case Command::Base:
         ge_base_register = data;
         break;
-    case 0x13u:
+    case Command::Offset:
         ge_offset_address = data << 8u;
         break;
-    case 0x08u:
+    case Command::Jump:
         return {Next::Jump, relative_address(data)};
-    case 0x09u:
+    case Command::JumpIfHidden:
         break;
-    case 0x0Au:
+    case Command::Call:
         return {Next::Call, relative_address(data)};
-    case 0x0Bu:
+    case Command::Return:
         return {Next::Return};
-    case 0x0Fu:
+    case Command::Finish:
         ge_finish_seen = true;
         ge_finish_arg = data;
         break;
-    case 0x0Cu:
+    case Command::End:
         return {Next::End};
-    case 0xEAu:
+    case Command::CopyStart:
         flush_ge_deferred_rasterization(memory);  // earlier draws read the old contents
         execute_block_transfer(memory, data);
         ge_revision.on_block_transfer();  // guest memory changed under the cached texture state
         break;
-    case 0xC4u:  // CLOAD: GT_TEXTURE_DUMP names indexed textures after the palette as loaded here, like PPSSPP
+    case Command::PaletteLoad:  // GT_TEXTURE_DUMP names indexed textures after the palette as loaded here, like PPSSPP
         if (gt::texture_dump::enabled()) gt::texture_dump::on_clut_load(memory, ge_commands);
         break;
-    case 0x04u: {
+    case Command::Draw: {
         GeRenderStats stats{};
         std::string error;
         lcs_set_ge_command(op_pc);
@@ -237,7 +239,7 @@ bool execute_from(gt::Memory &memory, std::uint32_t pc, bool called) {
         const Next next = execute_command(memory, word, op_pc);
         // The strips of a model that follow this one with its state: all at once (GT patch 0080). The dump of textures looks at each strip, for the part
         // of the texture that it shows.
-        if (!gt::texture_dump::enabled() && (called || call_depth != 0u) && word >> 24u == 0x04u && next.kind == Next::Follows)
+        if (!gt::texture_dump::enabled() && (called || call_depth != 0u) && gt::render::which_of(word) == Command::Draw && next.kind == Next::Follows)
             pc += 4u * ge_renderer_following_strips(memory, ge_drawing, pc, ge_vertex_address, ge_revision.value(), ge_transform);
         switch (next.kind) {
         case Next::Follows:
@@ -301,24 +303,23 @@ GeListPrescan prescan_ge_list(gt::Memory &memory, std::uint32_t list_address) {
         std::uint32_t word = 0u;
         if (!reader.read(pc, word)) break;
         pc = (pc + 4u) & 0x0FFFFFFFu;
-        const std::uint32_t command = word >> 24u;
         const std::uint32_t data = word & 0x00FFFFFFu;
-        switch (command) {
-        case 0x10u: base_register = data; break;
-        case 0x13u: offset_address = data << 8u; break;
-        case 0x08u: pc = relative(data); break;
-        case 0x0Au:
+        switch (gt::render::which_of(word)) {
+        case Command::Base: base_register = data; break;
+        case Command::Offset: offset_address = data << 8u; break;
+        case Command::Jump: pc = relative(data); break;
+        case Command::Call:
             if (call_depth < call_stack.size()) call_stack[call_depth++] = pc;
             pc = relative(data);
             break;
-        case 0x0Bu:
+        case Command::Return:
             if (call_depth != 0u) pc = call_stack[--call_depth];
             break;
-        case 0x0Fu:
+        case Command::Finish:
             result.finished = true;
             result.finish_argument = data;
             break;
-        case 0x0Cu:
+        case Command::End:
             return result;
         default:
             break;

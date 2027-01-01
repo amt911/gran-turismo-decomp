@@ -1,5 +1,6 @@
 // GT_TEXTURE_DUMP (texture_dump.hpp): PNGs under PPSSPP 1.20.4's texture pack names.
 #include "gt/memory_access.hpp"
+#include "gt/render/commands.hpp"
 #include "texture_dump.hpp"
 
 #include "ge_renderer.hpp"
@@ -28,6 +29,8 @@ namespace {
 namespace fs = std::filesystem;
 
 constexpr std::uint32_t data24(std::uint32_t value) noexcept { return value & 0x00FFFFFFu; }
+using render::Command;
+std::uint32_t of(const std::array<std::uint32_t, 256> &commands, Command which) { return commands[static_cast<std::size_t>(which)]; }  // its last value
 
 // A guest address from an address command and the upper bits PPSSPP takes from its companion command
 // (GPUState::getTextureAddress / getClutAddress).
@@ -251,8 +254,8 @@ void on_clut_load(const gt::Memory &memory, const std::array<std::uint32_t, 256>
     Dumper *d = dumper();
     if (d == nullptr) return;
     std::lock_guard lock(d->mutex);
-    const std::uint32_t bytes = texture_name::clut_load_bytes(data24(commands[0xC4u]));
-    const std::uint32_t address = combined_address(commands[0xB0u], commands[0xB1u]);
+    const std::uint32_t bytes = texture_name::clut_load_bytes(data24(of(commands, Command::PaletteLoad)));
+    const std::uint32_t address = combined_address(of(commands, Command::Palette), of(commands, Command::PaletteTop));
     const std::uint8_t *source = memory.raw_pointer(address, bytes);
     texture_name::load_clut(d->clut, source, source != nullptr ? bytes : 0u, bytes);
 }
@@ -261,12 +264,12 @@ void on_textured_draw(const gt::Memory &memory, const std::array<std::uint32_t, 
                       std::uint32_t vertex_address, std::uint32_t index_address, std::uint32_t primitive_data) {
     Dumper *d = dumper();
     if (d == nullptr) return;
-    const std::uint32_t address = combined_address(commands[0xA0u], commands[0xA8u]);
+    const std::uint32_t address = combined_address(of(commands, Command::Texture0), of(commands, Command::TextureWidth0));
     if (in_kernel_memory(address)) return;
-    const std::uint32_t format = texture_name::texture_format(data24(commands[0xC3u]));
-    const std::uint32_t dim = data24(commands[0xB8u]) & 0xF0Fu;
-    const std::uint32_t a8 = data24(commands[0xA8u]);
-    const bool through = (data24(commands[0x12u]) & (1u << 23u)) != 0u;  // VTYPE: through mode (2D)
+    const std::uint32_t format = texture_name::texture_format(data24(of(commands, Command::TextureFormat)));
+    const std::uint32_t dim = data24(of(commands, Command::TextureSize0)) & 0xF0Fu;
+    const std::uint32_t a8 = data24(of(commands, Command::TextureWidth0));
+    const bool through = (data24(of(commands, Command::VertexFormat)) & (1u << 23u)) != 0u;  // VTYPE: through mode (2D)
     const std::uint32_t seen_v = texture_name::max_seen_v(dim, through);
     const std::size_t span = texture_name::texture_hash_span(a8, dim, format, seen_v);
     const std::uint8_t *pixels = memory.raw_pointer(address, span);
@@ -279,7 +282,7 @@ void on_textured_draw(const gt::Memory &memory, const std::array<std::uint32_t, 
         ++d->skipped_video;
         return;
     }
-    const std::uint32_t cluthash = (format & 4u) != 0u ? texture_name::clut_hash(d->clut, data24(commands[0xC5u])) : 0u;
+    const std::uint32_t cluthash = (format & 4u) != 0u ? texture_name::clut_hash(d->clut, data24(of(commands, Command::PaletteFormat))) : 0u;
     const std::string stem = texture_name::file_stem(dim, format, cluthash, hash);
     // GT_TEXTURE_DUMP_LIKE_PPSSPP=1 writes what PPSSPP would: movie pictures, and every texel of a texture
     // (tools/texture_dump_check.sh compares whole pictures with PPSSPP's dump).
@@ -315,7 +318,7 @@ void on_textured_draw(const gt::Memory &memory, const std::array<std::uint32_t, 
                 .write(reinterpret_cast<const char *>(bytes), static_cast<std::streamsize>(span + 2u * before));
         std::ofstream(d->dir / "raw" / (stem + ".txt"))
             << std::hex << "address " << address << " a8 " << a8 << " dim " << dim << " format " << format
-            << " c2 " << data24(commands[0xC2u]) << " c5 " << data24(commands[0xC5u]) << " a0 " << data24(commands[0xA0u])
+            << " c2 " << data24(of(commands, Command::TextureMode)) << " c5 " << data24(of(commands, Command::PaletteFormat)) << " a0 " << data24(of(commands, Command::Texture0))
             << std::dec << " span " << span << " clut_total " << d->clut.total_bytes << " clut_max " << d->clut.max_bytes << "\n";
     }
 }

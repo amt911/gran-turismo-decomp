@@ -1,11 +1,11 @@
 #include "gt/memory_access.hpp"
+#include "gt/render/commands.hpp"
 #include "mesh_blob.hpp"
 
 namespace gt::mesh {
 
 namespace {
-constexpr std::uint32_t kBase = 0x10u, kVadr = 0x01u, kVtype = 0x12u, kPrim = 0x04u, kRet = 0x0Bu;
-std::uint32_t op(std::uint32_t word) { return word >> 24; }
+using render::Command, render::which_of;
 std::uint32_t param(std::uint32_t word) { return word & 0xFFFFFFu; }
 bool format(std::uint32_t vtype, std::uint32_t &stride, std::uint32_t &position_offset) {
     switch (vtype) {
@@ -28,18 +28,18 @@ bool parse_blob(const gt::Memory &m, std::uint32_t blob, BlobInfo &out) {
         const std::uint32_t at = blob + 4u * i;
         if (!m.contains(at, 4u)) return false;
         const std::uint32_t word = m.load32(at);
-        switch (op(word)) {
-        case kBase: base = param(word); break;
-        case kVadr: {
+        switch (which_of(word)) {
+        case Command::Base: base = param(word); break;
+        case Command::Vertices: {
             const std::uint32_t address = ((base << 8) & 0xFF000000u) | param(word);
             if (have_vadr && address != info.vertex_data) return false;
             have_vadr = true;
             info.vertex_data = address;
             break;
         }
-        case kVtype: vtype = param(word); have_vtype = true; break;
-        case kPrim: total += param(word) & 0xFFFFu; break;
-        case kRet: {
+        case Command::VertexFormat: vtype = param(word); have_vtype = true; break;
+        case Command::Draw: total += param(word) & 0xFFFFu; break;
+        case Command::Return: {
             if (!have_vadr || !have_vtype || total == 0u || !format(vtype, info.stride, info.position_offset)) return false;
             info.vertex_count = total;
             info.command_bytes = 4u * (i + 1u);
@@ -79,10 +79,10 @@ bool parse_runs(const gt::Memory &m, std::uint32_t blob, std::vector<Run> &runs)
         const std::uint32_t at = blob + 4u * i;
         if (!m.contains(at, 4u)) return false;
         const std::uint32_t word = m.load32(at);
-        switch (op(word)) {
-        case kBase: base = param(word); break;
-        case kVadr: start(((base << 8) & 0xFF000000u) | param(word)); break;
-        case kVtype: {
+        switch (which_of(word)) {
+        case Command::Base: base = param(word); break;
+        case Command::Vertices: start(((base << 8) & 0xFF000000u) | param(word)); break;
+        case Command::VertexFormat: {
             const std::uint32_t before_end = cur.vertex_data + cur.count * (cur.stride != 0u ? cur.stride : 0u);
             const bool continues = open && cur.count > 0u && cur.stride != 0u && param(word) != vtype;
             vtype = param(word);
@@ -90,10 +90,10 @@ bool parse_runs(const gt::Memory &m, std::uint32_t blob, std::vector<Run> &runs)
             else if (open && cur.count == 0u) start(cur.vertex_data);  // format of a run that has no PRIM yet
             break;
         }
-        case kPrim:
+        case Command::Draw:
             if (open) cur.count += param(word) & 0xFFFFu;
             break;
-        case kRet: close(); return true;
+        case Command::Return: close(); return true;
         default: break;
         }
     }
@@ -152,10 +152,10 @@ bool copy_blob(gt::Memory &m, std::uint32_t blob, std::uint32_t destination) {
     std::uint32_t base_at = 0u;
     for (std::uint32_t at = destination; at < destination + info.command_bytes; at += 4u) {
         const std::uint32_t word = m.load32(at);
-        if (op(word) == kBase) base_at = at;
-        else if (op(word) == kVadr) {
-            if (base_at != 0u) m.store32(base_at, (kBase << 24) | ((vertices >> 8) & 0xFF0000u));
-            m.store32(at, (kVadr << 24) | (vertices & 0xFFFFFFu));
+        if (which_of(word) == Command::Base) base_at = at;
+        else if (which_of(word) == Command::Vertices) {
+            if (base_at != 0u) m.store32(base_at, render::base_of(vertices));
+            m.store32(at, render::command(Command::Vertices, vertices));
         }
     }
     return true;

@@ -129,7 +129,7 @@ struct DrawState {
 // Whether a command changes the state. An address, a draw, a matrix, a copy and the list itself do not, and they are most of what is read.
 constexpr bool of_state(Command which) {
     const auto number = static_cast<std::uint32_t>(which);
-    return number >= static_cast<std::uint32_t>(Command::VertexFormat) && which != Command::Offset && !(number >= 0x2Au && number <= 0x41u) && number < static_cast<std::uint32_t>(Command::CopyStart);
+    return number >= static_cast<std::uint32_t>(Command::VertexFormat) && which != Command::Offset && !(which >= Command::BoneMatrixRow && which <= Command::TextureMatrix) && number < static_cast<std::uint32_t>(Command::CopyStart);
 }
 
 // A command that is not of the state changes nothing.
