@@ -103,7 +103,9 @@ endif()
 # The console rounds after each product and after each sum, and its compiler gives `char` a sign. ARM has one instruction for both with a single rounding, which
 # clang takes when it can, and there `char` has no sign. On a PC processor these two change nothing.
 if(NOT MSVC)
-    add_compile_options(-ffp-contract=off -fsigned-char)
+    if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64)")
+        add_compile_options(-ffp-contract=off -fsigned-char)
+    endif()
 endif()
 
 # The game's memory at the PSP's addresses, and the structs of include/gt/memory.hpp as plain C++ structs there: for playing. The gate needs
