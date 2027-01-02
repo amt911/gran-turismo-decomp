@@ -16,9 +16,10 @@ ffmpeg() {
   cd "$root/work/ffmpeg-9.0.3"
   ./configure --prefix="$made" --enable-cross-compile --target-os=android --arch=aarch64 --cc=aarch64-linux-android29-clang --cxx=aarch64-linux-android29-clang++ \
     --ar=llvm-ar --nm=llvm-nm --ranlib=llvm-ranlib --strip=llvm-strip --pkg-config=false --enable-static --disable-shared --enable-pic --disable-programs --disable-doc --disable-network \
-    --disable-autodetect --disable-everything --disable-debug --enable-decoder=atrac3,atrac3p,atrac3pal,h264,mp3,aac --enable-parser=h264,mpegaudio,aac \
+    --disable-autodetect --disable-jni --disable-mediacodec --disable-everything --disable-debug --enable-decoder=atrac3,atrac3p,atrac3pal,h264,mp3,aac --enable-parser=h264,mpegaudio,aac \
     --enable-demuxer=wav,oma,mpegps,mp3,h264 --enable-protocol=file
   make -j "$jobs" install
+  sed -i '/^Libs/s/ -lm\b//g' "$made"/lib/pkgconfig/*.pc   # the C++ compiler adds it; named there, CMake takes Android's shared one, and a static program cannot
 }
 crypto() {
   cd "$root/work/openssl-3.5.10"
