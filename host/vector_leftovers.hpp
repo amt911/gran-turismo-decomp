@@ -2,8 +2,8 @@
 // does not leave it, so the gate does not ask for it: in those functions, in those registers, and nowhere else
 // (docs/superpowers/specs/2027-01-01-vector-unit-design.md).
 //
-// That nobody reads it is not taken on trust. When such a function ends in the decompiled run, its registers get a mark; who reads one gives a result that
-// is not the original's. Only a register that still has the mark at the end of the case is excused: one that was written again is compared as always.
+// That nobody reads it is not taken on trust. When such a function ends in the decompiled run, its registers get a mark, also where the gate runs the
+// original of a function that ours calls; who reads one gives a result that is not the original's. Only a register that still has the mark at the end of the case is excused: one that was written again is compared as always.
 #pragma once
 
 #include <array>

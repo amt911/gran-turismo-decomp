@@ -441,6 +441,18 @@ const std::unordered_map<std::uint32_t, VectorLeftover> &vector_leftovers() {
     return list;
 }
 
+void mark_leftover(std::uint32_t address, psprecomp::AllegrexContext &ctx) {
+    if (const auto leftover = vector_leftovers().find(address); leftover != vector_leftovers().end()) mark(leftover->second, ctx.vfpu, ctx.vfpu_ctrl);
+}
+
+// The original of a function called in the decompiled run. What it leaves and nobody reads gets the mark as well: with ours in its place, as in the game that
+// is played, it would not be there. Only when it came to its end: a recompiled function also comes back here to have another one called.
+void run_called_original(std::uint32_t address, psprecomp::Runtime::RecompiledFunction original, psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
+    const std::uint32_t return_address = ctx.gpr[31];
+    original(rt, ctx);
+    if (ctx.pc == return_address) mark_leftover(address, ctx);
+}
+
 // Whole-RAM snapshots, now only around a recorded import (record_import). They reuse a few 32 MiB buffers:
 // allocating (and faulting in) a fresh one per snapshot
 // cost more than the copy.
@@ -727,7 +739,8 @@ bool run_to_sentinel(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx, bo
             return false;
         }
         const std::uint64_t imports_before = g_imports;
-        fn(rt, ctx);
+        if (decompiled != nullptr && fn == decompiled->original && g_phase == ImportPhase::Replaying) run_called_original(decompiled->info.address, fn, rt, ctx);
+        else fn(rt, ctx);
         ctx.gpr[0] = 0u;
         if (g_imports != imports_before && !replay_safe) {
             g_last_stop = "import inside " + psprecomp::hex32(ctx.pc);
@@ -757,7 +770,7 @@ bool run_original_isolated(psprecomp::Runtime &rt, psprecomp::AllegrexContext &c
 void run_decompiled(Entry &entry, psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
     gt::run_decompiled(rt, ctx, entry.info.fn, entry.info.address);
     if (g_mode == DecompMode::On) return;  // the marks are for the comparison
-    if (const auto leftover = vector_leftovers().find(entry.info.address); leftover != vector_leftovers().end()) mark(leftover->second, ctx.vfpu, ctx.vfpu_ctrl);
+    mark_leftover(entry.info.address, ctx);
 }
 
 // One case: the original and the decompiled function from the same state. A function of its own, never inlined: its contexts and lists take 7 KB of stack, and
@@ -1107,8 +1120,12 @@ void trampoline_body(psprecomp::Runtime &rt, psprecomp::AllegrexContext &ctx) {
         return;
     }
     if (g_in_case) {
-        if (g_phase != ImportPhase::Replaying || !entry.info.nested) {
+        if (g_phase != ImportPhase::Replaying) {
             entry.original(rt, ctx);
+            return;
+        }
+        if (!entry.info.nested) {
+            run_called_original(entry.info.address, entry.original, rt, ctx);
             return;
         }
         if (std::find(g_nested_ran.begin(), g_nested_ran.end(), &entry) == g_nested_ran.end())

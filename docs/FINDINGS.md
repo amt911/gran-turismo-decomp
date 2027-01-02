@@ -5172,3 +5172,10 @@ Two runs of one program gave one different picture out of a hundred (`dealer`, f
 ## A function with a result and no `return` compiled (2027-01-02)
 
 - A body that forgot its `return` gave only a warning among many, and left whatever was in the register. `-Werror=return-type` is on now for all that is not generated.
+
+## A texture's signature also covers what lies after the texture (2027-01-02)
+
+- `tools/both_forms.sh` said that the card got other pictures in 2-8 % of them, with the same lists of commands, pictures and vertices. Written in full (`GT_DRAW_WORDS=N`), one draw differed, and only in the signature of its texture or of its palette.
+- A texture is taken with its height rounded up to a power of two and a palette with its 256 colours, used or not. What comes after it in memory belongs to something else: here an address of a variable in the program's stack, moved by 96 to 864 bytes because the frames of the functions changed size. A dump of the memory at that very picture (`GT_RAM_DUMP=DIR:VBLANK`) shows it.
+- So two plain builds with other frames differ in that too, besides the addresses themselves in `ram_*.bin`. Before calling it noise: every word that differs has to be an address of the same stack, moved by a multiple of 16.
+- It also means that a texture is sent again when its neighbour in memory changes, although it has not. Not measured yet.

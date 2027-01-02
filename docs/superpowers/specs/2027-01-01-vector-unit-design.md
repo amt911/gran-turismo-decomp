@@ -67,3 +67,11 @@ merged.
 
 `include/gt/vfpu.hpp` is used only by the test that compares with it, and `game.ctx` only where a function of the original
 starts or ends in one.
+
+## Results (2027-01-02)
+
+- **Speed:** a race takes 7.7 % less processor time (44.91 against 48.66 s, median of five runs of each, on the laptop). `tools/speed_check.sh`: no picture over 33.4 ms; the slowest takes 28.1.
+- **The same numbers:** of the 102 functions only two differ from the original, each in one synthetic case, and both are a "not a number" on the two sides with other bits inside (`0x08B5A668`, `0x08B56C94`).
+- **The same game:** race, garage and save_garage against main's build: the same calls to the system, turns of the threads, lists of commands, pictures, sound and files. In the memory 39 to 54 words differ at each of the 36 dumps, and all 1,597 are addresses of variables in the program's stack. Three of the pictures that the card got with other data were followed to the end: each has one of those addresses after the texture's or the palette's own bytes (FINDINGS).
+- **The pictures' gate** at scale 1: 1,944 of 1,945 pairs; the other one is garage picture 004380, which fails on main too.
+- The synthetic cases never compare `0x08B56270` and `0x08B567B0`. The played routes do.
