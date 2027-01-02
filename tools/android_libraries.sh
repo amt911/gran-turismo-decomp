@@ -23,10 +23,9 @@ ffmpeg() {
 crypto() {
   cd "$root/work/openssl-3.5.10"
   ./Configure android-arm64 -D__ANDROID_API__=29 --prefix="$made" --libdir=lib no-shared no-tests no-apps no-docs no-engine no-legacy no-dso
-  make -j "$jobs" build_generated   # first and alone: the library does not wait for its own generated headers
-  make -j "$jobs" libcrypto.a libcrypto.pc
-  mkdir -p "$made/lib/pkgconfig" "$made/include"
-  cp libcrypto.a "$made/lib/"; cp libcrypto.pc "$made/lib/pkgconfig/"; cp -r include/openssl "$made/include/"
+  make -j "$jobs" build_generated   # first and alone: the libraries do not wait for their own generated headers
+  make -j "$jobs" build_libs
+  make install_dev   # libcrypto.pc as installed: the one left in the sources points at them
 }
 (ffmpeg > "$root/work/ffmpeg.log" 2>&1) & one=$!
 (crypto > "$root/work/crypto.log" 2>&1) & two=$!
