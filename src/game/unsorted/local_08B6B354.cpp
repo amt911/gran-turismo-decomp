@@ -51,32 +51,40 @@ constexpr u32 kMinusOne = data_08CB6454;
 
 float truncate12(float value) { return float_of(bits_of(value) & kLow12); }
 
+// On a PC the first operand decides which "not a number" comes out of two, and the compiler is free to swap them: the instruction is written out. Elsewhere, the sum itself.
+#if defined(__x86_64__)
+#define GT_IN_ORDER(instruction, to, sign, from) asm(#instruction " %1, %0" : "+x"(to) : "x"(from))
+#else
+#define GT_IN_ORDER(instruction, to, sign, from) to = to sign from
+#endif
+
 inline float add_float(float a, float b) {
-    asm("addss %1, %0" : "+x"(a) : "x"(b));
+    GT_IN_ORDER(addss, a, +, b);
     return a;
 }
 inline float sub_float(float a, float b) {
-    asm("subss %1, %0" : "+x"(a) : "x"(b));
+    GT_IN_ORDER(subss, a, -, b);
     return a;
 }
 inline float div_float(float a, float b) {
-    asm("divss %1, %0" : "+x"(a) : "x"(b));
+    GT_IN_ORDER(divss, a, /, b);
     return a;
 }
 inline float mul_float(float a, float b) {
     if ((std::isinf(a) && b == 0.0f) || (std::isinf(b) && a == 0.0f)) return float_of(0x7FC00000u);
-    asm("mulss %1, %0" : "+x"(a) : "x"(b));
+    GT_IN_ORDER(mulss, a, *, b);
     return a;
 }
 inline float add_first(float a, float b) {
-    asm("addss %1, %0" : "+x"(b) : "x"(a));
+    GT_IN_ORDER(addss, b, +, a);
     return b;
 }
 inline float mul_first(float a, float b) {
     if ((std::isinf(a) && b == 0.0f) || (std::isinf(b) && a == 0.0f)) return float_of(0x7FC00000u);
-    asm("mulss %1, %0" : "+x"(b) : "x"(a));
+    GT_IN_ORDER(mulss, b, *, a);
     return b;
 }
+#undef GT_IN_ORDER
 
 } // namespace
 
