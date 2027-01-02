@@ -1,6 +1,6 @@
 # The game on Android
 
-**Status:** waiting for the user's approval. Nothing is written yet.
+**Status:** approved by the user on 2027-01-02, with the four recommendations below. Plan of step 1: `docs/superpowers/plans/2027-01-02-arm-processor.md`.
 
 ## What it is for
 
