@@ -5179,3 +5179,9 @@ Two runs of one program gave one different picture out of a hundred (`dealer`, f
 - A texture is taken with its height rounded up to a power of two and a palette with its 256 colours, used or not. What comes after it in memory belongs to something else: here an address of a variable in the program's stack, moved by 96 to 864 bytes because the frames of the functions changed size. A dump of the memory at that very picture (`GT_RAM_DUMP=DIR:VBLANK`) shows it.
 - So two plain builds with other frames differ in that too, besides the addresses themselves in `ram_*.bin`. Before calling it noise: every word that differs has to be an address of the same stack, moved by a multiple of 16.
 - It also means that a texture is sent again when its neighbour in memory changes, although it has not. Not measured yet.
+
+## A check that could not fail: the mark that only the outer function got (2027-01-02)
+
+- The gate marks the vector registers that a function of `config/vector_leftovers.txt` leaves, so that whoever reads one fails. It did so only after **our** function, and in a case the functions that ours calls are the originals: what they left was there as always, and a read of it passed unmarked.
+- Found with a fault on purpose: `PspLists_translate` giving back a register that `translate_matrix_2` had left got 1000.0, not the mark. The case was red all the same, which could have been taken for a pass. Look at **why** a fault is detected, not only whether.
+- `run_called_original` (`host/diff_harness.cpp`) marks after those too. The same fault gives `7F95C0DE`, and the 102 functions compare as before.

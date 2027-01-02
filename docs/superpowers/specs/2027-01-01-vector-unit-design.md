@@ -75,3 +75,5 @@ starts or ends in one.
 - **The same game:** race, garage and save_garage against main's build: the same calls to the system, turns of the threads, lists of commands, pictures, sound and files. In the memory 39 to 54 words differ at each of the 36 dumps, and all 1,597 are addresses of variables in the program's stack. Three of the pictures that the card got with other data were followed to the end: each has one of those addresses after the texture's or the palette's own bytes (FINDINGS).
 - **The pictures' gate** at scale 1: 1,944 of 1,945 pairs; the other one is garage picture 004380, which fails on main too.
 - The synthetic cases never compare `0x08B56270` and `0x08B567B0`. The played routes do.
+- **Faults on purpose:** two lines taken out of the list: those two functions differ. A function that gives back a register that an inner one left gets the mark
+  (`7F95C0DE`) and differs; for that the gate had to mark after the inner functions too, which are the originals in a case.
