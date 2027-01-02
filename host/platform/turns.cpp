@@ -1,7 +1,9 @@
 #include "platform/turns.hpp"
 
+#include "platform/stack_switch.hpp"
+
 #include <sys/mman.h>
-#include <ucontext.h>
+#include <unistd.h>
 
 #include <algorithm>
 #include <cstdio>
@@ -15,7 +17,8 @@
 namespace gt::turns {
 namespace {
 
-constexpr std::size_t kStackBytes = 8u * 1024u * 1024u, kPlacedBytes = 1024u * 1024u, kPage = 4096u;  // a page at the low end cannot be touched: too deep a call faults at once
+constexpr std::size_t kStackBytes = 8u * 1024u * 1024u, kPlacedBytes = 1024u * 1024u;
+const std::size_t kPage = static_cast<std::size_t>(sysconf(_SC_PAGESIZE));  // one at the low end cannot be touched: too deep a call faults at once. 4 or 16 KB on a phone
 
 struct Stack {
     char *low{};
@@ -23,7 +26,7 @@ struct Stack {
 };
 
 struct Thread {
-    ucontext_t place{};  // where it goes on
+    Place place{};  // where it goes on
     Stack stack{};
     std::function<void()> body;
 };
@@ -34,7 +37,7 @@ std::vector<Stack> made, unused;
 std::span<std::uint8_t> area;
 bool placed = false;
 s32 running = -1;
-ucontext_t outside{};
+Place outside{};
 std::exception_ptr escaped;
 std::uint64_t given = 0u;
 
@@ -75,7 +78,7 @@ void begin() {
     leave();
 }
 
-ucontext_t &place_of_running() {
+Place &place_of_running() {
     if (running < 0) return outside;
     const auto found = threads.find(running);
     return found != threads.end() ? found->second->place : ending->place;
@@ -88,21 +91,17 @@ void start(s32 thread, std::function<void()> body) {
     auto made_now = std::make_unique<Thread>();
     made_now->stack = take_stack();
     made_now->body = std::move(body);
-    getcontext(&made_now->place);
-    made_now->place.uc_stack.ss_sp = made_now->stack.low;
-    made_now->place.uc_stack.ss_size = made_now->stack.bytes;
-    made_now->place.uc_link = nullptr;
-    makecontext(&made_now->place, &begin, 0);
+    prepare(made_now->place, made_now->stack.low, made_now->stack.bytes, &begin);
     threads.emplace(thread, std::move(made_now));
 }
 
 void give(s32 thread) {
     if (thread == running && ending == nullptr) return;
-    ucontext_t &here = place_of_running();
-    ucontext_t &there = threads.at(thread)->place;
+    Place &here = place_of_running();
+    Place &there = threads.at(thread)->place;
     running = thread;
     ++given;
-    swapcontext(&here, &there);
+    change(here, there);
     release(std::move(ending));  // on the other stack now: whoever was here before may be over
 }
 
@@ -120,9 +119,9 @@ void run(s32 thread) {
 }
 
 void leave() {
-    ucontext_t &here = place_of_running();
+    Place &here = place_of_running();
     running = -1;
-    swapcontext(&here, &outside);
+    change(here, outside);
     std::abort();  // nobody gives the turn to a thread that has left
 }
 

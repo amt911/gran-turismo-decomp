@@ -99,6 +99,11 @@ endif()
 if(NOT MSVC)
     add_compile_options(-fwrapv)
 endif()
+# The console rounds after each product and after each sum, and its compiler gives `char` a sign. ARM has one instruction for both with a single rounding, which
+# clang takes when it can, and there `char` has no sign. On a PC processor these two change nothing.
+if(NOT MSVC)
+    add_compile_options(-ffp-contract=off -fsigned-char)
+endif()
 
 # The game's memory at the PSP's addresses, and the structs of include/gt/memory.hpp as plain C++ structs there: for playing. The gate needs
 # the checked form. GT_POINTER_BASE is for a system that does not give a program those addresses: the same, with a number added to each.
@@ -817,6 +822,10 @@ add_executable(platform_names_tests host/tests/platform_names_test.cpp host/game
 target_include_directories(platform_names_tests PRIVATE host include)
 target_link_libraries(platform_names_tests PRIVATE psprecomp_core)
 add_test(NAME platform_names COMMAND platform_names_tests)
+add_executable(arithmetic_tests host/tests/arithmetic_test.cpp)
+target_include_directories(arithmetic_tests PRIVATE include)
+add_test(NAME arithmetic COMMAND arithmetic_tests)
+
 add_executable(turns_tests host/tests/turns_test.cpp host/platform/turns.cpp)
 target_include_directories(turns_tests PRIVATE host include)
 target_link_libraries(turns_tests PRIVATE psprecomp_core)

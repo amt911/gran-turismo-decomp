@@ -59,6 +59,37 @@ void two_threads_keep_their_variables() {
     check(!turns::has(1) && !turns::has(2), "both are over");
 }
 
+// Eight numbers alive across each turn: the compiler keeps them in the registers that a function may not change, where the processor has any (ARM: d8 to d15).
+__attribute__((noinline)) double eight_numbers(double first, gt::s32 other) {
+    double a = first, b = first + 1.0, c = first + 2.0, d = first + 3.0, e = first + 4.0, f = first + 5.0, g = first + 6.0, h = first + 7.0;
+    for (int i = 0; i < 100; ++i) {
+        turns::give(other);
+        a += 1.0, b += a, c += 1.0, d += c, e += 1.0, f += e, g += 1.0, h += g;
+    }
+    return a + b + c + d + e + f + g + h;
+}
+
+void floating_numbers_are_kept() {
+    static double one, two;
+    one = two = 0.0;
+    turns::start(1, [] {
+        one = eight_numbers(1.0, 2);
+        turns::give(2);
+        turns::leave();
+    });
+    turns::start(2, [] {
+        two = eight_numbers(1000.0, 1);
+        turns::give(1);
+        turns::leave();
+    });
+    turns::run(1);
+    // a, c, e and g grow by 100 in all; b, d, f and h by the sum of what those are after each step: 100 times the first plus 5050
+    const auto expected = [](double first) { return 4.0 * first + 12.0 + 400.0 + 4.0 * first + 16.0 + 100.0 * (4.0 * first + 12.0) + 4.0 * 5050.0; };
+    check(one == expected(1.0) && two == expected(1000.0), "the floating-point numbers of each thread are its own");
+    turns::forget(1);
+    turns::forget(2);
+}
+
 void stacks_are_used_again() {
     const std::size_t before = std::max<std::size_t>(turns::stacks(), 2u);
     for (int i = 0; i < 20; ++i) {
@@ -155,6 +186,7 @@ int main(int count, char **words) {
     const std::uint64_t given = turns::turns_given();
     if (given == 0u) two_threads_keep_their_variables();
     stacks_are_used_again();
+    floating_numbers_are_kept();
     started_again_with_the_same_number();
     what_is_thrown_comes_out();
     depth(placed ? 1100u : 8400u);

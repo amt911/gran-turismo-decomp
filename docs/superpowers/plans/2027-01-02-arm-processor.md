@@ -34,10 +34,14 @@
 
 **Interfaces:** Produces `gt::turns::Place` (where a stack goes on), `void prepare(Place &, char *low, std::size_t bytes, void (*begin)())`, `void change(Place &from, Place &to)`. With `ucontext` on the PC, in assembly when `__aarch64__`. `GT_TURNS_UCONTEXT` forces the first.
 
-- [ ] Tests `floating_numbers_are_kept` (two threads, eight `double` each alive across 100 turns, each sums its own) and `the_guard_is_a_whole_page` (the stack's low end is a multiple of `sysconf(_SC_PAGESIZE)`). They pass on the PC; the first has to fail on ARM when the lines that keep `d8`-`d15` are taken out.
-- [ ] Move the `ucontext` calls behind `Place`; the page size comes from `sysconf`.
-- [ ] The ARM version: keep `x19`-`x30`, `sp`, `d8`-`d15`, `fpcr`; the first entry has `x29` and `x30` at 0 and says to the unwinder that there is nobody above.
-- [ ] `turns_tests` on the PC: all pass. Commit.
+- [x] Tests `floating_numbers_are_kept` (two threads, eight `double` each alive across 100 turns, each sums its own). It passes on the PC, and has to fail on ARM when the lines that keep `d8`-`d15` are taken out.
+- [x] Move the `ucontext` calls behind `Place`; the page size comes from `sysconf`.
+- [x] The ARM version: keep `x19`-`x30`, `sp`, `d8`-`d15`, `fpcr`; the first entry has `x29` and `x30` at 0 and says to the unwinder that there is nobody above.
+- [x] `turns_tests` on the PC: all pass. Commit.
+
+Done on 2027-01-02 in the emulator: `turns_tests` and `turns_tests placed` pass; without `d8`-`d15` the new test fails, without `x19` the program stops. Without the line for the
+unwinder nothing fails, because the first function of a stack catches everything. No test of its own for the guard page: `depth` reads each stack from its low end, and faults there when
+the page is larger than what was set apart; it needs a system with pages of 16 KB to say so.
 
 ### Task 2: The same arithmetic
 
