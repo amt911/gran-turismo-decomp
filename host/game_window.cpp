@@ -11,6 +11,7 @@
 #else
 #include <cerrno>
 #include <sys/mman.h>
+#include <sys/syscall.h>
 #include <unistd.h>
 #endif
 
@@ -57,7 +58,7 @@ void unmap(std::span<std::uint8_t> view) {
 
 using Block = int;
 Block new_block(std::size_t bytes) {
-    const int block = memfd_create("game", MFD_CLOEXEC);
+    const int block = static_cast<int>(syscall(SYS_memfd_create, "game", MFD_CLOEXEC));  // Android's library has the function since 11 only, its kernel before
     if (block < 0 || ftruncate(block, static_cast<off_t>(bytes)) != 0) throw std::runtime_error("no memory for the game");
     return block;
 }
