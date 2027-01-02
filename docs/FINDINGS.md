@@ -5162,3 +5162,13 @@ Two runs of one program gave one different picture out of a hundred (`dealer`, f
 
 - The renderer took the 256 numbers of the PSP's chip; now it takes `render::DrawState`. In the first form each word went through the checks of the state, of the matrices and the switch: a whole race took 1.3 % more processor time, although the card got the same.
 - Most commands repeat what was already so. A table by number lets those out first, and the race takes what it took before.
+
+## A thread started with the vector unit in a state no PSP program sees (2027-01-02)
+
+- The unit's three settings for the next operation (which lanes it takes, and how it writes them) were 0 when a thread of the game started. On the console they mean "leave everything as it is" (`0xE4`, `0xE4`, 0). With 0 the first vector operation of a thread took the first lane four times.
+- Nobody saw it while both sides of the gate ran the same numbered operations: both were wrong alike. 64 of the 66 differences of the functions written in plain C++ were this one. `run_thread` (`host/platform/scheduler.cpp`) sets them now.
+- Two differences were left, each in one synthetic case, and both are a "not a number" on the two sides with other bits inside: `0x08B5A668` (`FFE1FFA1` against `FFDEFFA1`) and `0x08B56C94` (`FFFFFFFF` against `FFFFFF00`, four words). x86 keeps the operand that comes first, and the compiler picks the order. Read the whole words before saying so: the gate's report gives single bytes.
+
+## A function with a result and no `return` compiled (2027-01-02)
+
+- A body that forgot its `return` gave only a warning among many, and left whatever was in the register. `-Werror=return-type` is on now for all that is not generated.
