@@ -19,7 +19,9 @@ ffmpeg() {
     --disable-autodetect --disable-jni --disable-mediacodec --disable-everything --disable-debug --enable-decoder=atrac3,atrac3p,atrac3pal,h264,mp3,aac --enable-parser=h264,mpegaudio,aac \
     --enable-demuxer=wav,oma,mpegps,mp3,h264 --enable-protocol=file
   make -j "$jobs" install
-  sed -i '/^Libs/s/ -lm\b//g' "$made"/lib/pkgconfig/*.pc   # the C++ compiler adds it; named there, CMake takes Android's shared one, and a static program cannot
+  # The compiler adds the maths library by itself; named there, CMake takes Android's shared one, which a static program cannot. The other two are written there
+  # because they exist, and nothing that is built uses them.
+  sed -i -E '/^Libs/s/ -l(m|android|mediandk)\b//g' "$made"/lib/pkgconfig/*.pc
 }
 crypto() {
   cd "$root/work/openssl-3.5.10"
