@@ -29,7 +29,7 @@ GT_FUNCTION(0x088B3834u, Class_08CC30D0_construct_2, Void, (Game &game, Ptr<Obje
     constexpr u32 kUnitBytes = 8u;
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08BB13D4_2, local_0, 0u);
-    Saved saved(game.rt, game.ctx, frame, {{22u, 0x28u}, {21u, 0x24u}, {20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u},
+    Saved saved(game, frame, {{22u, 0x28u}, {21u, 0x24u}, {20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {17u, 0x14u},
                                   {31u, 0x2Cu}, {16u, 0x10u}});
     out->method_table = pointer_cast<Object_08898570_vtable>(methods_08CC30D0);
     out->member = 0u;
@@ -214,7 +214,7 @@ GT_FUNCTION(0x088B73D0u, set_up_transform_matrices, Void, (Game &game, Ptr<Objec
     GT_LOCAL(float, local_0, 0u);
     GT_LOCAL(float, local_4, 4u);
     GT_LOCAL(Vector3, local_8, 8u);
-    Saved saved(game.rt, game.ctx, frame, {{17u, 0x24u}, {16u, 0x20u}, {31u, 0x28u}});
+    Saved saved(game, frame, {{17u, 0x24u}, {16u, 0x20u}, {31u, 0x28u}});
 
     compute_sine_cosine(game, address_of(local_0), &local_4, source->angle);
     const float sine = local_0;

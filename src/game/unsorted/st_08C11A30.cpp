@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08C11A30 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CCF.hpp"
 #include "gt/globals/08D74.hpp"
 #include "gt/types/089D.hpp"
@@ -25,10 +27,10 @@ using namespace gt::game::structured;
 namespace {
 
 // Drops one use of the reference counted string whose characters are at `text` (the shared empty string is left alone).
-static void release_text_r14(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
+static void release_text_r14(Game &game, u32 text) {
     const u32 header = text - 0xCu;
     if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 } // namespace
@@ -105,7 +107,7 @@ GT_FUNCTION(0x08C2BD64u, erase_tree_range_2, Void, (Game &game, Ptr<Object_08C2B
         const Ptr<Object_08B5F174> next = tree_increment(game, pointer_cast<Object_08B5F100>(current));
         const Ptr<Object_08C2BD64_node> node = unlink_tree_node_and_rebalance(game, current, header);
         current = next;
-        release_text_r14(game.rt, game.ctx, word(game, node + 0x1Cu), frame.at(0u));
+        release_text_r14(game, word(game, node + 0x1Cu));
         Symbol_release(game, address_of(node->symbol));
         free_memory(game, node);
         const u32 count = tree->tree_header.entry.f0 - 1u;

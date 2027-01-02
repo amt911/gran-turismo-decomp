@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A40850 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CF6.hpp"
 #include "gt/globals/08D74.hpp"
 #include "gt/types/08A4.hpp"
@@ -21,10 +23,10 @@ using namespace gt::game::structured;
 namespace {
 
 // Drops one reference to the string whose characters start at `data` (header 0xC bytes before) and frees it on the last one; the shared empty string is left alone.
-static void release_string_802(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
+static void release_string_802(Game &game, u32 data) {
     const u32 header = data - 0xCu;
     if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 } // namespace
@@ -83,8 +85,8 @@ GT_FUNCTION(0x08A424A0u, store_items_as_xml_string, Void, (Game &game, u32 owner
     if (owner != address_of(target)) gt_core_holder_reset(game, owner, value);
     gt_core_holder_destroy(game, &target);
       // the upper half of the empty string's address
-    release_string_802(game.rt, game.ctx, built.string, frame.at(0x1u));
-    release_string_802(game.rt, game.ctx, text, frame.at(0x0u));
+    release_string_802(game, built.string);
+    release_string_802(game, text);
     gt_core_holder_destroy(game, &holder);
 }
 

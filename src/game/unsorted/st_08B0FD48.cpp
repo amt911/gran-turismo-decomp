@@ -14,18 +14,18 @@ using namespace gt::game::structured;
 namespace {
 
 // Copies the 0x3C-byte record at from to dst: three blocks of four words (each read whole, then written), then the last three.
-static void copy_record_zr462(Runtime &rt, u32 dst, u32 from) {
+static void copy_record_zr462(Game &game, u32 dst, u32 from) {
     for (u32 offset = 0u; offset != 0x30u; offset += 0x10u) {
         u32 block[4];
-        for (u32 index = 0u; index < 4u; ++index) block[index] = word(rt, from + offset + index * 4u);
-        for (u32 index = 0u; index < 4u; ++index) put(rt, dst + offset + index * 4u, block[index]);
+        for (u32 index = 0u; index < 4u; ++index) block[index] = word(game, from + offset + index * 4u);
+        for (u32 index = 0u; index < 4u; ++index) put(game, dst + offset + index * 4u, block[index]);
     }
-    const u32 last = word(rt, from + 0x38u);
-    const u32 first = word(rt, from + 0x30u);
-    const u32 middle = word(rt, from + 0x34u);
-    put(rt, dst + 0x38u, last);
-    put(rt, dst + 0x30u, first);
-    put(rt, dst + 0x34u, middle);
+    const u32 last = word(game, from + 0x38u);
+    const u32 first = word(game, from + 0x30u);
+    const u32 middle = word(game, from + 0x34u);
+    put(game, dst + 0x38u, last);
+    put(game, dst + 0x30u, first);
+    put(game, dst + 0x34u, middle);
 }
 
 } // namespace
@@ -44,7 +44,7 @@ GT_FUNCTION(0x08B0FD48u, request_configured_file_trailing_pair, Word, (Game &gam
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x60u);
     GT_LOCAL(Object_08B0F264_4, local_0, 0u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
+    const Saved saved(game, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
     const u32 high = pair->high;
     const u32 low = pair->low;
     local_0.second_end = high;
@@ -62,7 +62,7 @@ GT_FUNCTION(0x08B0FF00u, request_file_with_leading_pair, Word, (Game &game, u32 
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x60u);
     GT_LOCAL(Object_08B0F264_4, local_0, 0u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
+    const Saved saved(game, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
     const u32 high = pair->high;
     const u32 low = pair->low;
     local_0.first_end = high;
@@ -80,7 +80,7 @@ GT_FUNCTION(0x08B0FFA4u, request_configured_file_leading_pair, Word, (Game &game
     const u32 flag = flag_word & 0xFFu;
     GT_FRAME(0x60u);
     GT_LOCAL(Object_08B0F264_4, local_0, 0u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
+    const Saved saved(game, frame, {{16u, 0x50u}, {17u, 0x54u}, {31u, 0x58u}});
     const u32 high = pair->high;
     const u32 low = pair->low;
     local_0.first_end = high;

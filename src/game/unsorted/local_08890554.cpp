@@ -15,8 +15,8 @@ u32 swapped(u32 value) {
     return (value >> 24) | ((value >> 8) & 0xFF00u) | ((value << 8) & 0xFF0000u) | (value << 24);
 }
 
-void unswap_sub(Runtime &rt, u32 address, u32 delta) {
-    put(rt, address, swapped(swapped(word(rt, address)) + delta));
+void unswap_sub(Game &game, u32 address, u32 delta) {
+    put(game, address, swapped(swapped(word(game, address)) + delta));
 }
 
 } // namespace

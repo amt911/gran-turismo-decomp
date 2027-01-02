@@ -22,23 +22,6 @@ namespace st_08825C00 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Releases a text whose header is text - 0xC; the empty string's header is left alone.
-static void release_text_r146(Runtime &rt, AllegrexContext &ctx, u32 text, u32 tag) {
-    const u32 header = text - 0xCu;
-    if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, tag});
-}
-
-// Moves the holder object at `temporary` into `out`, then destroys the temporary.
-static void move_holder_r146(Runtime &rt, AllegrexContext &ctx, u32 out, u32 temporary) {
-    if (out != temporary) call(rt, ctx, guest::holder_reset, {out, word(rt, temporary)});
-    call(rt, ctx, guest::holder_destroy, {temporary});
-}
-
-} // namespace
-
 } // namespace st_08825C00
 } // namespace gt::game
 

@@ -28,34 +28,19 @@ using namespace gt::game::structured;
 
 namespace {
 
-// The holder that 0x089AB370 puts at `holder` (with the function's own second argument) and the object in it.
-static u32 fetch_object_066(Runtime &rt, AllegrexContext &ctx, u32 holder) {
-    call(rt, ctx, 0x089AB370u, {holder, argument(ctx, 1)});
-    const u32 object = word(rt, holder);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {text_08CA50C4});
-    return object;
-}
-
-// Stores the new value held at `result` in `slot`, then destroys the two temporary holders.
-static void return_value_066(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 result, u32 holder) {
-    if (slot != result) call(rt, ctx, guest::holder_reset, {slot, word(rt, result)});
-    call(rt, ctx, guest::holder_destroy, {result});
-    call(rt, ctx, guest::holder_destroy, {holder});
-}
-
 // Virtual +0x1B8 and +0x19C on the object in `holder`, if there is one.
-static void notify_held_066(Runtime &rt, AllegrexContext &ctx, u32 holder) {
-    const u32 first = word(rt, holder);
+static void notify_held_066(Game &game, u32 holder) {
+    const u32 first = word(game, holder);
     if (first == 0u) return;
-    call_virtual(rt, ctx, first, 0x1B8u, {first});
-    const u32 target = word(rt, holder);
-    if (target == 0u) call(rt, ctx, guest::null_object_check, {text_08CA4FA4});
-    call_virtual(rt, ctx, target, 0x19Cu, {target});
+    call_virtual(game, first, 0x1B8u, {first});
+    const u32 target = word(game, holder);
+    if (target == 0u) call_address(game, guest::null_object_check, {text_08CA4FA4});
+    call_virtual(game, target, 0x19Cu, {target});
 }
 
 // Calls virtual +0xCC of the word at object + `member_offset` with two argument handles made from `value` and `object`.
 // `stack` is the caller's 0x20 bytes of locals.
-static void send_event_066(Runtime &rt, AllegrexContext &ctx, u32 stack, u32 object, u32 value, u32 member_offset) {
+static void send_event_066(Game &game, u32 stack, u32 object, u32 value, u32 member_offset) {
     const u32 object_source = stack;
     const u32 object_handle = stack + 0x4u;
     const u32 value_source = stack + 0x8u;
@@ -63,28 +48,28 @@ static void send_event_066(Runtime &rt, AllegrexContext &ctx, u32 stack, u32 obj
     const u32 result = stack + 0x14u;
     const u32 arguments = stack + 0x18u;
     const u32 arguments_end = stack + 0x20u;
-    call(rt, ctx, 0x08A76AA0u, {result});
-    for (u32 slot = arguments; slot != arguments_end; slot += 4u) call(rt, ctx, 0x08A76AA0u, {slot});
+    Holder_make_empty(game, result);
+    for (u32 slot = arguments; slot != arguments_end; slot += 4u) Holder_make_empty(game, slot);
 
-    put(rt, value_source, value);
-    call(rt, ctx, 0x08A76AACu, {value_handle, value_source});
-    call(rt, ctx, guest::holder_reset, {arguments, word(rt, value_handle)});
-    call(rt, ctx, guest::holder_destroy, {value_handle});
+    put(game, value_source, value);
+    Holder_copy_2(game, value_handle, value_source);
+    call_address(game, guest::holder_reset, {arguments, word(game, value_handle)});
+    call_address(game, guest::holder_destroy, {value_handle});
 
-    put(rt, object_source, object);
-    call(rt, ctx, 0x08A76AACu, {object_handle, object_source});
-    call(rt, ctx, guest::holder_reset, {arguments + 4u, word(rt, object_handle)});
-    call(rt, ctx, guest::holder_destroy, {object_handle});
+    put(game, object_source, object);
+    Holder_copy_2(game, object_handle, object_source);
+    call_address(game, guest::holder_reset, {arguments + 4u, word(game, object_handle)});
+    call_address(game, guest::holder_destroy, {object_handle});
 
-    const u32 member = word(rt, object + member_offset);
-    if (member == 0u) call(rt, ctx, guest::null_object_check, {text_08CA4F34});
-    call_virtual(rt, ctx, member, 0xCCu, {member, result, 2u, arguments});
+    const u32 member = word(game, object + member_offset);
+    if (member == 0u) call_address(game, guest::null_object_check, {text_08CA4F34});
+    call_virtual(game, member, 0xCCu, {member, result, 2u, arguments});
 
     for (u32 slot = arguments_end; slot != arguments;) {
         slot -= 4u;
-        call(rt, ctx, guest::holder_destroy, {slot});
+        call_address(game, guest::holder_destroy, {slot});
     }
-    call(rt, ctx, guest::holder_destroy, {result});
+    call_address(game, guest::holder_destroy, {result});
 }
 
 } // namespace
@@ -164,8 +149,8 @@ GT_FUNCTION(0x089A7A38u, clear_root_transition_state, Void, (Game &game, Ptr<mRo
     if (get_first_state(game, object) == 0u) return;
     GT_LOCAL(u32, holder, 0x10u);
     mRootTransition_get_page_out(game, address_of(holder), object);
-    notify_held_066(game.rt, game.ctx, address_of(holder));
-    if (object->on_page_out_start != 0u) send_event_066(game.rt, game.ctx, frame.at(0u), object, value, 0x28u);
+    notify_held_066(game, address_of(holder));
+    if (object->on_page_out_start != 0u) send_event_066(game, frame.at(0u), object, value, 0x28u);
     set_first_state(game, object, 0u);
     set_second_state(game, object, 0u);
     gt_core_holder_destroy(game, &holder);
@@ -179,8 +164,8 @@ GT_FUNCTION(0x089A7F7Cu, set_root_transition_state_two, Void, (Game &game, Ptr<m
     if (get_first_state(game, object) == 2u) return;
     GT_LOCAL(u32, holder, 0x10u);
     mRootTransition_get_page_in(game, address_of(holder), object);
-    notify_held_066(game.rt, game.ctx, address_of(holder));
-    if (object->on_page_in_start != 0u) send_event_066(game.rt, game.ctx, frame.at(0u), object, value, 0x30u);
+    notify_held_066(game, address_of(holder));
+    if (object->on_page_in_start != 0u) send_event_066(game, frame.at(0u), object, value, 0x30u);
     set_first_state(game, object, 2u);
     set_second_state(game, object, 0u);
     gt_core_holder_destroy(game, &holder);

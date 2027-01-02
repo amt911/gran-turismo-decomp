@@ -65,8 +65,8 @@ void call_member_then_reset(Game &game, u32 self, u32 vtable_before, u32 vtable_
     operator_delete(game, self);
 }
 
-void copy_record(Runtime &rt, u32 base, u32 record) {
-    for (u32 offset = 0u; offset < 0x20u; offset += 4u) put(rt, base + offset, word(rt, record + offset));
+void copy_record(Game &game, u32 base, u32 record) {
+    for (u32 offset = 0u; offset < 0x20u; offset += 4u) put(game, base + offset, word(game, record + offset));
 }
 
 } // namespace

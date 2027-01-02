@@ -77,7 +77,7 @@ using namespace structured;
 
 namespace {
 
-void release_cell(Game &game, u32 data, u32 flag) {
+void release_cell(Game &game, u32 data) {
       // the delay slot of the beq
     if (data - 0xCu == &g_empty_string_sentinel) return;
     const u32 references = exchange_and_add(game, data - 4u, 0xFFFFFFFFu);
@@ -112,7 +112,7 @@ void number_text_tail(Game &game, const Frame &frame, u32 out, u32 count, u32 li
         StringObject_make(game, copy, made);
         if (out != copy) (void)gt_core_holder_reset(game, out, word(game, copy));
         gt_core_holder_destroy(game, copy);
-        release_cell(game, word(game, made), frame.at(1u));
+        release_cell(game, word(game, made));
     } else {
         const u32 made = frame.at(4u);
         const u32 copy = frame.at(8u);
@@ -120,7 +120,7 @@ void number_text_tail(Game &game, const Frame &frame, u32 out, u32 count, u32 li
         StringObject_make(game, copy, made);
         if (out != copy) (void)gt_core_holder_reset(game, out, word(game, copy));
         gt_core_holder_destroy(game, copy);
-        release_cell(game, word(game, made), frame.at(0u));
+        release_cell(game, word(game, made));
     }
 }
 
@@ -196,7 +196,7 @@ GT_FUNCTION(0x08819170u, MCalendar_putGarageEvent, Void, (Game &game, u32, u32 s
     call_address(game, Ptr<Object_08819170_object>(object)->f0->fC, {frame.at(0x18u), object});
     const u32 named = get_value_or_default(game, pointer_cast<Object_08B209C4>(&g_mcalendar_garage_event_map), word(game, frame.at(0x18u)), 0u);
     put(game, frame.at(0x30u), named);
-    release_cell(game, word(game, frame.at(0x18u)), frame.at(0x12u));
+    release_cell(game, word(game, frame.at(0x18u)));
     object = checked(1u);
     const GuestResult pair = call_pointer(game, Ptr<Object_08819170_object_v2>(object)->f0->f50, {object});
     const u32 low = pair.v0;
@@ -216,11 +216,11 @@ GT_FUNCTION(0x08819170u, MCalendar_putGarageEvent, Void, (Game &game, u32, u32 s
         const u32 text = frame.at(0x14u);
         call_address(game, Ptr<Object_08819170_object_v3>(object)->f0->fC, {text, object});
         String_assign(game, cell, text);
-        release_cell(game, word(game, text), frame.at(0x11u));
+        release_cell(game, word(game, text));
     }
     put(game, frame.at(0u), cell);  // the delay slot of the jal
     append_garage_event(game, target, target->f0, word(game, frame.at(0x30u)), list, low, high, flags & 0xFFu, extra);
-    release_cell(game, word(game, cell), frame.at(0x10u));
+    release_cell(game, word(game, cell));
 }
 
 // submit_accepted_items_2(this, fp, a, b): nothing happens (v0 as it was) when a or b is null. n = the virtual slot 0x24 of this answers a count (nothing when <= 0); for each index i below n: the slot 0x28 of this (sp + 8, this, i) fills the counted pair {sp[8] object, sp[0xC] counted block}; with a non-null object o, c = the slot 0x18 of a (a, i) must answer true for its slots 0xC and 0x10 and the slot 0x1C of a (a, i)
@@ -345,7 +345,7 @@ GT_FUNCTION(0x089B90B4u, Class_08CCD9A8_parse_child_items, Void, (Game &game, Pt
         Class_08CCED90_parse_named_item_from_stream(game, record, object);
         insert_child_before(game, pointer_cast<Object_089B8804>(self->fC), holder, s2);
         put(game, record, methods_08CCD990);
-        release_cell(game, word(game, frame.at(0xCu)), frame.at(1u));
+        release_cell(game, word(game, frame.at(0xCu)));
         gt_core_holder_destroy(game, &holder);
         return;
     }
@@ -359,7 +359,7 @@ GT_FUNCTION(0x089B90B4u, Class_08CCD9A8_parse_child_items, Void, (Game &game, Pt
         call_slot(game, object, 8u, {object, record});
         const u32 data = word(game, frame.at(0xCu));
         put(game, record, methods_08CCD990);  // the delay slot of the beq: runs on both paths
-        release_cell(game, data, frame.at(0u));
+        release_cell(game, data);
         if (object->token == 0x103u) break;
         const Ptr<Object_08808D54> pending = holder;
         if (pending != 0u) (void)insert_child_before(game, pointer_cast<Object_089B8804>(self->fC), pending, s2);
@@ -416,7 +416,7 @@ GT_FUNCTION(0x089D2C68u, mListBox_key_pressed, Word, (Game &game, Ptr<Object_089
             func_08A34DA8(game, target, text);
             gt_core_holder_destroy(game, &holder);
         }
-        release_cell(game, text, frame.at(0u));
+        release_cell(game, text);
         result = 1u;
     }
     bool again = is_previous_item_key(game, self, key) != 0u;
@@ -432,7 +432,7 @@ GT_FUNCTION(0x089F4140u, mFrameImageFace_destroy_and_free, Void, (Game &game, Pt
     self->method_table = pointer_cast<Object_089F177C_table>(methods_of_mFrameImageFace);
     self->secondary_method_table = methods_08CC84C4;
     for (u32 offset = 0x268u; offset >= 0x24Cu; offset -= 4u) (void)gt_core_holder_destroy(game, self + offset);
-    for (u32 index = 0u; index < 8u; ++index) release_cell(game, word(game, self + 0x248u - 4u * index), frame.at(7u - index));
+    for (u32 index = 0u; index < 8u; ++index) release_cell(game, word(game, self + 0x248u - 4u * index));
     mImageFace_destroy_2(game, pointer_cast<mImageFace>(self));
     free_memory(game, self);
 }
@@ -475,7 +475,7 @@ GT_FUNCTION(0x08A233B0u, mSoundContext_setOutputModeParameter, Void, (Game &game
     put(game, record + 4u, named);
     put(game, record + 8u, third);
     forward_block_to_held_object(game, handle, records);
-    release_cell(game, local_4, frame.at(0u));
+    release_cell(game, local_4);
 }
 
 // MUnit_GetCourseHeightString(out, count, list): nothing happens when count <= 0 (v0 as it was). Otherwise x = the virtual slot 0x54 of list[0] (null: gt_core_null_object_check(D_08CAAFBC (0x08CAAFBC)) first) answers a float and f = UnitSystem_get_course_height_for_display(D_08D6950C (0x08D6950C), f12 = x) (a unit conversion, f0); the number text
@@ -541,7 +541,7 @@ GT_FUNCTION(0x08A43724u, MDomNode_addNode, Void, (Game &game, u32, u32 name, u32
         mDomNode_holder_from(game, &extra, list + 4u);
         push_or_erase_by_key(game, target, &text, &extra);
         gt_core_holder_destroy(game, &extra);
-        release_cell(game, text, frame.at(2u));
+        release_cell(game, text);
     } else {
         destroyed = frame.at(0xCu);
         mDomNode_holder_from(game, destroyed, name);
@@ -554,14 +554,14 @@ GT_FUNCTION(0x08A43724u, MDomNode_addNode, Void, (Game &game, u32, u32 name, u32
         if (next == 0u) (void)gt_core_null_object_check(game);
         call_address(game, next->method_table->fC, {address_of(local_4), next});
         set_string_item_by_key(game, target, &local_8, &local_4);
-        release_cell(game, local_4, frame.at(1u));
-        release_cell(game, local_8, frame.at(0u));
+        release_cell(game, local_4);
+        release_cell(game, local_8);
     }
     gt_core_holder_destroy(game, destroyed);
 }
 
 // adhoc_init_26B010_trim(out, source): a string *out from the text sp[0x10] that the virtual slot 0xC of *source (null: gt_core_null_object_check(D_08CB06B8 (0x08CB06B8)) first) fills. With p = find_first_not_of_2(sp + 0x10, D_08CB07C0 (0x08CB07C0), 0, 1) == -1 (no match): the literal D_08C8EDDC (0x08C8EDDC) becomes a string (String_from_text(sp + 8, _, sp + 3)) and a copy
-// (StringObject_make(sp + 0xC, sp + 8)) is assigned to *out (gt_core_holder_reset unless it is out) and destroyed, sp + 8 released (flag sp + 2). Otherwise q = find_last_not_of_2(sp + 0x10, D_08CB07C0, -1, 1), n = q - p + 1; when the string's length (the word at data - 0xC) is below p func_08B5AEDC(D_08CB07A8 (0x08CB07A8)) is called first (an out-of-range report); the
+// (StringObject_make(sp + 0xC, sp + 8)) is assigned to *out (gt_core_holder_reset unless it is out) and destroyed, sp + 8 released (flag sp + 2). Otherwise q = find_last_not_of_2(sp + 0x10, D_08CB07C0, -1, 1), n = q - p + 1; when the string's length (the word at data - 0xC) is below p throw_out_of_range(D_08CB07A8 (0x08CB07A8)) is called first (an out-of-range report); the
 // substring construct_substring(sp + 0x14, sp + 0x10, p, n) is copied (StringObject_make(sp + 4, sp + 0x14)), assigned to *out and destroyed and sp + 0x14 is released (flag sp + 1). The string sp + 0x10 is released (flag sp) on both paths. v0 = D_08D74FD0's high half (0x08D70000, the `lui v0` the asm leaves) when the releases find the shared empty cell, otherwise the last callee's.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (object == 0u) (void)call_set(rt, ctx, 0x08A5BB7Cu, {0x08CB06B8u});`; `if (out != copy) (void)call_set(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(0xCu))});`; `if (word(rt, word(rt, frame.at(0x10u)) - 0xCu) < first) (void)call_set(rt, ctx, 0x08B5AEDCu, {0x08CB07A8u});`; `if (out != copy) (void)call_set(rt, ctx, 0x08A5BAD8u, {out, word(rt, frame.at(4u))});`
 GT_FUNCTION(0x08A6E974u, adhoc_init_26B010_trim, Void, (Game &game, u32 out, Ptr<Object_08A6E974_1> source)) {
@@ -579,20 +579,20 @@ GT_FUNCTION(0x08A6E974u, adhoc_init_26B010_trim, Void, (Game &game, u32 out, Ptr
         StringObject_make(game, &copy, &made);
         if (out != address_of(copy)) (void)gt_core_holder_reset(game, out, copy);
         gt_core_holder_destroy(game, &copy);
-        release_cell(game, made, frame.at(2u));
+        release_cell(game, made);
     } else {
         const u32 last = find_last_not_of_2(game, pointer_cast<Object_08C246E4>(&text), needle, 0xFFFFFFFFu, 1u);
         const u32 length = last - first + 1u;
-        if (word(game, text.f0 - 0xCu) < first) (void)func_08B5AEDC(game, text_08CB07A8);
+        if (word(game, text.f0 - 0xCu) < first) (void)throw_out_of_range(game, text_08CB07A8);
         GT_LOCAL(Object_08B8D96C, part, 0x14u);
         GT_LOCAL(u32, copy, 4u);
         construct_substring(game, &part, &text, first, length);
         StringObject_make(game, &copy, &part.string_data);
         if (out != address_of(copy)) (void)gt_core_holder_reset(game, out, copy);
         gt_core_holder_destroy(game, &copy);
-        release_cell(game, part.string_data, frame.at(1u));
+        release_cell(game, part.string_data);
     }
-    release_cell(game, text.f0, frame.at(0u));
+    release_cell(game, text.f0);
 }
 
 // Class_08CCE178_serialize_float_vector(this, stream): writes the vector of words this[0xC] ({begin, end}, 4-byte elements) through the stream's virtual slot 8, after fitting it to the count n = this[8]. With n > 0 the vector is cut to n elements (erase_word_vector_range(V, begin + n * 4, end) when it holds more than n) or grown with zeros (fill_insert_floats(V, end, n - size, sp + 8) with sp[8] = 0);
@@ -628,7 +628,7 @@ GT_FUNCTION(0x08BEFA18u, Class_08CCE178_serialize_float_vector, Void, (Game &gam
             call_pointer(game, slot, {stream, record});
             const u32 data = word(game, frame.at(0x10u));
             put(game, record, methods_08CCD990);
-            release_cell(game, data, frame.at(1u));
+            release_cell(game, data);
         } while (index != count);
         return;
     }
@@ -646,7 +646,7 @@ GT_FUNCTION(0x08BEFA18u, Class_08CCE178_serialize_float_vector, Void, (Game &gam
     Class_08CCD9F0_parse_float_if_named(game, record, stream);
     const u32 data = word(game, frame.at(0x10u));
     put(game, record, methods_08CCD990);  // the delay slot of the beq
-    release_cell(game, data, frame.at(0u));
+    release_cell(game, data);
 }
 
 // Class_08CCE700_read_element_vector(this, stream): the writer Class_08CCE178_serialize_float_vector / Class_08CD0068_serialize_record_vector for 40-byte elements (this[0xC] = {begin, end} of the vector V; the size is ((end - begin) >> 3) * 0xCCCCCCCD, the inverse of 5): the default element is built at sp + 0x3C (n > 0) or sp + 0x14 by Class_08CCF440_construct_2 with the vtable word D_08CCE6E0 (0x08CCE6E0) and two zero words at +0x20 / +0x24, and
@@ -686,7 +686,7 @@ GT_FUNCTION(0x08BF56E4u, Class_08CCE700_read_element_vector, Void, (Game &game, 
             call_pointer(game, slot, {stream, record});
             const u32 data = word(game, frame.at(8u));
             put(game, record, methods_08CCD990);
-            release_cell(game, data, frame.at(1u));
+            release_cell(game, data);
         } while (index != count);
         return;
     }
@@ -702,7 +702,7 @@ GT_FUNCTION(0x08BF56E4u, Class_08CCE700_read_element_vector, Void, (Game &game, 
     Class_08CCE718_read_named_block(game, record, stream);
     const u32 data = word(game, frame.at(8u));
     put(game, record, methods_08CCD990);  // the delay slot of the beq
-    release_cell(game, data, frame.at(0u));
+    release_cell(game, data);
 }
 
 GT_FUNCTION(0x08BF70B4u, insert_weak_ref_hinted, Word, (Game &game, Ptr<Object_0896BF44> tree, Ptr<Object_08B5F174> hint, u32 value)) {
@@ -746,7 +746,7 @@ GT_FUNCTION(0x08C13A68u, Class_08CD0068_serialize_record_vector, Void, (Game &ga
             call_pointer(game, slot, {stream, address_of(record)});
             const u32 data = record.text;
             record.method_table = methods_08CCD990;
-            release_cell(game, data, frame.at(1u));
+            release_cell(game, data);
         } while (index != count);
         return;
     }
@@ -767,7 +767,7 @@ GT_FUNCTION(0x08C13A68u, Class_08CD0068_serialize_record_vector, Void, (Game &ga
     Class_08CCFCB0_read_record_list_property(game, &record, stream);
     const u32 data = record.text;
     record.method_table = methods_08CCD990;  // the delay slot of the beq
-    release_cell(game, data, frame.at(0u));
+    release_cell(game, data);
 }
 
 GT_FUNCTION(0x08C2FED8u, set_value_by_key_hinted_insert, Word, (Game &game, Ptr<Object_0896BF44> tree, Ptr<Object_08B5F174> hint, u32 value)) {

@@ -28,7 +28,7 @@ void check(bool condition, const std::string &what) {
 }
 
 struct Draw {
-    std::array<u32, 256> commands;
+    gt::render::DrawState drawing;
     lcs::GeTransformState transform;
     u32 vertices, indices, word;
     std::vector<u32> data;  // what the vertices were when it was drawn
@@ -43,11 +43,9 @@ constexpr u32 kListBytes = 0x10000u, kPoints = 0x09100000u, kModel = 0x09110000u
 }  // namespace
 
 namespace lcs {
-bool render_ge_primitive(gt::Memory &memory, const std::array<u32, 256> &commands, const GeTransformState &transform, u32 vertices, u32 indices, u32 word,
+bool render_ge_primitive(gt::Memory &memory, const gt::render::DrawState &drawing, const GeTransformState &transform, u32 vertices, u32 indices, u32 word,
                          GeRenderStats &stats, std::string &, u32, std::uint64_t, std::uint64_t, std::uint64_t) {
-    Draw draw{commands, transform, vertices, indices, word, {}};
-    // These say where the commands were, not what is drawn.
-    for (const Command flow : {Command::Jump, Command::Call, Command::Return, Command::Base}) draw.commands[static_cast<u32>(flow)] = 0u;
+    Draw draw{drawing, transform, vertices, indices, word, {}};
     for (u32 n = 0u; n < 4u; ++n) draw.data.push_back(memory.load32(vertices + 4u * n));
     draws.push_back(std::move(draw));
     stats.next_vertex_address = vertices + (word & 0xFFFFu) * 8u;
@@ -64,7 +62,7 @@ void ge_renderer_forget_content_hashes() noexcept {}
 void ge_gpu_backend_note_guest_write(u32, u32) noexcept {}
 void lcs_set_ge_command(u32) {}
 // As the renderer: the strips that follow, all at once and without coming back for each.
-u32 ge_renderer_following_strips(const gt::Memory &memory, std::array<u32, 256> &, u32 list, u32 &, std::uint64_t, const GeTransformState &) {
+u32 ge_renderer_following_strips(const gt::Memory &memory, gt::render::DrawState &, u32 list, u32 &, std::uint64_t, const GeTransformState &) {
     u32 words = 0u;
     while (memory.load32(list + 4u * words) >> 24u == 0x04u) ++words;
     return words;
@@ -73,7 +71,7 @@ u32 ge_renderer_following_strips(const gt::Memory &memory, std::array<u32, 256> 
 namespace gt::texture_dump {
 bool enabled() noexcept { return dumping; }
 void on_clut_load(const gt::Memory &, const std::array<u32, 256> &) {}
-void on_textured_draw(const gt::Memory &, const std::array<u32, 256> &, u32, u32, u32) { ++dumped; }
+void on_textured_draw(const gt::Memory &, const std::array<u32, 256> &, const gt::render::DrawState &, u32, u32, u32) { ++dumped; }
 }  // namespace gt::texture_dump
 
 namespace {
@@ -120,7 +118,7 @@ void same(const std::vector<Draw> &a, const std::vector<Draw> &b, const std::str
     check(a.size() == b.size(), what + ": " + std::to_string(a.size()) + " draws with lists, " + std::to_string(b.size()) + " without");
     for (std::size_t n = 0u; n < std::min(a.size(), b.size()); ++n) {
         const std::string which = what + ", draw " + std::to_string(n);
-        for (u32 c = 0u; c < 256u; ++c) check(a[n].commands[c] == b[n].commands[c], which + ": command " + std::to_string(c));
+        check(a[n].drawing == b[n].drawing, which + ": what it is drawn with");
         check(a[n].transform.bone_cursor == b[n].transform.bone_cursor, which + ": the matrices");
         check(a[n].vertices == b[n].vertices && a[n].word == b[n].word && a[n].data == b[n].data, which + ": the vertices");
     }

@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08978E78 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08C8B.hpp"
 #include "gt/globals/08CA3.hpp"
 #include "gt/globals/08CF4.hpp"
@@ -31,13 +33,13 @@ namespace {
 
 // Drops one reference of the string whose characters start at `text` (the count is 4 bytes before them) and frees it on the
 // last one; the shared empty string is left alone. `scratch` is a stack slot the deallocation receives.
-static void release_string_056(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
+static void release_string_056(Game &game, u32 text) {
     const u32 empty_header = &g_empty_string_sentinel;
     const u32 header = text - 0xCu;
-    give(ctx, empty_header);
+    low_word_before(game, empty_header);
     if (header == empty_header) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
-        call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
+        String_free_block(game, header);
     }
 }
 
@@ -106,7 +108,7 @@ GT_FUNCTION(0x0897A8BCu, MUpdateContext_existGpbBinary, Void, (Game &game, u32 r
     if (result != address_of(holder)) gt_core_holder_reset(game, result, created);
     gt_core_holder_destroy(game, &holder);
 
-    release_string_056(game.rt, game.ctx, text.string_rep, frame.at(0u));
+    release_string_056(game, text.string_rep);
     gt_core_holder_destroy(game, &lookup);
 }
 
@@ -137,7 +139,7 @@ GT_FUNCTION(0x0897ABF8u, MUpdateContext_saveHostFile, Void, (Game &game, u32 res
     if (object == 0u) gt_core_null_object_check(game);
     const u32 answer = func_089C4BA8(game);
 
-    release_string_056(game.rt, game.ctx, text, frame.at(0u));
+    release_string_056(game, text);
     gt_core_holder_destroy(game, &lookup);
 
     GT_LOCAL(u32, holder, 4u);
@@ -174,7 +176,7 @@ GT_FUNCTION(0x0897AFF0u, MUpdateContext_getPadDeviceName, Word, (Game &game, u32
     if (result != address_of(holder)) gt_core_holder_reset(game, result, created);
     gt_core_holder_destroy(game, &holder);
 
-    release_string_056(game.rt, game.ctx, text, frame.at(0u));
+    release_string_056(game, text);
     return gt_core_holder_destroy(game, &lookup);
 }
 

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0884739C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08A5.hpp"
 #include "gt/globals/08C9C.hpp"
 #include "gt/types/0886.hpp"
 #include "gt/types/0889.hpp"
@@ -18,20 +19,20 @@ using namespace gt::game::structured;
 namespace {
 
 // The race parameter object behind the handle that 0x08847008 builds in `holder`; the handle is released again.
-static u32 race_parameter_r502(Runtime &rt, AllegrexContext &ctx, u32 holder) {
-    call(rt, ctx, 0x08847008u, {holder});
-    const u32 object = word(rt, holder);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {text_08C9CBBC});
-    const u32 parameter = call(rt, ctx, 0x08846E50u, {object});
-    call(rt, ctx, 0x08A5B9ECu, {holder});
+static u32 race_parameter_r502(Game &game, u32 holder) {
+    call_address(game, 0x08847008u, {holder});
+    const u32 object = word(game, holder);
+    if (object == 0u) gt_core_null_object_check(game);
+    const u32 parameter = func_08846E50(game, object);
+    gt_core_holder_destroy(game, holder);
     return parameter;
 }
 
 // The integer value of the script argument whose object pointer is at `slot` (virtual function +0x3C).
-static u32 script_integer_r502(Runtime &rt, AllegrexContext &ctx, u32 slot) {
-    const u32 object = word(rt, slot);
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {text_08C9CB80});
-    return call_virtual(rt, ctx, object, 0x3Cu, {object});
+static u32 script_integer_r502(Game &game, u32 slot) {
+    const u32 object = word(game, slot);
+    if (object == 0u) gt_core_null_object_check(game);
+    return call_virtual(game, object, 0x3Cu, {object}).v0;
 }
 
 } // namespace
@@ -48,9 +49,9 @@ using namespace st_0884739C;
 GT_FUNCTION(0x0884739Cu, MRaceParameter_setBoostParams, Void, (Game &game, u32, u32, s32 count, u32 arguments)) {
     GT_FRAME(0x40u);
     if (count < 6) return;
-    const u32 parameter = race_parameter_r502(game.rt, game.ctx, frame.at(0u));
+    const u32 parameter = race_parameter_r502(game, frame.at(0u));
     u32 values[6];
-    for (u32 i = 0u; i < 6u; ++i) values[i] = script_integer_r502(game.rt, game.ctx, arguments + i * 4u);
+    for (u32 i = 0u; i < 6u; ++i) values[i] = script_integer_r502(game, arguments + i * 4u);
     RaceParameter_set_boost_param_0(game, parameter, 0u, values[0]);
     RaceParameter_set_boost_param_0(game, parameter, 1u, values[1]);
     RaceParameter_set_boost_param_1(game, parameter, 0u, values[2]);
@@ -63,9 +64,9 @@ GT_FUNCTION(0x0884739Cu, MRaceParameter_setBoostParams, Void, (Game &game, u32, 
 GT_FUNCTION(0x088477A0u, MRaceParameter_setEventV, Void, (Game &game, u32, u32, s32 count, u32 arguments)) {
     GT_FRAME(0x30u);
     if (count < 2) return;
-    const u32 parameter = race_parameter_r502(game.rt, game.ctx, frame.at(0u));
-    const u32 first = script_integer_r502(game.rt, game.ctx, arguments);
-    const u32 second = script_integer_r502(game.rt, game.ctx, arguments + 4u);
+    const u32 parameter = race_parameter_r502(game, frame.at(0u));
+    const u32 first = script_integer_r502(game, arguments);
+    const u32 second = script_integer_r502(game, arguments + 4u);
     RaceParameter_set_event_v(game, parameter, first, second);
 }
 

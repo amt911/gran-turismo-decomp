@@ -15,10 +15,10 @@ struct MemberTarget {
     u32 object;
 };
 
-MemberTarget resolve_member(Runtime &rt, u32 pointer, u32 base, u32 tag) {
+MemberTarget resolve_member(Game &game, u32 pointer, u32 base, u32 tag) {
     const u32 object = pointer + static_cast<u32>(static_cast<s32>(tag) >> 1);
     if ((tag & 1u) == 0u) return {base, object};
-    return {word(rt, word(rt, object) + base), object};
+    return {word(game, word(game, object) + base), object};
 }
 
 u32 invoke_member(Game &game, u32 invoker, u32 index_source, u32 value_argument, u32 convert, bool float_value) {

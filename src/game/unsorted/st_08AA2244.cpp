@@ -25,7 +25,7 @@ using namespace st_08AA2244;
 // non-null stores its virtual +0x48 halfword there. v0 holds the destination, or the virtual call's result.
 GT_FUNCTION(0x08AABDA4u, stUShort_set_value, Void, (Game &game, Ptr<stUShort>, Ptr<Object_08AABDA4_1> container, Ptr<Object_08AABDA4_2> pointer)) {
     GT_FRAME(0x10u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
+    const Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
     Ptr<u16> dest = container->f1C;
     if (dest == 0u) {
         const Ptr<Object_08AABDA4_owner> owner = container->owner;

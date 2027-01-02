@@ -9,7 +9,6 @@
 #include "gt/functions/08C5.hpp"
 #include "gt/game/typed.hpp"
 
-
 namespace gt::game {
 
 using namespace structured;
@@ -50,8 +49,6 @@ GT_FUNCTION(0x08C5F1C8u, TimePut_do_put, DoubleWord, (Game &game, u32, Ptr<Objec
     // The caller's s3 and s7, as the prologue stores them: used only when the missing-element call comes back, which leaves them unset.
     const SavedAndReloaded saved(game, frame, {{16u, 0x130u}, {17u, 0x134u}, {18u, 0x138u}, {19u, 0x13Cu}, {20u, 0x140u},
                                    {21u, 0x144u}, {22u, 0x148u}, {23u, 0x14Cu}, {30u, 0x150u}, {31u, 0x154u}});
-    const u32 fallback_buffer = local_13C;
-    const u32 fallback_element = local_14C;
     const u32 format = frame.at(0u);
     const u32 sink = output->sink;
     const u32 failed_before = output->failed;
@@ -67,10 +64,8 @@ GT_FUNCTION(0x08C5F1C8u, TimePut_do_put, DoubleWord, (Game &game, u32, Ptr<Objec
     const Ptr<Object_08B61010> element = index < count ? u32(items[index]) : 0u;
     // The buffer of an element that exists lies below the frame.
     if (element == 0u) {
-        const Ptr<Object_08C5F1C8_table> table = static_cast<u32>(func_08B5A9FC(game) >> 32);  // throws: no such element
-        facet->f1C = 2u;
-        put8(game, format, call_pointer(game, table->callback, {facet, 0x25u}).v0);
-        return write_field(game, format, sink, index < count ? element.address : fallback_element, fallback_buffer);
+        throw_bad_cast(game);  // no such element: does not come back
+        return 0u;
     }
     Frame scratch(game, 0x90u);
     if (facet->f1C != 0) {

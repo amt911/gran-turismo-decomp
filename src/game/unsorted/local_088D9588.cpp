@@ -40,8 +40,8 @@ void release(Game &game, u32 counted) {
     vcall(game, counted, 0xCu, {counted});
 }
 
-void copy_words(Runtime &rt, u32 destination, u32 source, u32 count) {
-    for (u32 i = 0; i < count; ++i) put(rt, destination + 4u * i, word(rt, source + 4u * i));
+void copy_words(Game &game, u32 destination, u32 source, u32 count) {
+    for (u32 i = 0; i < count; ++i) put(game, destination + 4u * i, word(game, source + 4u * i));
 }
 
 struct Record {
@@ -50,18 +50,18 @@ struct Record {
     u32 begin{}, end{}, capacity{}, tail{};
 };
 
-void load_record(Runtime &rt, Record &r, u32 at) {
+void load_record(Game &game, Record &r, u32 at) {
     for (u32 i = 0; i < 15u; ++i)
-        if (i != 4u) r.w[i] = word(rt, at + 4u * i);
-    r.b10 = u8_at(rt, at + 0x10u);
-    r.b11 = u8_at(rt, at + 0x11u);
+        if (i != 4u) r.w[i] = word(game, at + 4u * i);
+    r.b10 = u8_at(game, at + 0x10u);
+    r.b11 = u8_at(game, at + 0x11u);
 }
 
-void store_record(Runtime &rt, const Record &r, u32 at) {
+void store_record(Game &game, const Record &r, u32 at) {
     for (u32 i = 0; i < 15u; ++i)
-        if (i != 4u) put(rt, at + 4u * i, r.w[i]);
-    put8(rt, at + 0x10u, r.b10);
-    put8(rt, at + 0x11u, r.b11);
+        if (i != 4u) put(game, at + 4u * i, r.w[i]);
+    put8(game, at + 0x10u, r.b10);
+    put8(game, at + 0x11u, r.b11);
 }
 
 void assign_count(Game &game, u32 slot, u32 count) {
@@ -183,7 +183,6 @@ GT_FUNCTION(0x08C178B0u, sort_heap_entries, Void, (Game &game, Ptr<Object_08A158
         {
             Ptr<Object_08C15F9C> begin_given = copy_one.begin;
             u32 end_given = copy_one.end;
-            u32 tag = frame.at(4u);
             u32 & out_begin = copy_two.begin;
             u32 & out_end = copy_two.end;
             u32 & out_capacity = copy_two.capacity;
@@ -223,15 +222,12 @@ GT_FUNCTION(0x08C178B0u, sort_heap_entries, Void, (Game &game, Ptr<Object_08A158
         {
             u32 begin = word(game, saved_a + 0x3Cu);
             u32 end = word(game, saved_a + 0x40u);
-            u32 capacity = word(game, saved_a + 0x44u);
-            u32 tag = frame.at(2u);
             func_08BF5B28(game, begin, end);
             if (begin != 0u) free_memory(game, begin);
         }
         {
             u32 begin_given = copy_two.begin;
             u32 end_given = copy_two.end;
-            u32 capacity_given = copy_two.capacity;
             u32 tag = frame.at(1u);
             func_08BF5B28(game, begin_given, end_given);
             if (begin_given != 0u) free_memory(game, begin_given);

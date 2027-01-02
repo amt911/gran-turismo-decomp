@@ -8,7 +8,6 @@
 #include "gt/game/typed.hpp"
 #include "gt/game/stream_failure.hpp"
 
-
 namespace gt::game {
 
 using namespace structured;
@@ -46,7 +45,7 @@ GT_FUNCTION(0x08C7125Cu, write_int64_to_stream, Word, (Game &game, Ptr<u32> stre
             const u32 fill = static_cast<u32>(fill_ios->fill_char);
             const u32 base = ios->flags & 0x4Au;
             const Ptr<Object_08C7125C_facet> facet = ios->facet;
-            if (facet == 0u) return void(func_08B5A9FC(game));  // throws std::bad_cast
+            if (facet == 0u) return void(throw_bad_cast(game));  // throws std::bad_cast
             const bool unsigned_form = base == 0x40u || base == 8u;
             const u32 request = frame.at(unsigned_form ? 0x18u : 0x08u);
             const u32 buffer = ios->f78;

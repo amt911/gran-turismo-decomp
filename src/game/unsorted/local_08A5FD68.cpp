@@ -34,15 +34,15 @@ enum class Binary {
     FieldSignedBelowValue,
 };
 
-u32 operand_at(Runtime &rt, u32 address, Operand operand) {
+u32 operand_at(Game &game, u32 address, Operand operand) {
     switch (operand) {
-    case Operand::Word: return word(rt, address);
+    case Operand::Word: return word(game, address);
     case Operand::SignedHalf:
-        return static_cast<u32>(s16_at(rt, address));
+        return static_cast<u32>(s16_at(game, address));
     case Operand::SignedByte:
-        return static_cast<u32>(s8_at(rt, address));
-    case Operand::UnsignedHalf: return u16_at(rt, address);
-    case Operand::UnsignedByte: return u8_at(rt, address);
+        return static_cast<u32>(s8_at(game, address));
+    case Operand::UnsignedHalf: return u16_at(game, address);
+    case Operand::UnsignedByte: return u8_at(game, address);
     }
     return 0u;
 }

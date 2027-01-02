@@ -24,15 +24,15 @@ using namespace gt::game::structured;
 namespace {
 
 // Shuts down the seven sub-modules, then releases the three allocations of the module state at 0x08D405D0 that are still set.
-static void tear_down_modules_613(Runtime &rt, AllegrexContext &ctx) {
+static void tear_down_modules_613(Game &game) {
     constexpr u32 state = &g_sound_system_state;
-    for (const u32 shutdown : {0x08AEA0A4u, 0x08ADDF3Cu, 0x08AE2EB4u, 0x08AE687Cu, 0x08ADB4BCu, 0x08AD9FF0u, 0x08AEB3BCu}) call(rt, ctx, shutdown);
-    const u32 second_handle = word(rt, state + 0x28u);
-    if (second_handle != 0u) call(rt, ctx, 0x08AEB8C8u, {second_handle});
-    const u32 first_handle = word(rt, state + 0x24u);
-    if (first_handle != 0u) call(rt, ctx, 0x08AEB8C8u, {first_handle});
-    const u32 block = word(rt, state + 0x18u);
-    if (block != 0u) call(rt, ctx, 0x08AD85C8u, {block});
+    for (const u32 shutdown : {0x08AEA0A4u, 0x08ADDF3Cu, 0x08AE2EB4u, 0x08AE687Cu, 0x08ADB4BCu, 0x08AD9FF0u, 0x08AEB3BCu}) call_address(game, shutdown, {});
+    const u32 second_handle = word(game, state + 0x28u);
+    if (second_handle != 0u) release_semaphore_block(game, second_handle);
+    const u32 first_handle = word(game, state + 0x24u);
+    if (first_handle != 0u) release_semaphore_block(game, first_handle);
+    const u32 block = word(game, state + 0x18u);
+    if (block != 0u) call_hook_if_non_null(game, block);
 }
 
 } // namespace
@@ -121,7 +121,7 @@ GT_FUNCTION(0x08AD9404u, shut_down_module, Void, (Game &game)) {
     apply_changes_and_update_submodules(game, 0.0f);
     release_listed_records(game);
     wait_until_entries_inactive(game);
-    tear_down_modules_613(game.rt, game.ctx);
+    tear_down_modules_613(game);
     const u32 final_flags = log_flags->flags;
     state->running = 0u;
     state->f28 = 0u;

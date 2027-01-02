@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08A09530 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CB9.hpp"
 #include "gt/globals/08CCD.hpp"
 #include "gt/globals/08CCE.hpp"
@@ -37,23 +39,23 @@ using namespace gt::game::structured;
 namespace {
 
 // Drops one reference of the reference-counted text whose characters start at `text`; the shared empty text is left alone.
-static void release_text_083(Runtime &rt, AllegrexContext &ctx, u32 text, u32 spare) {
+static void release_text_083(Game &game, u32 text) {
     const u32 header = text - 0xCu;
     if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, spare});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 // Builds a {tag, empty text, -1, target} record at `record`, hands it to virtual +8 of `stream`, then releases the record's text.
-static void read_record_083(Runtime &rt, AllegrexContext &ctx, u32 stream, u32 record, u32 spare, u32 tag, u32 target, u32 third,
+static void read_record_083(Game &game, u32 stream, u32 record, u32 tag, u32 target, u32 third,
                             u32 fourth) {
-    put(rt, record + 4u, &g_empty_string_table);
-    put(rt, record + 8u, 0xFFFFFFFFu);
-    put(rt, record, tag);
-    put(rt, record + 0xCu, target);
-    call_virtual(rt, ctx, stream, 8u, {stream, record, third, fourth});
-    const u32 text = word(rt, record + 4u);
-    put(rt, record, methods_08CCD990);
-    release_text_083(rt, ctx, text, spare);
+    put(game, record + 4u, &g_empty_string_table);
+    put(game, record + 8u, 0xFFFFFFFFu);
+    put(game, record, tag);
+    put(game, record + 0xCu, target);
+    call_virtual(game, stream, 8u, {stream, record, third, fourth});
+    const u32 text = word(game, record + 4u);
+    put(game, record, methods_08CCD990);
+    release_text_083(game, text);
 }
 
 } // namespace
@@ -166,14 +168,14 @@ GT_FUNCTION(0x08A09530u, set_color_grid_enabled, Void, (Game &game, Ptr<mImageFa
 // Has `stream` (a1) fill the member at self+0x130, then calls 0x08A075E4 on self (a0).
 GT_FUNCTION(0x08A0A4ECu, mColorFace_load_MColorFace_emission_color, Word, (Game &game, Ptr<Object_08A075E4> self, Ptr<u32> stream)) {
     GT_FRAME(0x30u);
-    read_record_083(game.rt, game.ctx, stream, frame.at(4u), frame.at(0u), methods_08CCE190, self + 0x130u, self + 0x130u, *stream);
+    read_record_083(game, stream, frame.at(4u), methods_08CCE190, self + 0x130u, self + 0x130u, *stream);
     return update_value_is_one_flag(game, self);
 }
 
 // Has `stream` (a1) fill the member at self+0x180, then calls 0x08A0761C on self (a0).
 GT_FUNCTION(0x08A0A5A0u, read_second_value, Word, (Game &game, Ptr<Object_08A0761C> self, Ptr<u32> stream)) {
     GT_FRAME(0x30u);
-    read_record_083(game.rt, game.ctx, stream, frame.at(4u), frame.at(0u), methods_08CCE190, self + 0x180u, self + 0x180u, *stream);
+    read_record_083(game, stream, frame.at(4u), methods_08CCE190, self + 0x180u, self + 0x180u, *stream);
     return update_both_values_one_flag(game, self);
 }
 

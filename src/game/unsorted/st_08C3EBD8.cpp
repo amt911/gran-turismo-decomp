@@ -25,50 +25,9 @@ using namespace gt::game::structured;
 
 namespace {
 
-// True when the function-local static behind `guard` still has to be built: the byte is clear and 0x08B6441C acquired it.
-static bool needs_construction_206(Runtime &rt, AllegrexContext &ctx, u32 guard) {
-    return u8_at(rt, guard) == 0u && call(rt, ctx, 0x08B6441Cu, {guard}) != 0u;
-}
-
-// Fills the 12-byte static {0, link, vtable} and releases its guard.
-static void build_static_206(Runtime &rt, AllegrexContext &ctx, u32 object, u32 vtable, u32 link, u32 guard) {
-    put(rt, object + 8u, vtable);
-    put(rt, object + 4u, link);
-    put(rt, object, 0u);
-    call(rt, ctx, 0x08B64494u, {guard, link});
-}
-
-// The chain of three function-local statics shared by 0x08C44B58 and 0x08C44CD8, each depending on the one before.
-static void init_statics_206(Runtime &rt, AllegrexContext &ctx) {
-    GuestFrame frame(ctx, 0x20u);
-    if (needs_construction_206(rt, ctx, &g_guard_8_is_ready)) {
-        if (needs_construction_206(rt, ctx, &g_linked_type_info_is_ready_b)) {
-            if (needs_construction_206(rt, ctx, &g_linked_type_info_is_ready_c)) {
-                build_static_206(rt, ctx, &g_linked_type_info_leaf, data_08CD7988, data_08D772A8, &g_linked_type_info_is_ready_c);
-            }
-            put(rt, &g_linked_type_info_node, &g_linked_type_info_leaf);
-            call(rt, ctx, 0x08B64494u, {&g_linked_type_info_is_ready_b});
-        }
-        if (needs_construction_206(rt, ctx, &g_linked_type_info_is_ready_a)) {
-            build_static_206(rt, ctx, &g_08D772AC, data_08CD7988, &g_linked_type_info_node, &g_linked_type_info_is_ready_a);
-        }
-        put(rt, &g_linked_type_info_node_3, &g_08D772AC);
-        call(rt, ctx, 0x08B64494u, {&g_guard_8_is_ready});
-    }
-    if (needs_construction_206(rt, ctx, &g_guard_7_is_ready)) {
-        build_static_206(rt, ctx, &g_linked_type_info_leaf_3, data_08CD7994, &g_linked_type_info_node_3, &g_guard_7_is_ready);
-    }
-    give(ctx, &g_linked_type_info_leaf_3);
-}
-
-// Copies one 0x54-byte vector element, word by word.
-static void copy_element_206(Runtime &rt, u32 to, u32 from) {
-    for (u32 offset = 0u; offset < 0x54u; offset += 4u) put(rt, to + offset, word(rt, from + offset));
-}
-
 // The float sort key of record `index` in a table of 240-byte records: the `column`-th float from +0x98.
-static float record_key_206(Runtime &rt, u32 records, s32 index, u32 column) {
-    return float_at(rt, records + static_cast<u32>(index) * 240u + column * 4u + 0x98u);
+static float record_key_206(Game &game, u32 records, s32 index, u32 column) {
+    return float_at(game, records + static_cast<u32>(index) * 240u + column * 4u + 0x98u);
 }
 
 } // namespace

@@ -20,14 +20,14 @@ using namespace gt::game::structured;
 namespace {
 
 // Takes a try-lock word (0 = free, 1 = held) with ll/sc; false when someone else holds it.
-static bool try_lock_118(Runtime &rt, u32 lock) {
-    if (word(rt, lock) != 0u) return false;
-    put(rt, lock, 1u);
+static bool try_lock_118(Game &game, u32 lock) {
+    if (word(game, lock) != 0u) return false;
+    put(game, lock, 1u);
     return true;
 }
 // Releases a try-lock word, but only if it still holds exactly 1.
-static void unlock_118(Runtime &rt, u32 lock) {
-    if (word(rt, lock) == 1u) put(rt, lock, 0u);
+static void unlock_118(Game &game, u32 lock) {
+    if (word(game, lock) == 1u) put(game, lock, 0u);
 }
 
 } // namespace

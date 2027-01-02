@@ -14,9 +14,9 @@ u32 vcall(Game &game, u32 object, u32 slot) {
     return call_pointer(game, target, {object}).v0;
 }
 
-u32 add_word(Runtime &rt, u32 address, u32 delta) {
-    const u32 old = word(rt, address);
-    put(rt, address, old + delta);
+u32 add_word(Game &game, u32 address, u32 delta) {
+    const u32 old = word(game, address);
+    put(game, address, old + delta);
     return old;
 }
 

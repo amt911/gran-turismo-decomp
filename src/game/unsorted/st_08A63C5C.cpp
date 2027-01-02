@@ -14,28 +14,6 @@ namespace st_08A63C5C {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Takes the top entry off the stack of pointers: its virtual +0xC (given the owner) and then +4 run on it.
-static void retire_top_entry_811(Runtime &rt, AllegrexContext &ctx, u32 stack, u32 owner) {
-    const u32 entry = word(rt, word(rt, stack + 4u) - 4u);
-    call_virtual(rt, ctx, entry, 0xCu, {entry, owner});
-    call_virtual(rt, ctx, entry, 4u, {entry});
-}
-
-// Writes the tag byte at +4 (clearing the upper bits of that word), a word at +8 and the vtable at +0.
-static void init_word_value_811(Runtime &rt, AllegrexContext &ctx, u32 tag, u32 value, u32 vtable) {
-    const u32 object = argument(ctx, 0);
-    put8(rt, object + 4u, tag);
-    const u32 header = word(rt, object + 4u) & 0xFFu;
-    put(rt, object + 8u, value);
-    put(rt, object + 4u, header);
-    put(rt, object, vtable);
-    give(ctx, vtable);
-}
-
-} // namespace
-
 } // namespace st_08A63C5C
 } // namespace gt::game
 

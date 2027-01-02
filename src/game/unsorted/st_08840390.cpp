@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08840390 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08C9C.hpp"
 #include "gt/globals/08D74.hpp"
 #include "gt/types/0884.hpp"
@@ -35,18 +36,18 @@ namespace {
 
 // Drops one use of the string whose characters start at `text` and frees it through `scratch` after the last one. The
 // shared empty string is left alone, and then v0 is its header.
-static void release_string_014(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
+static void release_string_014(Game &game, u32 text) {
     const u32 header = text - 0xCu;
     if (header == &g_empty_string_sentinel) {
-        give(ctx, header);
+        low_word_before(game, header);
         return;
     }
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 // Copies the 15 words (0x3C bytes) of a record.
-static void copy_record_014(Runtime &rt, u32 from, u32 to) {
-    for (u32 offset = 0u; offset < 0x3Cu; offset += 4u) put(rt, to + offset, word(rt, from + offset));
+static void copy_record_014(Game &game, u32 from, u32 to) {
+    for (u32 offset = 0u; offset < 0x3Cu; offset += 4u) put(game, to + offset, word(game, from + offset));
 }
 
 } // namespace
@@ -62,7 +63,6 @@ using namespace st_08840390;
 // Builds one entry per tuner into the list of a new table and assigns the table to the holder `object`.
 GT_FUNCTION(0x08840390u, MSpecDB_getTunerLabelList, Word, (Game &game, u32 object)) {
     GT_FRAME(0x50u);
-    const u32 scratch = frame.at(0u);
     const u32 flag = frame.at(1u);
     GT_LOCAL(u32, name, 4u);
     GT_LOCAL(u32, entry, 8u);
@@ -85,7 +85,7 @@ GT_FUNCTION(0x08840390u, MSpecDB_getTunerLabelList, Word, (Game &game, u32 objec
             ++index;
             if (slot != address_of(entry)) gt_core_holder_reset(game, slot, entry);
             gt_core_holder_destroy(game, &entry);
-            release_string_014(game.rt, game.ctx, name, scratch);
+            release_string_014(game, name);
         } while (index < count);
     }
     if (object != address_of(table)) gt_core_holder_reset(game, object, table);
@@ -95,7 +95,6 @@ GT_FUNCTION(0x08840390u, MSpecDB_getTunerLabelList, Word, (Game &game, u32 objec
 // Like 0x08840390, but each entry of the new list is a pair: the tuner's name and its id. The list goes to the holder `object`.
 GT_FUNCTION(0x088404F4u, MSpecDB_getTunerLabelListPair, Word, (Game &game, u32 object)) {
     GT_FRAME(0x50u);
-    const u32 scratch = frame.at(0u);
     const u32 flag = frame.at(1u);
     GT_LOCAL(u32, id_value, 4u);
     GT_LOCAL(u32, name, 8u);
@@ -116,7 +115,7 @@ GT_FUNCTION(0x088404F4u, MSpecDB_getTunerLabelListPair, Word, (Game &game, u32 o
             StringObject_make(game, &label, &name);
             if (label_slot != address_of(label)) gt_core_holder_reset(game, label_slot, label);
             gt_core_holder_destroy(game, &label);
-            release_string_014(game.rt, game.ctx, name, scratch);
+            release_string_014(game, name);
             const u32 id_slot = word(game, pair + 0x14u) + 4u;
             adhoc_new_integer_object(game, address_of(id_value), cursor->f0);
             if (id_slot != address_of(id_value)) gt_core_holder_reset(game, id_slot, id_value);
@@ -179,7 +178,6 @@ GT_FUNCTION(0x08840A0Cu, MSpecDB_getCourseLayoutCount, Void, (Game &game, u32 de
 GT_FUNCTION(0x08840D84u, MSpecDB_getTunerCarLabelCount, Void, (Game &game, u32 object, s32 count, Ptr<Object_08840D84_2> source)) {
     GT_FRAME(0x80u);
     if (count <= 0) return;
-    const u32 scratch = frame.at(0u);
     GT_LOCAL(u32, result, 4u);
     GT_LOCAL(u32, name, 8u);
     GT_LOCAL(u32, list, 0xCu);
@@ -209,7 +207,7 @@ GT_FUNCTION(0x08840D84u, MSpecDB_getTunerCarLabelCount, Void, (Game &game, u32 o
     if (object != address_of(result)) gt_core_holder_reset(game, object, result);
     gt_core_holder_destroy(game, &result);
     gt_core_holder_destroy(game, &list);
-    release_string_014(game.rt, game.ctx, name, scratch);
+    release_string_014(game, name);
 }
 
 // With `count` above 0, combines a key made from `request` with what the first one or two objects of `items` answer, and

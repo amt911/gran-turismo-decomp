@@ -30,23 +30,23 @@ BitAt bit_at(u32 base, s32 index) {
     return BitAt{base + static_cast<u32>(byte), static_cast<u32>(index - 8 * byte) & 31u};
 }
 
-u32 get_bit(Runtime &rt, u32 base, s32 index) {
+u32 get_bit(Game &game, u32 base, s32 index) {
     const BitAt at = bit_at(base, index);
-    return (u8_at(rt, at.byte) >> at.amount) & 1u;
+    return (u8_at(game, at.byte) >> at.amount) & 1u;
 }
 
-void or_bit(Runtime &rt, u32 base, s32 index) {
+void or_bit(Game &game, u32 base, s32 index) {
     const BitAt at = bit_at(base, index);
-    put8(rt, at.byte, static_cast<u8>(u8_at(rt, at.byte) | (1u << at.amount)));
+    put8(game, at.byte, static_cast<u8>(u8_at(game, at.byte) | (1u << at.amount)));
 }
 
-void zero_bytes(Runtime &rt, u32 base, s32 count) {
-    for (s32 i = 0; i < count; ++i) put8(rt, base + static_cast<u32>(i), 0u);
+void zero_bytes(Game &game, u32 base, s32 count) {
+    for (s32 i = 0; i < count; ++i) put8(game, base + static_cast<u32>(i), 0u);
 }
 
-void copy_bytes(Runtime &rt, u32 to, u32 from, s32 count) {
+void copy_bytes(Game &game, u32 to, u32 from, s32 count) {
     for (s32 i = 0; i < count; ++i)
-        put8(rt, to + static_cast<u32>(i), u8_at(rt, from + static_cast<u32>(i)));
+        put8(game, to + static_cast<u32>(i), u8_at(game, from + static_cast<u32>(i)));
 }
 
 void release(Game &game, u32 object) {
@@ -73,27 +73,27 @@ void push_pair(Game &game, u32 vector, u32 value) {
 
 enum class KeyOrder { Before, Assign };
 
-KeyOrder compare_key(Runtime &rt, u32 key, u32 node_key, s32 key_length, s32 node_length) {
+KeyOrder compare_key(Game &game, u32 key, u32 node_key, s32 key_length, s32 node_length) {
     if (key_length > 0) {
-        const u32 key_data = word(rt, key + 4u);
-        const u32 node_data = word(rt, node_key + 4u);
-        const u32 first_key = u8_at(rt, key_data);
-        const u32 first_node = u8_at(rt, node_data);
+        const u32 key_data = word(game, key + 4u);
+        const u32 node_data = word(game, node_key + 4u);
+        const u32 first_key = u8_at(game, key_data);
+        const u32 first_node = u8_at(game, node_data);
         if (first_key < first_node) return KeyOrder::Before;
         if (first_key == first_node) {
             for (s32 i = 1; i != key_length; ++i) {
-                const u32 key_byte = u8_at(rt, key_data + static_cast<u32>(i));
-                const u32 node_byte = u8_at(rt, node_data + static_cast<u32>(i));
+                const u32 key_byte = u8_at(game, key_data + static_cast<u32>(i));
+                const u32 node_byte = u8_at(game, node_data + static_cast<u32>(i));
                 if (key_byte < node_byte) return KeyOrder::Before;
                 if (node_byte < key_byte) break;
             }
         }
     }
     // The reverse walk: it starts at the node's first byte again and assigns on the first difference (and at its end).
-    const u32 key_data = word(rt, key + 4u);
-    const u32 node_data = word(rt, node_key + 4u);
+    const u32 key_data = word(game, key + 4u);
+    const u32 node_data = word(game, node_key + 4u);
     for (s32 i = 0; i < node_length; ++i) {
-        if (u8_at(rt, node_data + static_cast<u32>(i)) != u8_at(rt, key_data + static_cast<u32>(i))) break;
+        if (u8_at(game, node_data + static_cast<u32>(i)) != u8_at(game, key_data + static_cast<u32>(i))) break;
     }
     return KeyOrder::Assign;
 }

@@ -18,8 +18,8 @@ u32 vcall(Game &game, u32 object, u32 slot, std::initializer_list<u32> arguments
     return call_virtual(game, object, slot, arguments).v0;
 }
 
-u32 store16(Runtime &rt, u32 address, u32 value) {
-    put16(rt, address, static_cast<u16>(value));
+u32 store16(Game &game, u32 address, u32 value) {
+    put16(game, address, static_cast<u16>(value));
     return value;
 }
 

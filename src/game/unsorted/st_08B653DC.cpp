@@ -60,7 +60,7 @@ GT_FUNCTION(0x08B653DCu, release_callback_list, Void, (Game &game, Ptr<Object_08
 GT_FUNCTION(0x08B6553Cu, IosBase_destroy_and_free, Void, (Game &game, Ptr<Object_08B6534C> object)) {
     {
         GT_FRAME(0x10u);
-        const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
+        const Saved callers(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
         object->method_table = methods_08CDC1B8;
         invoke_event_callbacks(game, object, 0u);
         release_callback_list(game, object);
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08B6553Cu, IosBase_destroy_and_free, Void, (Game &game, Ptr<Object
 // Allocates a 0x10-byte node and links it at the head of the list at a0+0x18; a1 and a2 are stored at +4 and +8.
 GT_FUNCTION(0x08B65608u, push_callback_node_2, Word, (Game &game, Ptr<Object_08B65608> list, u32 field_4, u32 field_8)) {
     GT_FRAME(0x10u);
-    const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
+    const Saved callers(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {31u, 0xCu}});
     const Ptr<Object_08B65608_result> node = static_cast<u32>(operator_new(game, 0x10u));
     const Ptr<Object_08B65608_result> head = list->head;
     node->f4 = field_4;

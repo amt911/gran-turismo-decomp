@@ -21,20 +21,20 @@ namespace {
 
 // Destroys the array of 0x2C-byte elements held at owner+0x38 (count in the word before it), last element first, frees it
 // and clears the field. With bit 0 of the half at owner+0x3E set the field is only cleared.
-static void destroy_elements_828(Runtime &rt, AllegrexContext &ctx, u32 owner) {
-    const u32 elements = word(rt, owner + 0x38u);
+static void destroy_elements_828(Game &game, u32 owner) {
+    const u32 elements = word(game, owner + 0x38u);
     if (elements == 0u) return;
-    if ((u16_at(rt, owner + 0x3Eu) & 1u) == 0u) {
-        u32 element = elements + word(rt, elements - 4u) * 0x2Cu;
+    if ((u16_at(game, owner + 0x3Eu) & 1u) == 0u) {
+        u32 element = elements + word(game, elements - 4u) * 0x2Cu;
         if (elements != element) {
             do {
                 element -= 0x2Cu;
-                call_virtual(rt, ctx, element, 0u, {element});
-            } while (word(rt, owner + 0x38u) != element);
+                call_virtual(game, element, 0u, {element});
+            } while (word(game, owner + 0x38u) != element);
         }
-        call(rt, ctx, 0x08B61FC0u, {element - 4u});
+        operator_delete_array(game, element - 4u);
     }
-    put(rt, owner + 0x38u, 0u);
+    put(game, owner + 0x38u, 0u);
 }
 
 } // namespace
@@ -95,7 +95,7 @@ GT_FUNCTION(0x08AC1364u, Class_08CD6530_destroy_and_free, Void, (Game &game, Ptr
     {
         GT_FRAME(0x10u);
         self->method_table = pointer_cast<Object_08C3C850_vtable>(methods_08CD6530);
-        destroy_elements_828(game.rt, game.ctx, self);
+        destroy_elements_828(game, self);
         self->entry_count = 0u;
         func_08AC2680(game, address_of(self->f4.f0));
         self->method_table = pointer_cast<Object_08C3C850_vtable>(methods_08CD6578);
@@ -167,7 +167,7 @@ GT_FUNCTION(0x08AC1934u, read_target_records, Void, (Game &game, Ptr<Object_0887
 GT_FUNCTION(0x08AC1FE0u, destroy_elements_and_member, Word, (Game &game, Ptr<Object_08AC1FE0> self)) {
     GT_FRAME(0x10u);
     self->method_table = methods_08CD6530;
-    destroy_elements_828(game.rt, game.ctx, self);
+    destroy_elements_828(game, self);
     self->f3C = 0u;
     func_08AC2680(game, address_of(self->f4));
     self->method_table = methods_08CD6578;

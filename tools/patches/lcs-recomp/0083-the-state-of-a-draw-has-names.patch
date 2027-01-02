@@ -1,0 +1,1892 @@
+GT patch 0083: the renderer takes the state of a draw with names (include/gt/render/draw_state.hpp) instead of the last value of each of the chip's 256 commands.
+host/draw/draw_state.cpp is the only place where a command becomes a field, and host/draw/card_draw.cpp fills the card's descriptor. Same pictures.
+
+diff --git a/lcs/host/ge_renderer.cpp b/lcs/host/ge_renderer.cpp
+index 83ca640..9519cbe 100644
+--- a/lcs/host/ge_renderer.cpp
++++ b/lcs/host/ge_renderer.cpp
+@@ -1,4 +1,5 @@
+ #include "ge_renderer.hpp"
++#include "draw/card_draw.hpp"
+ #include "ge_gpu_backend.hpp"
+ #include "lcs_fps_overlay.hpp"
+ #include "lcs_menu.hpp"
+@@ -435,7 +436,6 @@ void update_ge_transform_state(GeTransformState &state, std::uint32_t command,
+ namespace {
+ 
+ constexpr std::uint32_t data24(std::uint32_t command) noexcept { return command & 0x00FFFFFFu; }
+-constexpr std::uint32_t kVramBase = psprecomp::GuestMemory::kVramPhysicalBase;
+ 
+ struct Color {
+     std::uint8_t r{255u};
+@@ -755,7 +755,7 @@ std::array<float, 16> projection_without_temporal_jitter(const std::array<float,
+ }
+ 
+ GeGpuHardwareTransform build_gpu_hardware_transform(
+-    const std::array<std::uint32_t, 256> &commands,
++    const gt::render::DrawState &drawing,
+     const GeTransformState &transform,
+     bool vertices_already_in_world_space = false,
+     bool texture_coordinates_already_generated = false) noexcept {
+@@ -787,27 +787,27 @@ GeGpuHardwareTransform build_gpu_hardware_transform(
+     hw.model_to_clip = cached_model_to_clip;
+     hw.model_to_view_z = {model_to_view[2], model_to_view[6],
+                           model_to_view[10], model_to_view[14]};
+-    hw.viewport_scale_x = decode_float24(data24(commands[0x42u]));
+-    hw.viewport_scale_y = decode_float24(data24(commands[0x43u]));
+-    hw.viewport_scale_z = decode_float24(data24(commands[0x44u]));
+-    hw.viewport_center_x = decode_float24(data24(commands[0x45u]));
+-    hw.viewport_center_y = decode_float24(data24(commands[0x46u]));
+-    hw.viewport_center_z = decode_float24(data24(commands[0x47u]));
+-    hw.viewport_offset_x = static_cast<float>(data24(commands[0x4Cu]) & 0xFFFFu) / 16.0f;
+-    hw.viewport_offset_y = static_cast<float>(data24(commands[0x4Du]) & 0xFFFFu) / 16.0f;
++    hw.viewport_scale_x = drawing.screen.scale[0];
++    hw.viewport_scale_y = drawing.screen.scale[1];
++    hw.viewport_scale_z = drawing.screen.scale[2];
++    hw.viewport_center_x = drawing.screen.centre[0];
++    hw.viewport_center_y = drawing.screen.centre[1];
++    hw.viewport_center_z = drawing.screen.centre[2];
++    hw.viewport_offset_x = drawing.screen.offset[0];
++    hw.viewport_offset_y = drawing.screen.offset[1];
+     hw.uv_scale_u = texture_coordinates_already_generated
+-        ? 1.0f : decode_float24(data24(commands[0x48u]));
++        ? 1.0f : drawing.texture.scale[0];
+     hw.uv_scale_v = texture_coordinates_already_generated
+-        ? 1.0f : decode_float24(data24(commands[0x49u]));
++        ? 1.0f : drawing.texture.scale[1];
+     hw.uv_offset_u = texture_coordinates_already_generated
+-        ? 0.0f : decode_float24(data24(commands[0x4Au]));
++        ? 0.0f : drawing.texture.offset[0];
+     hw.uv_offset_v = texture_coordinates_already_generated
+-        ? 0.0f : decode_float24(data24(commands[0x4Bu]));
+-    hw.fog_end = decode_float24(data24(commands[0xCDu]));
+-    hw.fog_slope = decode_float24(data24(commands[0xCEu]));
+-    hw.depth_clip_enabled = (data24(commands[0x1Cu]) & 1u) != 0u;
+-    hw.cull_enabled = gpu_hardware_cull_enabled() && (data24(commands[0x1Du]) & 1u) != 0u;
+-    hw.accept_counter_clockwise = (data24(commands[0x9Bu]) & 1u) != 0u;
++        ? 0.0f : drawing.texture.offset[1];
++    hw.fog_end = drawing.fog.end;
++    hw.fog_slope = drawing.fog.slope;
++    hw.depth_clip_enabled = drawing.screen.depth_clip;
++    hw.cull_enabled = gpu_hardware_cull_enabled() && drawing.screen.cull;
++    hw.accept_counter_clockwise = drawing.screen.counter_clockwise;
+ 
+     return hw;
+ }
+@@ -868,20 +868,20 @@ std::uint8_t clamp_channel(float value) noexcept {
+     return static_cast<std::uint8_t>(std::clamp(static_cast<long>(value), 0l, 255l));
+ }
+ 
+-Color material_ambient_color(const std::array<std::uint32_t, 256> &commands) noexcept {
+-    const std::uint32_t rgb = data24(commands[0x55u]);
++Color material_ambient_color(const gt::render::DrawState &drawing) noexcept {
++    const std::uint32_t rgb = drawing.material.ambient;
+     return Color{
+         static_cast<std::uint8_t>(rgb & 0xFFu),
+         static_cast<std::uint8_t>((rgb >> 8u) & 0xFFu),
+         static_cast<std::uint8_t>((rgb >> 16u) & 0xFFu),
+-        static_cast<std::uint8_t>(data24(commands[0x58u]) & 0xFFu),
++        static_cast<std::uint8_t>(drawing.material.alpha),
+     };
+ }
+ 
+ Color morph_color(const psprecomp::GuestMemory &memory, std::uint32_t address,
+                   const VertexLayout &layout, const GeTransformState &transform,
+-                  const std::array<std::uint32_t, 256> &commands) {
+-    if (layout.color_type < 4u) return material_ambient_color(commands);
++                  const gt::render::DrawState &drawing) {
++    if (layout.color_type < 4u) return material_ambient_color(drawing);
+     if (layout.morph_count == 1u)
+         return read_vertex_color(memory, address + layout.color_offset, layout.color_type);
+ 
+@@ -939,11 +939,13 @@ Color from_float_color(FloatColor color) noexcept {
+     return {channel(color.r), channel(color.g), channel(color.b), channel(color.a)};
+ }
+ 
+-FloatColor rgb_command(std::uint32_t command, float alpha = 1.0f) noexcept {
+-    const Color color = unpack32(data24(command) | 0xFF000000u);
++FloatColor rgb_color(std::uint32_t rgb, float alpha = 1.0f) noexcept {
++    const Color color = unpack32(rgb | 0xFF000000u);
+     return {color.r / 255.0f, color.g / 255.0f, color.b / 255.0f, alpha};
+ }
+ 
++Vec3 vector_of(const std::array<float, 3> &three) noexcept { return {three[0], three[1], three[2]}; }
++
+ FloatColor multiply(FloatColor a, FloatColor b, float scale = 1.0f) noexcept {
+     return {a.r * b.r * scale, a.g * b.g * scale, a.b * b.b * scale, a.a * b.a * scale};
+ }
+@@ -982,57 +984,39 @@ struct PreparedLighting {
+ };
+ 
+ PreparedLighting prepare_lighting(bool has_vertex_color,
+-                                  const std::array<std::uint32_t, 256> &commands) {
++                                  const gt::render::DrawState &drawing) {
+     PreparedLighting state{};
+-    state.enabled = (data24(commands[0x17u]) & 1u) != 0u;
++    state.enabled = drawing.lighting;
+     if (!state.enabled) return state;
+ 
+-    state.material_update = data24(commands[0x53u]) & (has_vertex_color ? 7u : 0u);
+-    state.material_alpha = static_cast<float>(data24(commands[0x58u]) & 0xFFu) / 255.0f;
+-    state.material_ambient = rgb_command(commands[0x55u], state.material_alpha);
+-    state.material_diffuse = rgb_command(commands[0x56u], state.material_alpha);
+-    state.material_specular = rgb_command(commands[0x57u], state.material_alpha);
+-    state.emissive = rgb_command(commands[0x54u], 0.0f);
+-    const float ambient_alpha = static_cast<float>(data24(commands[0x5Du]) & 0xFFu) / 255.0f;
+-    state.global_ambient = rgb_command(commands[0x5Cu], ambient_alpha);
+-    const float exponent = decode_float24(data24(commands[0x5Bu]));
+-    state.specular_exponent = (!std::isfinite(exponent) || exponent < 0.0f) ? 0.0f : exponent;
++    const gt::render::DrawState::Material &material = drawing.material;
++    state.material_update = has_vertex_color ? material.from_vertex : 0u;
++    state.material_alpha = static_cast<float>(material.alpha) / 255.0f;
++    state.material_ambient = rgb_color(material.ambient, state.material_alpha);
++    state.material_diffuse = rgb_color(material.diffuse, state.material_alpha);
++    state.material_specular = rgb_color(material.specular, state.material_alpha);
++    state.emissive = rgb_color(material.emitted, 0.0f);
++    state.global_ambient = rgb_color(drawing.ambient, static_cast<float>(drawing.ambient_alpha) / 255.0f);
++    state.specular_exponent = (!std::isfinite(material.shine) || material.shine < 0.0f) ? 0.0f : material.shine;
+ 
+     for (std::uint32_t light = 0u; light < state.lights.size(); ++light) {
+         PreparedLight &prepared = state.lights[light];
+-        prepared.enabled = (data24(commands[0x18u + light]) & 1u) != 0u;
++        const gt::render::DrawState::Light &from = drawing.lights[light];
++        prepared.enabled = from.on;
+         if (!prepared.enabled) continue;
+-        const std::uint32_t type_data = data24(commands[0x5Fu + light]);
+-        prepared.computation = type_data & 3u;
+-        prepared.type = (type_data >> 8u) & 3u;
+-        prepared.vector = {
+-            decode_float24(data24(commands[0x63u + light * 3u])),
+-            decode_float24(data24(commands[0x64u + light * 3u])),
+-            decode_float24(data24(commands[0x65u + light * 3u])),
+-        };
++        prepared.computation = from.gives;
++        prepared.type = from.kind;
++        prepared.vector = vector_of(from.position);
+         if (prepared.type == 0u) prepared.vector = normalized_or_001(prepared.vector);
+-        if (prepared.type != 0u) {
+-            prepared.attenuation = {
+-                decode_float24(data24(commands[0x7Bu + light * 3u])),
+-                decode_float24(data24(commands[0x7Cu + light * 3u])),
+-                decode_float24(data24(commands[0x7Du + light * 3u])),
+-            };
+-        }
++        if (prepared.type != 0u) prepared.attenuation = vector_of(from.weakens);
+         if (prepared.type >= 2u) {
+-            prepared.spot_direction = normalized_or_001(Vec3{
+-                decode_float24(data24(commands[0x6Fu + light * 3u])),
+-                decode_float24(data24(commands[0x70u + light * 3u])),
+-                decode_float24(data24(commands[0x71u + light * 3u])),
+-            });
+-            prepared.cutoff = decode_float24(data24(commands[0x8Bu + light]));
+-            if (!std::isfinite(prepared.cutoff)) prepared.cutoff = 0.0f;
+-            prepared.exponent = decode_float24(data24(commands[0x87u + light]));
+-            if (!std::isfinite(prepared.exponent) || prepared.exponent < 0.0f)
+-                prepared.exponent = 0.0f;
++            prepared.spot_direction = normalized_or_001(vector_of(from.direction));
++            prepared.cutoff = std::isfinite(from.cutoff) ? from.cutoff : 0.0f;
++            prepared.exponent = (!std::isfinite(from.exponent) || from.exponent < 0.0f) ? 0.0f : from.exponent;
+         }
+-        prepared.ambient = rgb_command(commands[0x8Fu + light * 3u]);
+-        prepared.diffuse = rgb_command(commands[0x90u + light * 3u]);
+-        prepared.specular = rgb_command(commands[0x91u + light * 3u]);
++        prepared.ambient = rgb_color(from.ambient);
++        prepared.diffuse = rgb_color(from.diffuse);
++        prepared.specular = rgb_color(from.specular);
+     }
+     return state;
+ }
+@@ -1105,9 +1089,9 @@ Color apply_prepared_lighting(Color input, Vec3 world_position, Vec3 world_norma
+ }
+ 
+ Color apply_lighting(Color input, bool has_vertex_color, Vec3 world_position,
+-                     Vec3 world_normal, const std::array<std::uint32_t, 256> &commands) {
++                     Vec3 world_normal, const gt::render::DrawState &drawing) {
+     return apply_prepared_lighting(input, world_position, world_normal,
+-                                   prepare_lighting(has_vertex_color, commands));
++                                   prepare_lighting(has_vertex_color, drawing));
+ }
+ 
+ bool prepare_directional_lighting_affine(const PreparedLighting &state,
+@@ -1164,7 +1148,7 @@ bool prepare_directional_lighting_affine(const PreparedLighting &state,
+ 
+ bool decode_vertex(const psprecomp::GuestMemory &memory, std::uint32_t address,
+                    const VertexLayout &layout,
+-                   const std::array<std::uint32_t, 256> &commands,
++                   const gt::render::DrawState &drawing,
+                    const GeTransformState &transform,
+                    Vertex &vertex, std::string &error) {
+     if (!memory.contains(address, layout.stride)) {
+@@ -1184,7 +1168,7 @@ bool decode_vertex(const psprecomp::GuestMemory &memory, std::uint32_t address,
+             vertex.v += v * transform.morph_weights[morph];
+         }
+     }
+-    vertex.color = morph_color(memory, address, layout, transform, commands);
++    vertex.color = morph_color(memory, address, layout, transform, drawing);
+ 
+     if (layout.through) {
+         switch (layout.position_type) {
+@@ -1212,11 +1196,10 @@ bool decode_vertex(const psprecomp::GuestMemory &memory, std::uint32_t address,
+         return true;
+     }
+ 
+-    const std::uint32_t uv_generation_data = data24(commands[0xC0u]);
+-    std::uint32_t uv_generation = uv_generation_data & 3u;
++    std::uint32_t uv_generation = drawing.texture.mapping;
+     if (uv_generation == 3u) uv_generation = 0u;
+-    const std::uint32_t uv_generation_source = (uv_generation_data >> 8u) & 3u;
+-    const bool lighting_enabled = (data24(commands[0x17u]) & 1u) != 0u;
++    const std::uint32_t uv_generation_source = drawing.texture.mapping_from;
++    const bool lighting_enabled = drawing.lighting;
+     const bool model_normal_needed = lighting_enabled || uv_generation == 2u ||
+         (uv_generation == 1u && uv_generation_source >= 2u);
+     const bool world_normal_needed = lighting_enabled || uv_generation == 2u;
+@@ -1251,16 +1234,16 @@ bool decode_vertex(const psprecomp::GuestMemory &memory, std::uint32_t address,
+     Vec3 world_normal{0.0f, 0.0f, 1.0f};
+     if (world_normal_needed) {
+         world_normal = transform_normal_4x3(transform.world, model_normal);
+-        if ((data24(commands[0x51u]) & 1u) != 0u) world_normal = world_normal * -1.0f;
++        if (drawing.normals_reversed) world_normal = world_normal * -1.0f;
+         world_normal = normalized_or_001(world_normal);
+         vertex.color = apply_lighting(vertex.color, layout.color_type >= 4u, world_position,
+-                                      world_normal, commands);
++                                      world_normal, drawing);
+     }
+ 
+     const Vec3 view = transform_4x3(transform.view, world_position);
+-    if ((data24(commands[0x1Fu]) & 1u) != 0u) {
+-        const float fog_end = decode_float24(data24(commands[0xCDu]));
+-        const float fog_slope = decode_float24(data24(commands[0xCEu]));
++    if (drawing.fog.on) {
++        const float fog_end = drawing.fog.end;
++        const float fog_slope = drawing.fog.slope;
+         const float fog = (view.z + fog_end) * fog_slope;
+         vertex.fog_factor = std::isfinite(fog) ? std::clamp(fog, 0.0f, 1.0f) : 1.0f;
+     } else {
+@@ -1273,9 +1256,8 @@ bool decode_vertex(const psprecomp::GuestMemory &memory, std::uint32_t address,
+     vertex.w = clip.w;
+     vertex.inv_w = 0.0f;
+ 
+-    const std::uint32_t texture_size = data24(commands[0xB8u]);
+-    const float texture_width = static_cast<float>(1u << (texture_size & 0xFu));
+-    const float texture_height = static_cast<float>(1u << ((texture_size >> 8u) & 0xFu));
++    const float texture_width = static_cast<float>(drawing.texture.sizes[0].width);
++    const float texture_height = static_cast<float>(drawing.texture.sizes[0].height);
+     vertex.q = 1.0f;
+     if (uv_generation == 1u) {
+         Vec3 source{};
+@@ -1290,23 +1272,15 @@ bool decode_vertex(const psprecomp::GuestMemory &memory, std::uint32_t address,
+         vertex.v = stq.y * texture_height;
+         vertex.q = stq.z;
+     } else if (uv_generation == 2u) {
+-        const std::uint32_t shade = data24(commands[0xC1u]);
+-        const std::uint32_t light_s = shade & 3u;
+-        const std::uint32_t light_t = (shade >> 8u) & 3u;
+-        auto light_vector = [&](std::uint32_t light) {
+-            return normalized_or_001(Vec3{
+-                decode_float24(data24(commands[0x63u + light * 3u])),
+-                decode_float24(data24(commands[0x64u + light * 3u])),
+-                decode_float24(data24(commands[0x65u + light * 3u])),
+-            });
+-        };
++        const auto [light_s, light_t] = drawing.texture.shade_lights;
++        auto light_vector = [&](std::uint32_t light) { return normalized_or_001(vector_of(drawing.lights[light].position)); };
+         vertex.u = ((dot(light_vector(light_s), world_normal) + 1.0f) * 0.5f) * texture_width;
+         vertex.v = ((dot(light_vector(light_t), world_normal) + 1.0f) * 0.5f) * texture_height;
+     } else if (layout.tc_type != 0u) {
+-        const float scale_u = decode_float24(data24(commands[0x48u]));
+-        const float scale_v = decode_float24(data24(commands[0x49u]));
+-        const float offset_u = decode_float24(data24(commands[0x4Au]));
+-        const float offset_v = decode_float24(data24(commands[0x4Bu]));
++        const float scale_u = drawing.texture.scale[0];
++        const float scale_v = drawing.texture.scale[1];
++        const float offset_u = drawing.texture.offset[0];
++        const float offset_v = drawing.texture.offset[1];
+         vertex.u = (vertex.u * scale_u + offset_u) * texture_width;
+         vertex.v = (vertex.v * scale_v + offset_v) * texture_height;
+     }
+@@ -1315,7 +1289,7 @@ bool decode_vertex(const psprecomp::GuestMemory &memory, std::uint32_t address,
+ 
+ bool decode_vertex_0115_fast(const psprecomp::GuestMemory &memory, std::uint32_t address,
+                              const VertexLayout &layout,
+-                             const std::array<std::uint32_t, 256> &commands,
++                             const gt::render::DrawState &drawing,
+                              const GeTransformState &transform,
+                              Vertex &vertex, std::string &error) {
+     if (!memory.contains(address, layout.stride)) {
+@@ -1332,9 +1306,9 @@ bool decode_vertex_0115_fast(const psprecomp::GuestMemory &memory, std::uint32_t
+     };
+     const Vec3 world_position = transform_4x3(transform.world, model_position);
+     const Vec3 view = transform_4x3(transform.view, world_position);
+-    if ((data24(commands[0x1Fu]) & 1u) != 0u) {
+-        const float fog_end = decode_float24(data24(commands[0xCDu]));
+-        const float fog_slope = decode_float24(data24(commands[0xCEu]));
++    if (drawing.fog.on) {
++        const float fog_end = drawing.fog.end;
++        const float fog_slope = drawing.fog.slope;
+         const float fog = (view.z + fog_end) * fog_slope;
+         vertex.fog_factor = std::isfinite(fog) ? std::clamp(fog, 0.0f, 1.0f) : 1.0f;
+     } else {
+@@ -1348,13 +1322,12 @@ bool decode_vertex_0115_fast(const psprecomp::GuestMemory &memory, std::uint32_t
+     vertex.inv_w = 0.0f;
+     vertex.q = 1.0f;
+ 
+-    const std::uint32_t texture_size = data24(commands[0xB8u]);
+-    const float texture_width = static_cast<float>(1u << (texture_size & 0xFu));
+-    const float texture_height = static_cast<float>(1u << ((texture_size >> 8u) & 0xFu));
+-    const float scale_u = decode_float24(data24(commands[0x48u]));
+-    const float scale_v = decode_float24(data24(commands[0x49u]));
+-    const float offset_u = decode_float24(data24(commands[0x4Au]));
+-    const float offset_v = decode_float24(data24(commands[0x4Bu]));
++    const float texture_width = static_cast<float>(drawing.texture.sizes[0].width);
++    const float texture_height = static_cast<float>(drawing.texture.sizes[0].height);
++    const float scale_u = drawing.texture.scale[0];
++    const float scale_v = drawing.texture.scale[1];
++    const float offset_u = drawing.texture.offset[0];
++    const float offset_v = drawing.texture.offset[1];
+     vertex.u = (vertex.u * scale_u + offset_u) * texture_width;
+     vertex.v = (vertex.v * scale_v + offset_v) * texture_height;
+     return true;
+@@ -1362,20 +1335,20 @@ bool decode_vertex_0115_fast(const psprecomp::GuestMemory &memory, std::uint32_t
+ 
+ bool decode_vertex_optimized(const psprecomp::GuestMemory &memory, std::uint32_t address,
+                              const VertexLayout &layout,
+-                             const std::array<std::uint32_t, 256> &commands,
++                             const gt::render::DrawState &drawing,
+                              const GeTransformState &transform,
+                              Vertex &vertex, std::string &error) {
+-    const std::uint32_t uv_mode = data24(commands[0xC0u]) & 3u;
++    const std::uint32_t uv_mode = drawing.texture.mapping;
+     if (layout.type == 0x000115u && !layout.through &&
+-        (data24(commands[0x17u]) & 1u) == 0u && (uv_mode == 0u || uv_mode == 3u))
+-        return decode_vertex_0115_fast(memory, address, layout, commands, transform, vertex, error);
+-    return decode_vertex(memory, address, layout, commands, transform, vertex, error);
++        !drawing.lighting && (uv_mode == 0u || uv_mode == 3u))
++        return decode_vertex_0115_fast(memory, address, layout, drawing, transform, vertex, error);
++    return decode_vertex(memory, address, layout, drawing, transform, vertex, error);
+ }
+ 
+ bool decode_model_vertex_0115_for_gpu_fast(
+     const psprecomp::GuestMemory &memory, std::uint32_t address,
+     const VertexLayout &layout, const GeTransformState &transform,
+-    const std::array<std::uint32_t, 256> &commands,
++    const gt::render::DrawState &drawing,
+     bool lighting_enabled, const PreparedLighting *prepared_lighting,
+     GeGpuVertex &vertex, std::string &error,
+     const std::uint8_t *prevalidated_raw = nullptr,
+@@ -1410,13 +1383,13 @@ bool decode_model_vertex_0115_for_gpu_fast(
+         } else {
+             world_normal = transform_normal_4x3(
+                 transform.world, Vec3{0.0f, 0.0f, 1.0f});
+-            if ((data24(commands[0x51u]) & 1u) != 0u) world_normal = world_normal * -1.0f;
++            if (drawing.normals_reversed) world_normal = world_normal * -1.0f;
+             world_normal = normalized_or_001(world_normal);
+         }
+         final_color = prepared_lighting
+             ? apply_prepared_lighting(color, world_position, world_normal,
+                                       *prepared_lighting, true)
+-            : apply_lighting(color, true, world_position, world_normal, commands);
++            : apply_lighting(color, true, world_position, world_normal, drawing);
+         model_position = world_position;
+     }
+ 
+@@ -1516,7 +1489,7 @@ bool decode_model_vertex_for_gpu(const psprecomp::GuestMemory &memory,
+                                  std::uint32_t address,
+                                  const VertexLayout &layout,
+                                  const GeTransformState &transform,
+-                                 const std::array<std::uint32_t, 256> &commands,
++                                 const gt::render::DrawState &drawing,
+                                  bool lighting_enabled,
+                                  const PreparedLighting *prepared_lighting,
+                                  std::uint32_t uv_generation,
+@@ -1527,7 +1500,7 @@ bool decode_model_vertex_for_gpu(const psprecomp::GuestMemory &memory,
+         layout.morph_count == 1u && layout.weight_type == 0u &&
+         layout.normal_type == 0u && uv_generation == 0u) {
+         return decode_model_vertex_0115_for_gpu_fast(
+-            memory, address, layout, transform, commands, lighting_enabled,
++            memory, address, layout, transform, drawing, lighting_enabled,
+             prepared_lighting, vertex, error, vertex_bytes);
+     }
+ 
+@@ -1557,9 +1530,9 @@ bool decode_model_vertex_for_gpu(const psprecomp::GuestMemory &memory,
+     }
+ 
+     const Color color = one_span
+-        ? (layout.color_type < 4u ? material_ambient_color(commands)
++        ? (layout.color_type < 4u ? material_ambient_color(drawing)
+                                   : read_vertex_color_raw(raw + layout.color_offset, layout.color_type))
+-        : morph_color(memory, address, layout, transform, commands);
++        : morph_color(memory, address, layout, transform, drawing);
+     Vec3 model_position{};
+     if (one_span) {
+         model_position = read_vector3_raw(raw + layout.position_offset, layout.position_type);
+@@ -1573,8 +1546,7 @@ bool decode_model_vertex_for_gpu(const psprecomp::GuestMemory &memory,
+                 layout.position_type) * transform.morph_weights[morph];
+         }
+     }
+-    const std::uint32_t uv_generation_source =
+-        (data24(commands[0xC0u]) >> 8u) & 3u;
++    const std::uint32_t uv_generation_source = drawing.texture.mapping_from;
+     const bool model_normal_needed = lighting_enabled || uv_generation == 2u ||
+         (uv_generation == 1u && uv_generation_source >= 2u);
+     Vec3 model_normal{0.0f, 0.0f, 1.0f};
+@@ -1608,18 +1580,10 @@ bool decode_model_vertex_for_gpu(const psprecomp::GuestMemory &memory,
+         generated_q = stq.z;
+     } else if (uv_generation == 2u) {
+         Vec3 world_normal = transform_normal_4x3(transform.world, model_normal);
+-        if ((data24(commands[0x51u]) & 1u) != 0u) world_normal = world_normal * -1.0f;
++        if (drawing.normals_reversed) world_normal = world_normal * -1.0f;
+         world_normal = normalized_or_001(world_normal);
+-        const std::uint32_t shade = data24(commands[0xC1u]);
+-        const std::uint32_t light_s = shade & 3u;
+-        const std::uint32_t light_t = (shade >> 8u) & 3u;
+-        const auto light_vector = [&](std::uint32_t light) {
+-            return normalized_or_001(Vec3{
+-                decode_float24(data24(commands[0x63u + light * 3u])),
+-                decode_float24(data24(commands[0x64u + light * 3u])),
+-                decode_float24(data24(commands[0x65u + light * 3u])),
+-            });
+-        };
++        const auto [light_s, light_t] = drawing.texture.shade_lights;
++        const auto light_vector = [&](std::uint32_t light) { return normalized_or_001(vector_of(drawing.lights[light].position)); };
+         u = (dot(light_vector(light_s), world_normal) + 1.0f) * 0.5f;
+         v = (dot(light_vector(light_t), world_normal) + 1.0f) * 0.5f;
+     }
+@@ -1628,12 +1592,12 @@ bool decode_model_vertex_for_gpu(const psprecomp::GuestMemory &memory,
+     if (lighting_enabled) {
+         const Vec3 world_position = transform_4x3(transform.world, model_position);
+         Vec3 world_normal = transform_normal_4x3(transform.world, model_normal);
+-        if ((data24(commands[0x51u]) & 1u) != 0u) world_normal = world_normal * -1.0f;
++        if (drawing.normals_reversed) world_normal = world_normal * -1.0f;
+         world_normal = normalized_or_001(world_normal);
+         final_color = prepared_lighting
+             ? apply_prepared_lighting(color, world_position, world_normal, *prepared_lighting)
+             : apply_lighting(color, layout.color_type >= 4u, world_position,
+-                             world_normal, commands);
++                             world_normal, drawing);
+         model_position = world_position;
+     }
+ 
+@@ -1925,22 +1889,6 @@ void store_index_remap(std::uint32_t address, std::uint32_t index_type, std::uin
+     plan.remap = remap;
+ }
+ 
+-std::uint32_t framebuffer_address(const std::array<std::uint32_t, 256> &commands) noexcept {
+-    return kVramBase | (data24(commands[0x9Cu]) & 0x001FFFF0u);
+-}
+-std::uint32_t depthbuffer_address(const std::array<std::uint32_t, 256> &commands) noexcept {
+-    return kVramBase | (data24(commands[0x9Eu]) & 0x001FFFF0u);
+-}
+-std::uint32_t texture_address(const std::array<std::uint32_t, 256> &commands,
+-                              std::uint32_t level) noexcept {
+-    level = std::min(level, 7u);
+-    return (data24(commands[0xA0u + level]) & 0x00FFFFF0u) |
+-           ((data24(commands[0xA8u + level]) << 8u) & 0x0F000000u);
+-}
+-std::uint32_t texture_address(const std::array<std::uint32_t, 256> &commands) noexcept {
+-    return texture_address(commands, 0u);
+-}
+-
+ std::atomic<bool> g_frameskip{false};
+ std::atomic<std::uint32_t> g_frameskip_screen_a{0u};
+ std::atomic<std::uint32_t> g_frameskip_screen_b{0u};
+@@ -1965,11 +1913,11 @@ bool software_raster_skip_everything() noexcept {
+ }
+ 
+ 
+-bool software_raster_skipped(const std::array<std::uint32_t, 256> &commands) noexcept {
++bool software_raster_skipped(const gt::render::DrawState &drawing) noexcept {
+     if (g_dual_pass == DualPass::GpuOnly) return true;
+     if (g_dual_pass == DualPass::SoftwareOnly) return false;
+     if (g_frameskip.load(std::memory_order_relaxed)) {
+-        const std::uint32_t target = framebuffer_address(commands) & 0x001FFFF0u;
++        const std::uint32_t target = drawing.target.address & 0x001FFFF0u;
+         if (target == g_frameskip_screen_a.load(std::memory_order_relaxed) ||
+             target == g_frameskip_screen_b.load(std::memory_order_relaxed))
+             return true;
+@@ -1985,7 +1933,7 @@ bool software_raster_skipped(const std::array<std::uint32_t, 256> &commands) noe
+     }();
+     if (!ge_gpu_backend_active()) return false;
+     if (skip_everything) return true;
+-    const std::uint32_t target = framebuffer_address(commands) & 0x001FFFF0u;
++    const std::uint32_t target = drawing.target.address & 0x001FFFF0u;
+     if (skip_owned) {
+         const std::uint32_t owned = ge_gpu_backend_owned_framebuffer();
+         if (owned != 0u && target == owned) return true;
+@@ -1997,30 +1945,6 @@ bool software_raster_skipped(const std::array<std::uint32_t, 256> &commands) noe
+     return false;
+ }
+ 
+-std::int32_t signed_texture_lod_offset16(std::uint32_t texlevel) noexcept {
+-    const std::uint32_t raw = (texlevel >> 16u) & 0xFFu;
+-    return (raw & 0x80u) != 0u ? static_cast<std::int32_t>(raw) - 256
+-                               : static_cast<std::int32_t>(raw);
+-}
+-
+-std::uint32_t selected_texture_level(const std::array<std::uint32_t, 256> &commands) noexcept {
+-    const std::uint32_t texfilter = data24(commands[0xC6u]);
+-    const bool mip_enabled = (texfilter & 4u) != 0u;
+-    const std::uint32_t max_level = (data24(commands[0xC2u]) >> 16u) & 7u;
+-    if (!mip_enabled || max_level == 0u) return 0u;
+-    const std::uint32_t texlevel = data24(commands[0xC8u]);
+-    const std::uint32_t mode = texlevel & 3u;
+-    if (mode != 1u) return 0u;
+-    const float lod = static_cast<float>(signed_texture_lod_offset16(texlevel)) / 16.0f;
+-    const bool mip_linear = (texfilter & 2u) != 0u;
+-    const int selected = mip_linear ? static_cast<int>(std::floor(lod))
+-                                    : static_cast<int>(std::floor(lod + 0.5f));
+-    return static_cast<std::uint32_t>(std::clamp(selected, 0, static_cast<int>(max_level)));
+-}
+-std::uint32_t clut_address(const std::array<std::uint32_t, 256> &commands) noexcept {
+-    return (data24(commands[0xB0u]) & 0x00FFFFF0u) | ((data24(commands[0xB1u]) << 8u) & 0x0F000000u);
+-}
+-
+ std::uint32_t bytes_per_pixel(std::uint32_t format) noexcept { return format == 3u ? 4u : 2u; }
+ 
+ std::uint32_t swizzled_offset(std::uint32_t byte_x, std::uint32_t y, std::uint32_t row_bytes) noexcept {
+@@ -2041,16 +1965,13 @@ std::uint32_t wrap_coord(std::int32_t value, std::uint32_t dimension, bool clamp
+     return static_cast<std::uint32_t>(result);
+ }
+ 
+-Color read_clut(const psprecomp::GuestMemory &memory, const std::array<std::uint32_t, 256> &commands,
++Color read_clut(const psprecomp::GuestMemory &memory, const gt::render::DrawState &drawing,
+                 std::uint32_t raw_index) {
+-    const std::uint32_t format_data = data24(commands[0xC5u]);
+-    const std::uint32_t palette_format = format_data & 3u;
+-    const std::uint32_t shift = (format_data >> 2u) & 0x1Fu;
+-    const std::uint32_t mask = (format_data >> 8u) & 0xFFu;
+-    const std::uint32_t start = ((format_data >> 16u) & 0x1Fu) << 4u;
++    const gt::render::DrawState::Palette &palette = drawing.texture.palette;
++    const std::uint32_t palette_format = palette.format, shift = palette.shift, mask = palette.mask, start = palette.first;
+     const std::uint32_t wrap_mask = palette_format == 3u ? 0xFFu : 0x1FFu;
+     const std::uint32_t index = (((raw_index >> shift) & mask) | (start & wrap_mask)) & wrap_mask;
+-    const std::uint32_t address = clut_address(commands) + index * (palette_format == 3u ? 4u : 2u);
++    const std::uint32_t address = palette.address + index * (palette_format == 3u ? 4u : 2u);
+     if (!memory.contains(address, palette_format == 3u ? 4u : 2u)) return {};
+     if (palette_format == 3u) return unpack32(memory.aot_load32(address));
+     return unpack16(memory.aot_load16(address), palette_format);
+@@ -2078,29 +1999,27 @@ struct TextureSetup {
+     std::uint32_t selected_level{};
+ };
+ 
+-TextureSetup make_texture_setup_for_level(const psprecomp::GuestMemory &memory, const std::array<std::uint32_t, 256> &commands, std::uint32_t requested_level) noexcept {
++TextureSetup make_texture_setup_for_level(const psprecomp::GuestMemory &memory, const gt::render::DrawState &drawing, std::uint32_t requested_level) noexcept {
+     TextureSetup setup{}; setup.selected_level=std::min<std::uint32_t>(requested_level,7u);
+-    const std::uint32_t size = data24(commands[0xB8u + setup.selected_level]);
+-    setup.width = 1u << (size & 0xFu);
+-    setup.height = 1u << ((size >> 8u) & 0xFu);
+-    const std::uint32_t wrap = data24(commands[0xC7u]);
+-    setup.clamp_u = (wrap & 1u) != 0u;
+-    setup.clamp_v = (wrap & 0x100u) != 0u;
+-    setup.format = data24(commands[0xC3u]) & 0xFu;
+-    setup.buffer_width = std::max<std::uint32_t>(
+-        1u, data24(commands[0xA8u + setup.selected_level]) & 0x7FFu);
+-    setup.swizzled = (data24(commands[0xC2u]) & 1u) != 0u;
+-    setup.base = texture_address(commands, setup.selected_level);
+-    setup.linear = ((data24(commands[0xC6u]) >> 8u) & 1u) != 0u;
+-
+-    const std::uint32_t clut_data = data24(commands[0xC5u]);
+-    setup.clut_format = clut_data & 3u;
+-    setup.clut_shift = (clut_data >> 2u) & 0x1Fu;
+-    setup.clut_mask = (clut_data >> 8u) & 0xFFu;
+-    setup.clut_start = ((clut_data >> 16u) & 0x1Fu) << 4u;
++    const gt::render::DrawState::Texture &texture = drawing.texture;
++    const gt::render::DrawState::TextureSize &size = texture.sizes[setup.selected_level];
++    setup.width = size.width;
++    setup.height = size.height;
++    setup.clamp_u = texture.clamp_u;
++    setup.clamp_v = texture.clamp_v;
++    setup.format = texture.format;
++    setup.buffer_width = size.row;
++    setup.swizzled = texture.in_blocks;
++    setup.base = size.address;
++    setup.linear = texture.big_linear;
++
++    setup.clut_format = texture.palette.format;
++    setup.clut_shift = texture.palette.shift;
++    setup.clut_mask = texture.palette.mask;
++    setup.clut_start = texture.palette.first;
+     setup.clut_wrap_mask = setup.clut_format == 3u ? 0xFFu : 0x1FFu;
+     setup.clut_entry_bytes = setup.clut_format == 3u ? 4u : 2u;
+-    setup.clut_base = clut_address(commands);
++    setup.clut_base = texture.palette.address;
+ 
+     const std::uint32_t row_bytes = setup.buffer_width * 4u;
+     const std::uint64_t span = static_cast<std::uint64_t>(setup.height + 8u) * (row_bytes + 128u);
+@@ -2110,7 +2029,7 @@ TextureSetup make_texture_setup_for_level(const psprecomp::GuestMemory &memory,
+     return setup;
+ }
+ 
+-TextureSetup make_texture_setup(const psprecomp::GuestMemory &memory, const std::array<std::uint32_t, 256> &commands) noexcept { return make_texture_setup_for_level(memory,commands,selected_texture_level(commands)); }
++TextureSetup make_texture_setup(const psprecomp::GuestMemory &memory, const gt::render::DrawState &drawing) noexcept { return make_texture_setup_for_level(memory,drawing,gt::draw::fixed_texture_size(drawing.texture)); }
+ 
+ std::uint64_t texture_source_signature(const psprecomp::GuestMemory &memory,
+                                        const TextureSetup &texture) noexcept {
+@@ -2602,9 +2521,9 @@ struct FragmentSetup {
+ };
+ 
+ void bind_fragment_buffers(FragmentSetup &setup, psprecomp::GuestMemory &memory,
+-                           const std::array<std::uint32_t, 256> &commands) noexcept {
++                           const gt::render::DrawState &drawing) noexcept {
+     if (!setup.valid || setup.scissor_y1 < 0) return;
+-    if (setup.texture_enabled) setup.texture = make_texture_setup(memory, commands);
++    if (setup.texture_enabled) setup.texture = make_texture_setup(memory, drawing);
+     const std::size_t rows = static_cast<std::size_t>(setup.scissor_y1) + 1u;
+     const std::size_t color_bytes = rows * setup.framebuffer_stride * setup.framebuffer_bpp;
+     setup.color_pixels = memory.raw_pointer(setup.framebuffer_base, color_bytes);
+@@ -2614,85 +2533,84 @@ void bind_fragment_buffers(FragmentSetup &setup, psprecomp::GuestMemory &memory,
+     }
+ }
+ 
+-FragmentSetup make_fragment_setup(const std::array<std::uint32_t, 256> &commands) noexcept {
++FragmentSetup make_fragment_setup(const gt::render::DrawState &drawing) noexcept {
+     FragmentSetup setup{};
+-    setup.framebuffer_stride = data24(commands[0x9Du]) & 0x7FCu;
++    setup.framebuffer_stride = drawing.target.stride;
+     if (setup.framebuffer_stride == 0u) return setup;
+-    setup.framebuffer_format = data24(commands[0xD2u]) & 3u;
+-    setup.framebuffer_base = framebuffer_address(commands);
++    setup.framebuffer_format = drawing.target.format;
++    setup.framebuffer_base = drawing.target.address;
+     setup.framebuffer_bpp = bytes_per_pixel(setup.framebuffer_format);
+ 
+-    const std::uint32_t scissor1 = data24(commands[0xD4u]);
+-    const std::uint32_t scissor2 = data24(commands[0xD5u]);
+-    setup.scissor_x0 = static_cast<std::int32_t>(scissor1 & 0x3FFu);
+-    setup.scissor_y0 = static_cast<std::int32_t>((scissor1 >> 10u) & 0x3FFu);
+-    setup.scissor_x1 = scissor2 == 0u ? static_cast<std::int32_t>(setup.framebuffer_stride - 1u)
+-                                      : static_cast<std::int32_t>(scissor2 & 0x3FFu);
+-    setup.scissor_y1 = scissor2 == 0u ? 271 : static_cast<std::int32_t>((scissor2 >> 10u) & 0x3FFu);
+-
+-    const std::uint32_t clear = data24(commands[0xD3u]);
+-    setup.clear_mode = (clear & 1u) != 0u;
+-    setup.clear_color = (clear & 0x100u) != 0u;
+-    setup.clear_alpha = (clear & 0x200u) != 0u;
+-    setup.clear_depth = (clear & 0x400u) != 0u;
+-    setup.texture_enabled = (data24(commands[0x1Eu]) & 1u) != 0u;
+-    setup.write_mask = data24(commands[0xE8u]) | ((data24(commands[0xE9u]) & 0xFFu) << 24u);
+-
+-    setup.depth_stride = data24(commands[0x9Fu]) & 0x7FCu;
+-    setup.depth_base = depthbuffer_address(commands);
+-    setup.depth_test_enabled = (data24(commands[0x23u]) & 1u) != 0u;
+-    setup.depth_function = data24(commands[0xDEu]) & 7u;
+-    setup.depth_write_enabled = (data24(commands[0xE7u]) & 1u) == 0u;
+-    const std::uint32_t blend_mode = data24(commands[0xDFu]);
+-    setup.blend_enabled = (data24(commands[0x21u]) & 1u) != 0u;
+-    setup.blend_equation = (blend_mode >> 8u) & 7u;
+-    setup.blend_source_factor = blend_mode & 0xFu;
+-    setup.blend_dest_factor = (blend_mode >> 4u) & 0xFu;
+-    setup.blend_fix_source = unpack32(data24(commands[0xE0u]) | 0xFF000000u);
+-    setup.blend_fix_dest = unpack32(data24(commands[0xE1u]) | 0xFF000000u);
+-
+-    const std::uint32_t alpha = data24(commands[0xDBu]);
+-    setup.alpha_test_enabled = (data24(commands[0x22u]) & 1u) != 0u;
+-    setup.alpha_function = alpha & 7u;
+-    setup.alpha_mask = (alpha >> 16u) & 0xFFu;
+-    setup.alpha_reference = (alpha >> 8u) & 0xFFu;
+-
+-    const std::uint32_t texfunc = data24(commands[0xC9u]);
+-    setup.texture_function = texfunc & 7u;
+-    setup.texture_use_alpha = (texfunc & 0x100u) != 0u;
+-    setup.texture_double_color = (texfunc & 0x10000u) != 0u;
+-    setup.texture_env = unpack32(data24(commands[0xCAu]) | 0xFF000000u);
+-
+-    const std::uint32_t stencil_test = data24(commands[0xDCu]);
+-    const std::uint32_t stencil_op = data24(commands[0xDDu]);
+-    setup.stencil_enabled = (data24(commands[0x24u]) & 1u) != 0u && setup.framebuffer_format != 0u;
+-    setup.stencil_function = stencil_test & 7u;
+-    setup.stencil_reference = (stencil_test >> 8u) & 0xFFu;
+-    setup.stencil_mask = (stencil_test >> 16u) & 0xFFu;
+-    setup.stencil_fail_op = stencil_op & 7u;
+-    setup.stencil_zfail_op = (stencil_op >> 8u) & 7u;
+-    setup.stencil_zpass_op = (stencil_op >> 16u) & 7u;
++    setup.scissor_x0 = drawing.scissor.x0;
++    setup.scissor_y0 = drawing.scissor.y0;
++    setup.scissor_x1 = drawing.scissor.whole ? static_cast<std::int32_t>(setup.framebuffer_stride - 1u) : drawing.scissor.x1;
++    setup.scissor_y1 = drawing.scissor.whole ? 271 : drawing.scissor.y1;
++
++    setup.clear_mode = drawing.clear.on;
++    setup.clear_color = drawing.clear.colour;
++    setup.clear_alpha = drawing.clear.alpha;
++    setup.clear_depth = drawing.clear.depth;
++    setup.write_mask = drawing.kept_bits;
++
++    setup.depth_stride = drawing.depth.stride;
++    setup.depth_base = drawing.depth.address;
++    setup.depth_test_enabled = drawing.depth.test;
++    setup.depth_function = drawing.depth.comparison;
++    setup.depth_write_enabled = drawing.depth.write;
++    setup.blend_enabled = drawing.blend.on;
++    setup.blend_equation = drawing.blend.operation;
++    setup.blend_source_factor = drawing.blend.source;
++    setup.blend_dest_factor = drawing.blend.destination;
++    setup.blend_fix_source = unpack32(drawing.blend.fixed_source | 0xFF000000u);
++    setup.blend_fix_dest = unpack32(drawing.blend.fixed_destination | 0xFF000000u);
++
++    setup.alpha_test_enabled = drawing.alpha.on;
++    setup.alpha_function = drawing.alpha.comparison;
++    setup.alpha_mask = drawing.alpha.mask;
++    setup.alpha_reference = drawing.alpha.value;
++
++    setup.texture_enabled = drawing.texture.on;
++    setup.texture_function = drawing.texture.function;
++    setup.texture_use_alpha = drawing.texture.with_alpha;
++    setup.texture_double_color = drawing.texture.twice;
++    setup.texture_env = unpack32(drawing.texture.colour | 0xFF000000u);
++
++    setup.stencil_enabled = drawing.stencil.on && setup.framebuffer_format != 0u;
++    setup.stencil_function = drawing.stencil.comparison;
++    setup.stencil_reference = drawing.stencil.value;
++    setup.stencil_mask = drawing.stencil.mask;
++    setup.stencil_fail_op = drawing.stencil_action.fails;
++    setup.stencil_zfail_op = drawing.stencil_action.depth_fails;
++    setup.stencil_zpass_op = drawing.stencil_action.passes;
+ 
+     setup.valid = true;
+     return setup;
+ }
+ 
+-FragmentSetup make_fragment_setup_cached(const std::array<std::uint32_t, 256> &commands) noexcept {
+-    static constexpr std::array<std::uint8_t, 26> regs{{
+-        0x9D,0xD2,0x9C,0xD4,0xD5,0xD3,0x1E,0xE8,0xE9,0x9F,0x9E,0x23,
+-        0xDE,0xE7,0xDF,0x21,0xE0,0xE1,0xDB,0x22,0xC9,0xCA,0x24,0xDC,0xDD,0x00}};
++FragmentSetup make_fragment_setup_cached(const gt::render::DrawState &drawing) noexcept {
++    struct Seen {  // what make_fragment_setup reads
++        gt::render::DrawState::Target target;
++        gt::render::DrawState::Scissor scissor;
++        gt::render::DrawState::Clear clear;
++        gt::render::DrawState::Blend blend;
++        gt::render::DrawState::Test alpha, stencil;
++        gt::render::DrawState::StencilAction stencil_action;
++        gt::render::DrawState::Depth depth;
++        std::uint32_t kept_bits, texture_function, texture_colour;
++        bool texture_on, texture_with_alpha, texture_twice;
++        bool operator==(const Seen &) const = default;
++    };
+     struct Cache {
+-        std::array<std::uint32_t, regs.size()> values{};
++        Seen seen{};
+         FragmentSetup setup{};
+         bool valid{};
+     };
+     static thread_local Cache cache;
+-    std::array<std::uint32_t, regs.size()> values{};
+-    for (std::size_t i = 0; i + 1 < regs.size(); ++i) values[i] = commands[regs[i]];
+-    values.back() = commands[0x9C] ^ (commands[0x9E] * 0x9E3779B9u);
+-    if (cache.valid && cache.values == values) return cache.setup;
+-    cache.values = values;
+-    cache.setup = make_fragment_setup(commands);
++    const Seen seen{drawing.target, drawing.scissor, drawing.clear, drawing.blend, drawing.alpha, drawing.stencil, drawing.stencil_action, drawing.depth, drawing.kept_bits,
++                    drawing.texture.function, drawing.texture.colour, drawing.texture.on, drawing.texture.with_alpha, drawing.texture.twice};
++    if (cache.valid && cache.seen == seen) return cache.setup;
++    cache.seen = seen;
++    cache.setup = make_fragment_setup(drawing);
+     cache.valid = true;
+     return cache.setup;
+ }
+@@ -2908,11 +2826,11 @@ bool depth_test_and_write(psprecomp::GuestMemory &memory, const FragmentSetup &s
+ }
+ 
+ void rasterize_rectangle(psprecomp::GuestMemory &memory,
+-                         const std::array<std::uint32_t, 256> &commands,
++                         const gt::render::DrawState &drawing,
+                          const FragmentSetup &setup,
+                          const Vertex &a, const Vertex &b) {
+     if (!setup.valid) return;
+-    if (software_raster_skipped(commands)) return;
++    if (software_raster_skipped(drawing)) return;
+     const std::uint32_t framebuffer_format = setup.framebuffer_format;
+     const std::uint32_t framebuffer_stride = setup.framebuffer_stride;
+     const std::uint32_t fb = setup.framebuffer_base;
+@@ -3143,17 +3061,17 @@ void clip_triangle(const Vertex &a, const Vertex &b, const Vertex &c,
+         result.vertices[index] = polygon->vertices[index];
+ }
+ 
+-bool viewport_transform(Vertex &vertex, const std::array<std::uint32_t, 256> &commands) noexcept {
++bool viewport_transform(Vertex &vertex, const gt::render::DrawState &drawing) noexcept {
+     if (!std::isfinite(vertex.w) || std::fabs(vertex.w) < 1.0e-12f) return false;
+     const float inv_w = 1.0f / vertex.w;
+-    const float scale_x = decode_float24(data24(commands[0x42u]));
+-    const float scale_y = decode_float24(data24(commands[0x43u]));
+-    const float scale_z = decode_float24(data24(commands[0x44u]));
+-    const float center_x = decode_float24(data24(commands[0x45u]));
+-    const float center_y = decode_float24(data24(commands[0x46u]));
+-    const float center_z = decode_float24(data24(commands[0x47u]));
+-    const float offset_x = static_cast<float>(data24(commands[0x4Cu]) & 0xFFFFu) / 16.0f;
+-    const float offset_y = static_cast<float>(data24(commands[0x4Du]) & 0xFFFFu) / 16.0f;
++    const float scale_x = drawing.screen.scale[0];
++    const float scale_y = drawing.screen.scale[1];
++    const float scale_z = drawing.screen.scale[2];
++    const float center_x = drawing.screen.centre[0];
++    const float center_y = drawing.screen.centre[1];
++    const float center_z = drawing.screen.centre[2];
++    const float offset_x = drawing.screen.offset[0];
++    const float offset_y = drawing.screen.offset[1];
+     vertex.x = vertex.x * inv_w * scale_x + center_x - offset_x;
+     vertex.y = vertex.y * inv_w * scale_y + center_y - offset_y;
+     vertex.z = vertex.z * inv_w * scale_z + center_z;
+@@ -3188,7 +3106,7 @@ bool fragment_depth_prepass(psprecomp::GuestMemory &memory, const FragmentSetup
+ }
+ 
+ bool write_fragment(psprecomp::GuestMemory &memory,
+-                    const std::array<std::uint32_t, 256> &commands,
++                    const gt::render::DrawState &drawing,
+                     const FragmentSetup &setup,
+                     std::int32_t x, std::int32_t y, float zf, float u, float v,
+                     Color source, bool depth_resolved = false) {
+@@ -3427,7 +3345,7 @@ void accumulate_gpu_rectangle(const GeGpuDrawDescriptor &draw,
+     ge_gpu_backend_accumulate_color_triangles(effective_draw, triangles);
+ }
+ 
+-bool prepare_screen_triangle(const std::array<std::uint32_t, 256> &commands,
++bool prepare_screen_triangle(const gt::render::DrawState &drawing,
+                              const FragmentSetup &setup,
+                              const Vertex &a, const Vertex &b, const Vertex &c,
+                              Color provoking_color,
+@@ -3435,13 +3353,13 @@ bool prepare_screen_triangle(const std::array<std::uint32_t, 256> &commands,
+     const float area = edge_function(a, b, c.x, c.y);
+     if (!std::isfinite(area) || std::fabs(area) < 1.0e-8f) return false;
+ 
+-    const bool clear_mode = (data24(commands[0xD3u]) & 1u) != 0u;
+-    if (!clear_mode && (data24(commands[0x1Du]) & 1u) != 0u) {
++    const bool clear_mode = drawing.clear.on;
++    if (!clear_mode && drawing.screen.cull) {
+         const bool counter_clockwise = area < 0.0f;
+-        const bool accept_counter_clockwise = (data24(commands[0x9Bu]) & 1u) != 0u;
++        const bool accept_counter_clockwise = drawing.screen.counter_clockwise;
+         if (counter_clockwise != accept_counter_clockwise) return false;
+     }
+-    const bool flat_shading = !clear_mode && (data24(commands[0x50u]) & 1u) == 0u;
++    const bool flat_shading = !clear_mode && drawing.screen.flat;
+ 
+     if (!setup.valid) return false;
+     const std::int32_t min_x = std::max(setup.scissor_x0,
+@@ -3475,20 +3393,20 @@ bool prepare_screen_triangle(const std::array<std::uint32_t, 256> &commands,
+     return true;
+ }
+ 
+-bool prepare_gpu_only_screen_triangle(const std::array<std::uint32_t, 256> &commands,
++bool prepare_gpu_only_screen_triangle(const gt::render::DrawState &drawing,
+                                       const FragmentSetup &setup,
+                                       const Vertex &a, const Vertex &b, const Vertex &c,
+                                       Color provoking_color,
+                                       PreparedScreenTriangle &prepared) {
+     const float area = edge_function(a, b, c.x, c.y);
+     if (!std::isfinite(area) || std::fabs(area) < 1.0e-8f || !setup.valid) return false;
+-    const bool clear_mode = (data24(commands[0xD3u]) & 1u) != 0u;
+-    if (!clear_mode && (data24(commands[0x1Du]) & 1u) != 0u) {
++    const bool clear_mode = drawing.clear.on;
++    if (!clear_mode && drawing.screen.cull) {
+         const bool counter_clockwise = area < 0.0f;
+-        const bool accept_counter_clockwise = (data24(commands[0x9Bu]) & 1u) != 0u;
++        const bool accept_counter_clockwise = drawing.screen.counter_clockwise;
+         if (counter_clockwise != accept_counter_clockwise) return false;
+     }
+-    const bool flat_shading = !clear_mode && (data24(commands[0x50u]) & 1u) == 0u;
++    const bool flat_shading = !clear_mode && drawing.screen.flat;
+     prepared.a = a;
+     prepared.b = b;
+     prepared.c = c;
+@@ -3498,7 +3416,7 @@ bool prepare_gpu_only_screen_triangle(const std::array<std::uint32_t, 256> &comm
+     return true;
+ }
+ 
+-void append_prepared_triangles(const std::array<std::uint32_t, 256> &commands,
++void append_prepared_triangles(const gt::render::DrawState &drawing,
+                                const FragmentSetup &setup,
+                                const Vertex &a, const Vertex &b, const Vertex &c,
+                                const Vertex &provoking, bool through,
+@@ -3507,9 +3425,9 @@ void append_prepared_triangles(const std::array<std::uint32_t, 256> &commands,
+     const auto emplace_prepared = [&](const Vertex &va, const Vertex &vb, const Vertex &vc) {
+         prepared.emplace_back();
+         const bool kept = gpu_only
+-            ? prepare_gpu_only_screen_triangle(commands, setup, va, vb, vc,
++            ? prepare_gpu_only_screen_triangle(drawing, setup, va, vb, vc,
+                                                provoking.color, prepared.back())
+-            : prepare_screen_triangle(commands, setup, va, vb, vc, provoking.color,
++            : prepare_screen_triangle(drawing, setup, va, vb, vc, provoking.color,
+                                       prepared.back());
+         if (!kept) prepared.pop_back();
+     };
+@@ -3519,19 +3437,19 @@ void append_prepared_triangles(const std::array<std::uint32_t, 256> &commands,
+         return;
+     }
+ 
+-    const bool depth_clip_enabled = (data24(commands[0x1Cu]) & 1u) != 0u;
++    const bool depth_clip_enabled = drawing.screen.depth_clip;
+     static thread_local ClipPolygon polygon;
+     clip_triangle(a, b, c, depth_clip_enabled, polygon);
+     if (polygon.size < 3u) return;
+     for (std::size_t index = 0u; index < polygon.size; ++index)
+-        if (!viewport_transform(polygon.vertices[index], commands)) return;
++        if (!viewport_transform(polygon.vertices[index], drawing)) return;
+     for (std::size_t index = 1u; index + 1u < polygon.size; ++index)
+         emplace_prepared(polygon.vertices[0], polygon.vertices[index],
+                          polygon.vertices[index + 1u]);
+ }
+ 
+ void rasterize_prepared_triangle_rows(psprecomp::GuestMemory &memory,
+-                                      const std::array<std::uint32_t, 256> &commands,
++                                      const gt::render::DrawState &drawing,
+                                       const FragmentSetup &setup,
+                                       const PreparedScreenTriangle &triangle,
+                                       std::int32_t row_first, std::int32_t row_last) {
+@@ -3600,14 +3518,14 @@ void rasterize_prepared_triangle_rows(psprecomp::GuestMemory &memory,
+             const Color color = triangle.flat_shading
+                 ? triangle.provoking_color
+                 : perspective_color(a, b, c, l0, l1, l2, denominator);
+-            write_fragment(memory, commands, setup, x, y, z, u, v, color,
++            write_fragment(memory, drawing, setup, x, y, z, u, v, color,
+                            triangle.early_depth);
+         }
+     }
+ }
+ 
+ struct DeferredRasterBatch {
+-    std::array<std::uint32_t, 256> commands{};
++    gt::render::DrawState drawing{};
+     FragmentSetup setup{};
+     std::size_t first{};
+     std::size_t count{};
+@@ -3620,18 +3538,18 @@ std::int32_t g_deferred_max_y = 0;
+ 
+ // Queued until flush_deferred_batches rasterizes every batch in one pass.
+ void rasterize_prepared_triangles(psprecomp::GuestMemory &,
+-                                  const std::array<std::uint32_t, 256> &commands,
++                                  const gt::render::DrawState &drawing,
+                                   const FragmentSetup &setup,
+                                   const std::vector<PreparedScreenTriangle> &triangles) {
+     if (triangles.empty()) return;
+-    if (software_raster_skipped(commands)) return;
++    if (software_raster_skipped(drawing)) return;
+ 
+     if (g_deferred_triangles.empty()) {
+         g_deferred_min_y = triangles.front().min_y;
+         g_deferred_max_y = triangles.front().max_y;
+     }
+     DeferredRasterBatch &batch = g_deferred_batches.emplace_back();
+-    batch.commands = commands;
++    batch.drawing = drawing;
+     batch.setup = setup;
+     batch.first = g_deferred_triangles.size();
+     batch.count = triangles.size();
+@@ -3657,7 +3575,7 @@ void flush_deferred_batches(psprecomp::GuestMemory &memory) {
+             for (std::size_t index = 0u; index < batch.count; ++index) {
+                 const PreparedScreenTriangle &triangle = g_deferred_triangles[batch.first + index];
+                 if (row_last < triangle.min_y || row_first > triangle.max_y) continue;
+-                rasterize_prepared_triangle_rows(memory, batch.commands, batch.setup, triangle,
++                rasterize_prepared_triangle_rows(memory, batch.drawing, batch.setup, triangle,
+                                                  std::max(row_first, triangle.min_y),
+                                                  std::min(row_last, triangle.max_y));
+             }
+@@ -3677,53 +3595,53 @@ void flush_deferred_batches(psprecomp::GuestMemory &memory) {
+ }
+ 
+ void rasterize_triangle(psprecomp::GuestMemory &memory,
+-                        const std::array<std::uint32_t, 256> &commands,
++                        const gt::render::DrawState &drawing,
+                         const FragmentSetup &setup,
+                         const Vertex &a, const Vertex &b, const Vertex &c,
+                         const Vertex &provoking, bool through) {
+     std::vector<PreparedScreenTriangle> triangles;
+     triangles.reserve(4u);
+-    append_prepared_triangles(commands, setup, a, b, c, provoking, through, triangles);
+-    rasterize_prepared_triangles(memory, commands, setup, triangles);
++    append_prepared_triangles(drawing, setup, a, b, c, provoking, through, triangles);
++    rasterize_prepared_triangles(memory, drawing, setup, triangles);
+ }
+ 
+ void rasterize_point(psprecomp::GuestMemory &memory,
+-                     const std::array<std::uint32_t, 256> &commands,
++                     const gt::render::DrawState &drawing,
+                      const FragmentSetup &setup,
+                      Vertex vertex, bool through) {
+     if (!through) {
+-        const bool depth_clip_enabled = (data24(commands[0x1Cu]) & 1u) != 0u;
+-        if (!point_inside_clip(vertex, depth_clip_enabled) || !viewport_transform(vertex, commands)) return;
++        const bool depth_clip_enabled = drawing.screen.depth_clip;
++        if (!point_inside_clip(vertex, depth_clip_enabled) || !viewport_transform(vertex, drawing)) return;
+     }
+-    const bool texture_enabled = (data24(commands[0x1Eu]) & 1u) != 0u && (data24(commands[0xD3u]) & 1u) == 0u;
++    const bool texture_enabled = drawing.texture.on && !drawing.clear.on;
+     if (texture_enabled && (!std::isfinite(vertex.q) || std::fabs(vertex.q) < 1.0e-20f)) return;
+     const float q = texture_enabled ? vertex.q : 1.0f;
+-    write_fragment(memory, commands, setup, static_cast<std::int32_t>(std::floor(vertex.x)),
++    write_fragment(memory, drawing, setup, static_cast<std::int32_t>(std::floor(vertex.x)),
+                    static_cast<std::int32_t>(std::floor(vertex.y)), vertex.z,
+                    vertex.u / q, vertex.v / q, vertex.color);
+ }
+ 
+ void rasterize_line(psprecomp::GuestMemory &memory,
+-                    const std::array<std::uint32_t, 256> &commands,
++                    const gt::render::DrawState &drawing,
+                     const FragmentSetup &setup,
+                     Vertex a, Vertex b, bool through) {
+     if (!through) {
+-        const bool depth_clip_enabled = (data24(commands[0x1Cu]) & 1u) != 0u;
++        const bool depth_clip_enabled = drawing.screen.depth_clip;
+         if (!point_inside_clip(a, depth_clip_enabled) || !point_inside_clip(b, depth_clip_enabled) ||
+-            !viewport_transform(a, commands) || !viewport_transform(b, commands)) return;
++            !viewport_transform(a, drawing) || !viewport_transform(b, drawing)) return;
+     }
+     const float dx = b.x - a.x;
+     const float dy = b.y - a.y;
+     const std::int32_t steps = static_cast<std::int32_t>(std::ceil(std::max(std::fabs(dx), std::fabs(dy))));
+     if (steps <= 0) {
+-        rasterize_point(memory, commands, setup, a, true);
++        rasterize_point(memory, drawing, setup, a, true);
+         return;
+     }
+     const FragmentSetup &line_setup = setup;
+     const bool line_texture_enabled =
+-        line_setup.texture_enabled && (data24(commands[0xD3u]) & 1u) == 0u;
++        line_setup.texture_enabled && !drawing.clear.on;
+     const bool line_flat_shading =
+-        (data24(commands[0xD3u]) & 1u) == 0u && (data24(commands[0x50u]) & 1u) == 0u;
++        !drawing.clear.on && drawing.screen.flat;
+     for (std::int32_t i = 0; i <= steps; ++i) {
+         const float t = static_cast<float>(i) / static_cast<float>(steps);
+         const float one_minus_t = 1.0f - t;
+@@ -3736,7 +3654,7 @@ void rasterize_line(psprecomp::GuestMemory &memory,
+         const float u = (one_minus_t * a.u * a.inv_w + t * b.u * b.inv_w) / texture_denominator;
+         const float v = (one_minus_t * a.v * a.inv_w + t * b.v * b.inv_w) / texture_denominator;
+         const Color color = line_flat_shading ? b.color : lerp_color(a.color, b.color, t);
+-        write_fragment(memory, commands, line_setup,
++        write_fragment(memory, drawing, line_setup,
+                        static_cast<std::int32_t>(std::floor(a.x + dx * t)),
+                        static_cast<std::int32_t>(std::floor(a.y + dy * t)),
+                        a.z + (b.z - a.z) * t, u, v, color);
+@@ -3913,7 +3831,7 @@ void scale_hud_vertices(std::vector<Vertex> &vertices, std::uint32_t primitive,
+ }
+ 
+ bool test_ge_bounding_box(const psprecomp::GuestMemory &memory,
+-                          const std::array<std::uint32_t, 256> &commands,
++                          const gt::render::DrawState &drawing,
+                           const GeTransformState &transform,
+                           std::uint32_t vertex_address,
+                           std::uint32_t index_address,
+@@ -3924,7 +3842,7 @@ bool test_ge_bounding_box(const psprecomp::GuestMemory &memory,
+     if (count == 0u) return true;
+ 
+     VertexLayout layout{};
+-    if (!build_vertex_layout_cached(data24(commands[0x12u]), layout, error)) return false;
++    if (!build_vertex_layout_cached(drawing.vertex_format, layout, error)) return false;
+     const std::uint32_t isize = index_size(layout.index_type);
+     if (isize == 0u)
+         result.next_vertex_address = vertex_address + count * layout.stride;
+@@ -3936,7 +3854,7 @@ bool test_ge_bounding_box(const psprecomp::GuestMemory &memory,
+         return false;
+     }
+ 
+-    const bool depth_clip_enabled = (data24(commands[0x1Cu]) & 1u) != 0u;
++    const bool depth_clip_enabled = drawing.screen.depth_clip;
+     const std::uint32_t plane_count = depth_clip_enabled ? 6u : 4u;
+     std::array<bool, 6> all_outside{};
+     all_outside.fill(true);
+@@ -3948,15 +3866,14 @@ bool test_ge_bounding_box(const psprecomp::GuestMemory &memory,
+         const std::uint32_t index = bbox_indices(element);
+         Vertex vertex{};
+         if (!decode_vertex(memory, vertex_address + index * layout.stride, layout,
+-                           commands, transform, vertex, error)) return false;
++                           drawing, transform, vertex, error)) return false;
+ 
+         if (layout.through) {
+-            const std::uint32_t region1 = data24(commands[0x15u]);
+-            const std::uint32_t region2 = data24(commands[0x16u]);
+-            const float x1 = static_cast<float>(region1 & 0x3FFu);
+-            const float y1 = static_cast<float>((region1 >> 10u) & 0x3FFu);
+-            const float x2 = static_cast<float>(region2 == 0u ? 1023u : region2 & 0x3FFu);
+-            const float y2 = static_cast<float>(region2 == 0u ? 1023u : (region2 >> 10u) & 0x3FFu);
++            const gt::render::DrawState::Region &region = drawing.region;
++            const float x1 = static_cast<float>(region.x0);
++            const float y1 = static_cast<float>(region.y0);
++            const float x2 = static_cast<float>(region.x1);
++            const float y2 = static_cast<float>(region.y1);
+             through_visible = through_visible ||
+                 (vertex.x >= x1 && vertex.x <= x2 && vertex.y >= y1 && vertex.y <= y2);
+             continue;
+@@ -3989,15 +3906,15 @@ struct HwDrawJob {
+ 
+     // Inputs captured at setup time.
+     const psprecomp::GuestMemory *memory{};
+-    std::array<std::uint32_t, 256> commands{};
++    gt::render::DrawState drawing{};
+     GeTransformState transform{};
+     VertexLayout layout{};
+     PreparedLighting prepared_lighting{};
+     GeGpuDrawDescriptor effective_draw{};
+     // GT patch 0036: what the job reads. A draw prepared and committed right away (GT: no decode threads) points
+-    // at the caller's state instead of copying it — commands, transform, lighting and descriptor were several KB
++    // at the caller's state instead of copying it — drawing, transform, lighting and descriptor were several KB
+     // copied per draw, ~10,000 draws a frame. A deferred job points at its own copies.
+-    const std::array<std::uint32_t, 256> *commands_in{};
++    const gt::render::DrawState *drawing_in{};
+     const GeTransformState *transform_in{};
+     const PreparedLighting *lighting_in{};
+     const GeGpuDrawDescriptor *draw_in{};
+@@ -4058,14 +3975,14 @@ bool hw_job_prepare(HwDrawJob &job) {
+             const bool ok =
+                 job.fast_0115_raw != nullptr
+                     ? decode_model_vertex_0115_for_gpu_fast(
+-                          memory, address, job.layout, *job.transform_in, *job.commands_in,
++                          memory, address, job.layout, *job.transform_in, *job.drawing_in,
+                           job.cpu_lighting_effective, lighting, job.decoded_vertices[i], job.error,
+                           raw != nullptr ? raw
+                                          : job.fast_0115_raw +
+                                                i * static_cast<std::size_t>(job.layout.stride),
+                           world_normal)
+                     : decode_model_vertex_for_gpu(memory, address, job.layout, *job.transform_in,
+-                                                  *job.commands_in, job.cpu_lighting_effective,
++                                                  *job.drawing_in, job.cpu_lighting_effective,
+                                                   lighting, job.uv_generation,
+                                                   job.decoded_vertices[i], job.error, raw);
+             if (!ok) return false;
+@@ -4342,15 +4259,14 @@ std::atomic<std::uint64_t> g_fastpath_mismatches{0u};
+ 
+ // The inputs of the backend call for a fast draw: the cached descriptor and transform with this draw's per-draw fields,
+ // the vertices decoded from `raw` and the strip's triangle indices (as hw_job_prepare emits them).
+-void fast_strip_inputs(const FastStripCache &cache, const std::array<std::uint32_t, 256> &commands,
++void fast_strip_inputs(const FastStripCache &cache, const gt::render::DrawState &drawing,
+                        const VertexLayout &layout, const std::uint8_t *raw, std::uint32_t count,
+                        GeGpuDrawDescriptor &draw, GeGpuHardwareTransform &hw,
+                        std::vector<GeGpuVertex> &vertices, std::vector<std::uint32_t> &indices) {
+     std::memcpy(static_cast<void *>(&draw), &cache.draw, sizeof draw);
+-    const std::uint32_t texture_level = data24(commands[0xC8u]);
+-    draw.texture_level_mode = texture_level & 3u;
+-    draw.texture_level_offset16 = signed_texture_lod_offset16(texture_level);
+-    draw.texture_selected_level = selected_texture_level(commands);
++    draw.texture_level_mode = drawing.texture.size_from;
++    draw.texture_level_offset16 = drawing.texture.size_more;
++    draw.texture_selected_level = gt::draw::fixed_texture_size(drawing.texture);
+     draw.vertex_count = count;
+     hw = cache.hw;
+     hw.unique_vertices_decoded = count;
+@@ -4426,33 +4342,32 @@ namespace {
+ }  // namespace
+ 
+ bool ge_decode_texture_level0_rgba(const psprecomp::GuestMemory &memory,  // GT patch 0074
+-                                   const std::array<std::uint32_t, 256> &commands, std::vector<std::byte> &rgba8,
++                                   const gt::render::DrawState &drawing, std::vector<std::byte> &rgba8,
+                                    std::uint32_t &width, std::uint32_t &height) {
+-    const TextureSetup setup = make_texture_setup_for_level(memory, commands, 0u);
++    const TextureSetup setup = make_texture_setup_for_level(memory, drawing, 0u);
+     width = setup.width;
+     height = setup.height;
+     return decode_texture_rgba(memory, setup, rgba8);
+ }
+ 
+-bool ge_texel_rects(const psprecomp::GuestMemory &memory, const std::array<std::uint32_t, 256> &commands,
++bool ge_texel_rects(const psprecomp::GuestMemory &memory, const gt::render::DrawState &drawing,
+                     std::uint32_t vertex_address, std::uint32_t index_address, std::uint32_t primitive_data,
+                     std::vector<std::array<float, 4>> &rects) {  // GT patch 0074
+     rects.clear();
+     VertexLayout layout{};
+     std::string error;
+-    if (!build_vertex_layout(data24(commands[0x12u]), layout, error) || layout.tc_type == 0u) return false;
++    if (!build_vertex_layout(drawing.vertex_format, layout, error) || layout.tc_type == 0u) return false;
+     // Transform mode: texel = (uv * scale + offset) * size, as decode_vertex does for texture mapping mode UV.
+     float scale_u = 1.0f, scale_v = 1.0f, offset_u = 0.0f, offset_v = 0.0f;
+     if (!layout.through) {
+-        const std::uint32_t mapping = data24(commands[0xC0u]) & 3u;
++        const std::uint32_t mapping = drawing.texture.mapping;
+         if ((mapping != 0u && mapping != 3u) || layout.morph_count != 1u) return false;
+-        const std::uint32_t texture_size = data24(commands[0xB8u]);
+-        const float width = static_cast<float>(1u << (texture_size & 0xFu));
+-        const float height = static_cast<float>(1u << ((texture_size >> 8u) & 0xFu));
+-        scale_u = decode_float24(data24(commands[0x48u])) * width;
+-        scale_v = decode_float24(data24(commands[0x49u])) * height;
+-        offset_u = decode_float24(data24(commands[0x4Au])) * width;
+-        offset_v = decode_float24(data24(commands[0x4Bu])) * height;
++        const float width = static_cast<float>(drawing.texture.sizes[0].width);
++        const float height = static_cast<float>(drawing.texture.sizes[0].height);
++        scale_u = drawing.texture.scale[0] * width;
++        scale_v = drawing.texture.scale[1] * height;
++        offset_u = drawing.texture.offset[0] * width;
++        offset_v = drawing.texture.offset[1] * height;
+     }
+     const std::uint32_t count = primitive_data & 0xFFFFu;
+     const std::uint32_t type = (primitive_data >> 16u) & 7u;
+@@ -4494,100 +4409,6 @@ void ge_renderer_forget_content_hashes() noexcept {  // GT patch 0030
+     g_content_generation.fetch_add(1u, std::memory_order_relaxed);
+ }
+ 
+-// GT patch 0046: the draw state the registers describe, built on a revision miss (and, with
+-// GT_GE_REVISION_VERIFY=1, again on every hit to check the cache).
+-// The descriptor is filled field by field into zeroed bytes, and copied with memcpy: the backend compares descriptors
+-// with memcmp (texture-key memo, batch merging), so padding must be zero in every copy (a member-wise copy leaves it
+-// undefined, and a hit then missed every memo).
+-void build_draw_state(const std::array<std::uint32_t, 256> &commands, const VertexLayout &layout,
+-                      GeGpuDrawDescriptor &gpu_draw) {
+-    std::memset(static_cast<void *>(&gpu_draw), 0, sizeof gpu_draw);
+-    gpu_draw.vertex_type = data24(commands[0x12u]);
+-    gpu_draw.framebuffer_address = framebuffer_address(commands);
+-    gpu_draw.framebuffer_stride = data24(commands[0x9Du]) & 0x7FCu;
+-    gpu_draw.framebuffer_format = data24(commands[0xD2u]) & 3u;
+-    gpu_draw.texture_format = data24(commands[0xC3u]) & 0xFu;
+-    gpu_draw.texture_selected_level=selected_texture_level(commands);
+-    for(std::uint32_t level=0;level<8;++level){gpu_draw.texture_level_addresses[level]=texture_address(commands,level);gpu_draw.texture_level_buffer_widths[level]=std::max<std::uint32_t>(1u,data24(commands[0xA8u+level])&0x7FFu);const auto sz=data24(commands[0xB8u+level]);gpu_draw.texture_level_widths[level]=1u<<(sz&0xFu);gpu_draw.texture_level_heights[level]=1u<<((sz>>8u)&0xFu);}
+-    gpu_draw.texture_address=gpu_draw.texture_level_addresses[0];gpu_draw.texture_buffer_width=gpu_draw.texture_level_buffer_widths[0];gpu_draw.texture_width=gpu_draw.texture_level_widths[0];gpu_draw.texture_height=gpu_draw.texture_level_heights[0];
+-    const std::uint32_t gpu_texfunc = data24(commands[0xC9u]);
+-    gpu_draw.texture_function = gpu_texfunc & 7u;
+-    gpu_draw.texture_use_alpha = (gpu_texfunc & 0x100u) != 0u;
+-    gpu_draw.texture_double_color = (gpu_texfunc & 0x10000u) != 0u;
+-    gpu_draw.texture_env = data24(commands[0xCAu]) & 0x00FFFFFFu;
+-    gpu_draw.clut_address = clut_address(commands);
+-    const std::uint32_t clut_data = data24(commands[0xC5u]);
+-    gpu_draw.clut_format = clut_data & 3u;
+-    gpu_draw.clut_shift = (clut_data >> 2u) & 0x1Fu;
+-    gpu_draw.clut_mask = (clut_data >> 8u) & 0xFFu;
+-    gpu_draw.clut_start = ((clut_data >> 16u) & 0x1Fu) << 4u;
+-    const std::uint32_t texture_mode = data24(commands[0xC2u]);
+-    const std::uint32_t texture_filter = data24(commands[0xC6u]);
+-    const std::uint32_t texture_level = data24(commands[0xC8u]);
+-    gpu_draw.texture_swizzled = (texture_mode & 1u) != 0u;
+-    gpu_draw.texture_min_linear = (texture_filter & 1u) != 0u;
+-    gpu_draw.texture_mipmap_linear = (texture_filter & 2u) != 0u;
+-    gpu_draw.texture_mipmap_enabled = (texture_filter & 4u) != 0u;
+-    gpu_draw.texture_mag_linear = ((texture_filter >> 8u) & 1u) != 0u;
+-    gpu_draw.texture_linear = gpu_draw.texture_mag_linear;
+-    gpu_draw.texture_max_level = (texture_mode >> 16u) & 7u;
+-    gpu_draw.texture_level_mode = texture_level & 3u;
+-    gpu_draw.texture_level_offset16 = signed_texture_lod_offset16(texture_level);
+-    gpu_draw.texture_lod_slope = decode_float24(data24(commands[0xD0u]));
+-    const std::uint32_t texture_wrap = data24(commands[0xC7u]);
+-    gpu_draw.texture_clamp_u = (texture_wrap & 1u) != 0u;
+-    gpu_draw.texture_clamp_v = (texture_wrap & 0x100u) != 0u;
+-    const std::uint32_t gpu_scissor1 = data24(commands[0xD4u]);
+-    const std::uint32_t gpu_scissor2 = data24(commands[0xD5u]);
+-    gpu_draw.scissor_x0 = static_cast<std::int32_t>(gpu_scissor1 & 0x3FFu);
+-    gpu_draw.scissor_y0 = static_cast<std::int32_t>((gpu_scissor1 >> 10u) & 0x3FFu);
+-    gpu_draw.scissor_x1 = gpu_scissor2 == 0u
+-        ? static_cast<std::int32_t>(gpu_draw.framebuffer_stride - 1u)
+-        : static_cast<std::int32_t>(gpu_scissor2 & 0x3FFu);
+-    gpu_draw.scissor_y1 = gpu_scissor2 == 0u
+-        ? 271 : static_cast<std::int32_t>((gpu_scissor2 >> 10u) & 0x3FFu);
+-    gpu_draw.through = layout.through;
+-    gpu_draw.texture_enabled = (data24(commands[0x1Eu]) & 1u) != 0u;
+-    gpu_draw.blend_enabled = (data24(commands[0x21u]) & 1u) != 0u;
+-    const std::uint32_t blend_mode = data24(commands[0xDFu]);
+-    gpu_draw.blend_source_factor = blend_mode & 0xFu;
+-    gpu_draw.blend_dest_factor = (blend_mode >> 4u) & 0xFu;
+-    gpu_draw.blend_equation = (blend_mode >> 8u) & 7u;
+-    gpu_draw.blend_fix_source = data24(commands[0xE0u]) & 0x00FFFFFFu;
+-    gpu_draw.blend_fix_dest = data24(commands[0xE1u]) & 0x00FFFFFFu;
+-    gpu_draw.color_write_mask = data24(commands[0xE8u]) |
+-        ((data24(commands[0xE9u]) & 0xFFu) << 24u);
+-    const std::uint32_t alpha_test = data24(commands[0xDBu]);
+-    gpu_draw.alpha_test_enabled = (data24(commands[0x22u]) & 1u) != 0u;
+-    gpu_draw.alpha_function = alpha_test & 7u;
+-    gpu_draw.alpha_reference = (alpha_test >> 8u) & 0xFFu;
+-    gpu_draw.alpha_mask = (alpha_test >> 16u) & 0xFFu;
+-    gpu_draw.depth_test_enabled = (data24(commands[0x23u]) & 1u) != 0u;
+-    gpu_draw.depth_write_enabled = (data24(commands[0xE7u]) & 1u) == 0u;
+-    gpu_draw.depth_function = data24(commands[0xDEu]) & 7u;
+-    gpu_draw.fog_enabled = (data24(commands[0x1Fu]) & 1u) != 0u;
+-    gpu_draw.fog_color = data24(commands[0xCFu]) & 0x00FFFFFFu;
+-    gpu_draw.fog_end = decode_float24(data24(commands[0xCDu]));
+-    gpu_draw.fog_slope = decode_float24(data24(commands[0xCEu]));
+-    const std::uint32_t gpu_clear = data24(commands[0xD3u]);
+-    gpu_draw.clear_mode = (gpu_clear & 1u) != 0u;
+-    gpu_draw.clear_color = (gpu_clear & 0x100u) != 0u;
+-    gpu_draw.clear_alpha = (gpu_clear & 0x200u) != 0u;
+-    gpu_draw.clear_depth = (gpu_clear & 0x400u) != 0u;
+-    // GT patch 0064: the stencil, done in ge.frag against a snapshot of the target's alpha.
+-    const std::uint32_t stencil_test = data24(commands[0xDCu]), stencil_op = data24(commands[0xDDu]);
+-    gpu_draw.stencil_enabled = (data24(commands[0x24u]) & 1u) != 0u && !gpu_draw.clear_mode &&
+-                               (data24(commands[0xD2u]) & 3u) != 0u;
+-    gpu_draw.stencil_function = gpu_draw.stencil_enabled ? stencil_test & 7u : 0u;
+-    gpu_draw.stencil_reference = gpu_draw.stencil_enabled ? (stencil_test >> 8u) & 0xFFu : 0u;
+-    gpu_draw.stencil_mask = gpu_draw.stencil_enabled ? (stencil_test >> 16u) & 0xFFu : 0u;
+-    gpu_draw.stencil_fail_op = gpu_draw.stencil_enabled ? stencil_op & 7u : 0u;
+-    gpu_draw.stencil_zfail_op = gpu_draw.stencil_enabled ? (stencil_op >> 8u) & 7u : 0u;
+-    gpu_draw.stencil_zpass_op = gpu_draw.stencil_enabled ? (stencil_op >> 16u) & 7u : 0u;
+-    gpu_draw.texture_content_signature = 0u;
+-    gpu_draw.clut_checksum = 0u;
+-}
+-
+ // GT patch 0046: GT_GE_REVISION_VERIFY=1 rebuilds the cached state on every hit and counts the differences.
+ std::atomic<std::uint64_t> g_revision_verify_mismatches{0u};
+ bool revision_verify_enabled() noexcept {
+@@ -4599,10 +4420,10 @@ std::uint64_t ge_renderer_revision_verify_mismatches() noexcept {
+     return g_revision_verify_mismatches.exchange(0u, std::memory_order_relaxed);
+ }
+ 
+-void verify_cached_draw_state(const std::array<std::uint32_t, 256> &commands, const VertexLayout &layout,
++void verify_cached_draw_state(const gt::render::DrawState &drawing, const VertexLayout &layout,
+                               const GeGpuDrawDescriptor &cached) noexcept {
+     GeGpuDrawDescriptor fresh;
+-    build_draw_state(commands, layout, fresh);
++    gt::draw::card_draw(drawing, fresh);
+     if (!(cached == fresh)) {
+         const auto count = g_revision_verify_mismatches.fetch_add(1u, std::memory_order_relaxed);
+         if (count < 8u) {
+@@ -4616,7 +4437,7 @@ void verify_cached_draw_state(const std::array<std::uint32_t, 256> &commands, co
+ }
+ 
+ bool render_ge_primitive_pass(psprecomp::GuestMemory &memory,
+-                         const std::array<std::uint32_t, 256> &commands,
++                         const gt::render::DrawState &drawing,
+                          const GeTransformState &transform,
+                          std::uint32_t vertex_address,
+                          std::uint32_t index_address,
+@@ -4634,7 +4455,7 @@ bool render_ge_primitive_pass(psprecomp::GuestMemory &memory,
+     if (count == 0u) return true;
+ 
+     VertexLayout layout;
+-    if (!build_vertex_layout_cached(data24(commands[0x12u]), layout, error)) return false;
++    if (!build_vertex_layout_cached(drawing.vertex_format, layout, error)) return false;
+ 
+     // GT patch 0036: frameskip on the GPU path. The host sets g_frameskip for the lists of a frame when it runs
+     // behind real time; the software path then skips rasterizing into the two screens, but the GPU path decoded
+@@ -4642,7 +4463,7 @@ bool render_ge_primitive_pass(psprecomp::GuestMemory &memory,
+     // frame's draws into the shown screens now do nothing but advance the GE's vertex or index pointer; draws
+     // into other targets (reflections, the mirror) still run. The window keeps the last picture.
+     if (g_frameskip.load(std::memory_order_relaxed) && ge_gpu_backend_active() && g_dual_pass == DualPass::None) {
+-        const std::uint32_t target = framebuffer_address(commands) & 0x001FFFF0u;
++        const std::uint32_t target = drawing.target.address & 0x001FFFF0u;
+         if (target == g_frameskip_screen_a.load(std::memory_order_relaxed) ||
+             target == g_frameskip_screen_b.load(std::memory_order_relaxed)) {
+             const std::uint32_t skipped_isize = index_size(layout.index_type);
+@@ -4655,7 +4476,7 @@ bool render_ge_primitive_pass(psprecomp::GuestMemory &memory,
+     // Draws still in flight were set up against the previous render target; the
+     // backend registers new targets while setting up a draw, so let them land first.
+     if (HwDrawQueue &queue = hw_draw_queue();
+-        queue.pending() && (framebuffer_address(commands) & 0x001FFFF0u) != queue.last_target())
++        queue.pending() && (drawing.target.address & 0x001FFFF0u) != queue.last_target())
+         queue.drain();
+ 
+     // GT patch 0049: GT's quad strips on a revision hit. The texture-content clock is read here, before any texture
+@@ -4676,7 +4497,7 @@ bool render_ge_primitive_pass(psprecomp::GuestMemory &memory,
+             static thread_local std::vector<std::uint32_t> fast_indices;
+             GeGpuDrawDescriptor draw;
+             GeGpuHardwareTransform hw;
+-            fast_strip_inputs(fast, commands, layout, raw, count, draw, hw, fast_vertices, fast_indices);
++            fast_strip_inputs(fast, drawing, layout, raw, count, draw, hw, fast_vertices, fast_indices);
+             ge_gpu_backend_accumulate_hardware_triangles(draw, hw, fast_vertices, fast_indices);
+             g_fastpath_draws.fetch_add(1u, std::memory_order_relaxed);
+             stats.next_vertex_address = vertex_address + count * layout.stride;
+@@ -4696,13 +4517,12 @@ bool render_ge_primitive_pass(psprecomp::GuestMemory &memory,
+         if (reuse_draw_state) {
+             std::memcpy(static_cast<void *>(&gpu_draw), &cached_draw_state, sizeof gpu_draw);
+             // GT patch 0046: 0xC8 (texture level) is per draw: the revision ignores it.
+-            const std::uint32_t texture_level = data24(commands[0xC8u]);
+-            gpu_draw.texture_level_mode = texture_level & 3u;
+-            gpu_draw.texture_level_offset16 = signed_texture_lod_offset16(texture_level);
+-            gpu_draw.texture_selected_level = selected_texture_level(commands);
+-            if (revision_verify_enabled()) verify_cached_draw_state(commands, layout, gpu_draw);
++            gpu_draw.texture_level_mode = drawing.texture.size_from;
++            gpu_draw.texture_level_offset16 = drawing.texture.size_more;
++            gpu_draw.texture_selected_level = gt::draw::fixed_texture_size(drawing.texture);
++            if (revision_verify_enabled()) verify_cached_draw_state(drawing, layout, gpu_draw);
+         } else {
+-            build_draw_state(commands, layout, gpu_draw);
++            gt::draw::card_draw(drawing, gpu_draw);
+             if (draw_state_revision != 0u) {
+                 std::memcpy(static_cast<void *>(&cached_draw_state), &gpu_draw, sizeof gpu_draw);
+                 cached_draw_revision = draw_state_revision;
+@@ -4738,7 +4558,7 @@ bool render_ge_primitive_pass(psprecomp::GuestMemory &memory,
+             std::uint64_t signature = 0xCBF29CE484222325ull;
+             bool any_signature = false;
+             for (std::uint32_t level = 0u; level < signature_levels; ++level) {
+-                const TextureSetup source = make_texture_setup_for_level(memory, commands, level);
++                const TextureSetup source = make_texture_setup_for_level(memory, drawing, level);
+                 const std::uint64_t part = texture_source_signature(memory, source);
+                 if (part == 0u) continue;
+                 any_signature = true;
+@@ -4753,12 +4573,12 @@ bool render_ge_primitive_pass(psprecomp::GuestMemory &memory,
+         if (!gpu_draw.through && !gpu_draw.clear_mode &&
+             primitive >= 3u && primitive <= 5u) {
+             const std::array<float, 6> cloud_viewport{
+-                decode_float24(data24(commands[0x42u])),
+-                decode_float24(data24(commands[0x43u])),
+-                decode_float24(data24(commands[0x45u])),
+-                decode_float24(data24(commands[0x46u])),
+-                static_cast<float>(data24(commands[0x4Cu]) & 0xFFFFu) / 16.0f,
+-                static_cast<float>(data24(commands[0x4Du]) & 0xFFFFu) / 16.0f};
++                drawing.screen.scale[0],
++                drawing.screen.scale[1],
++                drawing.screen.centre[0],
++                drawing.screen.centre[1],
++                drawing.screen.offset[0],
++                drawing.screen.offset[1]};
+             const std::array<float, 3> cloud_camera_position{};
+             ge_gpu_backend_observe_camera(transform.view, transform.projection,
+                                           cloud_viewport, cloud_camera_position,
+@@ -4782,9 +4602,9 @@ bool render_ge_primitive_pass(psprecomp::GuestMemory &memory,
+         return true;
+     }
+ 
+-    const std::uint32_t uv_generation = data24(commands[0xC0u]) & 3u;
++    const std::uint32_t uv_generation = drawing.texture.mapping;
+ 
+-    const bool gpu_only_triangle_path = gpu_backend_enabled && software_raster_skipped(commands);
++    const bool gpu_only_triangle_path = gpu_backend_enabled && software_raster_skipped(drawing);
+ 
+     if (gpu_backend_enabled && gpu_draw.texture_enabled &&
+         ge_gpu_backend_texture_needed(gpu_draw) &&
+@@ -4806,7 +4626,7 @@ bool render_ge_primitive_pass(psprecomp::GuestMemory &memory,
+         std::size_t total_bytes = 0u;
+         bool all = true;
+         for (std::uint32_t level = 0u; level < level_count; ++level) {
+-            mip_setups[level] = make_texture_setup_for_level(memory, commands, level);
++            mip_setups[level] = make_texture_setup_for_level(memory, drawing, level);
+             const std::uint64_t bytes = static_cast<std::uint64_t>(chain_width(level)) * chain_height(level) * 4ull;
+             if (bytes > std::numeric_limits<std::size_t>::max() - total_bytes) {
+                 all = false;
+@@ -4872,7 +4692,7 @@ bool render_ge_primitive_pass(psprecomp::GuestMemory &memory,
+         const char *text = std::getenv("PSPRECOMP_GE_GPU_HW_LIT");
+         return text == nullptr || (*text != '\0' && std::strcmp(text, "0") != 0);
+     }();
+-    const bool lighting_on = (data24(commands[0x17u]) & 1u) != 0u;
++    const bool lighting_on = drawing.lighting;
+     const bool hw_lighting_on_cpu = lighting_on && hw_lit_enabled &&
+         layout.morph_count == 1u;
+     const bool hw_lighting_compatible = !lighting_on || hw_lighting_on_cpu;
+@@ -4899,14 +4719,14 @@ bool render_ge_primitive_pass(psprecomp::GuestMemory &memory,
+                 lighting_cache.has_vertex_color == has_vertex_color) {
+                 prepared_lighting = lighting_cache.state;
+                 if (revision_verify_enabled()) {  // GT patch 0046
+-                    const PreparedLighting fresh = prepare_lighting(has_vertex_color, commands);
++                    const PreparedLighting fresh = prepare_lighting(has_vertex_color, drawing);
+                     if (!(fresh == prepared_lighting)) {
+                         if (g_revision_verify_mismatches.fetch_add(1u, std::memory_order_relaxed) < 8u)
+                             std::fprintf(stderr, "[revision-verify] lighting differs\n");
+                     }
+                 }
+             } else {
+-                prepared_lighting = prepare_lighting(has_vertex_color, commands);
++                prepared_lighting = prepare_lighting(has_vertex_color, drawing);
+                 if (lighting_state_revision != 0u) {
+                     lighting_cache.revision = lighting_state_revision;
+                     lighting_cache.has_vertex_color = has_vertex_color;
+@@ -5007,7 +4827,7 @@ bool render_ge_primitive_pass(psprecomp::GuestMemory &memory,
+         if (fast_0115_raw != nullptr && hw_lighting_on_cpu) {
+             fast_0115_world_normal = transform_normal_4x3(
+                 transform.world, Vec3{0.0f, 0.0f, 1.0f});
+-            if ((data24(commands[0x51u]) & 1u) != 0u)
++            if (drawing.normals_reversed)
+                 fast_0115_world_normal = fast_0115_world_normal * -1.0f;
+             fast_0115_world_normal = normalized_or_001(fast_0115_world_normal);
+             fast_0115_world_normal_ptr = &fast_0115_world_normal;
+@@ -5027,9 +4847,9 @@ bool render_ge_primitive_pass(psprecomp::GuestMemory &memory,
+                 prepared_lighting, *fast_0115_world_normal_ptr, gpu_light_mul, gpu_light_add);
+         }
+         const bool cpu_lighting_effective = hw_lighting_on_cpu && !gpu_directional_lighting;
+-        const bool flat_shading = (data24(commands[0x50u]) & 1u) == 0u;
++        const bool flat_shading = drawing.screen.flat;
+         GeGpuHardwareTransform hw =
+-            build_gpu_hardware_transform(commands, transform, cpu_lighting_effective,
++            build_gpu_hardware_transform(drawing, transform, cpu_lighting_effective,
+                                          uv_generation == 1u || uv_generation == 2u);
+         hw.primitive = primitive == 5u ? 3u : primitive;
+         hw.vertex_color_affine = gpu_directional_lighting;
+@@ -5125,16 +4945,16 @@ bool render_ge_primitive_pass(psprecomp::GuestMemory &memory,
+         }
+         job.memory = &memory;
+         if (deferred) {  // GT patch 0036: a deferred job outlives the caller's state: its own copies
+-            job.commands = commands;
++            job.drawing = drawing;
+             job.transform = transform;
+             job.prepared_lighting = prepared_lighting;
+             job.effective_draw = effective_draw;
+-            job.commands_in = &job.commands;
++            job.drawing_in = &job.drawing;
+             job.transform_in = &job.transform;
+             job.lighting_in = &job.prepared_lighting;
+             job.draw_in = &job.effective_draw;
+         } else {
+-            job.commands_in = &commands;
++            job.drawing_in = &drawing;
+             job.transform_in = &transform;
+             job.lighting_in = &prepared_lighting;
+             job.draw_in = &effective_draw;
+@@ -5163,7 +4983,7 @@ bool render_ge_primitive_pass(psprecomp::GuestMemory &memory,
+         job.error.clear();
+ 
+         if (deferred) {
+-            queue.publish(framebuffer_address(commands) & 0x001FFFF0u);
++            queue.publish(drawing.target.address & 0x001FFFF0u);
+             queue.commit_ready(false);
+         } else {
+             if (!hw_job_prepare(job)) {
+@@ -5188,7 +5008,7 @@ bool render_ge_primitive_pass(psprecomp::GuestMemory &memory,
+                 static thread_local std::vector<std::uint32_t> check_indices;
+                 GeGpuDrawDescriptor check_draw;
+                 GeGpuHardwareTransform check_hw;
+-                fast_strip_inputs(fast, commands, layout, contiguous_raw, count, check_draw, check_hw,
++                fast_strip_inputs(fast, drawing, layout, contiguous_raw, count, check_draw, check_hw,
+                                   check_vertices, check_indices);
+                 GeGpuHardwareTransform general_hw = job.hw;
+                 general_hw.primitive = 3u;
+@@ -5235,7 +5055,7 @@ bool render_ge_primitive_pass(psprecomp::GuestMemory &memory,
+                 fast.dual_pass = g_dual_pass;
+                 std::memcpy(static_cast<void *>(&fast.draw), &effective_draw, sizeof effective_draw);
+                 fast.hw = hw;
+-                fast.material = material_ambient_color(commands);
++                fast.material = material_ambient_color(drawing);
+             } else if (fast.revision != draw_state_revision) {
+                 fast.eligible = false;
+             }
+@@ -5247,8 +5067,8 @@ bool render_ge_primitive_pass(psprecomp::GuestMemory &memory,
+ 
+     hw_draw_queue().drain();
+ 
+-    FragmentSetup setup = make_fragment_setup_cached(commands);
+-    bind_fragment_buffers(setup, memory, commands);
++    FragmentSetup setup = make_fragment_setup_cached(drawing);
++    bind_fragment_buffers(setup, memory, drawing);
+ 
+     static thread_local std::vector<Vertex> vertices;
+     {
+@@ -5260,7 +5080,7 @@ bool render_ge_primitive_pass(psprecomp::GuestMemory &memory,
+             const std::uint32_t index = draw_indices(i);
+             Vertex vertex{};
+             if (!decode_vertex_optimized(memory, vertex_address + index * layout.stride, layout,
+-                                         commands, transform, vertex, error)) return false;
++                                         drawing, transform, vertex, error)) return false;
+             vertices.push_back(vertex);
+         }
+     }
+@@ -5339,17 +5159,17 @@ bool render_ge_primitive_pass(psprecomp::GuestMemory &memory,
+     switch (primitive) {
+     case 0u:
+         for (const Vertex &vertex : vertices) {
+-            rasterize_point(memory, commands, setup, vertex, layout.through);
++            rasterize_point(memory, drawing, setup, vertex, layout.through);
+         }
+         break;
+     case 1u:
+         for (std::size_t i = 0u; i + 1u < vertices.size(); i += 2u) {
+-            rasterize_line(memory, commands, setup, vertices[i], vertices[i + 1u], layout.through);
++            rasterize_line(memory, drawing, setup, vertices[i], vertices[i + 1u], layout.through);
+         }
+         break;
+     case 2u:
+         for (std::size_t i = 0u; i + 1u < vertices.size(); ++i) {
+-            rasterize_line(memory, commands, setup, vertices[i], vertices[i + 1u], layout.through);
++            rasterize_line(memory, drawing, setup, vertices[i], vertices[i + 1u], layout.through);
+         }
+         break;
+     case 3u: {
+@@ -5357,7 +5177,7 @@ bool render_ge_primitive_pass(psprecomp::GuestMemory &memory,
+         {
+             triangles.reserve(vertices.size() / 3u + 2u);
+             for (std::size_t i = 0u; i + 2u < vertices.size(); i += 3u) {
+-                append_prepared_triangles(commands, setup,
++                append_prepared_triangles(drawing, setup,
+                                           vertices[i], vertices[i + 1u], vertices[i + 2u],
+                                           vertices[i + 2u], layout.through, triangles, gpu_only_triangle_path);
+             }
+@@ -5365,7 +5185,7 @@ bool render_ge_primitive_pass(psprecomp::GuestMemory &memory,
+         if (gpu_backend_enabled) {
+             accumulate_gpu_prepared_triangles(gpu_draw, triangles);
+         }
+-        rasterize_prepared_triangles(memory, commands, setup, triangles);
++        rasterize_prepared_triangles(memory, drawing, setup, triangles);
+         break;
+     }
+     case 4u: {
+@@ -5374,11 +5194,11 @@ bool render_ge_primitive_pass(psprecomp::GuestMemory &memory,
+             triangles.reserve(vertices.size() + 2u);
+             for (std::size_t i = 0u; i + 2u < vertices.size(); ++i) {
+                 if ((i & 1u) == 0u)
+-                    append_prepared_triangles(commands, setup,
++                    append_prepared_triangles(drawing, setup,
+                                               vertices[i], vertices[i + 1u], vertices[i + 2u],
+                                               vertices[i + 2u], layout.through, triangles, gpu_only_triangle_path);
+                 else
+-                    append_prepared_triangles(commands, setup,
++                    append_prepared_triangles(drawing, setup,
+                                               vertices[i + 1u], vertices[i], vertices[i + 2u],
+                                               vertices[i + 2u], layout.through, triangles, gpu_only_triangle_path);
+             }
+@@ -5386,7 +5206,7 @@ bool render_ge_primitive_pass(psprecomp::GuestMemory &memory,
+         if (gpu_backend_enabled) {
+             accumulate_gpu_prepared_triangles(gpu_draw, triangles);
+         }
+-        rasterize_prepared_triangles(memory, commands, setup, triangles);
++        rasterize_prepared_triangles(memory, drawing, setup, triangles);
+         break;
+     }
+     case 5u: {
+@@ -5394,7 +5214,7 @@ bool render_ge_primitive_pass(psprecomp::GuestMemory &memory,
+         {
+             triangles.reserve(vertices.size() + 2u);
+             for (std::size_t i = 1u; i + 1u < vertices.size(); ++i) {
+-                append_prepared_triangles(commands, setup,
++                append_prepared_triangles(drawing, setup,
+                                           vertices[0], vertices[i], vertices[i + 1u],
+                                           vertices[i + 1u], layout.through, triangles, gpu_only_triangle_path);
+             }
+@@ -5402,7 +5222,7 @@ bool render_ge_primitive_pass(psprecomp::GuestMemory &memory,
+         if (gpu_backend_enabled) {
+             accumulate_gpu_prepared_triangles(gpu_draw, triangles);
+         }
+-        rasterize_prepared_triangles(memory, commands, setup, triangles);
++        rasterize_prepared_triangles(memory, drawing, setup, triangles);
+         break;
+     }
+     case 6u:
+@@ -5418,9 +5238,9 @@ bool render_ge_primitive_pass(psprecomp::GuestMemory &memory,
+                 // Transformed sprite (Gran Turismo draws all its text this way): both corners go
+                 // through the viewport transform, then the rectangle between them is drawn as in
+                 // through mode, with screen-space texture coordinates (u, v divided by q).
+-                const bool depth_clip_enabled = (data24(commands[0x1Cu]) & 1u) != 0u;
++                const bool depth_clip_enabled = drawing.screen.depth_clip;
+                 if (!point_inside_clip(a, depth_clip_enabled) || !point_inside_clip(b, depth_clip_enabled) ||
+-                    !viewport_transform(a, commands) || !viewport_transform(b, commands))
++                    !viewport_transform(a, drawing) || !viewport_transform(b, drawing))
+                     continue;
+                 for (Vertex *corner : {&a, &b}) {
+                     if (std::isfinite(corner->q) && std::fabs(corner->q) >= 1.0e-20f) {
+@@ -5437,7 +5257,7 @@ bool render_ge_primitive_pass(psprecomp::GuestMemory &memory,
+                 const auto bottom = static_cast<std::int32_t>(std::ceil(std::max(a.y, b.y)));
+                 if (bottom >= g_deferred_min_y && top <= g_deferred_max_y) flush_deferred_batches(memory);
+             }
+-            rasterize_rectangle(memory, commands, setup, a, b);
++            rasterize_rectangle(memory, drawing, setup, a, b);
+         }
+         break;
+     default:
+@@ -5450,7 +5270,7 @@ bool render_ge_primitive_pass(psprecomp::GuestMemory &memory,
+ // GT patch 0063, measurement (docs/superpowers/specs/2026-11-10-gpu-stencil-design.md step 0): GT_STENCIL_PROBE=1 logs, at the
+ // first draw of a run of stencil-tested draws whose state differs from the previous run's (and every 300th run; software renderer), how many pixels of the scissor box pass its stencil
+ // test and how many have alpha bit 7 set, after flushing the deferred rasterization. At most 4000 lines.
+-void stencil_probe(psprecomp::GuestMemory &memory, const std::array<std::uint32_t, 256> &commands) {
++void stencil_probe(psprecomp::GuestMemory &memory, const gt::render::DrawState &drawing) {
+     static const bool on = [] {
+         const char *value = std::getenv("GT_STENCIL_PROBE");
+         return value != nullptr && *value != '\0' && *value != '0';
+@@ -5458,18 +5278,18 @@ void stencil_probe(psprecomp::GuestMemory &memory, const std::array<std::uint32_
+     if (!on) return;
+     static bool previous = false;
+     static unsigned lines = 0u, runs = 0u;
+-    static std::uint64_t last_state = ~0ull;
+-    const bool enabled = (data24(commands[0x24u]) & 1u) != 0u && (data24(commands[0xD3u]) & 1u) == 0u;
++    static std::pair<gt::render::DrawState::Test, gt::render::DrawState::StencilAction> last_state{};
++    const bool enabled = drawing.stencil.on && !drawing.clear.on;
+     const bool first = enabled && !previous;
+     previous = enabled;
+     if (!first) return;
+-    const std::uint64_t state = (static_cast<std::uint64_t>(data24(commands[0xDCu])) << 24u) | data24(commands[0xDDu]);
+-    const bool changed = state != last_state;
++    const auto state = std::pair(drawing.stencil, drawing.stencil_action);
++    const bool changed = lines == 0u || state != last_state;
+     last_state = state;
+     if ((!changed && (++runs % 300u) != 0u) || lines >= 4000u) return;  // a new stencil state, or every 300th run
+     ++lines;
+     flush_ge_deferred_rasterization(memory);
+-    const FragmentSetup setup = make_fragment_setup(commands);
++    const FragmentSetup setup = make_fragment_setup(drawing);
+     if (!setup.valid || !setup.stencil_enabled) return;
+     std::uint32_t total = 0u, passes = 0u, bit7 = 0u;
+     for (std::int32_t y = setup.scissor_y0; y <= std::min(setup.scissor_y1, 271); ++y) {
+@@ -5483,9 +5303,9 @@ void stencil_probe(psprecomp::GuestMemory &memory, const std::array<std::uint32_
+             bit7 += (c.a & 0x80u) != 0u ? 1u : 0u;
+         }
+     }
+-    std::fprintf(stderr, "[stencil-probe] %u fb %08x dc %06x dd %06x 21 %u df %06x: test passes on %u of %u pixels, alpha bit7 on %u\n",
+-                 lines, setup.framebuffer_base, data24(commands[0xDCu]), data24(commands[0xDDu]), data24(commands[0x21u]) & 1u,
+-                 data24(commands[0xDFu]), passes, total, bit7);
++    std::fprintf(stderr, "[stencil-probe] %u fb %08x test %u value %02x mask %02x actions %u %u %u blend %u (%u %u %u): test passes on %u of %u pixels, alpha bit7 on %u\n",
++                 lines, setup.framebuffer_base, drawing.stencil.comparison, drawing.stencil.value, drawing.stencil.mask, drawing.stencil_action.fails, drawing.stencil_action.depth_fails,
++                 drawing.stencil_action.passes, drawing.blend.on ? 1u : 0u, drawing.blend.source, drawing.blend.destination, drawing.blend.operation, passes, total, bit7);
+ }
+ 
+ // ---- GT patch 0080: groups of strips
+@@ -5536,8 +5356,15 @@ std::size_t length_of_group(const std::uint8_t *bytes, std::size_t most, std::ui
+     return end;
+ }
+ 
++// The last command of a group that changes the size of the texture, 0 when none does.
++std::uint32_t last_level_word(const std::uint8_t *words, std::size_t bytes) {
++    for (std::size_t at = bytes; at != 0u; at -= 4u)
++        if (const std::uint32_t word = word_at(words + at - 4u); word >> 24u == static_cast<std::uint32_t>(gt::render::Command::TextureLevel)) return word;
++    return 0u;
++}
++
+ // Whether the vertices could be worked out.
+-bool build_group(StripGroup &group, const psprecomp::GuestMemory &memory, const std::array<std::uint32_t, 256> &commands, const FastStripCache &fast,
++bool build_group(StripGroup &group, const psprecomp::GuestMemory &memory, const gt::render::DrawState &drawing, const FastStripCache &fast,
+                  const VertexLayout &layout, const GeTransformState &place, std::uint32_t vertex_address, const std::uint8_t *words, std::size_t bytes,
+                  const std::uint8_t *raw) {
+     static thread_local std::vector<GeGpuVertex> vertices;
+@@ -5560,7 +5387,7 @@ bool build_group(StripGroup &group, const psprecomp::GuestMemory &memory, const
+             vertices.resize(count);
+             for (std::uint32_t n = 0u; n < count; ++n) {
+                 const std::uint32_t offset = n * layout.stride;
+-                if (!decode_model_vertex_for_gpu(memory, vertex_address + offset, layout, place, commands, fast.lighting, fast.lighting ? &fast.lights : nullptr,
++                if (!decode_model_vertex_for_gpu(memory, vertex_address + offset, layout, place, drawing, fast.lighting, fast.lighting ? &fast.lights : nullptr,
+                                                  fast.uv_generation, vertices[n], error, raw + offset))
+                     return false;
+             }
+@@ -5569,7 +5396,7 @@ bool build_group(StripGroup &group, const psprecomp::GuestMemory &memory, const
+         } else {
+             GeGpuDrawDescriptor draw;
+             GeGpuHardwareTransform hw;
+-            fast_strip_inputs(fast, commands, layout, raw, count, draw, hw, vertices, indices);
++            fast_strip_inputs(fast, drawing, layout, raw, count, draw, hw, vertices, indices);
+         }
+         const std::uint32_t first = static_cast<std::uint32_t>(strips.vertices.size());
+         strips.parts.push_back({first, count, level});
+@@ -5589,7 +5416,7 @@ bool build_group(StripGroup &group, const psprecomp::GuestMemory &memory, const
+ 
+ }  // namespace
+ 
+-std::uint32_t ge_renderer_following_strips(const psprecomp::GuestMemory &memory, std::array<std::uint32_t, 256> &commands, std::uint32_t list,
++std::uint32_t ge_renderer_following_strips(const psprecomp::GuestMemory &memory, gt::render::DrawState &drawing, std::uint32_t list,
+                                            std::uint32_t &vertex_address, std::uint64_t draw_state_revision, const GeTransformState &place) {
+     // The same conditions as a strip of the fast path (patch 0049): the draw before had this state, and nothing that it read has changed.
+     const FastStripCache &fast = fast_strip_cache();
+@@ -5601,7 +5428,7 @@ std::uint32_t ge_renderer_following_strips(const psprecomp::GuestMemory &memory,
+     if (fast.worked_out && fast.draw.texture_content_signature != 0u) return 0u;
+     VertexLayout layout;
+     std::string error;
+-    if (!build_vertex_layout_cached(data24(commands[0x12u]), layout, error) || layout.type != fast.layout_type) return 0u;
++    if (!build_vertex_layout_cached(drawing.vertex_format, layout, error) || layout.type != fast.layout_type) return 0u;
+     const std::uint32_t material = layout.color_type < 4u ? pack_gpu_color(fast.material) : 0u;
+     // A group that the card did not take goes strip by strip: what is left of it is not looked at again after each one.
+     static thread_local struct { std::uint32_t begin, end; std::uint64_t revision; } refused{};
+@@ -5620,7 +5447,7 @@ std::uint32_t ge_renderer_following_strips(const psprecomp::GuestMemory &memory,
+     static thread_local StripGroup worked_out;  // what has lights changes with the place of the model: it is not kept
+     StripGroup *group = &worked_out;
+     if (fast.worked_out) {
+-        if (!look(words, bytes, raw, vertices) || !build_group(worked_out, memory, commands, fast, layout, place, vertex_address, words, bytes, raw)) return 0u;
++        if (!look(words, bytes, raw, vertices) || !build_group(worked_out, memory, drawing, fast, layout, place, vertex_address, words, bytes, raw)) return 0u;
+     } else {
+         const auto found = strip_groups().find(list);
+         group = found == strip_groups().end() ? nullptr : &found->second;
+@@ -5645,39 +5472,41 @@ std::uint32_t ge_renderer_following_strips(const psprecomp::GuestMemory &memory,
+             group->raw.assign(raw, raw + static_cast<std::size_t>(vertices) * layout.stride);
+             group->layout_type = layout.type;
+             group->material = material;
+-            (void)build_group(*group, memory, commands, fast, layout, place, vertex_address, words, bytes, raw);
++            (void)build_group(*group, memory, drawing, fast, layout, place, vertex_address, words, bytes, raw);
+         } else {
+             group->changes = 0u;
+         }
+         words = group->words.data(), bytes = group->words.size();
+         vertices = static_cast<std::uint32_t>(group->strips.vertices.size());
+     }
+-    const std::uint32_t before = commands[0xC8u];
+-    group->level_words.front() = data24(before);
++    // The size of the texture goes from strip to strip: first the one of the draw before, then the ones that the group changes to.
+     static thread_local std::vector<GeGpuLevel> levels;
+     levels.clear();
+-    for (const std::uint32_t word : group->level_words) {
+-        commands[0xC8u] = word;
+-        levels.push_back({word & 3u, signed_texture_lod_offset16(word), selected_texture_level(commands)});
++    gt::render::DrawState::Texture &texture = drawing.texture;
++    levels.push_back({texture.size_from, texture.size_more, gt::draw::fixed_texture_size(texture)});
++    if (group->level_words.size() > 1u) {
++        const auto before = std::pair(texture.size_from, texture.size_more);
++        for (std::size_t i = 1u; i < group->level_words.size(); ++i) {
++            apply(drawing, gt::render::Command::TextureLevel, group->level_words[i]);
++            levels.push_back({texture.size_from, texture.size_more, gt::draw::fixed_texture_size(texture)});
++        }
++        std::tie(texture.size_from, texture.size_more) = before;
+     }
+-    commands[0xC8u] = before;
+     GeGpuHardwareTransform transform = fast.hw;
+     transform.primitive = 3u;  // strips go as a list of triangles (fast_strip_inputs)
+     if (!ge_gpu_backend_append_strips(fast.draw, transform, group->strips, levels)) {
+         refused = {list, list + static_cast<std::uint32_t>(bytes), draw_state_revision};
+         return 0u;
+     }
+-    for (std::size_t at = 0u; at < bytes; at += 4u) {
+-        const std::uint32_t word = word_at(words + at);
+-        commands[word >> 24u] = data24(word);
+-    }
++    // Only draws and sizes of the texture are in a group, and the last size stays.
++    if (const std::uint32_t last = last_level_word(words, bytes); last != 0u) apply(drawing, gt::render::Command::TextureLevel, last);
+     vertex_address += vertices * layout.stride;
+     g_fastpath_draws.fetch_add(group->strips.parts.size(), std::memory_order_relaxed);
+     return static_cast<std::uint32_t>(bytes / 4u);
+ }
+ 
+ bool render_ge_primitive(psprecomp::GuestMemory &memory,
+-                         const std::array<std::uint32_t, 256> &commands,
++                         const gt::render::DrawState &drawing,
+                          const GeTransformState &transform,
+                          std::uint32_t vertex_address,
+                          std::uint32_t index_address,
+@@ -5692,19 +5521,19 @@ bool render_ge_primitive(psprecomp::GuestMemory &memory,
+         const char *value = std::getenv("PSPRECOMP_GE_GPU_DUAL");
+         return value != nullptr && *value != '\0' && *value != '0';
+     }();
+-    if (!ge_gpu_backend_active()) stencil_probe(memory, commands);
++    if (!ge_gpu_backend_active()) stencil_probe(memory, drawing);
+     if (!dual || !ge_gpu_backend_active())
+-        return render_ge_primitive_pass(memory, commands, transform, vertex_address, index_address, primitive_data,
++        return render_ge_primitive_pass(memory, drawing, transform, vertex_address, index_address, primitive_data,
+                                         stats, error, logical_primitive_count, draw_state_revision,
+                                         camera_state_revision, lighting_state_revision);
+     g_dual_pass = DualPass::GpuOnly;
+-    const bool gpu_ok = render_ge_primitive_pass(memory, commands, transform, vertex_address, index_address,
++    const bool gpu_ok = render_ge_primitive_pass(memory, drawing, transform, vertex_address, index_address,
+                                                  primitive_data, stats, error, logical_primitive_count,
+                                                  draw_state_revision, camera_state_revision, lighting_state_revision);
+     g_dual_pass = DualPass::SoftwareOnly;
+     // The software pass must not reuse the GPU pass's per-revision caches: revision 0 disables them.
+     const bool software_ok = gpu_ok &&
+-        render_ge_primitive_pass(memory, commands, transform, vertex_address, index_address, primitive_data, stats,
++        render_ge_primitive_pass(memory, drawing, transform, vertex_address, index_address, primitive_data, stats,
+                                  error, logical_primitive_count, 0u, 0u, 0u);
+     g_dual_pass = DualPass::None;
+     return software_ok;
+diff --git a/lcs/host/ge_renderer.hpp b/lcs/host/ge_renderer.hpp
+index d4f3507..9dcb20a 100644
+--- a/lcs/host/ge_renderer.hpp
++++ b/lcs/host/ge_renderer.hpp
+@@ -1,5 +1,6 @@
+ #pragma once
+ 
++#include "gt/render/draw_state.hpp"
+ #include "psprecomp/guest_memory.hpp"
+ 
+ #include <array>
+@@ -19,7 +20,7 @@ void ge_renderer_forget_content_hashes() noexcept;
+ // decoded to RGBA8, row-major, `width` x `height`, the way the renderer samples it (CLUT, swizzle, DXT). For the
+ // texture dump (GT host/texture_dump.cpp). False when the texture is not in readable guest memory.
+ bool ge_decode_texture_level0_rgba(const psprecomp::GuestMemory &memory,
+-                                   const std::array<std::uint32_t, 256> &commands, std::vector<std::byte> &rgba8,
++                                   const gt::render::DrawState &drawing, std::vector<std::byte> &rgba8,
+                                    std::uint32_t &width, std::uint32_t &height);
+ 
+ // GT patch 0074: the texel rectangles a draw samples, {u0, v0, u1, v1} with u0 <= u1 and v0 <= v1: one per sprite of
+@@ -28,7 +29,7 @@ bool ge_decode_texture_level0_rgba(const psprecomp::GuestMemory &memory,
+ // UV). `primitive_data` is the PRIM command's data (count, type). For the texture dump (GT host/texture_dump.cpp).
+ // False when the coordinates are generated (projection or environment mapping), morphed or missing, or the vertices
+ // or indices are not readable.
+-bool ge_texel_rects(const psprecomp::GuestMemory &memory, const std::array<std::uint32_t, 256> &commands,
++bool ge_texel_rects(const psprecomp::GuestMemory &memory, const gt::render::DrawState &drawing,
+                     std::uint32_t vertex_address, std::uint32_t index_address, std::uint32_t primitive_data,
+                     std::vector<std::array<float, 4>> &rects);
+ 
+@@ -62,7 +63,7 @@ struct GeRenderStats {
+ };
+ 
+ bool test_ge_bounding_box(const psprecomp::GuestMemory &memory,
+-                          const std::array<std::uint32_t, 256> &commands,
++                          const gt::render::DrawState &drawing,
+                           const GeTransformState &transform,
+                           std::uint32_t vertex_address,
+                           std::uint32_t index_address,
+@@ -71,7 +72,7 @@ bool test_ge_bounding_box(const psprecomp::GuestMemory &memory,
+                           std::string &error);
+ 
+ bool render_ge_primitive(psprecomp::GuestMemory &memory,
+-                         const std::array<std::uint32_t, 256> &commands,
++                         const gt::render::DrawState &drawing,
+                          const GeTransformState &transform,
+                          std::uint32_t vertex_address,
+                          std::uint32_t index_address,
+@@ -94,7 +95,7 @@ std::uint64_t ge_renderer_revision_verify_mismatches() noexcept;
+ // GT patch 0080: after a strip that was drawn, the ones that follow it in the list at `list`, with nothing but levels of detail (0xC8) between them, go to the
+ // card at once. Gives how many words were done, 0 for none; `commands` and `vertex_address` are left as those words leave them. The group is kept, and used
+ // again while the words and the vertices in the memory are the same, byte by byte.
+-std::uint32_t ge_renderer_following_strips(const psprecomp::GuestMemory &memory, std::array<std::uint32_t, 256> &commands, std::uint32_t list,
++std::uint32_t ge_renderer_following_strips(const psprecomp::GuestMemory &memory, gt::render::DrawState &drawing, std::uint32_t list,
+                                            std::uint32_t &vertex_address, std::uint64_t draw_state_revision, const GeTransformState &transform);
+ std::uint64_t ge_renderer_fastpath_draws() noexcept;
+ std::uint64_t ge_renderer_fastpath_verified() noexcept;

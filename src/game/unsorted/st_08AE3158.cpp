@@ -20,23 +20,23 @@ using namespace gt::game::structured;
 namespace {
 
 // Takes a node out of its ring and leaves it linked to itself; a node that is alone is left as it is.
-static void unlink_node_616(Runtime &rt, u32 node) {
-    const u32 previous = word(rt, node);
+static void unlink_node_616(Game &game, u32 node) {
+    const u32 previous = word(game, node);
     if (previous == node) return;
-    put(rt, previous + 4u, word(rt, node + 4u));
-    const u32 next = word(rt, node + 4u);
-    put(rt, node + 4u, node);
-    put(rt, next, previous);
-    put(rt, node, node);
+    put(game, previous + 4u, word(game, node + 4u));
+    const u32 next = word(game, node + 4u);
+    put(game, node + 4u, node);
+    put(game, next, previous);
+    put(game, node, node);
 }
 // Links a lone node in front of `position`; returns the node's next as read back from memory.
-static u32 link_before_616(Runtime &rt, u32 position, u32 node) {
-    const u32 previous = word(rt, position);
-    put(rt, node + 4u, position);
-    put(rt, previous + 4u, node);
-    const u32 next = word(rt, node + 4u);
-    put(rt, node, previous);
-    put(rt, next, node);
+static u32 link_before_616(Game &game, u32 position, u32 node) {
+    const u32 previous = word(game, position);
+    put(game, node + 4u, position);
+    put(game, previous + 4u, node);
+    const u32 next = word(game, node + 4u);
+    put(game, node, previous);
+    put(game, next, node);
     return next;
 }
 

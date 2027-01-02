@@ -29,13 +29,13 @@ using namespace structured;
 
 namespace {
 
-void copy_result(Runtime &rt, u32 to, u32 from) {
-    for (u32 offset = 0u; offset < 0x3Cu; offset += 4u) put(rt, to + offset, word(rt, from + offset));
+void copy_result(Game &game, u32 to, u32 from) {
+    for (u32 offset = 0u; offset < 0x3Cu; offset += 4u) put(game, to + offset, word(game, from + offset));
 }
 
-u32 add_word(Runtime &rt, u32 address, u32 delta) {
-    const u32 old = word(rt, address);
-    put(rt, address, old + delta);
+u32 add_word(Game &game, u32 address, u32 delta) {
+    const u32 old = word(game, address);
+    put(game, address, old + delta);
     return old;
 }
 

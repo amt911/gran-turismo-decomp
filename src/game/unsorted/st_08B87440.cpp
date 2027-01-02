@@ -25,9 +25,9 @@ using namespace gt::game::structured;
 namespace {
 
 // Copies the halfwords of [first, last) to destination (nothing is stored while it is null); returns the end of the copy.
-static u32 copy_halfwords_873(Runtime &rt, u32 first, u32 last, u32 destination) {
+static u32 copy_halfwords_873(Game &game, u32 first, u32 last, u32 destination) {
     for (u32 source = first; source != last; source += 2u) {
-        if (destination != 0u) put16(rt, destination, u16_at(rt, source));
+        if (destination != 0u) put16(game, destination, u16_at(game, source));
         destination += 2u;
     }
     return destination;

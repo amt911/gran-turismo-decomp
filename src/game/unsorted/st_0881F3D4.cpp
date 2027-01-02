@@ -19,17 +19,6 @@ namespace st_0881F3D4 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Drops one reference to a string whose characters are at `text`; the empty string is never counted.
-static void release_text_r500(Runtime &rt, AllegrexContext &ctx, u32 text, u32 tag) {
-    const u32 header = text - 0xCu;
-    if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, tag});
-}
-
-} // namespace
-
 } // namespace st_0881F3D4
 } // namespace gt::game
 

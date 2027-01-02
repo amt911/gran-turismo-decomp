@@ -81,7 +81,7 @@ u32 construct_string(Game &game, u32 begin, u32 end, u32 empty_representation, u
         text = empty_representation + 0xCu;
     } else {
         const u32 length = end - begin;
-        if (begin == 0u && end != 0u) func_08B5AADC(game, null_message);
+        if (begin == 0u && end != 0u) throw_logic_error(game, null_message);
         const u32 representation = call_address(game, allocate, {length, 0u}).v0;
         text = representation + 0xCu;
         if (length == 1u) {
@@ -143,7 +143,7 @@ u32 release_object(Game &game, u32 object) {
 
 // A lazily created singleton: destroy_word (low byte) non-zero destroys it, zero creates it when it does not exist yet. `slot` holds the
 // pointer, `size` is the allocation, `constructor` builds it; returns the pointer.
-u32 manage_singleton(Game &game, u32 destroy_word, u32 slot, u32 size, u32 constructor, u32 message, u32 self_address) {
+u32 manage_singleton(Game &game, u32 destroy_word, u32 slot, u32 size, u32 constructor, u32 self_address) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     const u32 destroy = destroy_word & 0xFFu;
@@ -544,15 +544,15 @@ GT_FUNCTION(0x08BDC0D0u, release_handle_range_3, Void, (Game &game, Ptr<Object_0
 }
 
 GT_FUNCTION(0x08C01CE4u, manage_singleton_instance, Word, (Game &game, u32 destroy_word)) {
-    return manage_singleton(game, destroy_word, table_manager_singleton, 0x80u, 0x089C99DCu, text_08CA6398, 0x08C01CE4u);
+    return manage_singleton(game, destroy_word, table_manager_singleton, 0x80u, 0x089C99DCu, 0x08C01CE4u);
 }
 
 GT_FUNCTION(0x08C1AA80u, manage_singleton_2, Word, (Game &game, u32 destroy_word)) {
-    return manage_singleton(game, destroy_word, &g_network_platform_instance, 0x14u, 0x08A31D30u, text_08CACB38, 0x08C1AA80u);
+    return manage_singleton(game, destroy_word, &g_network_platform_instance, 0x14u, 0x08A31D30u, 0x08C1AA80u);
 }
 
 GT_FUNCTION(0x08C1B2BCu, manage_singleton_instance_2, Word, (Game &game, u32 destroy_word)) {
-    return manage_singleton(game, destroy_word, table_shared_instance_singleton, 0x28u, 0x08A35594u, text_08CACEFC, 0x08C1B2BCu);
+    return manage_singleton(game, destroy_word, table_shared_instance_singleton, 0x28u, 0x08A35594u, 0x08C1B2BCu);
 }
 
 } // namespace gt::game

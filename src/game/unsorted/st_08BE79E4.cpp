@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08BE79E4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0896.hpp"
 #include "gt/globals/08CB6.hpp"
 #include "gt/globals/08CCD.hpp"
 #include "gt/globals/08CCF.hpp"
@@ -28,17 +29,17 @@ namespace {
 
 // Copies one 0x60-byte record: the words +4..+0x1C, the vtable at +0 and the two sub-records at +0x20 and +0x40 (each
 // through 0x0896418C, followed by its word at +0x10). Leaves the last word copied in v0.
-static void copy_record_149(Runtime &rt, AllegrexContext &ctx, u32 destination, u32 source) {
+static void copy_record_149(Game &game, u32 destination, u32 source) {
     u32 fields[7];
-    for (u32 i = 0u; i < 7u; ++i) fields[i] = word(rt, source + 4u + i * 4u);
-    for (u32 i = 0u; i < 7u; ++i) put(rt, destination + 4u + i * 4u, fields[i]);
-    put(rt, destination, methods_08CCFF88);
-    call(rt, ctx, 0x0896418Cu, {destination + 0x20u, source + 0x20u});
-    put(rt, destination + 0x30u, word(rt, source + 0x30u));
-    call(rt, ctx, 0x0896418Cu, {destination + 0x40u, source + 0x40u});
-    const u32 last = word(rt, source + 0x50u);
-    put(rt, destination + 0x50u, last);
-    give(ctx, last);
+    for (u32 i = 0u; i < 7u; ++i) fields[i] = word(game, source + 4u + i * 4u);
+    for (u32 i = 0u; i < 7u; ++i) put(game, destination + 4u + i * 4u, fields[i]);
+    put(game, destination, methods_08CCFF88);
+    copy_vec4_over_default_2(game, destination + 0x20u, source + 0x20u);
+    put(game, destination + 0x30u, word(game, source + 0x30u));
+    copy_vec4_over_default_2(game, destination + 0x40u, source + 0x40u);
+    const u32 last = word(game, source + 0x50u);
+    put(game, destination + 0x50u, last);
+    low_word_before(game, last);
 }
 
 } // namespace
@@ -113,7 +114,7 @@ static void add_bound_item_149(Game &game, u32 self, u32 text, u32 pair, u32 thi
 GT_FUNCTION(0x08BE79E4u, move_60byte_tail, Void, (Game &game, Ptr<Object_08BE7730> source, Ptr<Object_08BE7730_1> end, u32 destination)) {
     GT_FRAME(0x30u);
     for (; source != end; ++source, destination += 0x60u) {
-        if (destination != 0u) copy_record_149(game.rt, game.ctx, destination, source);
+        if (destination != 0u) copy_record_149(game, destination, source);
     }
 }
 
@@ -123,7 +124,7 @@ GT_FUNCTION(0x08BE7AE0u, construct_60byte_new_elements, Void, (Game &game, Ptr<O
     if (count == 0u) return;
       // stays if no record is copied: the high half of the vtable address
     for (u32 index = 0u; index != count; ++index, ++destination) {
-        if (destination != 0u) copy_record_149(game.rt, game.ctx, destination, source);
+        if (destination != 0u) copy_record_149(game, destination, source);
     }
 }
 
@@ -131,7 +132,7 @@ GT_FUNCTION(0x08BE7AE0u, construct_60byte_new_elements, Void, (Game &game, Ptr<O
 GT_FUNCTION(0x08BE7CD8u, move_last_60byte_records_up, Void, (Game &game, u32 source, Ptr<Object_08BE7730_1> end, u32 destination)) {
     GT_FRAME(0x30u);
     for (; source != end; source += 0x60u, destination += 0x60u) {
-        if (destination != 0u) copy_record_149(game.rt, game.ctx, destination, source);
+        if (destination != 0u) copy_record_149(game, destination, source);
     }
 }
 

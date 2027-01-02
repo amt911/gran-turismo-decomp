@@ -18,6 +18,7 @@ namespace gt::game {
 
 using namespace structured;
 using render::Command;
+namespace gpu = render::gpu;
 using render::Pending;
 
 namespace {
@@ -36,17 +37,10 @@ s32 trunc_w_s(float value) {
 GT_FUNCTION(0x08B58D08u, set_draw_picture, Void, (Game &game, u32 picture, u32 picture_format, u32 picture_width, u32 picture_height)) {
     const u32 signed_width = static_cast<u32>(static_cast<s32>(static_cast<s16>(picture_width)));
     const u32 signed_height = static_cast<u32>(static_cast<s32>(static_cast<s16>(picture_height)));
-    u32 width_command = render::command(Command::PictureWidth, (picture >> 24) << 16);
     u32 row_width = picture_width + 0x3Fu;
-    u32 region_end_command = render::command(Command::RegionEnd, ((picture_height - 1u) & 0x3FFu) << 10);
     row_width &= ~0x3Fu;
     const u32 scaled_height = (0x1000u - signed_height) << 3;
     const u32 scaled_width = (0x1000u - signed_width) << 3;
-    const u32 address_command = render::command(Command::Picture, picture);
-    width_command = (width_command & ~0x7FFu) | (row_width & 0x7FFu);
-    const u32 format_command = render::command(Command::PictureFormat, picture_format & 3u);
-    region_end_command = (region_end_command & ~0x3FFu) | ((picture_width - 1u) & 0x3FFu);
-    const u32 region_start_command = render::command(Command::RegionStart);
     render_state->screen_offset_x = scaled_width;
     render_state->screen_offset_y = scaled_height;
     render_state->picture_format = picture_format;
@@ -54,7 +48,8 @@ GT_FUNCTION(0x08B58D08u, set_draw_picture, Void, (Game &game, u32 picture, u32 p
     render_state->picture_width = picture_width;
     render_state->picture_height = picture_height;
     render_state->picture_row = row_width;
-    render::write(address_command, width_command, format_command, region_start_command, region_end_command);
+    render::write(gpu::picture(picture), gpu::picture_row(picture, row_width), gpu::picture_format(picture_format), gpu::region_start(0u, 0u),
+                  gpu::region_end(picture_width - 1u, picture_height - 1u));
     const u32 flags = render_state->pending | Pending::ScreenOffset;
     const float f0 = g_draw_picture_f0, f1 = g_draw_picture_f1;
     render_state->f150 = f0;
@@ -113,13 +108,13 @@ GT_FUNCTION(0x08B58EE4u, PspLists_end_list, Void, (Game &game)) {
     free_kept_pieces(game, address_of(render_state->video_blocks));
     const Ptr<render::State> state = &render_state;
     state->ended_list = state->open_list;
-    const Ptr<render::List> next = render::write(state, render::command(Command::Finish), render::command(Command::End)) + 8u;
+    const Ptr<render::List> next = render::write(state, gpu::finish(), gpu::end()) + 8u;
     render::end_picture();
     const Ptr<render::OpenList> outer = state->open_list->outer;
     state->open_list = outer;
     if (outer != 0u) {  // it goes on after the one that ends here
         const Ptr<render::List> jump = outer->jump;
-        jump->word[1] = render::command(Command::Jump, next);
+        jump->word[1] = gpu::jump(next);
         jump->word[0] = render::base_of(next);
     }
     answer = state->uncached;
@@ -134,7 +129,7 @@ GT_FUNCTION(0x08B58EE4u, PspLists_end_list, Void, (Game &game)) {
 // v0 = the new node, v1 = the new halfword.
 // Branches the routes do not take (checked against the asm by hand, reading the branch TARGETS): a previous node (the word at state + 0x2D0 non-zero: its +0xC gets the list pointer, which moves on by 8).
 GT_FUNCTION(0x08B58F84u, PspLists_begin_list, Void, (Game &game)) {
-    constexpr u32 kOne = render::command(Command::ViewMatrix, 1.0f);
+    constexpr u32 kOne = gpu::view_matrix(1.0f);
     if (render_state->open_list != 0u) {
         const Ptr<render::List> jump = render_state->list;
         render_state->open_list->jump = jump;
@@ -153,8 +148,8 @@ GT_FUNCTION(0x08B58F84u, PspLists_begin_list, Void, (Game &game)) {
     render_state->f38 = 0u;
     render_state->f3C = 0u;
     // The view's matrix is always the identity (three numbers to a column): the game puts the camera in the world's one.
-    constexpr u32 kZero = render::command(Command::ViewMatrix);
-    render::write(render::command(Command::Offset), render::command(Command::Base), render::command(Command::ViewMatrixRow),  //
+    constexpr u32 kZero = gpu::view_matrix(0.0f);
+    render::write(gpu::offset(0u), render::base_of(0u), gpu::view_matrix_starts(),  //
                   kOne, kZero, kZero, kZero, kOne, kZero, kZero, kZero, kOne, kZero, kZero, kZero);
     render_state->pending = Pending::All;
     const u32 halfword = render_state->matrices.unsent | 7u;
@@ -268,12 +263,11 @@ GT_FUNCTION(0x08B5927Cu, write_blend_commands, Word, (Game &game, Ptr<render::St
         secondMode = 0xAu;
     }
     render::Output out(self);
-    const u32 header = render::command(Command::Blend, ((third & 0x7u) << 8u) | (secondMode << 4u));
-    out.add((header & ~0xFu) | (firstMode & 0xFu));
-    if (firstMode == 0xAu) out.add(render::command(Command::BlendColourA, firstColour));
-    u32 result = render::command(Command::BlendColourB);
+    out.add(gpu::blend(firstMode, secondMode, third));
+    if (firstMode == 0xAu) out.add(gpu::blend_colour_a(firstColour));
+    u32 result = gpu::blend_colour_b(0u);
     if (secondMode == 0xAu) {
-        result = render::command(Command::BlendColourB, secondColour);
+        result = gpu::blend_colour_b(secondColour);
         out.add(result);
     }
     out.end();
@@ -284,7 +278,7 @@ GT_FUNCTION(0x08B5927Cu, write_blend_commands, Word, (Game &game, Ptr<render::St
 GT_FUNCTION(0x08B59334u, write_material_from_vertex, Word, (Game &game, Ptr<render::State> self)) {
     u32 material = 0u;
     if (self->material_from_vertex_on != 0u) material = self->material_from_vertex;
-    return render::write(self, render::command(Command::MaterialFromVertex, material & 7u));
+    return render::write(self, gpu::material_from_vertex(material));
 }
 
 // Appends the GE command 0x9B with the face culling bit to the display list.
@@ -293,35 +287,31 @@ GT_FUNCTION(0x08B59360u, write_front_face, Word, (Game &game, Ptr<render::State>
     const u32 flip = self->culled_side;
     if (flip == 1u) face ^= 1u;
     self->front_face_sent = face;
-    return render::write(self, render::command(Command::FrontFace, face & 1u)) + 4u;
+    return render::write(self, gpu::front_face(face)) + 4u;
 }
 
 // Appends one display-list word (0x50000000 | bit 0 of +0x4C) at the cursor +0x5C.
 GT_FUNCTION(0x08B59394u, write_smooth_shading, Word, (Game &game, Ptr<render::State> self)) {
     const u32 flags = self->smooth_shading;
-    const u32 command = render::command(Command::SmoothShading, flags & 1u);
+    const u32 command = gpu::smooth_shading(flags);
     render::write(self, command);
     return command;
 }
 
 // Appends the four buffer-setting GE commands to the display list at +0x5C.
 GT_FUNCTION(0x08B593B4u, write_depth_range_commands, Word, (Game &game, Ptr<render::State> self)) {
-    const u32 second = bits(self->screen_centre_z);
-    const u32 first = bits(self->screen_scale_z);
+    const float centre = self->screen_centre_z, scale = self->screen_scale_z;
     const u32 width = self->depth_lowest;
     const u32 height = self->depth_highest;
-    return render::write(self, render::command(Command::ScreenScaleZ, first >> 8), render::command(Command::ScreenCentreZ, second >> 8),
-                         render::command(Command::DepthLowest, width), render::command(Command::DepthHighest, height)) + 0x10u;
+    return render::write(self, gpu::screen_scale(2u, scale), gpu::screen_centre(2u, centre),
+                         gpu::depth_lowest(width), gpu::depth_highest(height)) + 0x10u;
 }
 
 // Appends four GE commands (0x42..0x46) built from the object's values to the list at +0x5C.
 GT_FUNCTION(0x08B5940Cu, write_viewport_commands, Word, (Game &game, Ptr<render::State> self)) {
-    const u32 second = bits(self->screen_scale_y);
-    const u32 first = bits(self->screen_scale_x);
-    const u32 third = bits(self->screen_centre_x);
-    const u32 fourth = bits(self->screen_centre_y);
-    return render::write(self, render::command(Command::ScreenScaleX, first >> 8), render::command(Command::ScreenScaleY, second >> 8),
-                         render::command(Command::ScreenCentreX, third >> 8), render::command(Command::ScreenCentreY, fourth >> 8)) + 0x10u;
+    const float scale_y = self->screen_scale_y, scale_x = self->screen_scale_x, centre_x = self->screen_centre_x, centre_y = self->screen_centre_y;
+    return render::write(self, gpu::screen_scale(0u, scale_x), gpu::screen_scale(1u, scale_y),
+                         gpu::screen_centre(0u, centre_x), gpu::screen_centre(1u, centre_y)) + 0x10u;
 }
 
 // Sets fields of the graphics state and hands it to the update routine.
@@ -387,7 +377,7 @@ GT_FUNCTION(0x08B595C8u, write_screen_offset, Word, (Game &game, Ptr<render::Sta
     const s32 iy = trunc_w_s(y);
     const u32 second = static_cast<u32>(ix < 15 ? ix : 15) - 8u + base_y;
     const u32 first = static_cast<u32>(iy < 15 ? iy : 15) - 8u + base_x;
-    return render::write(self, render::command(Command::ScreenOffsetX, first & 0xFFFFu), render::command(Command::ScreenOffsetY, second & 0xFFFFu)) + 8u;
+    return render::write(self, gpu::screen_offset_x(first), gpu::screen_offset_y(second)) + 8u;
 }
 
 // Writes the GE scissor command pair: the intersection of two rectangles with the screen size.
@@ -423,8 +413,8 @@ GT_FUNCTION(0x08B5965Cu, write_scissor, Word, (Game &game, Ptr<render::State> se
         y1 = static_cast<u32>(bottom) - 1u;
         x1 = static_cast<u32>(right) - 1u;
     }
-    const u32 start = render::command(Command::ScissorStart, ((y0 & 0x3FFu) << 10u) | (x0 & 0x3FFu));
-    const u32 end = render::command(Command::ScissorEnd, ((y1 & 0x3FFu) << 10u) | (x1 & 0x3FFu));
+    const u32 start = gpu::scissor_start(x0, y0);
+    const u32 end = gpu::scissor_end(x1, y1);
     render::write(self, start, end);
     return start;
 }
@@ -502,21 +492,20 @@ GT_FUNCTION(0x08B5985Cu, emit_light_commands, Word, (Game &game, Ptr<render::Sta
     for (u32 index = 0u; index < 4u; ++index) {
         const Ptr<render::Light> light = address_of(self->lights[index]);
         if (light->on == 0u || light->changed == 0u) continue;
-        const u32 number = index * 3u;  // three commands for each light
         const float place_x = light->place.x, place_y = light->place.y, place_z = light->place.z;
         light->changed = 0u;
-        out.add(render::command(Command::LightPosition0X + number, place_x));
-        out.add(render::command(Command::LightPosition0Y + number, place_y));
-        out.add(render::command(Command::LightPosition0Z + number, place_z));
+        out.add(gpu::light_position(index, 0u, place_x));
+        out.add(gpu::light_position(index, 1u, place_y));
+        out.add(gpu::light_position(index, 2u, place_z));
         u32 mode = 0u;
         if (light->near != 0u) {
             const float direction_x = light->direction.x, direction_y = light->direction.y, direction_z = light->direction.z;
-            out.add(render::command(Command::LightDirection0X + number, direction_x));
-            out.add(render::command(Command::LightDirection0Y + number, direction_y));
-            out.add(render::command(Command::LightDirection0Z + number, direction_z));
+            out.add(gpu::light_direction(index, 0u, direction_x));
+            out.add(gpu::light_direction(index, 1u, direction_y));
+            out.add(gpu::light_direction(index, 2u, direction_z));
             mode = light->spot == 0u ? 1u : 2u;
         }
-        out.add(render::command(Command::LightType0 + index, mode << 8u | 1u));
+        out.add(gpu::light_kind(index, mode));
     }
     out.end();
     return 4u;  // the loop's end value

@@ -20,23 +20,23 @@ using namespace gt::game::structured;
 namespace {
 
 // Walks one chain of record lists for 0x08B794F4: every 0x5C-byte entry with a non-zero half-word at +0xC goes to the callback.
-static void walk_records_134(Runtime &rt, AllegrexContext &ctx, u32 node, u32 callback, u32 &result) {
+static void walk_records_134(Game &game, u32 node, u32 callback, u32 &result) {
     while (node != 0u) {
-        const u32 count = word(rt, node + 4u);
+        const u32 count = word(game, node + 4u);
         if (signed_of(count - 1u) >= 0) {
-            u32 entry = word(rt, node + 8u);
+            u32 entry = word(game, node + 8u);
             u32 index = 0u;
             do {
-                const s32 flag = s16_at(rt, entry + 0xCu);
+                const s32 flag = s16_at(game, entry + 0xCu);
                 ++index;
                 if (flag != 0) {
-                    give(ctx, static_cast<u32>(flag));
-                    result |= call(rt, ctx, callback, {entry});
+                    low_word_before(game, static_cast<u32>(flag));
+                    result |= call_address(game, callback, {entry}).v0;
                 }
                 entry += 0x5Cu;
             } while (index != count);
         }
-        node = word(rt, node);
+        node = word(game, node);
     }
 }
 
@@ -54,7 +54,7 @@ using namespace st_08B7450C;
 // +0x9B0 of the buffer, for as long as that asks to go on (8). Returns 2, 5 or 7.
 GT_FUNCTION(0x08B753BCu, run_forced_unwind_phase, Word, (Game &game, Ptr<Object_08B753BC> item, Ptr<Object_08B63574_1> entry)) {
     GT_FRAME(0xA00u);
-    const Saved callers(game.rt, game.ctx, frame, {{16u, 0x9D0u}, {17u, 0x9D4u}, {18u, 0x9D8u}, {19u, 0x9DCu}, {20u, 0x9E0u}, {21u, 0x9E4u}, {22u, 0x9E8u}, {23u, 0x9ECu}, {31u, 0x9F0u}});
+    const Saved callers(game, frame, {{16u, 0x9D0u}, {17u, 0x9D4u}, {18u, 0x9D8u}, {19u, 0x9DCu}, {20u, 0x9E0u}, {21u, 0x9E4u}, {22u, 0x9E8u}, {23u, 0x9ECu}, {31u, 0x9F0u}});
     const u32 buffer = frame.at(0u);
     const u32 step = item->step;
     const u32 step_data = item->step_data;
@@ -87,7 +87,7 @@ GT_FUNCTION(0x08B753BCu, run_forced_unwind_phase, Word, (Game &game, Ptr<Object_
 // `a0` its context.
 GT_FUNCTION(0x08B76150u, sift_down_heap, Word, (Game &game, Ptr<Object_08B76150> context, u32 compare, Ptr<Object_08B76150_2> base, u32 parent, s32 count)) {
     GT_FRAME(0x30u);
-    const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {22u, 0x18u}, {23u, 0x1Cu}, {31u, 0x20u}});
+    const Saved callers(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {22u, 0x18u}, {23u, 0x1Cu}, {31u, 0x20u}});
     u32 child = parent * 2u + 1u;
     u32 result = parent * 2u;
     while (signed_of(child) < count) {
@@ -177,8 +177,8 @@ GT_FUNCTION(0x08B783B8u, allocate_record_block, Word, (Game &game, Ptr<u32> reen
 GT_FUNCTION(0x08B794F4u, for_each_live_record, Word, (Game &game, u32 block, u32 callback)) {
     GT_FRAME(0x20u);
     u32 result = 0u;
-    if (g_default_thread_data != block) walk_records_134(game.rt, game.ctx, block + 0x25Cu, callback, result);
-    walk_records_134(game.rt, game.ctx, g_default_thread_data + 0x25Cu, callback, result);
+    if (g_default_thread_data != block) walk_records_134(game, block + 0x25Cu, callback, result);
+    walk_records_134(game, g_default_thread_data + 0x25Cu, callback, result);
     return result;
 }
 

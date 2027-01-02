@@ -30,9 +30,9 @@ using namespace gt::game::structured;
 namespace {
 
 // The value of a script object: virtual +0x3C, after the release build's null check (class name at 0x08CAC378).
-static u32 value_of_361(Runtime &rt, AllegrexContext &ctx, u32 object) {
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {text_08CAC378});
-    return call_virtual(rt, ctx, object, 0x3Cu, {object});
+static u32 value_of_361(Game &game, u32 object) {
+    if (object == 0u) call_address(game, guest::null_object_check, {text_08CAC378});
+    return call_virtual(game, object, 0x3Cu, {object}).v0;
 }
 
 } // namespace
@@ -123,8 +123,8 @@ GT_FUNCTION(0x08A2E264u, MPDINetwork_setTimeoutSecond, Void, (Game &game, u32, u
         GT_FRAME(0x20u);
         const u32 object = arguments->f0;
         receiver = g_pdi_network;
-        first = value_of_361(game.rt, game.ctx, object);
-        second = value_of_361(game.rt, game.ctx, arguments->timeout_second);
+        first = value_of_361(game, object);
+        second = value_of_361(game, arguments->timeout_second);
     }
     set_timeout(game, receiver, first, second);
 }
@@ -135,7 +135,7 @@ GT_FUNCTION(0x08A2E328u, MPDINetwork_setDefaultCommunicatorType, Word, (Game &ga
     {
         GT_FRAME(0x10u);
         if (count == 1u) {
-            value = value_of_361(game.rt, game.ctx, *arguments);
+            value = value_of_361(game, *arguments);
         }
     }
     return func_08B093C8(game, g_pdi_network, value);
@@ -147,7 +147,7 @@ GT_FUNCTION(0x08A2E39Cu, MPDINetwork_finalizeCommunicator, Word, (Game &game, u3
     {
         GT_FRAME(0x10u);
         if (count == 1u) {
-            value = value_of_361(game.rt, game.ctx, *arguments);
+            value = value_of_361(game, *arguments);
         }
     }
     return finalize_communicator(game, g_pdi_network, value);
@@ -160,10 +160,10 @@ GT_FUNCTION(0x08A2E410u, MPDINetwork_setNetworkSystem, Void, (Game &game, u32, u
     u32 second = 0u;
     {
         GT_FRAME(0x10u);
-        const u32 first = value_of_361(game.rt, game.ctx, arguments->f0);
+        const u32 first = value_of_361(game, arguments->f0);
         func_08B092E4(game, first);
         if (count != 2) return;
-        second = value_of_361(game.rt, game.ctx, arguments->f4);
+        second = value_of_361(game, arguments->f4);
     }
     func_08B092FC(game, second);
 }

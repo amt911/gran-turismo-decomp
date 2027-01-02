@@ -157,7 +157,7 @@ GT_FUNCTION(0x08BA458Cu, Class_08CC1100_delete_object, Void, (Game &game, Ptr<Ob
 // Finds node in self's tree: if node == wanted returns vtable[3](self, node, wanted, extra) + extra; else recurses into the children at node+4.
 GT_FUNCTION(0x08BA4830u, find_tree_node_recursively, Word, (Game &game, u32 self, Ptr<Object_08BA4830_1> node, u32 wanted, u32 extra)) {
     GT_FRAME(0x20u);
-    Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}});
+    Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}});
     if (node == wanted) {
         const u32 result = call_virtual(game, self, 0xCu, {self, node, wanted, extra}).v0;
         return result + extra;

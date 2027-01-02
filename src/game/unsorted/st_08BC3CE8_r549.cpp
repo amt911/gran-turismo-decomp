@@ -34,26 +34,26 @@ namespace {
 
 // Copy-constructs the vector of 2-byte elements {begin, end, capacity end} at `vector` from the one at `source`; `copy`
 // (0x08BDD8D8 or 0x08BDD910) moves the elements and returns the new end, `scratch` is the callee's 1-byte scratch.
-static void copy_vector_r549(Runtime &rt, AllegrexContext &ctx, u32 vector, u32 source, u32 copy, u32 scratch) {
-    const u32 source_end = word(rt, source + 4u);
-    const u32 source_begin = word(rt, source);
-    put(rt, vector + 4u, 0u);
+static void copy_vector_r549(Game &game, u32 vector, u32 source, u32 copy, u32 scratch) {
+    const u32 source_end = word(game, source + 4u);
+    const u32 source_begin = word(game, source);
+    put(game, vector + 4u, 0u);
     const s32 count = signed_of(source_end - source_begin) >> 1;
-    put(rt, vector, 0u);
-    put(rt, vector + 8u, 0u);
+    put(game, vector, 0u);
+    put(game, vector + 8u, 0u);
     u32 bytes = 0u;
     u32 buffer = 0u;
     if (count != 0) {
         bytes = static_cast<u32>(count) * 2u;
-        buffer = call(rt, ctx, guest::malloc, {bytes});
+        buffer = call_address(game, guest::malloc, {bytes}).v0;
     }
-    put(rt, vector + 4u, buffer);
-    put(rt, vector, buffer);
-    const u32 from = word(rt, source);
-    const u32 to = word(rt, source + 4u);
-    put(rt, vector + 8u, buffer + bytes);
-    const u32 end = call(rt, ctx, copy, {from, to, buffer, scratch});
-    put(rt, vector + 4u, end);
+    put(game, vector + 4u, buffer);
+    put(game, vector, buffer);
+    const u32 from = word(game, source);
+    const u32 to = word(game, source + 4u);
+    put(game, vector + 8u, buffer + bytes);
+    const u32 end = call_address(game, copy, {from, to, buffer, scratch}).v0;
+    put(game, vector + 4u, end);
 }
 
 } // namespace
@@ -209,8 +209,8 @@ GT_FUNCTION(0x08BDE2F0u, construct_records_in_new_block, Void, (Game &game, Ptr<
         ++index;
         if (record != 0u) {
             record->f0 = *source;
-            copy_vector_r549(game.rt, game.ctx, record + 4u, source + 4u, 0x08BDD8D8u, frame.at(1u));
-            copy_vector_r549(game.rt, game.ctx, record + 0x10u, source + 0x10u, 0x08BDD910u, frame.at(0u));
+            copy_vector_r549(game, record + 4u, source + 4u, 0x08BDD8D8u, frame.at(1u));
+            copy_vector_r549(game, record + 0x10u, source + 0x10u, 0x08BDD910u, frame.at(0u));
         }
         ++record;
     } while (word(game, frame.at(0x10u)) != index);  // the count lives on the stack

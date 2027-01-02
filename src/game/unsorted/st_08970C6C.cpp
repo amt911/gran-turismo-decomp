@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08970C6C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CA2.hpp"
 #include "gt/globals/08CCD.hpp"
 #include "gt/globals/08CDE.hpp"
@@ -29,18 +30,18 @@ namespace {
 
 // Drops a temporary string (`text` points at its characters, the header is 0xC before): unless it is the shared empty one,
 // the count goes down and the last use frees it.
-static void release_string_341(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
+static void release_string_341(Game &game, u32 text) {
     const u32 string = text - 0xCu;
     if (string == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {string, scratch});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, string);
 }
 
 // The float answered by virtual +0x54 of an object (after the empty null check).
-static float read_float_341(Runtime &rt, AllegrexContext &ctx, u32 object) {
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {text_08CA2F84});
-    const u32 target = word(rt, word(rt, object) + 0x54u);
-    give(ctx, target);
-    return call_float(rt, ctx, target, {object});
+static float read_float_341(Game &game, u32 object) {
+    if (object == 0u) call_address(game, guest::null_object_check, {text_08CA2F84});
+    const u32 target = word(game, word(game, object) + 0x54u);
+    low_word_before(game, target);
+    return call_address(game, target, {object}).f0;
 }
 
 } // namespace
@@ -70,7 +71,7 @@ static u32 load_text_341(Game &game, u32 object, u32 reader, u32 kind) {
     call_virtual(game, reader, 8u, {reader, frame.at(8u), vtable, empty_text});
     const u32 text = word(game, frame.at(0xCu));
     put(game, frame.at(8u), methods_08CCD990);
-    release_string_341(game.rt, game.ctx, text, frame.at(0u));
+    release_string_341(game, text);
     edit_two_flag_fields(game, object, kind, local_4);
     const u32 flags = word(game, object + 0xE4u) | 0x20u;
     put(game, object + 0xE4u, flags);
@@ -89,7 +90,7 @@ static u32 load_flag_341(Game &game, u32 object, u32 reader, unsigned position) 
     call_virtual(game, reader, 8u, {reader, frame.at(4u), vtable});
     const u32 text = word(game, frame.at(8u));
     put(game, frame.at(4u), methods_08CCD990);
-    release_string_341(game.rt, game.ctx, text, frame.at(0u));
+    release_string_341(game, text);
     const u32 flags = with_bit_field(word(game, object + 0xE0u), u8_at(game, flag), position, 1u);
     put(game, object + 0xE0u, flags);
     return flags;
@@ -121,7 +122,7 @@ GT_FUNCTION(0x08972B68u, read_and_discard_string, Void, (Game &game, u32, Ptr<Ob
     call_virtual(game, reader, 8u, {reader, frame.at(8u), vtable});
     const u32 text = word(game, frame.at(0xCu));
     put(game, frame.at(8u), methods_08CCD990);
-    release_string_341(game.rt, game.ctx, text, frame.at(0u));
+    release_string_341(game, text);
 }
 
 // Has the reader (second argument) fill a four-word value through its virtual +8 and gives it to 0x08969064 of the owner
@@ -140,7 +141,7 @@ GT_FUNCTION(0x089735A0u, mWidget_load_navigate_box, Word, (Game &game, Ptr<Objec
     call_virtual(game, reader, 8u, {reader, frame.at(0x14u)});
     const u32 text = word(game, frame.at(0x18u));
     put(game, frame.at(0x14u), methods_08CCD990);
-    release_string_341(game.rt, game.ctx, text, frame.at(0u));
+    release_string_341(game, text);
     return set_transform_second_part(game, owner, &value);
 }
 
@@ -158,7 +159,7 @@ GT_FUNCTION(0x08974180u, mWatcher_register_members, Word, (Game &game, Ptr<Objec
     String_from_text(game, name, text_08CA2BF0, frame.at(1u));
     call_address(game, method, {self, name});
     const u32 text = word(game, name);
-    release_string_341(game.rt, game.ctx, text, frame.at(0u));
+    release_string_341(game, text);
     const Ptr<Object_08808D54> current = hObject_the_class(game);
     if (current != 0u) gt_core_object_retain_weak(game, current);
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);
@@ -197,10 +198,10 @@ GT_FUNCTION(0x08978248u, MUpdateContext_setProjectionArea, Word, (Game &game, u3
     const Ptr<Object_089772E0> target = local_0;
     if (count >= 4) {
         if (target == 0u) gt_core_null_object_check(game);
-        const float x = read_float_341(game.rt, game.ctx, values->x);
-        const float y = read_float_341(game.rt, game.ctx, values->y);
-        const float z = read_float_341(game.rt, game.ctx, values->f8);
-        const float w = read_float_341(game.rt, game.ctx, values->fC);
+        const float x = read_float_341(game, values->x);
+        const float y = read_float_341(game, values->y);
+        const float z = read_float_341(game, values->f8);
+        const float w = read_float_341(game, values->fC);
         func_089772E0(game, target, x, y, z, w);
     }
     return gt_core_holder_destroy(game, &local_0);
@@ -218,9 +219,9 @@ GT_FUNCTION(0x0897837Cu, MUpdateContext_vibratePad, Word, (Game &game, u32, u32 
         number = call_virtual(game, object, 0x3Cu, {object}).v0;
     }
     float x = 1.0f, y = 1.0f, z = 1.0f;
-    if (count >= 2) x = read_float_341(game.rt, game.ctx, values->f4);
-    if (count >= 3) y = read_float_341(game.rt, game.ctx, values->f8);
-    if (count >= 4) z = read_float_341(game.rt, game.ctx, values->z);
+    if (count >= 2) x = read_float_341(game, values->f4);
+    if (count >= 3) y = read_float_341(game, values->f8);
+    if (count >= 4) z = read_float_341(game, values->z);
     mUpdateContext_holder_from(game, &local_0, source);
     const u32 target = local_0;
     if (target == 0u) gt_core_null_object_check(game);

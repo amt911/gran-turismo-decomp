@@ -47,46 +47,46 @@ constexpr u32 lane_h00(u32 column, u32 index) { return column + index * 0x20u; }
 
 // Puts `count` vertices in vertex memory (a color of 8 bytes when `colors` is not 0, the depth, u, v and 0) and the four commands that
 // draw them in the display list. (u, v) is the 2D point of `points` through the 3x3 matrix at `matrix`.
-void draw_points_h00(Runtime &rt, AllegrexContext &ctx, u32 primitive, u32 matrix, u32 count, u32 points, u32 colors) {
+void draw_points_h00(Game &game, u32 primitive, u32 matrix, u32 count, u32 points, u32 colors) {
     const u32 vertex_size = colors != 0u ? 0x18u : 0x10u;
     const u32 vertices = render_state->vertices_top - count * vertex_size;
     render_state->vertices_top = vertices;
 
-    v::unary(ctx, 0u, C010, C000, 4u);
-    v::load_scalar(rt, ctx, C020, address_of(render_state->colour));
-    v::vector_init(ctx, lane_h00(C020, 3u), 1u, false);
-    v::vector_init(ctx, lane_h00(C030, 2u), 1u, true);
+    v::unary(game.ctx, 0u, C010, C000, 4u);
+    v::load_scalar(game.rt, game.ctx, C020, address_of(render_state->colour));
+    v::vector_init(game.ctx, lane_h00(C020, 3u), 1u, false);
+    v::vector_init(game.ctx, lane_h00(C030, 2u), 1u, true);
     for (u32 row = 0u; row < 3u; ++row) {
-        v::load_scalar(rt, ctx, lane_h00(C000, row), matrix + row * 0xCu);
-        v::load_scalar(rt, ctx, lane_h00(C010, row), matrix + row * 0xCu + 4u);
+        v::load_scalar(game.rt, game.ctx, lane_h00(C000, row), matrix + row * 0xCu);
+        v::load_scalar(game.rt, game.ctx, lane_h00(C010, row), matrix + row * 0xCu + 4u);
     }
-    v::unary(ctx, 0u, C100, C000, 4u);
+    v::unary(game.ctx, 0u, C100, C000, 4u);
 
     if (signed_of(count) > 0) {
         u32 vertex = vertices;
         for (u32 i = 0u; i < count; ++i, vertex += vertex_size) {
             const u32 point = points + i * 8u;
             const u32 color = colors + i * 8u;
-            const u32 first_color = colors != 0u ? word(rt, color) : 0u;
-            v::unary(ctx, 0u, C000, C030, 4u);
-            v::load_scalar(rt, ctx, lane_h00(C000, 0u), point);
-            v::load_scalar(rt, ctx, lane_h00(C000, 1u), point + 4u);
-            v::unary(ctx, 0u, C030, C000, 4u);
+            const u32 first_color = colors != 0u ? word(game, color) : 0u;
+            v::unary(game.ctx, 0u, C000, C030, 4u);
+            v::load_scalar(game.rt, game.ctx, lane_h00(C000, 0u), point);
+            v::load_scalar(game.rt, game.ctx, lane_h00(C000, 1u), point + 4u);
+            v::unary(game.ctx, 0u, C030, C000, 4u);
             u32 position = vertex;
             if (colors != 0u) {
-                put(rt, vertex, first_color);
-                put(rt, vertex + 4u, word(rt, color + 4u));
+                put(game, vertex, first_color);
+                put(game, vertex + 4u, word(game, color + 4u));
                 position += 8u;
             }
-            v::dot(ctx, lane_h00(C020, 1u), C100, C030, 3u);
-            v::dot(ctx, lane_h00(C020, 2u), C010, C030, 3u);
-            v::store_quad_left(rt, ctx, C020, position + 0xCu);
-            v::store_quad_right(rt, ctx, C020, position);
+            v::dot(game.ctx, lane_h00(C020, 1u), C100, C030, 3u);
+            v::dot(game.ctx, lane_h00(C020, 2u), C010, C030, 3u);
+            v::store_quad_left(game.rt, game.ctx, C020, position + 0xCu);
+            v::store_quad_right(game.rt, game.ctx, C020, position);
         }
     }
 
     const u32 vertex_type = colors != 0u ? 0x19Fu : 0x19Cu;
-    give(ctx, render::write_draw(&render_state, vertices, vertex_type, primitive, count) + 0x10u);
+    give(game.ctx, render::write_draw(&render_state, vertices, vertex_type, primitive, count) + 0x10u);
 }
 
 } // namespace
@@ -255,7 +255,7 @@ GT_FUNCTION(0x08B53978u, PspLists_draw_textured_points, Void, (Game &game, u32 s
 
 // Draws `count` (a2) 2D points (a3) through the 3x3 matrix a1 as the primitive a0, with 8 bytes of color each when t0 is not 0.
 GT_FUNCTION(0x08B53D2Cu, PspLists_draw_coloured_points, Void, (Game &game, u32 shape, Ptr<Object_08B53D2C_1> matrix, u32 count, u32 points, u32 colours)) {
-    if (count != 0u) draw_points_h00(game.rt, game.ctx, shape, matrix, count, points, colours);
+    if (count != 0u) draw_points_h00(game, shape, matrix, count, points, colours);
 }
 
 // Writes a3's two coordinates per vertex and a colour into a new block of a1 vertices of the display list and appends

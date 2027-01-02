@@ -29,9 +29,9 @@ using namespace gt::game::structured;
 
 namespace {
 
-static u32 take_flag_r232(Runtime &rt, u32 address) {
-    const u32 old = word(rt, address);
-    if (old == 1u) put(rt, address, 0u);
+static u32 take_flag_r232(Game &game, u32 address) {
+    const u32 old = word(game, address);
+    if (old == 1u) put(game, address, 0u);
     return old;
 }
 
@@ -113,7 +113,7 @@ GT_FUNCTION(0x089DD648u, mImageShape_draw, Word, (Game &game, Ptr<mImageShape> s
             if (exact != 0u) clear_state_fields(game, target);
             flags = word(game, self + 0x140u);
         }
-        const u32 range = self + bit_field(flags, 9u, 1u) * 12u + 0x110u;
+        self + bit_field(flags, 9u, 1u) * 12u + 0x110u;
         const u32 range_end = self->vertex_buffers[bit_field(flags, 9u, 1u) + 4u].f0[1u];
         const u32 range_begin = self->vertex_buffers[bit_field(flags, 9u, 1u) + 4u].f0[0u];
         u32 item_b = 0u;

@@ -10,15 +10,15 @@ using namespace structured;
 
 namespace {
 
-void copy_block(Runtime &rt, u32 &source, u32 &destination) {
-    const u32 w0 = word(rt, source);
-    const u32 w1 = word(rt, source + 4u);
-    const u32 w2 = word(rt, source + 8u);
-    const u32 w3 = word(rt, source + 0xCu);
-    put(rt, destination, w0);
-    put(rt, destination + 4u, w1);
-    put(rt, destination + 8u, w2);
-    put(rt, destination + 0xCu, w3);
+void copy_block(Game &game, u32 &source, u32 &destination) {
+    const u32 w0 = word(game, source);
+    const u32 w1 = word(game, source + 4u);
+    const u32 w2 = word(game, source + 8u);
+    const u32 w3 = word(game, source + 0xCu);
+    put(game, destination, w0);
+    put(game, destination + 4u, w1);
+    put(game, destination + 8u, w2);
+    put(game, destination + 0xCu, w3);
     source += 0x10u;
     destination += 0x10u;
 }

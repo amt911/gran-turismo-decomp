@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08850080 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/0889.hpp"
 #include "gt/globals/08C9D.hpp"
 #include "gt/globals/08C9F.hpp"
 #include "gt/globals/08CBD.hpp"
@@ -31,18 +32,18 @@ namespace {
 
 // Takes the temporary holder that 0x088547C4 builds from `source` in the slot `handle`, asks 0x08854678 about its object and
 // destroys the holder.
-static u32 member_of_source_306(Runtime &rt, AllegrexContext &ctx, u32 handle, u32 source) {
-    call(rt, ctx, 0x088547C4u, {handle, source});
-    const u32 owner = word(rt, handle);
-    if (owner == 0u) call(rt, ctx, guest::null_object_check, {text_08C9D3BC});
-    const u32 member = call(rt, ctx, 0x08854678u, {owner});
-    call(rt, ctx, guest::holder_destroy, {handle});
+static u32 member_of_source_306(Game &game, u32 handle, u32 source) {
+    call_address(game, 0x088547C4u, {handle, source});
+    const u32 owner = word(game, handle);
+    if (owner == 0u) call_address(game, guest::null_object_check, {text_08C9D3BC});
+    const u32 member = func_08854678(game, owner);
+    call_address(game, guest::holder_destroy, {handle});
     return member;
 }
 
 // The two 0x30-byte records from `records` on, each handed to 0x08897B8C.
-static void visit_record_pair_306(Runtime &rt, AllegrexContext &ctx, u32 records) {
-    for (u32 i = 0u; i < 2u; ++i) call(rt, ctx, 0x08897B8Cu, {records + i * 0x30u});
+static void visit_record_pair_306(Game &game, u32 records) {
+    for (u32 i = 0u; i < 2u; ++i) Class_08CC1FF0_construct(game, records + i * 0x30u);
 }
 
 } // namespace
@@ -60,7 +61,7 @@ using namespace st_08850080;
 GT_FUNCTION(0x08850080u, adhoc_init_04B808_getSettingInfoRacingModify, Word, (Game &game, u32 text, u32 source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
-    const Ptr<Object_088A5D0C> member = member_of_source_306(game.rt, game.ctx, frame.at(4u), source);
+    const Ptr<Object_088A5D0C> member = member_of_source_306(game, frame.at(4u), source);
     const Ptr<Object_08850080_object> object = func_088A5D0C(game, member);
     const Ptr<Object_08850080_buffer> buffer = allocate_with_retry(game, 0x60u);
     Ptr<Object_08850080_from> from = address_of(object->racing_modify_settings);
@@ -95,14 +96,14 @@ GT_FUNCTION(0x088536DCu, mCarParameter_Gear8th, Word, (Game &game, u32 text, u32
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (write) {
-        const u32 member = member_of_source_306(game.rt, game.ctx, frame.at(8u), source);
+        const u32 member = member_of_source_306(game, frame.at(8u), source);
         const Ptr<Object_088536DC_storage> storage = CarParameter_selected_block_address(game, member);
         const u32 subject = holder->gear_8th;
         if (subject == 0u) gt_core_null_object_check(game);
         const u32 value = call_virtual(game, subject, 0x3Cu, {subject}).v0; result = value;
         storage->f118 = value;
     } else {
-        const u32 member = member_of_source_306(game.rt, game.ctx, frame.at(4u), source);
+        const u32 member = member_of_source_306(game, frame.at(4u), source);
         const Ptr<Object_088536DC_storage_v2> storage = get_selected_parameter_block(game, member);
         adhoc_new_integer_object(game, address_of(local_0), storage->f118);
         const u32 built = local_0;
@@ -120,14 +121,14 @@ GT_FUNCTION(0x088538E4u, mCarParameter_Gear10th, Word, (Game &game, u32 text, u3
     GT_FRAME(0x20u);
     GT_LOCAL(u32, local_0, 0u);
     if (write) {
-        const u32 member = member_of_source_306(game.rt, game.ctx, frame.at(8u), source);
+        const u32 member = member_of_source_306(game, frame.at(8u), source);
         const Ptr<Object_088538E4_storage> storage = CarParameter_selected_block_address(game, member);
         const u32 subject = holder->gear_10th;
         if (subject == 0u) gt_core_null_object_check(game);
         const u32 value = call_virtual(game, subject, 0x3Cu, {subject}).v0; result = value;
         storage->f11C = value;
     } else {
-        const u32 member = member_of_source_306(game.rt, game.ctx, frame.at(4u), source);
+        const u32 member = member_of_source_306(game, frame.at(4u), source);
         const Ptr<Object_088538E4_storage_v2> storage = get_selected_parameter_block(game, member);
         adhoc_new_integer_object(game, address_of(local_0), storage->f11C);
         const u32 built = local_0;
@@ -266,10 +267,10 @@ GT_FUNCTION(0x0885D720u, reset_record_pair_entries, Void, (Game &game, Ptr<Objec
         GT_FRAME(0x10u);
         self->f4C = 0u;
         create_car_parameter(game, address_of(self->first_car_parameter), 0u);
-        visit_record_pair_306(game.rt, game.ctx, self + 0x58u);
-        visit_record_pair_306(game.rt, game.ctx, self + 0xB8u);
+        visit_record_pair_306(game, self + 0x58u);
+        visit_record_pair_306(game, self + 0xB8u);
         create_car_parameter(game, address_of(self->second_car_parameter), 0u);
-        visit_record_pair_306(game.rt, game.ctx, self + 0x128u);
+        visit_record_pair_306(game, self + 0x128u);
     }
     initialize_record(game, pointer_cast<Object_0885D5E0>(self));
 }

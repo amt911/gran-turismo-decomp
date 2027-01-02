@@ -20,8 +20,8 @@ s32 smin(s32 a, s32 b) {
     return a < b ? a : b;
 }
 
-void put_unaligned_word(Runtime &rt, u32 address, u32 value) {
-    for (unsigned i = 0; i < 4u; ++i) put8(rt, address + i, static_cast<u8>(value >> (8u * i)));
+void put_unaligned_word(Game &game, u32 address, u32 value) {
+    for (unsigned i = 0; i < 4u; ++i) put8(game, address + i, static_cast<u8>(value >> (8u * i)));
 }
 
 } // namespace

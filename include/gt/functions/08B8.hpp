@@ -214,7 +214,7 @@ GT_DECLARE(0x08B85394u, hAny_reset_member_to_default, Word, (Game &game, Ptr<hAn
 GT_DECLARE(0x08B853DCu, hAny_release_held_object, Word, (Game &game, Ptr<hAny> self), (game, self))
 GT_DECLARE(0x08B85420u, hString_length, Word, (Game &game, Ptr<hString> self), (game, self))
 GT_DECLARE(0x08B8542Cu, String_free_block, Void, (Game &game, u32 ptr), (game, ptr))
-GT_DECLARE_GUEST(0x08B8543Cu, func_08B8543C, Word, (Game &game, u32 a0, u32 a1), (game, a0, a1))
+GT_DECLARE(0x08B8543Cu, func_08B8543C, Word, (Game &game, u32 requested, u32 old), (game, requested, old))
 GT_DECLARE(0x08B854DCu, assign_substring, Word, (Game &game, Ptr<Object_08B854DC> self, u32 value, u32 offset), (game, self, value, offset))
 GT_DECLARE(0x08B85580u, hSymbol_construct, Word, (Game &game, Ptr<hSymbol> self, u32 value), (game, self, value))
 GT_DECLARE(0x08B855B0u, hArray_construct_4, Word, (Game &game, Ptr<hArray> self, u32 value), (game, self, value))

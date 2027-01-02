@@ -23,24 +23,6 @@ static float unsigned_to_float_zr469(u32 factor) {
     return static_cast<float>(static_cast<s32>(factor >> 1)) * 2.0f;
 }
 
-// `scale` times `factor`, truncated as the unsigned-aware float-to-word sequence does it: values at or past 2^31 are
-// truncated after subtracting 2^31 and get the top bit back.
-static u32 scaled_to_unsigned_zr469(float scale, u32 factor) {
-    const float product = psp_mul(scale, unsigned_to_float_zr469(factor));
-    if (!(2147483648.0f <= product)) return static_cast<u32>(gt::trunc_word(product));  // also for NaN, as `bc1f` does
-    return static_cast<u32>(gt::trunc_word(product - 2147483648.0f)) | 0x80000000u;
-}
-
-// Builds the facet's code table (identity table at `identity`, converted table at facet+0x1D) and flags facet+0x1C
-// with 1, or 2 when the converted table differs from the identity one.
-static void build_code_table_zr469(Runtime &rt, AllegrexContext &ctx, u32 facet, u32 identity, u32 end_out) {
-    for (u32 code = 0u; code != 0x100u; ++code) put8(rt, identity + code, code);
-    const u32 table = facet + 0x1Du;
-    call_virtual(rt, ctx, facet, 0x1Cu, {facet, identity, end_out, table});
-    put8(rt, facet + 0x1Cu, 1u);
-    if (call(rt, ctx, guest::memcmp, {identity, table, 0x100u}) != 0u) put8(rt, facet + 0x1Cu, 2u);
-}
-
 } // namespace
 
 } // namespace st_08BF9F3C

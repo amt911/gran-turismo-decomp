@@ -85,7 +85,8 @@ GT_FUNCTION(0x08C74DD8u, assign_characters, Word, (Game &game, Ptr<u32> self, Pt
     Ptr<Object_0880D054_2> buffer = *self;
     const u32 old_length = word(game, buffer - 0xCu);
     if (length > 0x3FFFFFFCu) {
-        return static_cast<u32>(throw_length_error(game, text_08CB58A0));
+        throw_length_error(game, text_08CB58A0);
+        return 0u;  // never reached
     }
     if (!(source < buffer || buffer + old_length < source || static_cast<s32>(word(game, buffer - 0x4u)) > 0)) {
         const u32 offset = source - buffer;

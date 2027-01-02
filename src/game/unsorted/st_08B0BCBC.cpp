@@ -15,28 +15,6 @@ namespace st_08B0BCBC {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// `wsbw`: the two bytes of each halfword change places.
-static u32 swap_half_bytes_627(u32 value) {
-    return ((value & 0x00FF00FFu) << 8) | ((value >> 8) & 0x00FF00FFu);
-}
-
-// An empty string object {data, capacity 0x80, 0} over `buffer`.
-static void open_string_627(Runtime &rt, u32 string, u32 buffer) {
-    put(rt, string, buffer);
-    put(rt, string + 4u, 0x80u);
-    put(rt, string + 8u, 0u);
-    put8(rt, buffer, 0u);
-}
-
-// Copies the 0x3C-byte record that 0x08B0EC60 fills in.
-static void copy_record_627(Runtime &rt, u32 to, u32 from) {
-    for (u32 offset = 0u; offset < 0x3Cu; offset += 4u) put(rt, to + offset, word(rt, from + offset));
-}
-
-} // namespace
-
 } // namespace st_08B0BCBC
 } // namespace gt::game
 

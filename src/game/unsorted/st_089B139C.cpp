@@ -1,9 +1,11 @@
 // Structured rewrites of functions from 089B139C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08BF.hpp"
 #include "gt/globals/08CCA.hpp"
 #include "gt/globals/08CF6.hpp"
 #include "gt/types/089E.hpp"
 #include "gt/types/0880.hpp"
 #include "gt/types/0896.hpp"
+#include "gt/types/089A.hpp"
 #include "gt/types/089B.hpp"
 #include "gt/types/shared.hpp"
 #include "gt/functions/0896.hpp"
@@ -26,22 +28,21 @@ namespace {
 
 // Takes the vector {begin, end, capacity} at `vector` (leaving it empty), runs 0x08BF8B48 on its elements and frees its block.
 // The three words are kept at `copy` on the stack across the call; `scratch` is the stack byte 0x08BF8B48 is given.
-static void empty_vector_569(Runtime &rt, AllegrexContext &ctx, u32 vector, u32 copy, u32 scratch) {
-    const u32 begin = word(rt, vector);
-    const u32 end = word(rt, vector + 4u);
-    const u32 capacity = word(rt, vector + 8u);
-    put(rt, vector, 0u);
-    put(rt, vector + 4u, 0u);
-    put(rt, vector + 8u, 0u);
-    put(rt, copy, begin);
-    put(rt, copy + 8u, capacity);
-    put(rt, copy + 4u, end);
-    give(ctx, begin);
-    call(rt, ctx, 0x08BF8B48u, {begin, end, scratch, capacity});
-    const u32 block = word(rt, copy);
-    const s32 size = signed_of(word(rt, copy + 8u) - block);
-    give(ctx, block);
-    if (block != 0u) call(rt, ctx, 0x08A5BC54u, {block, static_cast<u32>(size >> 2) * 4u, 4u});
+static void empty_vector_569(Game &game, u32 vector, u32 copy) {
+    const u32 begin = word(game, vector);
+    const u32 end = word(game, vector + 4u);
+    const u32 capacity = word(game, vector + 8u);
+    put(game, vector, 0u);
+    put(game, vector + 4u, 0u);
+    put(game, vector + 8u, 0u);
+    put(game, copy, begin);
+    put(game, copy + 8u, capacity);
+    put(game, copy + 4u, end);
+    low_word_before(game, begin);
+    func_08BF8B48(game, begin, end);
+    const u32 block = word(game, copy);
+    low_word_before(game, block);
+    if (block != 0u) free_memory(game, block);
 }
 
 } // namespace
@@ -59,9 +60,9 @@ GT_FUNCTION(0x089B139Cu, mRenderContext_clear_and_free_lists, Void, (Game &game,
     GT_FRAME(0x40u);
     const u32 object = self->fBC;
     if (object != 0u) call_virtual(game, object, 0x164u, {object, self});
-    empty_vector_569(game.rt, game.ctx, self + 0x18u, frame.at(0x1Cu), frame.at(2u));
-    empty_vector_569(game.rt, game.ctx, self + 0x24u, frame.at(0x10u), frame.at(1u));
-    empty_vector_569(game.rt, game.ctx, self + 0x30u, frame.at(4u), frame.at(0u));
+    empty_vector_569(game, self + 0x18u, frame.at(0x1Cu));
+    empty_vector_569(game, self + 0x24u, frame.at(0x10u));
+    empty_vector_569(game, self + 0x30u, frame.at(4u));
 }
 
 // Resets `self`: runs 0x089B17AC on it, then six member resets, each with a zero argument (the last one as a tail call).

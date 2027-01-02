@@ -3,6 +3,7 @@
 // and 0xDD picks the op written to the alpha on stencil fail / depth fail / pass (keep, zero, replace with ref, invert,
 // incr, decr). GT's Time Trial ghost needs it: a 4x2 pattern sprite writes 0xFF into the alpha of every other pixel
 // (colour masked off), then the ghost is drawn with "alpha & 0x80 == 0x80", so only the pattern's pixels show it.
+#include "draw_numbers.hpp"
 #include "ge_renderer.hpp"
 
 #include "gt/memory_access.hpp"
@@ -86,7 +87,7 @@ std::unique_ptr<gt::Memory> draw(const Draw &d) {
     lcs::reset_ge_transform_state(transform);
     lcs::GeRenderStats stats;
     std::string error;
-    if (!lcs::render_ge_primitive(memory, commands, transform, kVertices, 0u, (primitive << 16u) | count, stats, error))
+    if (!lcs::render_ge_primitive(memory, state_of(commands), transform, kVertices, 0u, (primitive << 16u) | count, stats, error))
         std::fprintf(stderr, "render_ge_primitive: %s\n", error.c_str());
     lcs::flush_ge_deferred_rasterization(memory);
     return owned;

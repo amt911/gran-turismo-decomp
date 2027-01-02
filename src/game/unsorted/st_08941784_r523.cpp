@@ -14,22 +14,6 @@ namespace st_08941784_r523 {
 
 using namespace gt::game::structured;
 
-// Maps an extent through the config gain curve: table 0x08CF2F54, the offset of the low knot, the offset of the high knot.
-static float gain_curve_r523(Runtime &rt, float extent, u32 low_offset, u32 high_offset) {
-    constexpr u32 table = &g_yaw_ratio_target;
-    const float low = float_at(rt, table + low_offset);
-    if (!(low < extent)) return 0.0f;
-    const float high = float_at(rt, table + high_offset);
-    if (high < extent) return 1.0f;
-    const float t = (extent - low) / (high - low);
-    if (word(rt, table + 0xCu) == 0u) {
-        const float linear = t + 1.0f;
-        return 2.0f < linear ? 2.0f : linear;  // NaN keeps the sum
-    }
-    const float curved = 1.0f - t;
-    return curved < 0.0f ? 0.0f : curved;  // NaN keeps the 1 - t
-}
-
 } // namespace st_08941784_r523
 } // namespace gt::game
 

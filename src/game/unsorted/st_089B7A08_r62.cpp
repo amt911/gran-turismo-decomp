@@ -15,30 +15,6 @@ namespace st_089B7A08_r62 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// The object held in the smart-pointer slot `slot`; a null one is reported to the release-build null check with
-// `class_name` (0x08CA59E4 in this batch) and the slot is read again.
-static u32 held_object_r62(Runtime &rt, AllegrexContext &ctx, u32 slot) {
-    const u32 object = word(rt, slot);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {text_08CA59E4});
-    return object;
-}
-
-// Drops one reference to the string whose characters are at `text` (its header is 0xC bytes before, the count 4 before;
-// the shared empty string 0x08D74FD0 is never counted); v0 keeps the empty header when nothing is freed.
-static void release_text_r62(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
-    constexpr u32 kEmptyHeader = &g_empty_string_sentinel;
-    const u32 header = text - 0xCu;
-    give(ctx, kEmptyHeader);
-    if (header == kEmptyHeader) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
-        call(rt, ctx, 0x08B8542Cu, {header, scratch});
-    }
-}
-
-} // namespace
-
 } // namespace st_089B7A08_r62
 } // namespace gt::game
 

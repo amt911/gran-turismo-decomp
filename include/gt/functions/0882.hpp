@@ -250,7 +250,7 @@ GT_DECLARE(0x0882D3E4u, MOrganizer_loadSoundEffect, Void, (Game &game, u32 a0, u
 GT_DECLARE(0x0882D4BCu, post_script_event, Void, (Game &game, Ptr<Object_08809BB0_1> record, u32 first, u32 second, u32 third), (game, record, first, second, third))
 GT_DECLARE(0x0882D580u, MOrganizer_setWorldCameraMotion, Void, (Game &game, u32 a0, u32 source, u32 count, u32 holder), (game, a0, source, count, holder))
 GT_DECLARE(0x0882D66Cu, MOrganizer_setCarCameraMotion, Void, (Game &game, u32 a0, u32 source, u32 count, u32 holder), (game, a0, source, count, holder))
-GT_DECLARE_GUEST(0x0882D758u, func_0882D758, Word, (Game &game, u32 a0), (game, a0))
+GT_DECLARE(0x0882D758u, func_0882D758, Word, (Game &game, u32 self), (game, self))
 GT_DECLARE(0x0882D838u, mOrganizer_construct, Void, (Game &game, Ptr<mOrganizer> self), (game, self))
 GT_DECLARE(0x0882D918u, mOrganizer_new_object, Void, (Game &game, u32 out), (game, out))
 GT_DECLARE(0x0882D968u, mOrganizer_new_object_2, Word, (Game &game, u32 self), (game, self))

@@ -12,16 +12,6 @@ namespace st_088BC21C {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// A tail call with one float argument in f12.
-static void float_call_tail_531(AllegrexContext &ctx, float value, u32 target, std::initializer_list<u32> arguments) {
-    ctx.fpr[12] = value;
-    tail_call(ctx, target, arguments);
-}
-
-} // namespace
-
 } // namespace st_088BC21C
 } // namespace gt::game
 

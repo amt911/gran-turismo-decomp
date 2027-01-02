@@ -20,14 +20,14 @@ using namespace gt::game::structured;
 namespace {
 
 // Calls the null-object error 0x08A5BB7C with `message` when `object` is null; the caller goes on either way.
-static void require_object_r512(Runtime &rt, AllegrexContext &ctx, u32 object, u32 message) {
-    if (object == 0u) call(rt, ctx, 0x08A5BB7Cu, {message});
+static void require_object_r512(Game &game, u32 object) {
+    if (object == 0u) gt_core_null_object_check(game);
 }
 // Assigns the temporary holder to `out` (unless they are the same one) and then destroys the temporary.
-static void move_holder_r512(Runtime &rt, AllegrexContext &ctx, u32 out, u32 temporary) {
-    const u32 value = word(rt, temporary);
-    if (out != temporary) call(rt, ctx, 0x08A5BAD8u, {out, value});
-    call(rt, ctx, 0x08A5B9ECu, {temporary});
+static void move_holder_r512(Game &game, u32 out, u32 temporary) {
+    const u32 value = word(game, temporary);
+    if (out != temporary) gt_core_holder_reset(game, out, value);
+    gt_core_holder_destroy(game, temporary);
 }
 
 } // namespace
@@ -46,11 +46,11 @@ GT_FUNCTION(0x08A6CB30u, adhoc_init_26B010_toInt, Void, (Game &game, u32 out, Pt
     GT_FRAME(0x20u);
     if (mode == 0u) {
         const Ptr<Object_0897783C_object> object = *source;
-        require_object_r512(game.rt, game.ctx, object, text_08CB06B8);
+        require_object_r512(game, object);
         const u32 value = call_virtual(game, object, 0x3Cu, {object}).v0;
         const u32 temporary = frame.at(8u);
         adhoc_new_integer_object(game, temporary, value);
-        move_holder_r512(game.rt, game.ctx, out, temporary);
+        move_holder_r512(game, out, temporary);
         return;
     }
     if (mode != 1u) {
@@ -61,12 +61,12 @@ GT_FUNCTION(0x08A6CB30u, adhoc_init_26B010_toInt, Void, (Game &game, u32 out, Pt
     const Ptr<Object_08A6C228> base = base_holder;
     if (base == 0u) gt_core_null_object_check(game);
     const u32 object = operand->f0;
-    require_object_r512(game.rt, game.ctx, object, text_08CB06B8);
+    require_object_r512(game, object);
     const u32 value = call_virtual(game, object, 0x3Cu, {object}).v0;
     const u32 temporary = frame.at(4u);
     const u32 combined = func_08A6C228(game, base, value);
     adhoc_new_integer_object(game, temporary, combined);
-    move_holder_r512(game.rt, game.ctx, out, temporary);
+    move_holder_r512(game, out, temporary);
     gt_core_holder_destroy(game, &base_holder);
 }
 
@@ -75,11 +75,11 @@ GT_FUNCTION(0x08A85D78u, add_values, Void, (Game &game, Ptr<Object_08A85D78> sel
     GT_FRAME(0x20u);
     const u32 object = operand->f0;
     const u32 own = self->f14;
-    require_object_r512(game.rt, game.ctx, object, text_08CB181C);
+    require_object_r512(game, object);
     const u32 other = call_virtual(game, object, 0x3Cu, {object}).v0;
     const u32 temporary = frame.at(0u);
     adhoc_new_integer_object(game, temporary, own + other);
-    move_holder_r512(game.rt, game.ctx, out, temporary);
+    move_holder_r512(game, out, temporary);
 }
 
 } // namespace gt::game

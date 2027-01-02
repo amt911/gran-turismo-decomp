@@ -13,9 +13,9 @@ using namespace structured;
 
 namespace {
 
-u32 entry_at(Runtime &rt, u32 container, s32 index) {
+u32 entry_at(Game &game, u32 container, s32 index) {
     if (index < 0) return 0u;
-    return word(rt, container) + (static_cast<u32>(index) << 8) - (static_cast<u32>(index) << 4);
+    return word(game, container) + (static_cast<u32>(index) << 8) - (static_cast<u32>(index) << 4);
 }
 
 } // namespace

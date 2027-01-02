@@ -538,7 +538,7 @@ GT_DECLARE(0x08B2E2E4u, set_thread_priority, Word, (Game &game, Ptr<Object_08B2E
 GT_DECLARE(0x08B2E314u, get_ranged_priority, Word, (Game &game, u32 index, u32 x), (game, index, x))
 GT_DECLARE(0x08B2E434u, register_thread_stack_range, Void, (Game &game), (game))
 GT_DECLARE(0x08B2E55Cu, unregister_thread_stack_range, Void, (Game &game), (game))
-GT_DECLARE_GUEST(0x08B2E620u, func_08B2E620, Word, (Game &game, u32 a0, u32 a1), (game, a0, a1))
+GT_DECLARE(0x08B2E620u, func_08B2E620, Word, (Game &game, u32 a0, u32 parameters), (game, a0, parameters))
 GT_DECLARE(0x08B2E6DCu, get_current_thread_id_2, Word, (Game &game), (game))
 GT_DECLARE(0x08B2E750u, func_08B2E750, Word, (Game &game), (game))
 GT_DECLARE(0x08B2E758u, terminate_other_threads, Void, (Game &game), (game))

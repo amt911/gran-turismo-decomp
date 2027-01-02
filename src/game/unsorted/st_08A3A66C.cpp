@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A3A66C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B8.hpp"
 #include "gt/globals/08CBB.hpp"
 #include "gt/globals/08CD1.hpp"
 #include "gt/globals/08D69.hpp"
@@ -32,11 +33,11 @@ namespace {
 
 // Drops one reference to the counted text whose characters start at `text` (the shared empty text is never counted) and frees
 // it through `slot` when that was the last one. v0 is the empty text's address when nothing is called.
-static void release_text_365(Runtime &rt, AllegrexContext &ctx, u32 text, u32 slot) {
+static void release_text_365(Game &game, u32 text) {
     const u32 header = text - 0xCu;
-    give(ctx, &g_empty_string_sentinel);
+    low_word_before(game, &g_empty_string_sentinel);
     if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, slot});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 } // namespace
@@ -173,7 +174,7 @@ GT_FUNCTION(0x08A3D588u, MLocale_setLanguage, Void, (Game &game, u32, s32 count,
     const u32 text = frame.at(4u);
     call_virtual(game, object, 0xCu, {text, object});
     set_language_by_name(game, pointer_cast<Object_08B49814>(&g_language_setting), word(game, text));
-    release_text_365(game.rt, game.ctx, word(game, text), frame.at(0u));
+    release_text_365(game, word(game, text));
 }
 
 // With a positive count (a2): calls 0x08B0B154 on the member +0x14 of the object of holder a1 with the results of the
@@ -238,7 +239,7 @@ GT_FUNCTION(0x08A40080u, mGamePort_destroy_and_free, Void, (Game &game, Ptr<mGam
     GT_FRAME(0x20u);
     const u32 text = self->f108;
     self->method_table = methods_of_mGamePort;
-    release_text_365(game.rt, game.ctx, text, frame.at(0u));
+    release_text_365(game, text);
     SlotObject_destroy(game, pointer_cast<Object_0881C378>(self));
     free_memory(game, self);
 }

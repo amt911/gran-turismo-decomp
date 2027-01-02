@@ -12,9 +12,9 @@ using namespace structured;
 
 namespace {
 
-bool drop_count(Runtime &rt, u32 address) {
-    const u32 previous = word(rt, address);
-    put(rt, address, previous - 1u);
+bool drop_count(Game &game, u32 address) {
+    const u32 previous = word(game, address);
+    put(game, address, previous - 1u);
     return previous == 1u;
 }
 

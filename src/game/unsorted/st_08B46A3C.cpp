@@ -23,8 +23,8 @@ using namespace gt::game::structured;
 namespace {
 
 // Copies a 0x3C byte record (fifteen words).
-static void copy_record_129(Runtime &rt, u32 target, u32 source) {
-    for (u32 offset = 0u; offset < 0x3Cu; offset += 4u) put(rt, target + offset, word(rt, source + offset));
+static void copy_record_129(Game &game, u32 target, u32 source) {
+    for (u32 offset = 0u; offset < 0x3Cu; offset += 4u) put(game, target + offset, word(game, source + offset));
 }
 
 } // namespace

@@ -25,43 +25,43 @@ namespace {
 
 // Drops one reference to the string whose characters start at `text` (the rep is 0xC bytes before, its count 4 before).
 // The shared empty rep is left alone; a count answered as <= 0 frees the rep with `free_rep`(rep, scratch).
-static void release_string_434(Runtime &rt, AllegrexContext &ctx, u32 text, u32 empty_rep, u32 free_rep, u32 scratch) {
+static void release_string_434(Game &game, u32 text, u32 empty_rep, u32 free_rep, u32 scratch) {
     const u32 rep = text - 0xCu;
     if (rep == empty_rep) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, free_rep, {rep, scratch});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) call_address(game, free_rep, {rep, scratch});
 }
 
 // Destroys the next node of the link member at self+8 (virtual slot 0, given the member's first word) and clears the
 // link, then leaves the base vtable 0x08CBF518 in the object.
-static void unlink_next_434(Runtime &rt, AllegrexContext &ctx, u32 self, u32 vtable) {
-    put(rt, self, vtable);
-    const u32 next = word(rt, self + 0xCu);
+static void unlink_next_434(Game &game, u32 self, u32 vtable) {
+    put(game, self, vtable);
+    const u32 next = word(game, self + 0xCu);
     if (next != 0u) {
-        call_virtual(rt, ctx, next, 0u, {next, word(rt, self + 8u)});
-        put(rt, self + 0xCu, 0u);
-        put(rt, self + 8u, 0u);
+        call_virtual(game, next, 0u, {next, word(game, self + 8u)});
+        put(game, self + 0xCu, 0u);
+        put(game, self + 8u, 0u);
     }
-    put(rt, self, methods_08CBF518);
-    give(ctx, methods_08CBF518);
+    put(game, self, methods_08CBF518);
+    low_word_before(game, methods_08CBF518);
 }
 
 // Tears down the members at +0x10 and +4 (each emptied by its own routine, then its buffer freed) and sets the base
 // vtable 0x08CC4040. `scratch` is two bytes of the caller's frame.
-static void destroy_members_434(Runtime &rt, AllegrexContext &ctx, u32 self, u32 scratch) {
-    const u32 list_begin = word(rt, self + 0x10u);
-    const u32 list_end = word(rt, self + 0x14u);
-    put(rt, self, methods_08CC40C0);
-    give(ctx, methods_08CC40C0);
-    call(rt, ctx, 0x08BBB838u, {list_begin, list_end, scratch + 1u});
-    const u32 buffer_10 = word(rt, self + 0x10u);
-    give(ctx, buffer_10);
-    if (buffer_10 != 0u) call(rt, ctx, guest::free, {buffer_10});
-    call(rt, ctx, 0x08BBBA34u, {word(rt, self + 4u), word(rt, self + 8u), scratch});
-    const u32 buffer_4 = word(rt, self + 4u);
-    give(ctx, buffer_4);
-    if (buffer_4 != 0u) call(rt, ctx, guest::free, {buffer_4});
-    put(rt, self, methods_08CC4040);
-    give(ctx, methods_08CC4040);
+static void destroy_members_434(Game &game, u32 self) {
+    const u32 list_begin = word(game, self + 0x10u);
+    const u32 list_end = word(game, self + 0x14u);
+    put(game, self, methods_08CC40C0);
+    low_word_before(game, methods_08CC40C0);
+    func_08BBB838(game, list_begin, list_end);
+    const u32 buffer_10 = word(game, self + 0x10u);
+    low_word_before(game, buffer_10);
+    if (buffer_10 != 0u) call_address(game, guest::free, {buffer_10});
+    func_08BBBA34(game, word(game, self + 4u), word(game, self + 8u));
+    const u32 buffer_4 = word(game, self + 4u);
+    low_word_before(game, buffer_4);
+    if (buffer_4 != 0u) call_address(game, guest::free, {buffer_4});
+    put(game, self, methods_08CC4040);
+    low_word_before(game, methods_08CC4040);
 }
 
 } // namespace
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08BBA268u, Class_08CC3C98_construct_with_new_item, Word, (Game &ga
 GT_FUNCTION(0x08BBA5F0u, Class_08CC3F38_destroy_and_free, Void, (Game &game, Ptr<Object_088F957C> self)) {
     {
         GT_FRAME(0x10u);
-        unlink_next_434(game.rt, game.ctx, self, methods_08CC3F38);
+        unlink_next_434(game, self, methods_08CC3F38);
     }
     operator_delete(game, self);
 }
@@ -102,7 +102,7 @@ GT_FUNCTION(0x08BBA5F0u, Class_08CC3F38_destroy_and_free, Void, (Game &game, Ptr
 GT_FUNCTION(0x08BBB070u, Class_08CC3F08_destroy_and_free, Void, (Game &game, Ptr<Object_088F95A8> self)) {
     {
         GT_FRAME(0x10u);
-        unlink_next_434(game.rt, game.ctx, self, methods_08CC3F08);
+        unlink_next_434(game, self, methods_08CC3F08);
     }
     operator_delete(game, self);
 }
@@ -110,7 +110,7 @@ GT_FUNCTION(0x08BBB070u, Class_08CC3F08_destroy_and_free, Void, (Game &game, Ptr
 // Deleting destructor of the object `self`: releases its two members, then passes it to 0x08B64654.
 GT_FUNCTION(0x08BBBD9Cu, Class_08CC40C0_destroy_and_free, Void, (Game &game, Ptr<Object_08BBB988> self)) {
     GT_FRAME(0x20u);
-    destroy_members_434(game.rt, game.ctx, self, frame.at(0u));
+    destroy_members_434(game, self);
     operator_delete(game, self);
 }
 
@@ -124,7 +124,7 @@ GT_FUNCTION(0x08BBD8CCu, Class_08CC4F20_release_counted_string, Void, (Game &gam
         return;
     }
     const u32 text = object->text;
-    release_string_434(game.rt, game.ctx, text, &g_empty_string_rep, 0x08C74884u, frame.at(0u));
+    release_string_434(game, text, &g_empty_string_rep, 0x08C74884u, frame.at(0u));
     operator_delete(game, object);
 }
 
@@ -138,7 +138,7 @@ GT_FUNCTION(0x08BBEB68u, Class_08CC4ED8_release_counted_string, Void, (Game &gam
         return;
     }
     const u32 text = object->text;
-    release_string_434(game.rt, game.ctx, text, data_shared_empty_cell, 0x08B93554u, frame.at(0u));
+    release_string_434(game, text, data_shared_empty_cell, 0x08B93554u, frame.at(0u));
     operator_delete(game, object);
 }
 
@@ -168,7 +168,7 @@ GT_FUNCTION(0x08BBF734u, destroy_named_list_range_2, Void, (Game &game, Ptr<Obje
         const u32 buffer = element->range_begin;
         if (buffer != 0u) gt_libc_free(game, buffer);
         const u32 text = element->text;
-        release_string_434(game.rt, game.ctx, text, data_shared_empty_cell, 0x08B93554u, frame.at(0u));
+        release_string_434(game, text, data_shared_empty_cell, 0x08B93554u, frame.at(0u));
     }
 }
 

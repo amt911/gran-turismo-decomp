@@ -22,25 +22,6 @@ namespace st_0887B0DC {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Gives up one use of a shared block as release_block does, but leaves the destroy step to the caller (a tail call):
-// true when that step is due.
-static bool release_until_destroy_313(Runtime &rt, AllegrexContext &ctx, u32 block) {
-    if (block == 0u || !count_down(rt, ctx, block + 4u)) return false;
-    call_virtual(rt, ctx, block, 8u, {block});
-    return count_down(rt, ctx, block + 8u);
-}
-
-// The destroy step (virtual +0xC) as a tail call; v0 holds the table of the block when it starts.
-static void tail_destroy_313(Runtime &rt, AllegrexContext &ctx, u32 block) {
-    const u32 table = word(rt, block);
-    give(ctx, table);
-    tail_call(ctx, word(rt, table + 0xCu), {block});
-}
-
-} // namespace
-
 } // namespace st_0887B0DC
 } // namespace gt::game
 

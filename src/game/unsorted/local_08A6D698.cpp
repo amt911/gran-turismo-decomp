@@ -16,7 +16,7 @@ using namespace structured;
 
 namespace {
 
-void release(Game &game, u32 chars, u32 allocator) {
+void release(Game &game, u32 chars) {
     constexpr u32 kEmptyStringRep = &g_empty_string_sentinel;
     const u32 rep = chars - 0xCu;
     if (rep == kEmptyStringRep) return;
@@ -41,7 +41,7 @@ GT_FUNCTION(0x08A6D698u, remove_substring, Void, (Game &game, Ptr<Object_08A6D69
     }
     u32 needle = word(game, frame.at(0xCu));
     const s32 position = static_cast<s32>(find_substring_2(game, text, needle, 0u, word(game, needle - 0xCu)));
-    release(game, word(game, frame.at(0xCu)), frame.at(1u));  // read again after the search
+    release(game, word(game, frame.at(0xCu)));  // read again after the search
     bool erased = false;
     if (position != -1) {
         object = argument_value->f0;
@@ -55,7 +55,7 @@ GT_FUNCTION(0x08A6D698u, remove_substring, Void, (Game &game, Ptr<Object_08A6D69
         const u32 size = word(game, text->f0 - 0xCu);
         const u32 needle_size = word(game, word(game, frame.at(4u)) - 0xCu);
         if (size < static_cast<u32>(position)) {
-            func_08B5AEDC(game, kRangeText);
+            throw_out_of_range(game, kRangeText);
             return;
         }
         const u32 rest = size - static_cast<u32>(position);
@@ -66,7 +66,7 @@ GT_FUNCTION(0x08A6D698u, remove_substring, Void, (Game &game, Ptr<Object_08A6D69
     StringObject_make(game, &local, pointer_cast<u32>(text));
     if (holder != address_of(local)) gt_core_holder_reset(game, holder, local);
     gt_core_holder_destroy(game, &local);
-    if (erased) release(game, word(game, frame.at(4u)), frame.at(0u));
+    if (erased) release(game, word(game, frame.at(4u)));
 }
 
 } // namespace gt::game

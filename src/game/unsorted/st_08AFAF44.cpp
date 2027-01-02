@@ -21,15 +21,6 @@ namespace st_08AFAF44 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// The caller's stack pointer (the word at entry sp holds the caller's first stack argument).
-static u32 stack_pointer_400(AllegrexContext &ctx) {
-    return ctx.gpr[29];
-}
-
-} // namespace
-
 } // namespace st_08AFAF44
 } // namespace gt::game
 

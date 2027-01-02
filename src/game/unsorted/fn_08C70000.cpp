@@ -126,7 +126,7 @@ GT_FUNCTION(0x08C70A50u, write_integer_to_stream, Word, (Game &game, Ptr<Object_
             const u32 flags = object->flags & 0x4Au;
             const Ptr<Object_08C70A50_holder> holder = object->f80;
             if (holder == 0u) {
-                func_08B5A9FC(game);
+                throw_bad_cast(game);
                 begin_catch(game, 0u);
                 const Ptr<Object_08C70A50_sub> sub = self + word(game, self->method_table - 0xCu);
                 const u32 field = sub->f14 | 1u;
@@ -207,7 +207,7 @@ GT_FUNCTION(0x08C70FE8u, write_bool_to_stream, Word, (Game &game, Ptr<u32> objec
         if (u8_at(game, frame.at(0x10u)) != 0u) {
             const Ptr<Object_08C70FE8_derived> derived = object + word(game, *object - 0xCu);
             const u32 host = derived->host;
-            if (host == 0u) func_08B5A9FC(game);  // throws std::bad_cast
+            if (host == 0u) throw_bad_cast(game);  // throws std::bad_cast
             const u32 count = derived->f78;
             const u32 empty = count < 1u ? 1u : 0u;
             if (derived->f75 == 0u) {

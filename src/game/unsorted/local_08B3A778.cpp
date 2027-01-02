@@ -21,10 +21,10 @@ u32 alloc_buffer(Game &game, u32 size) {
     return static_cast<u32>(operator_new_array(game, size));
 }
 
-void copy_bytes(Runtime &rt, u32 block, u32 source, s32 length) {
+void copy_bytes(Game &game, u32 block, u32 source, s32 length) {
     for (s32 k = 0; k < length; k++) {
         const u32 at = static_cast<u32>(k);
-        put8(rt, block + at, u8_at(rt, source + at));
+        put8(game, block + at, u8_at(game, source + at));
     }
 }
 
@@ -35,12 +35,12 @@ u32 copy_buffer(Game &game, u32 source, s32 length) {
     return block;
 }
 
-void clear_bits(Runtime &rt, u32 block, u32 mask, s32 length) {
+void clear_bits(Game &game, u32 block, u32 mask, s32 length) {
     for (s32 k = 0; k < length; k++) {
         const u32 at = static_cast<u32>(k);
         const u8 value =
-            static_cast<u8>(u8_at(rt, block + at) & ~u8_at(rt, mask + at));
-        put8(rt, block + at, value);
+            static_cast<u8>(u8_at(game, block + at) & ~u8_at(game, mask + at));
+        put8(game, block + at, value);
     }
 }
 

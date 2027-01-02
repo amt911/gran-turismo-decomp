@@ -22,52 +22,52 @@ using namespace gt::game::structured;
 namespace {
 
 // The character under a stream buffer: the one in its get area, or what its virtual +0x24 answers.
-static u32 current_character_zr917(Runtime &rt, AllegrexContext &ctx, u32 reader) {
-    const u32 next = word(rt, reader + 8u);
-    if (next < word(rt, reader + 0xCu)) return u8_at(rt, next);
-    return call_virtual(rt, ctx, reader, 0x24u, {reader});
+static u32 current_character_zr917(Game &game, u32 reader) {
+    const u32 next = word(game, reader + 8u);
+    if (next < word(game, reader + 0xCu)) return u8_at(game, next);
+    return call_virtual(game, reader, 0x24u, {reader}).v0;
 }
 
 // The character of a cursor, read if it has none yet; -1 without a reader. The reader slot is cleared at the end of input.
-static u32 peek_zr917(Runtime &rt, AllegrexContext &ctx, u32 reader_slot, u32 &character) {
-    const u32 reader = word(rt, reader_slot);
+static u32 peek_zr917(Game &game, u32 reader_slot, u32 &character) {
+    const u32 reader = word(game, reader_slot);
     if (reader == 0u) return 0xFFFFFFFFu;
     if (character == 0xFFFFFFFFu) {
-        character = current_character_zr917(rt, ctx, reader);
-        if (character == 0xFFFFFFFFu) put(rt, reader_slot, 0u);
+        character = current_character_zr917(game, reader);
+        if (character == 0xFFFFFFFFu) put(game, reader_slot, 0u);
     }
     return character;
 }
 
 // Steps a cursor to its next character and returns it; -1 without a reader.
-static u32 advance_zr917(Runtime &rt, AllegrexContext &ctx, u32 reader_slot, u32 &character) {
-    u32 reader = word(rt, reader_slot);
+static u32 advance_zr917(Game &game, u32 reader_slot, u32 &character) {
+    u32 reader = word(game, reader_slot);
     if (reader == 0u) return 0xFFFFFFFFu;
-    const u32 next = word(rt, reader + 8u);
-    if (next < word(rt, reader + 0xCu))
-        put(rt, reader + 8u, next + 1u);
+    const u32 next = word(game, reader + 8u);
+    if (next < word(game, reader + 0xCu))
+        put(game, reader + 8u, next + 1u);
     else
-        call_virtual(rt, ctx, reader, 0x28u, {reader});
-    reader = word(rt, reader_slot);
-    character = current_character_zr917(rt, ctx, reader);
-    if (character == 0xFFFFFFFFu) put(rt, reader_slot, 0u);
+        call_virtual(game, reader, 0x28u, {reader});
+    reader = word(game, reader_slot);
+    character = current_character_zr917(game, reader);
+    if (character == 0xFFFFFFFFu) put(game, reader_slot, 0u);
     return character;
 }
 
 // Makes the copy-on-write string at `text` writable with room for `size` characters.
-static void make_room_zr917(Runtime &rt, AllegrexContext &ctx, u32 text, u32 size) {
-    const u32 data = word(rt, text);
-    if (word(rt, data - 8u) < size || s32_at(rt, data - 4u) > 0) call(rt, ctx, 0x08C75840u, {text, size});
+static void make_room_zr917(Game &game, u32 text, u32 size) {
+    const u32 data = word(game, text);
+    if (word(game, data - 8u) < size || s32_at(game, data - 4u) > 0) reserve_string_capacity_2(game, text, size);
 }
 
 // Writes one character at the end of that string, then its new length and terminator.
-static void append_zr917(Runtime &rt, u32 text, u32 character, u32 size, u32 terminator) {
-    u32 data = word(rt, text);
-    put8(rt, data + word(rt, data - 0xCu), character);
-    data = word(rt, text);
-    put(rt, data - 4u, 0u);
-    put(rt, data - 0xCu, size);
-    put8(rt, data + size, u8_at(rt, terminator));
+static void append_zr917(Game &game, u32 text, u32 character, u32 size, u32 terminator) {
+    u32 data = word(game, text);
+    put8(game, data + word(game, data - 0xCu), character);
+    data = word(game, text);
+    put(game, data - 4u, 0u);
+    put(game, data - 0xCu, size);
+    put8(game, data + size, u8_at(game, terminator));
 }
 
 } // namespace
@@ -84,7 +84,7 @@ using namespace st_08C6E08C;
 // `state_out` the iostate word, `value_out` the parsed value. Returns the cursor {reader, character} where it stopped.
 GT_FUNCTION(0x08C6E08Cu, extract_unsigned_long_long, DoubleWord, (Game &game, Ptr<Object_08C59B3C>, Ptr<Object_08C6E08C_1> begin, Ptr<Object_08C6E08C_2> end, Ptr<Object_08C6E08C_3> host, u32 state_out, u32 value_out)) {
     GT_FRAME(0x90u);
-    const Saved callers(game.rt, game.ctx, frame,
+    const Saved callers(game, frame,
                         {{16u, 0x60u}, {17u, 0x64u}, {18u, 0x68u}, {19u, 0x6Cu}, {20u, 0x70u}, {21u, 0x74u}, {22u, 0x78u},
                          {23u, 0x7Cu}, {30u, 0x80u}, {31u, 0x84u}});
     u32 end_character = end->second_high;
@@ -145,27 +145,27 @@ GT_FUNCTION(0x08C6E08Cu, extract_unsigned_long_long, DoubleWord, (Game &game, Pt
     u32 base = basefield == 0x40u ? 8u : basefield == 8u ? 16u : 10u;
 
     put(game, reader_slot, begin_reader);
-    const u32 begin_peek = peek_zr917(game.rt, game.ctx, reader_slot, character);
+    const u32 begin_peek = peek_zr917(game, reader_slot, character);
     end_slot = end_reader;
-    const u32 end_peek = peek_zr917(game.rt, game.ctx, address_of(end_slot), end_character);
+    const u32 end_peek = peek_zr917(game, address_of(end_slot), end_character);
 
     bool at_end = true;
     s32 current = 0;
     if ((begin_peek == 0xFFFFFFFFu) == (end_peek == 0xFFFFFFFFu)) {
         put(game, leading_zero, 0u);
     } else {
-        current = static_cast<s8>(peek_zr917(game.rt, game.ctx, reader_slot, character));
+        current = static_cast<s8>(peek_zr917(game, reader_slot, character));
         bool parse_prefix = true;
         // A '+' is skipped unless it doubles as the separator or the decimal point.
         if (current == s8_at(game, word(game, atoms_slot) + 1u) &&
             !(cache->has_separator != 0u && cache->f25 == current) && cache->f24 != current) {
-            const u32 next_character = advance_zr917(game.rt, game.ctx, reader_slot, character);
-            const u32 bound_character = peek_zr917(game.rt, game.ctx, address_of(end_slot), end_character);
+            const u32 next_character = advance_zr917(game, reader_slot, character);
+            const u32 bound_character = peek_zr917(game, address_of(end_slot), end_character);
             if ((next_character == 0xFFFFFFFFu) == (bound_character == 0xFFFFFFFFu)) {
                 put(game, leading_zero, 0u);
                 parse_prefix = false;
             } else {
-                current = static_cast<s8>(peek_zr917(game.rt, game.ctx, reader_slot, character));
+                current = static_cast<s8>(peek_zr917(game, reader_slot, character));
             }
         }
         if (parse_prefix) {
@@ -197,10 +197,10 @@ GT_FUNCTION(0x08C6E08Cu, extract_unsigned_long_long, DoubleWord, (Game &game, Pt
                     if (basefield == 0u) base = 8u;
                     break;
                 }
-                const u32 next_character = advance_zr917(game.rt, game.ctx, reader_slot, character);
-                const u32 bound_character = peek_zr917(game.rt, game.ctx, address_of(end_slot), end_character);
+                const u32 next_character = advance_zr917(game, reader_slot, character);
+                const u32 bound_character = peek_zr917(game, address_of(end_slot), end_character);
                 if ((next_character == 0xFFFFFFFFu) == (bound_character == 0xFFFFFFFFu)) break;
-                current = static_cast<s8>(peek_zr917(game.rt, game.ctx, reader_slot, character));
+                current = static_cast<s8>(peek_zr917(game, reader_slot, character));
                 if (word(game, leading_zero) == 0u) {
                     at_end = false;
                     break;
@@ -239,7 +239,7 @@ GT_FUNCTION(0x08C6E08Cu, extract_unsigned_long_long, DoubleWord, (Game &game, Pt
                     break;
                 }
                 const u32 size = word(game, word(game, text) - 0xCu) + 1u;
-                make_room_zr917(game.rt, game.ctx, text, size);
+                make_room_zr917(game, text, size);
                 put(game, group_length, 0u);
                 append_zr917(game, text, group, size, frame.at(0x48u));
             } else {
@@ -269,13 +269,13 @@ GT_FUNCTION(0x08C6E08Cu, extract_unsigned_long_long, DoubleWord, (Game &game, Pt
                     put(game, group_length, word(game, group_length) + 1u);
                 }
             }
-            const u32 next_character = advance_zr917(game.rt, game.ctx, reader_slot, character);
-            const u32 bound_character = peek_zr917(game.rt, game.ctx, address_of(end_slot), end_character);
+            const u32 next_character = advance_zr917(game, reader_slot, character);
+            const u32 bound_character = peek_zr917(game, address_of(end_slot), end_character);
             if ((next_character == 0xFFFFFFFFu) == (bound_character == 0xFFFFFFFFu)) {
                 at_end = true;
                 break;
             }
-            current = static_cast<s8>(peek_zr917(game.rt, game.ctx, reader_slot, character));
+            current = static_cast<s8>(peek_zr917(game, reader_slot, character));
         }
     }
 
@@ -284,7 +284,7 @@ GT_FUNCTION(0x08C6E08Cu, extract_unsigned_long_long, DoubleWord, (Game &game, Pt
     if (word(game, data - 0xCu) != 0u) {
         const u32 size = word(game, data - 0xCu) + 1u;
         const u32 group = word(game, group_length);
-        make_room_zr917(game.rt, game.ctx, text, size);
+        make_room_zr917(game, text, size);
         append_zr917(game, text, group, size, &g_text_terminator);
         if (verify_digit_grouping(game, cache->f8, cache->fC, text) == 0u) {
             const Ptr<u32> failed_state = word(game, flags_slot);

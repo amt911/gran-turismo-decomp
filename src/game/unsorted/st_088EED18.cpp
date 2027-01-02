@@ -112,7 +112,7 @@ GT_FUNCTION(0x088F8A20u, mask_slot, Void, (Game &game, Ptr<Object_08865F04_2> th
 // below table[+4] (or if it was below it and not above the bound) it grows one step. Result in f0, table in v0.
 GT_FUNCTION(0x08918FB0u, get_wrapped_step_position, Float, (Game &game, Ptr<Object_08918B40> self, u32 limit, float input)) {
     GT_FRAME(0x20u);
-    Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}, {52u, 0x10u}});
+    Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}, {52u, 0x10u}});
     u32 index = static_cast<s32>(limit) > 0 ? limit : 0u;
     const u32 count = count_inner_steps(game, self->first_table);
     if (signed_of(count + 1u) < signed_of(index)) {

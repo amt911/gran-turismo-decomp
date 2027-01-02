@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 08C2E3D8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CB3.hpp"
 #include "gt/globals/08CD4.hpp"
 #include "gt/globals/08D74.hpp"
@@ -28,16 +30,16 @@ using namespace gt::game::structured;
 namespace {
 
 // Drops one reference of a library string (its header is the 0xC bytes before the text); the shared empty one is left alone.
-static void release_text_203(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
+static void release_text_203(Game &game, u32 text) {
     const u32 header = text - 0xCu;
     if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 // The object held at `holder`, reporting to the null-object check when there is none.
-static u32 checked_container_203(Runtime &rt, AllegrexContext &ctx, u32 holder) {
-    const u32 container = word(rt, holder);
-    if (container == 0u) call(rt, ctx, guest::null_object_check, {text_08CB30B8});
+static u32 checked_container_203(Game &game, u32 holder) {
+    const u32 container = word(game, holder);
+    if (container == 0u) call_address(game, guest::null_object_check, {text_08CB30B8});
     return container;
 }
 
@@ -221,7 +223,7 @@ GT_FUNCTION(0x08C309E8u, release_string_range_3, Void, (Game &game, Ptr<u32> fir
     GT_FRAME(0x30u);
     for (Ptr<u32> entry = first; entry != last; ++entry) {
         const u32 text = *entry;
-        release_text_203(game.rt, game.ctx, text, frame.at(0u));
+        release_text_203(game, text);
     }
 }
 
@@ -244,7 +246,7 @@ GT_FUNCTION(0x08C32D1Cu, Class_08CD5588_read_map_entries, Word, (Game &game, Ptr
             Holder_make_empty(game, address_of(value));
             invoke_handler_and_return_self(game, stream, &key);
             invoke_handler_and_return_self(game, stream, &value);
-            const u32 container = checked_container_203(game.rt, game.ctx, holder);
+            const u32 container = checked_container_203(game, holder);
             call_virtual(game, container, 0xA0u, {container, address_of(key), address_of(value)});
             gt_core_holder_destroy(game, &value.f0);
             gt_core_holder_destroy(game, &key.f0);
@@ -268,7 +270,7 @@ GT_FUNCTION(0x08C32D1Cu, Class_08CD5588_read_map_entries, Word, (Game &game, Ptr
             Holder_make_empty(game, address_of(key));
             Holder_make_empty(game, address_of(value));
             invoke_handler_and_return_self(game, stream, &key);
-            const u32 container = checked_container_203(game.rt, game.ctx, holder);
+            const u32 container = checked_container_203(game, holder);
             call_virtual(game, container, 0xA4u, {address_of(found), container, address_of(key)});
             gt_core_holder_reset(game, pointer_cast<Object_08A5BAD8>(&value), found);
             gt_core_holder_destroy(game, &found);
@@ -276,7 +278,7 @@ GT_FUNCTION(0x08C32D1Cu, Class_08CD5588_read_map_entries, Word, (Game &game, Ptr
                 invoke_handler_and_return_self(game, stream, &value);
             } else {
                 invoke_handler_and_return_self(game, stream, &value);
-                const u32 target = checked_container_203(game.rt, game.ctx, holder);
+                const u32 target = checked_container_203(game, holder);
                 call_virtual(game, target, 0xA0u, {target, address_of(key), address_of(value)});
             }
             gt_core_holder_destroy(game, &value.f0);

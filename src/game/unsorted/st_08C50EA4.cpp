@@ -22,7 +22,7 @@ using namespace structured;
 // at +8 when set, then the vtable becomes 0x08CD9428 and v0 is that value.
 GT_FUNCTION(0x08C50EA4u, Class_08CDA938_destroy, Word, (Game &game, Ptr<Object_08C50E40> self)) {
     GT_FRAME(0x20u);
-    Saved saved(game.rt, game.ctx, frame, {{31u, 0x14u}, {16u, 0x10u}});
+    Saved saved(game, frame, {{31u, 0x14u}, {16u, 0x10u}});
     self->method_table = pointer_cast<Object_08C50E40_0>(methods_08CD93D8);
     func_08C4F124(game, self->block.f0, self->block.f4);
     const u32 owner = self->block.f0;
@@ -49,7 +49,7 @@ GT_FUNCTION(0x08C52288u, free_circular_list, Void, (Game &game, Ptr<Object_08C52
 // +0x78, +0x7C, +0x80, +0x84; bytes at +0x74 and +0x75). v0 = the vtable.
 GT_FUNCTION(0x08C546DCu, Ios_construct, Word, (Game &game, Ptr<Object_08C54674> object)) {
     GT_FRAME(0x10u);
-    Saved saved(game.rt, game.ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
+    Saved saved(game, frame, {{31u, 0x4u}, {16u, 0x0u}});
     IosBase_construct(game, pointer_cast<Object_08B6534C>(object));
     object->method_table = methods_08CDB088;
     object->f84 = 0u;
@@ -65,7 +65,7 @@ GT_FUNCTION(0x08C546DCu, Ios_construct, Word, (Game &game, Ptr<Object_08C54674> 
 // Same object constructor as Ios_construct: base constructor 0x08B65660(object), vtable 0x08CDB088, zeroed fields. v0 = the vtable.
 GT_FUNCTION(0x08C54728u, Ios_construct_2, Word, (Game &game, Ptr<Object_08C54674> object)) {
     GT_FRAME(0x10u);
-    Saved saved(game.rt, game.ctx, frame, {{31u, 0x4u}, {16u, 0x0u}});
+    Saved saved(game, frame, {{31u, 0x4u}, {16u, 0x0u}});
     IosBase_construct(game, pointer_cast<Object_08B6534C>(object));
     object->method_table = methods_08CDB088;
     object->f84 = 0u;
@@ -92,7 +92,7 @@ GT_FUNCTION(0x08C56804u, putback_character, Word, (Game &game, Ptr<Object_08C568
     const s32 value = static_cast<s32>(static_cast<s8>(putback_byte));
     GT_FRAME(0x20u);
     GT_LOCAL(u8, local_0, 0u);
-    Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
+    Saved saved(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {31u, 0x18u}});
     object->f4 = 0u;
     forward_locale_digit_step(game, &local_0, pointer_cast<Object_08C55FDC_1>(object), 1u);
     if (local_0 == 0u) {
@@ -135,7 +135,7 @@ GT_FUNCTION(0x08C56804u, putback_character, Word, (Game &game, Ptr<Object_08C568
 GT_FUNCTION(0x08C56CB4u, ignore_character, Word, (Game &game, Ptr<Object_08B5FE68> object)) {
     GT_FRAME(0x20u);
     GT_LOCAL(u8, local_0, 0u);
-    Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {31u, 0x14u}});
+    Saved saved(game, frame, {{16u, 0x10u}, {31u, 0x14u}});
     object->f4 = 0u;
     forward_locale_digit_step(game, &local_0, pointer_cast<Object_08C55FDC_1>(object), 1u);
     if (local_0 == 0u) {
@@ -170,7 +170,7 @@ GT_FUNCTION(0x08C57034u, read_line_into_sink, Word, (Game &game, Ptr<Object_08C5
     u32 result = 0u;
     {
         GT_FRAME(0x10u);
-        Saved saved(game.rt, game.ctx, frame, {{31u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
+        Saved saved(game, frame, {{31u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
         const u32 vtable = object->method_table;
         result = func_08C5477C(game, object + word(game, vtable - 0xCu), 0xAu);
     }

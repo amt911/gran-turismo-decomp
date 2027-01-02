@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0883E6B0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08C9B.hpp"
 #include "gt/globals/08D74.hpp"
 #include "gt/types/shared.hpp"
@@ -26,20 +27,20 @@ using namespace gt::game::structured;
 namespace {
 
 // Releases a library string by its text pointer: the header is 0xC below, the use count 4 below; the shared empty one stays.
-static void release_string_013(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
+static void release_string_013(Game &game, u32 text) {
     constexpr u32 empty_header = &g_empty_string_sentinel;
     const u32 header = text - 0xCu;
-    give(ctx, empty_header);
+    low_word_before(game, empty_header);
     if (header == empty_header) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
-        call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
+        String_free_block(game, header);
     }
 }
 
 // Asks an object through its virtual +0x3C, after the release build's null check.
-static u32 ask_object_013(Runtime &rt, AllegrexContext &ctx, u32 object) {
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {text_08C9BD48});
-    return call_virtual(rt, ctx, object, 0x3Cu, {object});
+static u32 ask_object_013(Game &game, u32 object) {
+    if (object == 0u) call_address(game, guest::null_object_check, {text_08C9BD48});
+    return call_virtual(game, object, 0x3Cu, {object}).v0;
 }
 
 } // namespace
@@ -80,8 +81,8 @@ GT_FUNCTION(0x0883EC3Cu, MSpecDB_getRaceSpec, Void, (Game &game, u32 target, s32
     if (count <= 0) return;
     GT_LOCAL(u32, holder, 0u);
     const u64 key = get_code_from_value(game, pointer_cast<Object_0883B848>(source));
-    const u32 first = ask_object_013(game.rt, game.ctx, source->f4);
-    const u32 second = ask_object_013(game.rt, game.ctx, source->f8);
+    const u32 first = ask_object_013(game, source->f4);
+    const u32 second = ask_object_013(game, source->f8);
     const u64 id = get_race_id_pair(game, static_cast<u32>(key), static_cast<u32>(key >> 32), first, second);
     mRaceSpec_new_object(game, &holder);
     const Ptr<Object_08838E68> factory = holder;
@@ -96,7 +97,6 @@ GT_FUNCTION(0x0883EC3Cu, MSpecDB_getRaceSpec, Void, (Game &game, u32 target, s32
 GT_FUNCTION(0x0883F10Cu, MSpecDB_getCourseInRaceSet, Void, (Game &game, u32 target, s32 count, Ptr<Object_0883F10C_2> slot)) {
     GT_FRAME(0x40u);
     if (count <= 0) return;
-    const u32 scratch = frame.at(0u);
     GT_LOCAL(u32, holder, 4u);
     const u32 name = frame.at(8u);
     GT_LOCAL(Object_08838DA8, lookup, 0x10u);
@@ -110,7 +110,7 @@ GT_FUNCTION(0x0883F10Cu, MSpecDB_getCourseInRaceSet, Void, (Game &game, u32 targ
         if (target != address_of(holder)) gt_core_holder_reset(game, target, holder);
         gt_core_holder_destroy(game, &holder);
     }
-    release_string_013(game.rt, game.ctx, word(game, name), scratch);
+    release_string_013(game, word(game, name));
     Class_08CC67A8_destroy(game, &lookup);
 }
 
@@ -118,7 +118,6 @@ GT_FUNCTION(0x0883F10Cu, MSpecDB_getCourseInRaceSet, Void, (Game &game, u32 targ
 GT_FUNCTION(0x0883F1FCu, MSpecDB_getNumberOfLapsInRaceSet, Void, (Game &game, u32 target, s32 count, Ptr<Object_0883F1FC_2> slot)) {
     GT_FRAME(0x40u);
     if (count <= 0) return;
-    const u32 scratch = frame.at(0u);
     GT_LOCAL(u32, holder, 4u);
     const u32 name = frame.at(8u);
     GT_LOCAL(Object_08838DA8, lookup, 0x10u);
@@ -132,7 +131,7 @@ GT_FUNCTION(0x0883F1FCu, MSpecDB_getNumberOfLapsInRaceSet, Void, (Game &game, u3
         if (target != address_of(holder)) gt_core_holder_reset(game, target, holder);
         gt_core_holder_destroy(game, &holder);
     }
-    release_string_013(game.rt, game.ctx, word(game, name), scratch);
+    release_string_013(game, word(game, name));
     Class_08CC67A8_destroy(game, &lookup);
 }
 
@@ -140,7 +139,6 @@ GT_FUNCTION(0x0883F1FCu, MSpecDB_getNumberOfLapsInRaceSet, Void, (Game &game, u3
 GT_FUNCTION(0x0883F2E8u, MSpecDB_getPrizeInRaceSet, Void, (Game &game, u32 target, s32 count, Ptr<Object_0883F2E8_2> slots)) {
     GT_FRAME(0x50u);
     if (count < 2) return;
-    const u32 scratch = frame.at(0u);
     GT_LOCAL(u32, holder, 4u);
     const u32 name = frame.at(8u);
     GT_LOCAL(Object_08838DA8, lookup, 0x10u);
@@ -149,13 +147,13 @@ GT_FUNCTION(0x0883F2E8u, MSpecDB_getPrizeInRaceSet, Void, (Game &game, u32 targe
     if (source == 0u) gt_core_null_object_check(game);
     call_virtual(game, source, 0xCu, {name, source});
     if (apply_id_found_by_name(game, &lookup, word(game, name)) != 0u) {
-        const u32 key = ask_object_013(game.rt, game.ctx, slots->f4);
+        const u32 key = ask_object_013(game, slots->f4);
         const u32 value = get_prize_by_index(game, pointer_cast<Object_08931990>(&lookup), key);
         adhoc_new_integer_object(game, address_of(holder), value);
         if (target != address_of(holder)) gt_core_holder_reset(game, target, holder);
         gt_core_holder_destroy(game, &holder);
     }
-    release_string_013(game.rt, game.ctx, word(game, name), scratch);
+    release_string_013(game, word(game, name));
     Class_08CC67A8_destroy(game, &lookup);
 }
 
@@ -165,8 +163,8 @@ GT_FUNCTION(0x0883F40Cu, MSpecDB_getRaceCodeFromCar, Void, (Game &game, u32 targ
     if (level < 3) return;
     GT_LOCAL(u32, holder, 0u);
     const u64 key = get_code_from_value(game, pointer_cast<Object_0883B848>(source));
-    const u32 first = ask_object_013(game.rt, game.ctx, source->f4);
-    const u32 second = ask_object_013(game.rt, game.ctx, source->f8);
+    const u32 first = ask_object_013(game, source->f4);
+    const u32 second = ask_object_013(game, source->f8);
     const u64 id = get_race_id_pair(game, static_cast<u32>(key), static_cast<u32>(key >> 32), first, second);
     if (id == ~u64{0}) return;
     adhoc_new_long_object(game, &holder, 0u, static_cast<u32>(id), static_cast<u32>(id >> 32));
@@ -177,7 +175,6 @@ GT_FUNCTION(0x0883F40Cu, MSpecDB_getRaceCodeFromCar, Void, (Game &game, u32 targ
 // Puts in the holder `target` a new list with one string object for each maker record.
 GT_FUNCTION(0x0883FF50u, MSpecDB_getMakerLabelList, Word, (Game &game, u32 target)) {
     GT_FRAME(0x50u);
-    const u32 scratch = frame.at(0u);
     const u32 allocator = frame.at(1u);
     GT_LOCAL(u32, name, 4u);
     GT_LOCAL(u32, item, 8u);
@@ -195,7 +192,7 @@ GT_FUNCTION(0x0883FF50u, MSpecDB_getMakerLabelList, Word, (Game &game, u32 targe
         const u32 entry = entries->labels + index * 4u;
         if (entry != address_of(item)) gt_core_holder_reset(game, entry, item);
         gt_core_holder_destroy(game, &item);
-        release_string_013(game.rt, game.ctx, name, scratch);
+        release_string_013(game, name);
     }
       // the failed `index < count` test
     if (target != address_of(list)) gt_core_holder_reset(game, target, list);
@@ -225,7 +222,7 @@ GT_FUNCTION(0x088400B4u, MSpecDB_getMakerLabelListPair, Word, (Game &game, u32 t
         StringObject_make(game, &string_item, &name);
         if (first != address_of(string_item)) gt_core_holder_reset(game, first, string_item);
         gt_core_holder_destroy(game, &string_item);
-        release_string_013(game.rt, game.ctx, name, scratch);
+        release_string_013(game, name);
         const u32 second = word(game, pair + 0x14u) + 4u;
         adhoc_new_integer_object(game, address_of(number), record->f0);
         if (second != address_of(number)) gt_core_holder_reset(game, second, number);

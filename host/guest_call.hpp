@@ -99,6 +99,8 @@ inline void fill_new_frame([[maybe_unused]] std::uint32_t low, [[maybe_unused]] 
 #endif
 }
 
+extern bool exceptions_in_cpp;  // what the game throws is a C++ exception (host/game_exception.hpp)
+
 // Room on the guest stack for locals a guest callee needs the address of (a smart pointer it fills,
 // an output struct). Lowers ctx's sp by `bytes` (16-aligned) for as long as it lives, like the
 // original's frame; the harness ignores that dead stack when comparing.

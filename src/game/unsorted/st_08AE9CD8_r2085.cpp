@@ -22,7 +22,7 @@ using namespace structured;
 // by t1 or a3, then trims trailing characters of set t0 from the copy. Returns the source past the next run of set t0.
 GT_FUNCTION(0x08AEAB24u, copy_token_bounded, Word, (Game &game, Ptr<s8> source, Ptr<s8> dest, u32 limit, Ptr<u8> end_set, Ptr<u8> skip_set, Ptr<u8> abort_set)) {
     GT_FRAME(0x30u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u},
+    const Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u},
                                        {21u, 0x14u}, {22u, 0x18u}, {23u, 0x1Cu}, {31u, 0x20u}});
     const auto in_set = [&](Ptr<u8> set, s32 character) {
         return find_char_in_string(game, set, static_cast<u32>(character)) != 0u;
@@ -100,7 +100,7 @@ GT_FUNCTION(0x08AEC210u, update_voices_and_render, Void, (Game &game, Ptr<Object
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u},
+    const Saved saved(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {19u, 0x1Cu}, {20u, 0x20u},
                                        {21u, 0x24u}, {22u, 0x28u}, {23u, 0x2Cu}, {30u, 0x30u}, {31u, 0x34u}});
     local_0 = a;
     local_4 = b;

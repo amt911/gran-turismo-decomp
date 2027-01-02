@@ -51,39 +51,39 @@ void pool_construct_once(Game &game) {
     libc_atexit(game, 0x088B276Cu);
 }
 
-void pool_free_block(Runtime &rt, u32 block, u32 rover) {
+void pool_free_block(Game &game, u32 block, u32 rover) {
     constexpr u32 kPool = &g_pool_state;
     u32 prev = rover;
     for (;;) {
-        const u32 next = word(rt, prev);
+        const u32 next = word(game, prev);
         if (prev < block && block < next) break;
         if (!(prev < next) && (prev < block || block < next)) break;
         prev = next;
     }
-    put(rt, kPool + 0x20u, word(rt, kPool + 0x20u) - word(rt, block + 4u));
-    const u32 size = word(rt, block + 4u);
-    const u32 next = word(rt, prev);
+    put(game, kPool + 0x20u, word(game, kPool + 0x20u) - word(game, block + 4u));
+    const u32 size = word(game, block + 4u);
+    const u32 next = word(game, prev);
     if (block + (size << 3) != next) {
-        put(rt, block, next);
+        put(game, block, next);
     } else {
-        const u32 next_size = word(rt, next + 4u);
-        const u32 next_next = word(rt, next);
-        put(rt, block + 4u, size + next_size);
-        put(rt, block, next_next);
+        const u32 next_size = word(game, next + 4u);
+        const u32 next_next = word(game, next);
+        put(game, block + 4u, size + next_size);
+        put(game, block, next_next);
     }
-    const u32 prev_size = word(rt, prev + 4u);
+    const u32 prev_size = word(game, prev + 4u);
     if (block != prev + (prev_size << 3)) {
-        put(rt, prev, block);
+        put(game, prev, block);
     } else {
-        const u32 block_size = word(rt, block + 4u);
-        const u32 block_next = word(rt, block);
-        put(rt, prev + 4u, prev_size + block_size);
-        put(rt, prev, block_next);
+        const u32 block_size = word(game, block + 4u);
+        const u32 block_next = word(game, block);
+        put(game, prev + 4u, prev_size + block_size);
+        put(game, prev, block_next);
     }
-    put(rt, kPool + 0x14u, prev);
+    put(game, kPool + 0x14u, prev);
 }
 
-void string_release(Game &game, u32 data, u32 scratch) {
+void string_release(Game &game, u32 data) {
     constexpr u32 kEmptyStringRep = &g_empty_string_sentinel;
     const u32 rep = data - 0xCu;
     if (rep == kEmptyStringRep) return;
@@ -345,7 +345,7 @@ GT_FUNCTION(0x089861BCu, parse_numbered_quoted_text, Void, (Game &game, Ptr<Obje
         c = *Ptr<s8>{cursor};
         if (c == 0) {
             // The number ended the text: nothing to convert.
-            string_release(game, holder, frame.at(3));
+            string_release(game, holder);
             return;
         }
         if (static_cast<u32>(c - 0x30) >= 10u) break;

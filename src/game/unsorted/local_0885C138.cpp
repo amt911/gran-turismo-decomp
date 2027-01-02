@@ -9,8 +9,8 @@ using namespace structured;
 
 namespace {
 
-u32 element_of(Runtime &rt, u32 holder, u32 index) {
-    const u32 table = word(rt, word(rt, holder));
+u32 element_of(Game &game, u32 holder, u32 index) {
+    const u32 table = word(game, word(game, holder));
     return table + index * 56u * 7u;
 }
 

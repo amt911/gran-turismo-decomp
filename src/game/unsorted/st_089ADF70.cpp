@@ -38,10 +38,10 @@ namespace {
 
 // Drops one reference to the string whose characters start at `data` (its header is 0xC bytes before, the count 4 bytes
 // before). The shared empty string at 0x08D74FD0 is never released.
-static void release_string_067(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
+static void release_string_067(Game &game, u32 data) {
     const u32 header = data - 0xCu;
     if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 } // namespace
@@ -106,7 +106,7 @@ GT_FUNCTION(0x089AEB0Cu, MRenderContext_shotScreen, Word, (Game &game, u32, u32 
     call_virtual(game, target, 0x188u, {target, word(game, text)});
 
     const u32 data = word(game, text);
-    release_string_067(game.rt, game.ctx, data, frame.at(0u));
+    release_string_067(game, data);
     return gt_core_holder_destroy(game, &prepared);
 }
 
@@ -132,7 +132,7 @@ GT_FUNCTION(0x089AEBE4u, MRenderContext_existGpbBinary, Void, (Game &game, u32 d
     gt_core_holder_destroy(game, &number);
 
     const u32 data = text.string_rep;
-    release_string_067(game.rt, game.ctx, data, frame.at(0u));
+    release_string_067(game, data);
     gt_core_holder_destroy(game, &owner_holder);
 }
 
@@ -314,7 +314,7 @@ GT_FUNCTION(0x089B3A9Cu, find_last_child_by_name, Word, (Game &game, Ptr<Object_
         const u32 compared = gt_libc_memcmp(game, head, data, shorter->length);
         if (compared != 0u) difference = compared;
         if (difference == 0u) found = node;
-        release_string_067(game.rt, game.ctx, data, frame.at(0u));
+        release_string_067(game, data);
     }
     return found;
 }
@@ -338,7 +338,7 @@ GT_FUNCTION(0x089B3DC0u, MProject_findPage, Void, (Game &game, u32 destination, 
     const Ptr<Object_08808D54> node = find_last_child_by_name(game, owner, text);
 
     const u32 data = word(game, text);
-    release_string_067(game.rt, game.ctx, data, frame.at(0u));
+    release_string_067(game, data);
     node_slot = node;
     func_089A32B4(game, address_of(box), address_of(node_slot));
     const u32 boxed = box;

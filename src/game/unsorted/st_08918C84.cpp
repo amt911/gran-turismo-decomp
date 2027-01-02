@@ -26,9 +26,9 @@ using namespace gt::game::structured;
 namespace {
 
 // Sets the diagonal of the 4x4 float matrix to 1 and the rest of its first three columns to 0; the translation column stays.
-static void set_unit_axes_332(Runtime &rt, u32 matrix) {
-    for (u32 offset = 0u; offset < 0x30u; offset += 4u) put_float(rt, matrix + offset, offset % 0x14u == 0u ? 1.0f : 0.0f);
-    put_float(rt, matrix + 0x3Cu, 1.0f);
+static void set_unit_axes_332(Game &game, u32 matrix) {
+    for (u32 offset = 0u; offset < 0x30u; offset += 4u) put_float(game, matrix + offset, offset % 0x14u == 0u ? 1.0f : 0.0f);
+    put_float(game, matrix + 0x3Cu, 1.0f);
 }
 
 } // namespace

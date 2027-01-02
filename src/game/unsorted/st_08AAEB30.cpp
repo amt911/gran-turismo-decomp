@@ -154,7 +154,7 @@ GT_FUNCTION(0x08AB4090u, get_part_by_index, Void, (Game &game, Ptr<u32> result, 
         const u32 first = entry->f0;
         const u32 size = entry->f4 - first;
         const u32 whole = source + 0x24u;
-        if (length < first) func_08B5AEDC(game, text_08CB3D90);
+        if (length < first) throw_out_of_range(game, text_08CB3D90);
         GT_LOCAL(Object_08B8D96C, text, 4u);
         construct_substring(game, &text, whole, first, size);
         String_assign(game, result, &text.string_data);

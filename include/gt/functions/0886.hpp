@@ -166,7 +166,7 @@ GT_DECLARE(0x0886968Cu, render_menu_view, Void, (Game &game, Ptr<Object_08869254
 GT_DECLARE(0x0886978Cu, set_named_object_enabled, Void, (Game &game, Ptr<Object_0886978C> self, u32 value), (game, self, value))
 GT_DECLARE(0x088697E8u, destroy_members_and_weak_reference, Void, (Game &game, Ptr<Object_088697E8> self), (game, self))
 GT_DECLARE(0x08869900u, Class_08CD70F8_construct, Word, (Game &game, Ptr<Object_08869900> self), (game, self))
-GT_DECLARE_GUEST(0x08869988u, func_08869988, Void, (Game &game, u32 a0), (game, a0))
+GT_DECLARE(0x08869988u, func_08869988, Void, (Game &game, u32 self), (game, self))
 GT_DECLARE(0x08869A10u, destroy_duplicate, Word, (Game &game, Ptr<Object_088697E8> self), (game, self))
 GT_DECLARE(0x08869B28u, set_part_angle, Void, (Game &game, Ptr<Object_08869B28> self, Ptr<u8> key, Ptr<u8> subkey, float angle), (game, self, key, subkey, angle))
 GT_DECLARE(0x08869BB4u, set_entry_rotation_by_key, Void, (Game &game, Ptr<Object_08869BB4> self, Ptr<u8> key, Ptr<u8> value, float amount), (game, self, key, value, amount))

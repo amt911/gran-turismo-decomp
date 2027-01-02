@@ -30,35 +30,10 @@ using namespace gt::game::structured;
 
 namespace {
 
-// Registers a method on `self` with one 8-byte value copied from `source` into the frame at `slot`.
-static void bind_value_062(Runtime &rt, AllegrexContext &ctx, u32 binder, u32 self, u32 name, u32 slot, u32 source) {
-    const u32 high = word(rt, source + 4u);
-    const u32 low = word(rt, source);
-    put(rt, slot, low);
-    put(rt, slot + 4u, high);
-    give(ctx, source);
-    call(rt, ctx, binder, {self, name, slot, low, high});
-}
-
-// Registers a property on `self` with two 8-byte values copied from the sources into the two frame slots.
-static void bind_values_062(Runtime &rt, AllegrexContext &ctx, u32 binder, u32 self, u32 name, u32 first_slot,
-                            u32 first_source, u32 second_slot, u32 second_source) {
-    const u32 first_high = word(rt, first_source + 4u);
-    const u32 second_high = word(rt, second_source + 4u);
-    const u32 first_low = word(rt, first_source);
-    const u32 second_low = word(rt, second_source);
-    put(rt, first_slot, first_low);
-    put(rt, first_slot + 4u, first_high);
-    put(rt, second_slot, second_low);
-    put(rt, second_slot + 4u, second_high);
-    give(ctx, first_low);
-    call(rt, ctx, binder, {self, name, first_slot, second_slot, first_high, second_high});
-}
-
 // True when the key of the node (the word 0x08A7BCC0 points at) is the name held at `name`.
-static bool key_is_062(Runtime &rt, AllegrexContext &ctx, u32 node, u32 name) {
-    const u32 key = word(rt, call(rt, ctx, 0x08A7BCC0u, {node}));
-    return key == word(rt, name);
+static bool key_is_062(Game &game, u32 node, u32 name) {
+    const u32 key = word(game, func_08A7BCC0(game, node));
+    return key == word(game, name);
 }
 
 } // namespace
@@ -240,7 +215,7 @@ GT_FUNCTION(0x08999CB4u, bind_scroll_box_children, Void, (Game &game, Ptr<mScrol
 
     for (Ptr<Object_08808D54> node = self->child_list; node != 0u; node = func_08968A38(game, node)) {
         if (node == skip) continue;
-        if (self->second_child == 0u && key_is_062(game.rt, game.ctx, node, address_of(name_a))) {
+        if (self->second_child == 0u && key_is_062(game, node, address_of(name_a))) {
             self->second_child = node;
             self->f12C = 0u;
             func_08969160(game, &temporary);
@@ -252,11 +227,11 @@ GT_FUNCTION(0x08999CB4u, bind_scroll_box_children, Void, (Game &game, Ptr<mScrol
             const Ptr<Object_08808D54> text = temporary;
             if (text != 0u) self->f12C = text;
             gt_core_holder_destroy(game, &temporary);
-        } else if (self->f12C == 0u && key_is_062(game.rt, game.ctx, node, address_of(name_b))) {
+        } else if (self->f12C == 0u && key_is_062(game, node, address_of(name_b))) {
             self->f12C = node;
-        } else if (self->second_widget == 0u && key_is_062(game.rt, game.ctx, node, address_of(name_c))) {
+        } else if (self->second_widget == 0u && key_is_062(game, node, address_of(name_c))) {
             self->second_widget = node;
-        } else if (self->first_widget == 0u && key_is_062(game.rt, game.ctx, node, address_of(name_d))) {
+        } else if (self->first_widget == 0u && key_is_062(game, node, address_of(name_d))) {
             self->first_widget = node;
         } else if (self->holder == 0u) {
             const u32 wanted_class = mScrollRange_the_class(game);

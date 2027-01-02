@@ -23,38 +23,38 @@ using namespace gt::game::structured;
 namespace {
 
 // The current character of a stream buffer: the byte at its cursor, or the virtual at +0x24 when the buffer is used up.
-static u32 stream_peek_zr922(Runtime &rt, AllegrexContext &ctx, u32 buffer) {
-    const u32 cursor = word(rt, buffer + 8u);
-    if (cursor < word(rt, buffer + 0xCu)) return u8_at(rt, cursor);
-    return call_virtual(rt, ctx, buffer, 0x24u, {buffer});
+static u32 stream_peek_zr922(Game &game, u32 buffer) {
+    const u32 cursor = word(game, buffer + 8u);
+    if (cursor < word(game, buffer + 0xCu)) return u8_at(game, cursor);
+    return call_virtual(game, buffer, 0x24u, {buffer}).v0;
 }
 // Steps a stream buffer (virtual +0x28 when used up) and returns the new current character.
-static u32 stream_next_zr922(Runtime &rt, AllegrexContext &ctx, u32 buffer) {
-    const u32 cursor = word(rt, buffer + 8u);
-    if (cursor < word(rt, buffer + 0xCu)) {
-        put(rt, buffer + 8u, cursor + 1u);
+static u32 stream_next_zr922(Game &game, u32 buffer) {
+    const u32 cursor = word(game, buffer + 8u);
+    if (cursor < word(game, buffer + 0xCu)) {
+        put(game, buffer + 8u, cursor + 1u);
     } else {
-        call_virtual(rt, ctx, buffer, 0x28u, {buffer});
+        call_virtual(game, buffer, 0x28u, {buffer});
     }
-    return stream_peek_zr922(rt, ctx, buffer);
+    return stream_peek_zr922(game, buffer);
 }
 // push_back on a string. `string_of` gives the address of its data pointer and is asked again after every change, as that
 // address may itself be held in memory; the terminating byte is read from `terminator`.
 template <typename StringOf>
-static void append_zr922(Runtime &rt, AllegrexContext &ctx, StringOf string_of, u32 value, u32 terminator) {
-    u32 data = word(rt, string_of());
-    u32 length = word(rt, data - 0xCu);
+static void append_zr922(Game &game, StringOf string_of, u32 value, u32 terminator) {
+    u32 data = word(game, string_of());
+    u32 length = word(game, data - 0xCu);
     const u32 grown = length + 1u;
-    if (word(rt, data - 8u) < grown || s32_at(rt, data - 4u) > 0) {
-        call(rt, ctx, 0x08C75840u, {string_of(), grown});
-        data = word(rt, string_of());
-        length = word(rt, data - 0xCu);
+    if (word(game, data - 8u) < grown || s32_at(game, data - 4u) > 0) {
+        reserve_string_capacity_2(game, string_of(), grown);
+        data = word(game, string_of());
+        length = word(game, data - 0xCu);
     }
-    put8(rt, data + length, value);
-    data = word(rt, string_of());
-    put(rt, data - 4u, 0u);
-    put(rt, data - 0xCu, grown);
-    put8(rt, data + grown, u8_at(rt, terminator));
+    put8(game, data + length, value);
+    data = word(game, string_of());
+    put(game, data - 4u, 0u);
+    put(game, data - 0xCu, grown);
+    put8(game, data + grown, u8_at(game, terminator));
 }
 
 } // namespace
@@ -117,7 +117,7 @@ GT_FUNCTION(0x08C684A4u, extract_float, DoubleWord, (Game &game, Ptr<Object_08C5
     if (begin_buffer != 0u) {
         buffer = begin_buffer;
         if (begin_char == 0xFFFFFFFFu) {
-            begin_char = stream_peek_zr922(game.rt, game.ctx, begin_buffer);
+            begin_char = stream_peek_zr922(game, begin_buffer);
             if (begin_char == 0xFFFFFFFFu) buffer = 0u;
         }
         begin_value = begin_char;
@@ -130,7 +130,7 @@ GT_FUNCTION(0x08C684A4u, extract_float, DoubleWord, (Game &game, Ptr<Object_08C5
         const u32 source = word(game, end_slot);
         if (source == 0u) return true;
         if (end_char == 0xFFFFFFFFu) {
-            end_char = stream_peek_zr922(game.rt, game.ctx, source);
+            end_char = stream_peek_zr922(game, source);
             if (end_char == 0xFFFFFFFFu) put(game, end_slot, 0u);
         }
         return end_char == 0xFFFFFFFFu;
@@ -147,7 +147,7 @@ GT_FUNCTION(0x08C684A4u, extract_float, DoubleWord, (Game &game, Ptr<Object_08C5
     auto advance = [&]() -> bool {
         bool begin_at_end = true;
         if (buffer != 0u) {
-            begin_char = stream_next_zr922(game.rt, game.ctx, buffer);
+            begin_char = stream_next_zr922(game, buffer);
             if (begin_char == 0xFFFFFFFFu) {
                 buffer = 0u;
             } else {
@@ -164,7 +164,7 @@ GT_FUNCTION(0x08C684A4u, extract_float, DoubleWord, (Game &game, Ptr<Object_08C5
     bool end_over = true;
     if (end_buffer != 0u) {
         if (end_char == 0xFFFFFFFFu) {
-            end_char = stream_peek_zr922(game.rt, game.ctx, end_buffer);
+            end_char = stream_peek_zr922(game, end_buffer);
             put(game, end_slot, end_char == 0xFFFFFFFFu ? 0u : end_buffer);
         }
         end_over = end_char == 0xFFFFFFFFu;
@@ -174,7 +174,7 @@ GT_FUNCTION(0x08C684A4u, extract_float, DoubleWord, (Game &game, Ptr<Object_08C5
         current = buffer != 0u ? static_cast<s8>(begin_char) : -1;
         const bool plus = current == literals->f1;
         if ((plus || current == literals->minus_sign) && !is_thousands() && !is_decimal()) {
-            append_zr922(game.rt, game.ctx, extracted_string, plus ? 0x2Bu : 0x2Du, global_terminator);
+            append_zr922(game, extracted_string, plus ? 0x2Bu : 0x2Du, global_terminator);
             at_end = advance();
         }
     }
@@ -183,7 +183,7 @@ GT_FUNCTION(0x08C684A4u, extract_float, DoubleWord, (Game &game, Ptr<Object_08C5
     while (!at_end) {
         if (is_thousands() || is_decimal() || current != literals->f4) break;
         if (word(game, frame.at(0x24u)) == 0u) {
-            append_zr922(game.rt, game.ctx, extracted_string, 0x30u, global_terminator);
+            append_zr922(game, extracted_string, 0x30u, global_terminator);
             put(game, frame.at(0x24u), 1u);
         }
         at_end = advance();
@@ -227,7 +227,7 @@ GT_FUNCTION(0x08C684A4u, extract_float, DoubleWord, (Game &game, Ptr<Object_08C5
                     add_state(4u);
                     break;
                 }
-                append_zr922(game.rt, game.ctx, group_string, group_byte(), kept_terminator);
+                append_zr922(game, group_string, group_byte(), kept_terminator);
                 set_decimal(false);
                 set_exponent(false);
                 set_group_size(0u);
@@ -243,9 +243,9 @@ GT_FUNCTION(0x08C684A4u, extract_float, DoubleWord, (Game &game, Ptr<Object_08C5
                     break;
                 }
                 if (word(game, word(game, found) - 0xCu) != 0u) {
-                    append_zr922(game.rt, game.ctx, group_string, group_byte(), kept_terminator);
+                    append_zr922(game, group_string, group_byte(), kept_terminator);
                 }
-                append_zr922(game.rt, game.ctx, extracted_string, 0x2Eu, kept_terminator);
+                append_zr922(game, extracted_string, 0x2Eu, kept_terminator);
                 set_decimal(true);
                 set_exponent(false);
                 at_end = advance();
@@ -255,7 +255,7 @@ GT_FUNCTION(0x08C684A4u, extract_float, DoubleWord, (Game &game, Ptr<Object_08C5
                 if (hit != 0u) {
                     const u32 digits = g_number_punctuation;
                     const u32 digit = u8_at(game, hit - literals + digits);
-                    append_zr922(game.rt, game.ctx, extracted_string, digit, kept_terminator);
+                    append_zr922(game, extracted_string, digit, kept_terminator);
                     set_group_size(group_size() + 1u);
                     put(game, frame.at(0x24u), 1u);
                     at_end = advance();
@@ -268,9 +268,9 @@ GT_FUNCTION(0x08C684A4u, extract_float, DoubleWord, (Game &game, Ptr<Object_08C5
                     break;
                 }
                 if (word(game, word(game, found) - 0xCu) != 0u && !found_decimal()) {
-                    append_zr922(game.rt, game.ctx, group_string, group_byte(), kept_terminator);
+                    append_zr922(game, group_string, group_byte(), kept_terminator);
                 }
-                append_zr922(game.rt, game.ctx, extracted_string, 0x65u, global_terminator);
+                append_zr922(game, extracted_string, 0x65u, global_terminator);
                 at_end = advance();
                 if (at_end) {
                     set_exponent(true);
@@ -279,7 +279,7 @@ GT_FUNCTION(0x08C684A4u, extract_float, DoubleWord, (Game &game, Ptr<Object_08C5
                 // An optional sign of the exponent.
                 const bool plus = current == literals->f1;
                 if ((plus || current == literals->minus_sign) && !is_thousands() && !is_decimal()) {
-                    append_zr922(game.rt, game.ctx, extracted_string, plus ? 0x2Bu : 0x2Du, global_terminator);
+                    append_zr922(game, extracted_string, plus ? 0x2Bu : 0x2Du, global_terminator);
                     put(game, frame.at(0x24u), 1u);
                     set_exponent(true);
                     at_end = advance();
@@ -296,7 +296,7 @@ GT_FUNCTION(0x08C684A4u, extract_float, DoubleWord, (Game &game, Ptr<Object_08C5
     if (word(game, data - 0xCu) != 0u) {
         const bool decimal = found_decimal(), exponent = found_exponent();
         if (!decimal && !exponent) {
-            append_zr922(game.rt, game.ctx, group_string, group_byte(), global_terminator);
+            append_zr922(game, group_string, group_byte(), global_terminator);
         }
         const u32 verified = verify_digit_grouping(game, cache->groups, cache->fC, found);
         data = word(game, found);

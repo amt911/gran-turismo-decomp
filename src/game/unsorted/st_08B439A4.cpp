@@ -13,38 +13,6 @@ namespace st_08B439A4 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Copy-constructs the 16-bit vector {begin, end, capacity end} at `vector` from `source`; returns its capacity end.
-static u32 copy_vector_r12(Runtime &rt, AllegrexContext &ctx, u32 vector, u32 source, u32 pad) {
-    const u32 first_end = word(rt, source + 4u);
-    const u32 bytes = (first_end - word(rt, source)) & ~1u;
-    put(rt, vector, 0u);
-    put(rt, vector + 4u, 0u);
-    put(rt, vector + 8u, 0u);
-    const u32 storage = call(rt, ctx, 0x08A5BC20u, {bytes, 4u});
-    const u32 capacity_end = storage + bytes;
-    put(rt, vector, storage);
-    put(rt, vector + 4u, storage);
-    const u32 begin = word(rt, source);
-    const u32 end = word(rt, source + 4u);
-    put(rt, vector + 8u, capacity_end);
-    const u32 filled_end = call(rt, ctx, 0x08B8A654u, {begin, end, storage, pad});
-    put(rt, vector + 4u, filled_end);
-    return capacity_end;
-}
-
-// Destroys the elements of the 16-bit vector at `vector` and frees its storage.
-static void drop_vector_r12(Runtime &rt, AllegrexContext &ctx, u32 vector, u32 pad) {
-    call(rt, ctx, 0x08B8A644u, {word(rt, vector), word(rt, vector + 4u), pad});
-    const u32 storage = word(rt, vector);
-    const u32 bytes = static_cast<u32>(signed_of(word(rt, vector + 8u) - storage) >> 1) * 2u;
-    give(ctx, storage);
-    if (storage != 0u) call(rt, ctx, 0x08A5BC54u, {storage, bytes, 4u});
-}
-
-} // namespace
-
 } // namespace st_08B439A4
 } // namespace gt::game
 

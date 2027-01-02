@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A04354 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08C8D.hpp"
 #include "gt/globals/08CA8.hpp"
 #include "gt/globals/08CC7.hpp"
@@ -33,12 +34,12 @@ namespace {
 
 // Releases the reference-counted string whose characters start at `data` (header of 0xC bytes before them); the shared empty
 // one is left alone and v0 keeps its address.
-static void release_string_082(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
+static void release_string_082(Game &game, u32 data) {
     constexpr u32 empty_string = &g_empty_string_sentinel;
     const u32 header = data - 0xCu;
-    give(ctx, empty_string);
+    low_word_before(game, empty_string);
     if (header != empty_string) {
-        if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
+        if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
     }
 }
 
@@ -147,7 +148,7 @@ GT_FUNCTION(0x08A04704u, mColorObject_color_index, Word, (Game &game, u32 result
             Vector4_assign(game, target, address_of(produced));
             target->f10 = produced.color_index;
         }
-        release_string_082(game.rt, game.ctx, text, frame.at(0u));
+        release_string_082(game, text);
     }
     return gt_core_holder_destroy(game, &holder);
 }
@@ -169,7 +170,7 @@ GT_FUNCTION(0x08A06244u, mColorInterpolator_register_members, Word, (Game &game,
     const u32 set_name = self->method_table->registration_method;
     String_from_text(game, name, text_08CA8EB0, frame.at(1u));
     call_address(game, set_name, {self, name});
-    release_string_082(game.rt, game.ctx, word(game, name), frame.at(0u));
+    release_string_082(game, word(game, name));
     const Ptr<Object_08808D54> parent = mInterpolator_the_class(game);
     if (parent != 0u) gt_core_object_retain_weak(game, parent);
     const Ptr<Object_08808D54> previous = word(game, self + 0x38u);

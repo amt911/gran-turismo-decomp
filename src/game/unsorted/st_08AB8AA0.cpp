@@ -115,7 +115,7 @@ GT_FUNCTION(0x08AB9B04u, initialize_modules_in_order, Void, (Game &game)) {
     constexpr u32 kTable = &g_module_table;
     {
         GT_FRAME(0x20u);
-        Saved saved(game.rt, game.ctx, frame, {{20u, 0x10u}, {31u, 0x18u}, {21u, 0x14u}, {19u, 0x0Cu},
+        Saved saved(game, frame, {{20u, 0x10u}, {31u, 0x18u}, {21u, 0x14u}, {19u, 0x0Cu},
                                      {18u, 0x08u}, {17u, 0x04u}, {16u, 0x00u}});
         for (Ptr<Object_08AB9B04_node> node = word(game, kList); node != 0u; node = node->next) {
             const Ptr<Object_08AB9B04_record> record = node->f4;

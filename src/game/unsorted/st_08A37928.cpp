@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A37928 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CAD.hpp"
 #include "gt/globals/08CD1.hpp"
 #include "gt/globals/08CF6.hpp"
@@ -26,26 +27,26 @@ using namespace gt::game::structured;
 namespace {
 
 // Drops the reference to the temporary string whose characters are at `data` (its header is 0xC bytes before them).
-static void release_text_364(Runtime &rt, AllegrexContext &ctx, u32 data, u32 allocator) {
+static void release_text_364(Game &game, u32 data) {
     const u32 header = data - 0xCu;
-    give(ctx, &g_empty_string_sentinel);
+    low_word_before(game, &g_empty_string_sentinel);
     if (header == &g_empty_string_sentinel) return;  // the shared empty string
-    if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, allocator});
+    if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 // The common start of a screen's set-up: virtual +0x108 with the text built from `name`, then a new object at self+0x38.
-static void open_screen_364(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame, u32 self, u32 name) {
-    const u32 handler = word(rt, word(rt, self) + 0x108u);
+static void open_screen_364(Game &game, const GuestFrame &frame, u32 self, u32 name) {
+    const u32 handler = word(game, word(game, self) + 0x108u);
     const u32 text = frame.at(4u);
-    call(rt, ctx, 0x08B85EB8u, {text, name, frame.at(1u)});
-    call_pointer(rt, ctx, handler, {self, text});
-    release_text_364(rt, ctx, word(rt, text), frame.at(0u));
-    const u32 object = call(rt, ctx, 0x08A76A94u);
-    if (object != 0u) call(rt, ctx, guest::object_retain_weak, {object});
-    const u32 previous = word(rt, self + 0x38u);
-    give(ctx, previous);
-    if (previous != 0u) call(rt, ctx, guest::object_release_weak, {previous});
-    put(rt, self + 0x38u, object);
+    String_from_text(game, text, name, frame.at(1u));
+    call_pointer(game, handler, {self, text});
+    release_text_364(game, word(game, text));
+    const u32 object = hObject_the_class(game);
+    if (object != 0u) call_address(game, guest::object_retain_weak, {object});
+    const u32 previous = word(game, self + 0x38u);
+    low_word_before(game, previous);
+    if (previous != 0u) call_address(game, guest::object_release_weak, {previous});
+    put(game, self + 0x38u, object);
 }
 
 } // namespace
@@ -79,7 +80,7 @@ GT_FUNCTION(0x08A37928u, mRecorder_destroy_and_free, Void, (Game &game, Ptr<mRec
 // Sets up the screen `self`: opens it with the name at 0x08CAD1C4, then registers its handlers.
 GT_FUNCTION(0x08A37998u, mRecorder_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     Frame frame(game, 0x20u);
-    open_screen_364(game.rt, game.ctx, frame, self, text_08CAD1C4);
+    open_screen_364(game, frame, self, text_08CAD1C4);
     register_method_by_symbol(game, self, &g_method_symbol, 0x08A37C7Cu);
     register_native_method(game, self, text_08CAD1D0, 0x08A37634u);
     register_native_method(game, self, text_08CAD1D8, 0x08A3763Cu);
@@ -163,7 +164,7 @@ GT_FUNCTION(0x08A395B4u, mProgress_value, Word, (Game &game, u32 out, u32 object
 // Sets up the screen `self`: opens it with the name at 0x08CAD378, then registers its handlers.
 GT_FUNCTION(0x08A3972Cu, mProgress_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     Frame frame(game, 0x20u);
-    open_screen_364(game.rt, game.ctx, frame, self, text_08CAD378);
+    open_screen_364(game, frame, self, text_08CAD378);
     register_method_by_symbol(game, self, &g_method_symbol, 0x08A3948Cu);
     register_native_method(game, self, text_08CAD3C8, 0x08A392C8u);
     register_attribute(game, self, text_08CAD3D4, 0x08A394CCu, 0x08A394CCu);
@@ -176,7 +177,7 @@ GT_FUNCTION(0x08A3972Cu, mProgress_register_members, Word, (Game &game, Ptr<Obje
 // Sets up the screen `self`: opens it with the name at 0x08CAD480, then registers its handlers.
 GT_FUNCTION(0x08A39FA4u, mPipe_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     Frame frame(game, 0x20u);
-    open_screen_364(game.rt, game.ctx, frame, self, text_08CAD480);
+    open_screen_364(game, frame, self, text_08CAD480);
     register_method_by_symbol(game, self, &g_method_symbol, 0x08A39D6Cu);
     register_native_method(game, self, text_08CAD4B4, 0x08A39C4Cu);
     register_native_method(game, self, text_08CAD4BC, 0x08A3A1F8u);

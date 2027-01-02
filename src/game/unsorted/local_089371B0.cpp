@@ -12,8 +12,8 @@ using namespace structured;
 
 namespace {
 
-void copy_words(Runtime &rt, u32 destination, u32 source, u32 words) {
-    for (u32 index = 0u; index < words; ++index) put(rt, destination + index * 4u, word(rt, source + index * 4u));
+void copy_words(Game &game, u32 destination, u32 source, u32 words) {
+    for (u32 index = 0u; index < words; ++index) put(game, destination + index * 4u, word(game, source + index * 4u));
 }
 
 // The text at a0 + 0xC with 0x08CA21EC (or 0x08CA21FC) is handed to 0x08939D50(a0 + 0x1F4 / a0 + 0x2D0), then

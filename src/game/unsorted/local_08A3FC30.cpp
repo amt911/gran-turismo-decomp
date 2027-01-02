@@ -28,7 +28,7 @@ enum class Reported { Word, UnsignedHalf, UnsignedByte, Object, Address, Float }
 // false: it builds at sp+4 and the report builds at sp — true: the constructor builds at sp and the report at sp+4),
 // the object read back from that slot, one build call with the value, then 0x08A5BAD8 for the caller's holder a0
 // (unless the holder *is* the temporary: `beq a0, sp+4`) and 0x08A5B9EC on both temporaries, the first-built one last.
-u32 report_value(Game &game, u32 holder, u32 source, u32 constructor, u32 error_text, u32 report, Reported reported, u32 offset, bool object_below) {
+u32 report_value(Game &game, u32 holder, u32 source, u32 constructor, u32 report, Reported reported, u32 offset, bool object_below) {
     GT_FRAME(0x20u);
     const u32 object_slot = frame.at(object_below ? 0u : 4u);
     const u32 value_slot = frame.at(object_below ? 4u : 0u);
@@ -36,11 +36,11 @@ u32 report_value(Game &game, u32 holder, u32 source, u32 constructor, u32 error_
     const u32 object = word(game, object_slot);
     if (object == 0u) gt_core_null_object_check(game);
     switch (reported) {
-    case Reported::Word: call_address(game, report, {value_slot, word(game, object + offset)}).v0; break;
-    case Reported::UnsignedHalf: call_address(game, report, {value_slot, u16_at(game, object + offset)}).v0; break;
-    case Reported::UnsignedByte: call_address(game, report, {value_slot, u8_at(game, object + offset)}).v0; break;
-    case Reported::Object: call_address(game, report, {value_slot, object}).v0; break;
-    case Reported::Address: call_address(game, report, {value_slot, object + offset}).v0; break;
+    case Reported::Word: call_address(game, report, {value_slot, word(game, object + offset)}); break;
+    case Reported::UnsignedHalf: call_address(game, report, {value_slot, u16_at(game, object + offset)}); break;
+    case Reported::UnsignedByte: call_address(game, report, {value_slot, u8_at(game, object + offset)}); break;
+    case Reported::Object: call_address(game, report, {value_slot, object}); break;
+    case Reported::Address: call_address(game, report, {value_slot, object + offset}); break;
     case Reported::Float: own_call_float(game, report, {value_slot}, float_at(game, object + offset)); break;
     }
     if (holder != value_slot) gt_core_holder_reset(game, holder, word(game, value_slot));
@@ -65,15 +65,15 @@ enum class Binary {
     FieldSignedBelowValue,
 };
 
-u32 operand_at(Runtime &rt, u32 address, Operand operand) {
+u32 operand_at(Game &game, u32 address, Operand operand) {
     switch (operand) {
-    case Operand::Word: return word(rt, address);
+    case Operand::Word: return word(game, address);
     case Operand::SignedHalf:
-        return static_cast<u32>(s16_at(rt, address));
+        return static_cast<u32>(s16_at(game, address));
     case Operand::SignedByte:
-        return static_cast<u32>(s8_at(rt, address));
-    case Operand::UnsignedHalf: return u16_at(rt, address);
-    case Operand::UnsignedByte: return u8_at(rt, address);
+        return static_cast<u32>(s8_at(game, address));
+    case Operand::UnsignedHalf: return u16_at(game, address);
+    case Operand::UnsignedByte: return u8_at(game, address);
     }
     return 0u;
 }
@@ -101,11 +101,11 @@ u32 apply_binary(Binary binary, u32 field, u32 value) {
 } // namespace
 
 GT_FUNCTION(0x08A3FC30u, mGamePort_port_name, Word, (Game &game, u32 holder, u32 source)) {
-    return report_value(game, holder, source, 0x08A3F76Cu, text_08CADA50, 0x08A6D2D4u, Reported::Address, 0x108u, false);
+    return report_value(game, holder, source, 0x08A3F76Cu, 0x08A6D2D4u, Reported::Address, 0x108u, false);
 }
 
 GT_FUNCTION(0x08A417A4u, mDomNode_elems, Word, (Game &game, u32 holder, u32 source)) {
-    return report_value(game, holder, source, 0x08A40E90u, text_08CADBFC, 0x08A416BCu, Reported::Object, 0u, true);
+    return report_value(game, holder, source, 0x08A40E90u, 0x08A416BCu, Reported::Object, 0u, true);
 }
 
 GT_FUNCTION(0x08A6071Cu, bitwise_xor_word_field_with_boxed, Word, (Game &game, u32 self, u32 holder, u32, Ptr<Object_08A6071C_3> object)) {

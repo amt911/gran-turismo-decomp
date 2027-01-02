@@ -21,12 +21,12 @@ using namespace gt::game::structured;
 namespace {
 
 // The packed word at block +0x6C: `low` in bits 0-11, `middle` in bits 12-21, ones in bits 22-31.
-static void put_packed_word_r177(Runtime &rt, u32 block, u32 low, u32 middle) {
-    u32 packed = word(rt, block + 0x6Cu);
+static void put_packed_word_r177(Game &game, u32 block, u32 low, u32 middle) {
+    u32 packed = word(game, block + 0x6Cu);
     packed = with_bit_field(packed, low, 0u, 12u);
     packed = with_bit_field(packed, middle, 12u, 10u);
     packed = with_bit_field(packed, 0x3FFu, 22u, 10u);
-    put(rt, block + 0x6Cu, packed);
+    put(game, block + 0x6Cu, packed);
 }
 
 } // namespace

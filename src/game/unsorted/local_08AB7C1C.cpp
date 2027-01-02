@@ -23,14 +23,14 @@ u32 truncate_word(float value) {
     return static_cast<u32>(static_cast<s32>(value));
 }
 
-u32 load_unaligned(Runtime &rt, u32 address) {
+u32 load_unaligned(Game &game, u32 address) {
     u32 value = 0;
-    for (u32 byte = 0; byte < 4; ++byte) value |= static_cast<u32>(u8_at(rt, address + byte)) << (byte * 8u);
+    for (u32 byte = 0; byte < 4; ++byte) value |= static_cast<u32>(u8_at(game, address + byte)) << (byte * 8u);
     return value;
 }
 
-void store_unaligned(Runtime &rt, u32 address, u32 value) {
-    for (u32 byte = 0; byte < 4; ++byte) put8(rt, address + byte, static_cast<u8>(value >> (byte * 8u)));
+void store_unaligned(Game &game, u32 address, u32 value) {
+    for (u32 byte = 0; byte < 4; ++byte) put8(game, address + byte, static_cast<u8>(value >> (byte * 8u)));
 }
 
 } // namespace

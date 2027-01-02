@@ -16,18 +16,6 @@ namespace st_08A6C328 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Releases one use of the string whose text starts at `data` (header 0xC bytes before it, use count at data - 4); the shared empty
-// string at 0x08D74FD0 is left alone. `flag` is the stack byte handed to the deallocator.
-static void release_string_813(Runtime &rt, AllegrexContext &ctx, u32 data, u32 flag) {
-    const u32 header = data - 0xCu;
-    if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, flag});
-}
-
-} // namespace
-
 } // namespace st_08A6C328
 } // namespace gt::game
 

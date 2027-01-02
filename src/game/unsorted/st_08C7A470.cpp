@@ -21,7 +21,7 @@ using namespace structured;
 GT_FUNCTION(0x08C7A470u, construct_virtual_base_file_stream, Word, (Game &game, Ptr<Object_08C553B0> stream, u32 name, u32 mode)) {
     const Ptr<Object_08C78724> ios = address_of(stream->stream_block);
     GT_FRAME(0x20u);
-    const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {22u, 0x18u}, {31u, 0x1Cu}});
+    const Saved callers(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {22u, 0x18u}, {31u, 0x1Cu}});
     IosBase_construct(game, pointer_cast<Object_08B6534C>(ios));
 
     // Construction vtables from the table of vtables, placed at the virtual-base offsets each of them names.

@@ -32,10 +32,10 @@ using namespace gt::game::structured;
 namespace {
 
 // The virtual function in `slot` of the object, called for its float result; v0 holds the target as the callee starts.
-static float virtual_float_343(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot) {
-    const u32 method = word(rt, word(rt, object) + slot);
-    give(ctx, method);
-    return call_float(rt, ctx, method, {object});
+static float virtual_float_343(Game &game, u32 object, u32 slot) {
+    const u32 method = word(game, word(game, object) + slot);
+    low_word_before(game, method);
+    return call_address(game, method, {object}).f0;
 }
 
 } // namespace
@@ -116,7 +116,7 @@ GT_FUNCTION(0x08983A18u, gather_source_values, Void, (Game &game, Ptr<Object_089
         const u32 source = sources->sources[index];
         const Ptr<float> values = self->fE4;
         if (source == 0u) gt_core_null_object_check(game);
-        put_float(game, values + index * 4u, virtual_float_343(game.rt, game.ctx, source, 0x54u));
+        put_float(game, values + index * 4u, virtual_float_343(game, source, 0x54u));
     }
 }
 
@@ -247,7 +247,7 @@ GT_FUNCTION(0x0898C538u, mTextFace_scale_y, Word, (Game &game, u32 result, u32 r
     if (holder == 0u) gt_core_null_object_check(game);
     const u32 object = source->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    const float value = virtual_float_343(game.rt, game.ctx, object, 0x54u);
+    const float value = virtual_float_343(game, object, 0x54u);
     const Ptr<Object_0898C538_member> member = address_of(holder->fF0);
     member->fC4 = 1u;
     member->fC0 = value;
@@ -329,7 +329,7 @@ GT_FUNCTION(0x0898F360u, mTextBoxFace_current_scale_y, Word, (Game &game, u32 re
     if (holder == 0u) gt_core_null_object_check(game);
     const u32 object = source->f0;
     if (object == 0u) gt_core_null_object_check(game);
-    holder->f1F0 = virtual_float_343(game.rt, game.ctx, object, 0x54u);
+    holder->f1F0 = virtual_float_343(game, object, 0x54u);
     return gt_core_holder_destroy(game, &finder);
 }
 

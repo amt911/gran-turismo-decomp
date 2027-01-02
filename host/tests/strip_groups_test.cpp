@@ -14,6 +14,7 @@
 #undef ge_gpu_backend_append_strips
 #undef lcs_render_configuration
 
+#include "draw_numbers.hpp"
 #include "ge_renderer.hpp"
 
 #include <array>
@@ -96,7 +97,7 @@ constexpr u32 kColoured = 0x00011Cu, kPlain = 0x000100u;                    // w
 struct Seen {
     std::vector<Vertex> card;
     std::vector<u32> indices;
-    std::array<u32, 256> commands;
+    gt::render::DrawState drawing;
     u32 vertices;
     bool operator==(const Seen &) const = default;
 };
@@ -123,22 +124,23 @@ std::array<u32, 256> start(u32 type, u32 material) {
 }
 
 // Draws the list as the reader does (host/gt_ge_exec.cpp): each word, and after a strip what follows it at once, when `groups`.
-Seen play(gt::Memory &memory, std::array<u32, 256> commands, std::uint64_t revision, bool groups) {
+Seen play(gt::Memory &memory, const std::array<u32, 256> &commands, std::uint64_t revision, bool groups) {
+    gt::render::DrawState drawing = state_of(commands);
     card.clear(), indices.clear();
     u32 vertices = kVertices;
     for (u32 pc = kList;;) {
         const u32 word = memory.load32(pc), command = word >> 24u, data = word & 0xFFFFFFu;
         pc += 4u;
         if (command == 0x0Bu) break;
-        commands[command] = data;
+        apply(drawing, static_cast<gt::render::Command>(command), data);
         if (command != 4u) continue;
         lcs::GeRenderStats stats{};
         std::string error;
-        check(lcs::render_ge_primitive(memory, commands, place, vertices, 0u, data, stats, error, 1u, revision, revision, revision), "a strip is drawn: " + error);
+        check(lcs::render_ge_primitive(memory, drawing, place, vertices, 0u, data, stats, error, 1u, revision, revision, revision), "a strip is drawn: " + error);
         vertices = stats.next_vertex_address;
-        if (groups) pc += 4u * lcs::ge_renderer_following_strips(memory, commands, pc, vertices, revision, place);
+        if (groups) pc += 4u * lcs::ge_renderer_following_strips(memory, drawing, pc, vertices, revision, place);
     }
-    return {card, indices, commands, vertices};
+    return {card, indices, drawing, vertices};
 }
 
 void model(gt::Memory &memory, u32 seed, const std::vector<u32> &words) {

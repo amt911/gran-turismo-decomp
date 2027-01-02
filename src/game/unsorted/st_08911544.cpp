@@ -47,7 +47,7 @@ GT_FUNCTION(0x089116D0u, initialize_records_once, Word, (Game &game, Ptr<Object_
     const Ptr<Object_08AB91D8> second = address_of(object->f68);
     {
         GT_FRAME(0x20u);
-        const Saved saved(game.rt, game.ctx, frame, {{19u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0x10u}});
+        const Saved saved(game, frame, {{19u, 0xCu}, {18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0x10u}});
         const u32 flag = object->f29;
         if (flag != 0u) {
             return flag;
@@ -96,7 +96,7 @@ GT_FUNCTION(0x08915DB4u, add_to_each_word, Void, (Game &game, Ptr<u32> list, u32
 GT_FUNCTION(0x08916138u, set_value_and_find_index, Void, (Game &game, Ptr<Object_08916138> self, Ptr<Object_088C7844_1> value)) {
     {
         GT_FRAME(0x10u);
-        const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
+        const Saved saved(game, frame, {{16u, 0x0u}, {31u, 0x4u}});
         if (value != 0u) {
             self->f0 = value;
             const u32 answer = find_entry_index_by_name(game, value, text_08CA1A38);
@@ -128,7 +128,7 @@ GT_FUNCTION(0x0891635Cu, set_four_floats_under_lock, Void, (Game &game, Ptr<Obje
     const u32 lock = object + 0x38u;
     {
         GT_FRAME(0x10u);
-        const Saved saved(game.rt, game.ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
+        const Saved saved(game, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
         gt_libc_page_heap_heap_lock(game, lock);
         for (u32 i = 0u; i < 4u; ++i) vector[i] = source[i];
     }
@@ -140,7 +140,7 @@ GT_FUNCTION(0x0891635Cu, set_four_floats_under_lock, Void, (Game &game, Ptr<Obje
 GT_FUNCTION(0x089163C4u, set_global_four_floats, Void, (Game &game, u32, Ptr<Vector4> source)) {
     GT_FRAME(0x20u);
     GT_LOCAL(float[4], local_0, 0u);
-    const Saved saved(game.rt, game.ctx, frame, {{31u, 0x10u}});
+    const Saved saved(game, frame, {{31u, 0x10u}});
     const float x = source->x;
     const float y = source->y;
     const float z = source->z;
@@ -158,7 +158,7 @@ GT_FUNCTION(0x08916408u, store_vector_under_lock, Void, (Game &game, Ptr<Object_
     const u32 lock = object + 0x38u;
     {
         GT_FRAME(0x10u);
-        const Saved saved(game.rt, game.ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
+        const Saved saved(game, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
         gt_libc_page_heap_heap_lock(game, lock);
         const Ptr<Vector3> target = address_of(object->vector);
         const float x = vector->x;

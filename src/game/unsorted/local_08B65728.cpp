@@ -8,7 +8,6 @@
 #include "gt/game/typed.hpp"
 #include "gt/game/stream_failure.hpp"
 
-
 namespace gt::game {
 
 using namespace structured;
@@ -28,7 +27,7 @@ GT_FUNCTION(0x08B65728u, get_or_grow_word_slot, Word, (Game &game, Ptr<Object_08
                 const u32 thrown = state & self->mask;
                 self->flags = state;
                 if (thrown != 0u) {
-                    func_08B5AA30(game, text_08CB5BA8);  // throws
+                    throw_ios_failure(game, text_08CB5BA8);  // throws
                     return 0u;
                 }
                 if (flag_byte != 0u) self->f20 = 0u;
@@ -66,7 +65,7 @@ GT_FUNCTION(0x08B65728u, get_or_grow_word_slot, Word, (Game &game, Ptr<Object_08
         const u32 state2 = self->flags | 1u;
         const u32 thrown2 = state2 & self->mask;
         self->flags = state2;
-        if (thrown2 != 0u) func_08B5AA30(game, text_08CB5B7C);  // throws
+        if (thrown2 != 0u) throw_ios_failure(game, text_08CB5B7C);  // throws
         if (flag_byte != 0u) self->f20 = 0u;
         else self->f1C = 0u;
         end_catch(game);

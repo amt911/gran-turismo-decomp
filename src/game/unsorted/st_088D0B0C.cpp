@@ -17,25 +17,6 @@ namespace st_088D0B0C {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Copies `count` bytes (a multiple of 16) from `source` to `destination`, sixteen bytes at a time, as the original's
-// unrolled word loop does for either alignment.
-static void copy_bytes_535(Runtime &rt, u32 destination, u32 source, u32 count) {
-    for (u32 offset = 0u; offset < count; offset += 16u) {
-        const u32 w0 = word(rt, source + offset);
-        const u32 w1 = word(rt, source + offset + 4u);
-        const u32 w2 = word(rt, source + offset + 8u);
-        const u32 w3 = word(rt, source + offset + 0xCu);
-        put(rt, destination + offset, w0);
-        put(rt, destination + offset + 4u, w1);
-        put(rt, destination + offset + 8u, w2);
-        put(rt, destination + offset + 0xCu, w3);
-    }
-}
-
-} // namespace
-
 } // namespace st_088D0B0C
 } // namespace gt::game
 

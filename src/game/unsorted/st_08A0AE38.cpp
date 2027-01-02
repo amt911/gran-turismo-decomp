@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A0AE38 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08C8D.hpp"
 #include "gt/globals/08C8E.hpp"
 #include "gt/globals/08CA9.hpp"
@@ -26,26 +27,26 @@ namespace {
 
 // Builds the string `literal` in the caller's slot `text`, hands it to the object's virtual +0x108 and releases it.
 // `allocator` and `scratch` are the two one-byte stack slots the string constructor and its release take.
-static void apply_text_356(Runtime &rt, AllegrexContext &ctx, u32 object, u32 literal, u32 text, u32 allocator, u32 scratch) {
-    const u32 handler = word(rt, word(rt, object) + 0x108u);
-    call(rt, ctx, 0x08B85EB8u, {text, literal, allocator});
-    call(rt, ctx, handler, {object, text});
-    const u32 data = word(rt, text);
+static void apply_text_356(Game &game, u32 object, u32 literal, u32 text, u32 allocator) {
+    const u32 handler = word(game, word(game, object) + 0x108u);
+    String_from_text(game, text, literal, allocator);
+    call_address(game, handler, {object, text});
+    const u32 data = word(game, text);
     const u32 header = data - 0xCu;
-    give(ctx, &g_empty_string_sentinel);
+    low_word_before(game, &g_empty_string_sentinel);
     if (header == &g_empty_string_sentinel) return;  // the shared empty string
-    const s32 uses = signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu}));
-    if (uses <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    const s32 uses = signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu));
+    if (uses <= 0) String_free_block(game, header);
 }
 
 // Takes a weak reference on the resource `getter` returns and stores it at object+0x38 in place of the old one.
-static void replace_resource_356(Runtime &rt, AllegrexContext &ctx, u32 object, u32 getter) {
-    const u32 resource = call(rt, ctx, getter);
-    if (resource != 0u) call(rt, ctx, guest::object_retain_weak, {resource});
-    const u32 previous = word(rt, object + 0x38u);
-    give(ctx, previous);
-    if (previous != 0u) call(rt, ctx, guest::object_release_weak, {previous});
-    put(rt, object + 0x38u, resource);
+static void replace_resource_356(Game &game, u32 object, u32 getter) {
+    const u32 resource = call_address(game, getter, {}).v0;
+    if (resource != 0u) call_address(game, guest::object_retain_weak, {resource});
+    const u32 previous = word(game, object + 0x38u);
+    low_word_before(game, previous);
+    if (previous != 0u) call_address(game, guest::object_release_weak, {previous});
+    put(game, object + 0x38u, resource);
 }
 
 } // namespace
@@ -126,8 +127,8 @@ GT_FUNCTION(0x08A0BE48u, send_new_event, Void, (Game &game, u32 object, Ptr<Obje
 // Screen setup of the object in a0: sets its text, swaps the resource at +0x38 and registers two handlers.
 GT_FUNCTION(0x08A0BF5Cu, mCancelEvent_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
-    apply_text_356(game.rt, game.ctx, object, text_08CA92DC, frame.at(4u), frame.at(1u), frame.at(0u));
-    replace_resource_356(game.rt, game.ctx, object, 0x08965418u);
+    apply_text_356(game, object, text_08CA92DC, frame.at(4u), frame.at(1u));
+    replace_resource_356(game, object, 0x08965418u);
     register_method_by_symbol(game, object, &g_method_symbol, 0x08A0BEB8u);
     return register_value_member_with_pair(game, object, table_member_registrations, 0x08A0BC44u);
 }
@@ -136,8 +137,8 @@ GT_FUNCTION(0x08A0BF5Cu, mCancelEvent_register_members, Word, (Game &game, Ptr<O
 // five named entries, each with a copy of its 8-byte value on the stack.
 GT_FUNCTION(0x08A0CDA4u, mButtonEvent_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x40u);
-    apply_text_356(game.rt, game.ctx, object, text_08CA9454, frame.at(4u), frame.at(1u), frame.at(0u));
-    replace_resource_356(game.rt, game.ctx, object, 0x08965418u);
+    apply_text_356(game, object, text_08CA9454, frame.at(4u), frame.at(1u));
+    replace_resource_356(game, object, 0x08965418u);
     u32 result = register_value_member_with_pair(game, object, table_member_registrations, 0x08A0CBA4u);
 
     struct Entry {
@@ -167,8 +168,8 @@ GT_FUNCTION(0x08A0CDA4u, mButtonEvent_register_members, Word, (Game &game, Ptr<O
 // Screen setup of the object in a0: sets its text, swaps the resource at +0x38 and registers its handlers.
 GT_FUNCTION(0x08A0DDC0u, mBox_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
-    apply_text_356(game.rt, game.ctx, object, text_08CA9574, frame.at(4u), frame.at(1u), frame.at(0u));
-    replace_resource_356(game.rt, game.ctx, object, 0x08A003B4u);
+    apply_text_356(game, object, text_08CA9574, frame.at(4u), frame.at(1u));
+    replace_resource_356(game, object, 0x08A003B4u);
     register_method_by_symbol(game, object, &g_method_symbol, 0x08A0DA0Cu);
     register_attribute(game, object, text_08CA9494, 0x08A0DA4Cu, 0x08A0DA4Cu);
     register_attribute(game, object, text_08CA94A4, 0x08A0DB48u, 0x08A0DB48u);
@@ -179,8 +180,8 @@ GT_FUNCTION(0x08A0DDC0u, mBox_register_members, Word, (Game &game, Ptr<Object_08
 // Screen setup of the object in a0: sets its text, swaps the resource at +0x38 and registers two handlers.
 GT_FUNCTION(0x08A0EF38u, mAdjustment_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     GT_FRAME(0x20u);
-    apply_text_356(game.rt, game.ctx, object, text_08CA95E0, frame.at(4u), frame.at(1u), frame.at(0u));
-    replace_resource_356(game.rt, game.ctx, object, 0x08A76A94u);
+    apply_text_356(game, object, text_08CA95E0, frame.at(4u), frame.at(1u));
+    replace_resource_356(game, object, 0x08A76A94u);
     register_method_by_symbol(game, object, &g_method_symbol, 0x08A0EE9Cu);
     return register_native_method(game, object, text_08CA95EC, 0x08A0EBF4u);
 }

@@ -21,10 +21,9 @@ using namespace gt::game::structured;
 namespace {
 
 // One FPU instruction each, kept out of line so the operand order and the sign of a NaN stay as the original's.
-[[gnu::noinline]] static float mul_r387(float fs, float ft) { return psp_mul(fs, ft); }
 [[gnu::noinline]] static float add_r387(float fs, float ft) { return fs + ft; }
 [[gnu::noinline]] static float sub_r387(float fs, float ft) { return fs - ft; }
-[[gnu::noinline]] static float div_r387(float fs, float ft) { return fs / ft; }
+[[gnu::noinline]] static float mul_r387(float fs, float ft) { return psp_mul(fs, ft); }
 [[gnu::noinline]] static float neg_r387(float fs) { return -fs; }
 
 } // namespace
@@ -71,7 +70,7 @@ GT_FUNCTION(0x0893C3E4u, compute_rotation_axes, Void, (Game &game, Ptr<Vector3> 
 // The slot's +0x10, plus the float at `slot_index` of the table that 0x08955300 gives, plus the slot's +0x34 times `scale`.
 GT_FUNCTION(0x0893C80Cu, get_combined_slot_value, Float, (Game &game, Ptr<Car> car, u32 table_key, u32 slot_index, float scale)) {
     GT_FRAME(0x20u);
-    Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}, {52u, 0x10u}, {53u, 0x14u}});
+    Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}, {52u, 0x10u}, {53u, 0x14u}});
     const u32 slot_offset = slot_index * 4u;
     const Ptr<Object_0893C80C_slot> slot = car->state + slot_offset;
     const float base = slot->base_value;

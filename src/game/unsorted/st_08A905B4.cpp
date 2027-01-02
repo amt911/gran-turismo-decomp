@@ -20,19 +20,6 @@ namespace st_08A905B4 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Builds the entry for `key` from the node held in `seed`, through the holders `temporary` and `result`, and stores it in `out`.
-static void build_entry_819(Runtime &rt, AllegrexContext &ctx, u32 out, u32 key, u32 seed, u32 temporary, u32 result) {
-    call(rt, ctx, 0x08A924F0u, {temporary, seed});
-    call(rt, ctx, 0x08A91A38u, {result, key, temporary});
-    if (out != result) call(rt, ctx, guest::holder_reset, {out, word(rt, result)});
-    call(rt, ctx, guest::holder_destroy, {result});
-    call(rt, ctx, guest::holder_destroy, {temporary});
-}
-
-} // namespace
-
 } // namespace st_08A905B4
 } // namespace gt::game
 

@@ -13,18 +13,6 @@ namespace st_08C37078 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// One component of `vector * matrix` for a 3x3 float matrix with rows at +0, +0xC and +0x18.
-static float transformed_axis_r519(Runtime &rt, u32 matrix, u32 axis, float x, float y, float z) {
-    const u32 column = matrix + axis * 4u;
-    float sum = psp_mul(x, float_at(rt, column)) + 0.0f;  // the + 0 turns -0 into +0
-    sum = sum + psp_mul(y, float_at(rt, column + 0xCu));
-    return sum + psp_mul(z, float_at(rt, column + 0x18u));
-}
-
-} // namespace
-
 } // namespace st_08C37078
 } // namespace gt::game
 

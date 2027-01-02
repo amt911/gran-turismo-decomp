@@ -24,26 +24,15 @@ using namespace gt::game::structured;
 namespace {
 
 // Empties the list behind `sentinel`: each node's holder (at +8) is destroyed and the 0xC-byte node freed; the walk of 08C35220.
-static void destroy_nodes_445(Runtime &rt, AllegrexContext &ctx, u32 sentinel) {
-    GuestFrame frame(ctx, 0x10u);
-    u32 node = word(rt, sentinel);
+static void destroy_nodes_445(Game &game, u32 sentinel) {
+    Frame frame(game, 0x10u);
+    u32 node = word(game, sentinel);
     while (node != sentinel) {
-        const u32 next = word(rt, node);
-        call(rt, ctx, guest::holder_destroy, {node + 8u});
-        call(rt, ctx, 0x08A5BC54u, {node, 0xCu, 4u});
+        const u32 next = word(game, node);
+        call_address(game, guest::holder_destroy, {node + 8u});
+        free_memory(game, node);
         node = next;
     }
-}
-// Puts the low 16 bits `value` in a 2-byte stack buffer (low byte first when the flag at object + 0x1C is zero, else high
-// byte first) and hands it to the object's virtual slot 0x108 as (buffer, 2).
-static void write_halfword_445(Runtime &rt, AllegrexContext &ctx, u32 object, s32 value) {
-    const u32 flag = word(rt, object + 0x1Cu);
-    GuestFrame frame(ctx, 0x20u);
-    for (u32 i = 0u; i < 2u; ++i) {
-        const u32 byte = flag == 0u ? i : 1u - i;
-        put8(rt, frame.at(i), static_cast<u32>(value >> (byte * 8u)));
-    }
-    call_virtual(rt, ctx, object, 0x108u, {object, frame.at(0u), 2u, flag});
 }
 
 } // namespace
@@ -58,7 +47,7 @@ using namespace st_08C2F9F0;
 
 // Destroys every node of the list whose sentinel is the argument.
 GT_FUNCTION(0x08C2F9F0u, destroy_list_nodes, Void, (Game &game, Ptr<Object_08C2F9F0> sentinel)) {
-    destroy_nodes_445(game.rt, game.ctx, sentinel);
+    destroy_nodes_445(game, sentinel);
 }
 
 // Makes a counted string from the characters [begin, end) and returns its character pointer; an empty range gives the shared
@@ -134,7 +123,7 @@ GT_FUNCTION(0x08C32FCCu, Class_08CD55A8_read_value_into_holder, Word, (Game &gam
 
 // Destroys every node of the list whose sentinel is the argument.
 GT_FUNCTION(0x08C35220u, destroy_list_nodes_2, Void, (Game &game, u32 list)) {
-    destroy_nodes_445(game.rt, game.ctx, list);
+    destroy_nodes_445(game, list);
 }
 
 } // namespace gt::game

@@ -15,20 +15,6 @@ namespace st_0885F938 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Tail jump with float arguments (f12 on).
-static void tail_call_float_r2192(AllegrexContext &ctx, u32 address, std::initializer_list<u32> arguments,
-                                  std::initializer_list<float> floats) {
-    unsigned reg = 12u;
-    for (const float value : floats) {
-        if (reg <= 19u) ctx.fpr[reg++] = value;
-    }
-    tail_call(ctx, address, arguments);
-}
-
-} // namespace
-
 } // namespace st_0885F938
 } // namespace gt::game
 
@@ -42,7 +28,7 @@ using namespace st_0885F938;
 // block (0x08B61FC0), and sets vtable 0x08CC2990 (returned in v0).
 GT_FUNCTION(0x088A2FA4u, destroy_byte_array_and_items, Word, (Game &game, Ptr<Object_088A2FA4> self)) {
     GT_FRAME(0x10u);
-    const Saved saved(game.rt, game.ctx, frame, {{18u, 8u}, {31u, 0xCu}, {17u, 4u}, {16u, 0u}});
+    const Saved saved(game, frame, {{18u, 8u}, {31u, 0xCu}, {17u, 4u}, {16u, 0u}});
     self->method_table = methods_08CC27E8;
     const u32 bytes = self->fC;
     if (bytes != 0u) operator_delete_array(game, bytes);
@@ -73,7 +59,7 @@ GT_FUNCTION(0x088A60E8u, copy_car_short_name_2, Void, (Game &game, Ptr<Object_08
     u64 result = 0u;
     {
         GT_FRAME(0x10u);
-        const Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
+        const Saved saved(game, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
         result = func_08932558(game, record);
     }
     copy_car_short_name(game, static_cast<u32>(result), static_cast<u32>(result >> 32), first, second);

@@ -22,44 +22,44 @@ using namespace gt::game::structured;
 namespace {
 
 // The streambuf's current byte: read in place, or asked of its virtual +0x24 once the get pointer is at the end (-1 = no more input).
-static u32 read_byte_r316(Runtime &rt, AllegrexContext &ctx, u32 buffer) {
-    const u32 position = word(rt, buffer + 8u);
-    if (position < word(rt, buffer + 0xCu)) return u8_at(rt, position);
-    return call_virtual(rt, ctx, buffer, 0x24u, {buffer});
+static u32 read_byte_r316(Game &game, u32 buffer) {
+    const u32 position = word(game, buffer + 8u);
+    if (position < word(game, buffer + 0xCu)) return u8_at(game, position);
+    return call_virtual(game, buffer, 0x24u, {buffer}).v0;
 }
 
 // The character of an iterator {buffer, character}, fetched when not cached yet; an exhausted iterator drops its buffer.
-static u32 peek_r316(Runtime &rt, AllegrexContext &ctx, u32 &buffer, u32 &character) {
+static u32 peek_r316(Game &game, u32 &buffer, u32 &character) {
     if (buffer == 0u) return 0xFFFFFFFFu;
     if (character == 0xFFFFFFFFu) {
-        character = read_byte_r316(rt, ctx, buffer);
+        character = read_byte_r316(game, buffer);
         if (character == 0xFFFFFFFFu) buffer = 0u;
     }
     return character;
 }
 
 // ++ on that iterator (virtual +0x28 once the get pointer is at the end), then fetch the new character.
-static void advance_r316(Runtime &rt, AllegrexContext &ctx, u32 &buffer, u32 &character) {
+static void advance_r316(Game &game, u32 &buffer, u32 &character) {
     if (buffer == 0u) return;
-    const u32 position = word(rt, buffer + 8u);
-    if (position < word(rt, buffer + 0xCu))
-        put(rt, buffer + 8u, position + 1u);
+    const u32 position = word(game, buffer + 8u);
+    if (position < word(game, buffer + 0xCu))
+        put(game, buffer + 8u, position + 1u);
     else
-        call_virtual(rt, ctx, buffer, 0x28u, {buffer});
-    character = read_byte_r316(rt, ctx, buffer);
+        call_virtual(game, buffer, 0x28u, {buffer});
+    character = read_byte_r316(game, buffer);
     if (character == 0xFFFFFFFFu) buffer = 0u;
 }
 
 // push_back on the std::string whose data pointer is at `text`; returns where the caller stores the terminator.
-static u32 append_byte_r316(Runtime &rt, AllegrexContext &ctx, u32 text, u32 byte) {
-    u32 data = word(rt, text);
-    const u32 needed = word(rt, data - 0xCu) + 1u;
-    if (word(rt, data - 8u) < needed || s32_at(rt, data - 4u) > 0) call(rt, ctx, 0x08C75840u, {text, needed, data});
-    data = word(rt, text);
-    put8(rt, data + word(rt, data - 0xCu), byte);
-    data = word(rt, text);
-    put(rt, data - 4u, 0u);
-    put(rt, data - 0xCu, needed);
+static u32 append_byte_r316(Game &game, u32 text, u32 byte) {
+    u32 data = word(game, text);
+    const u32 needed = word(game, data - 0xCu) + 1u;
+    if (word(game, data - 8u) < needed || s32_at(game, data - 4u) > 0) reserve_string_capacity_2(game, text, needed);
+    data = word(game, text);
+    put8(game, data + word(game, data - 0xCu), byte);
+    data = word(game, text);
+    put(game, data - 4u, 0u);
+    put(game, data - 0xCu, needed);
     return data + needed;
 }
 
@@ -129,9 +129,9 @@ GT_FUNCTION(0x08C6D2A8u, extract_long_long, DoubleWord, (Game &game, Ptr<Object_
     u32 base = basefield == 0x40u ? 8u : basefield == 8u ? 16u : 10u;
 
     // A buffer that has no character left counts as the end iterator.
-    if (buffer != 0u) peek_r316(game.rt, game.ctx, buffer, character);
+    if (buffer != 0u) peek_r316(game, buffer, character);
     const auto peek_last = [&] {
-        peek_r316(game.rt, game.ctx, last_buffer, last_character);
+        peek_r316(game, last_buffer, last_character);
         spill(0x20u, last_buffer);
     };
     spill(0x20u, 0u);
@@ -146,19 +146,19 @@ GT_FUNCTION(0x08C6D2A8u, extract_long_long, DoubleWord, (Game &game, Ptr<Object_
     bool negative = false;
     s32 current = 0;
     if ((buffer != 0u) != (last_buffer != 0u)) {
-        current = static_cast<s8>(peek_r316(game.rt, game.ctx, buffer, character));
+        current = static_cast<s8>(peek_r316(game, buffer, character));
         negative = atoms->negative_sign == current;
         spill(0x48u, negative ? 1u : 0u);
         bool scan = true;
         if (negative || current == atoms->f1) {
             const bool separator = punctuation->has_separator != 0u && current == punctuation->separator_char;
             if (!separator && current != punctuation->f24) {
-                advance_r316(game.rt, game.ctx, buffer, character);
+                advance_r316(game, buffer, character);
                 peek_last();
                 if ((buffer != 0u) == (last_buffer != 0u))
                     scan = false;
                 else
-                    current = static_cast<s8>(peek_r316(game.rt, game.ctx, buffer, character));
+                    current = static_cast<s8>(peek_r316(game, buffer, character));
             }
         }
         spill(0x44u, 0u);
@@ -181,13 +181,13 @@ GT_FUNCTION(0x08C6D2A8u, extract_long_long, DoubleWord, (Game &game, Ptr<Object_
                     if (basefield == 0u) base = 8u;
                     break;
                 }
-                advance_r316(game.rt, game.ctx, buffer, character);
+                advance_r316(game, buffer, character);
                 peek_last();
                 if ((buffer != 0u) == (last_buffer != 0u)) {
                     at_end = true;
                     break;
                 }
-                current = static_cast<s8>(peek_r316(game.rt, game.ctx, buffer, character));
+                current = static_cast<s8>(peek_r316(game, buffer, character));
                 if (!found_zero) break;
             }
         }
@@ -233,7 +233,7 @@ GT_FUNCTION(0x08C6D2A8u, extract_long_long, DoubleWord, (Game &game, Ptr<Object_
                     *state |= 4u;
                     break;
                 }
-                const Ptr<u8> tail = append_byte_r316(game.rt, game.ctx, text, group_length);
+                const Ptr<u8> tail = append_byte_r316(game, text, group_length);
                 group_length = 0u;
                 spill(0x3Cu, 0u);
                 *tail = terminator;
@@ -258,14 +258,14 @@ GT_FUNCTION(0x08C6D2A8u, extract_long_long, DoubleWord, (Game &game, Ptr<Object_
                     spill(0x3Cu, group_length);
                 }
             }
-            advance_r316(game.rt, game.ctx, buffer, character);
+            advance_r316(game, buffer, character);
             peek_last();
             spill(0x10u, last_character);
             if ((buffer != 0u) == (last_buffer != 0u)) {
                 at_end = true;
                 break;
             }
-            current = static_cast<s8>(peek_r316(game.rt, game.ctx, buffer, character));
+            current = static_cast<s8>(peek_r316(game, buffer, character));
         }
     }
 
@@ -274,7 +274,7 @@ GT_FUNCTION(0x08C6D2A8u, extract_long_long, DoubleWord, (Game &game, Ptr<Object_
     // Close the last group and check the grouping against the locale's.
     bool bad_grouping = false;
     if (word(game, word(game, text) - 0xCu) != 0u) {
-        const Ptr<u8> tail = append_byte_r316(game.rt, game.ctx, text, group_length);
+        const Ptr<u8> tail = append_byte_r316(game, text, group_length);
         *tail = g_text_terminator;
         bad_grouping = verify_digit_grouping(game, punctuation->f8, punctuation->fC, text) == 0u;
     }

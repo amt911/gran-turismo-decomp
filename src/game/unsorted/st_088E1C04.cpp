@@ -25,7 +25,7 @@ using namespace st_088E1C04;
 // a0+4 (if any) with (helper, a1, a2); v0 is the helper (zero when absent).
 GT_FUNCTION(0x088E43D0u, forward_to_both_objects, Void, (Game &game, Ptr<Object_088DE24C_2> self, u32 first, u32 second)) {
     GT_FRAME(0x10u);
-    const Saved saved(game.rt, game.ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
+    const Saved saved(game, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
     const Ptr<Object_088EB410> object = self->f0;
     call_virtual(game, object, 0x1Cu, {object, first});
     const Ptr<Object_088E43D0_helper> helper = self->partner;
@@ -75,7 +75,7 @@ GT_FUNCTION(0x088E4704u, func_088E4704, Void, (Game &game, Ptr<Object_088DE24C_2
 // +0x526 are both non-zero.
 GT_FUNCTION(0x088E4AA8u, is_query_true_and_both_flagged, Word, (Game &game, Ptr<Object_088DE24C_2> holder)) {
     GT_FRAME(0x10u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
+    const Saved saved(game, frame, {{16u, 0x0u}, {31u, 0x4u}});
     const Ptr<Object_088EB410> object = holder->f0;
     const u32 answer = call_virtual(game, object, 0x38u, {object}).v0;
     u32 result = 0u;

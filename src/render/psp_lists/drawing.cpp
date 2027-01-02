@@ -15,6 +15,7 @@ namespace gt::game {
 
 using namespace structured;
 using render::Command;
+namespace gpu = render::gpu;
 using render::Pending;
 
 namespace {
@@ -346,7 +347,7 @@ GT_FUNCTION(0x08B55588u, PspLists_draw_vertices, Word, (Game &game, u32 shape, u
 // PspLists_set_vertices(x): state +0x2D8 = x; appends 0x10000000 | (x >> 24) << 16 and 0x01000000 | x & 0xFFFFFF.
 GT_FUNCTION(0x08B555F8u, PspLists_set_vertices, Void, (Game &game, u32 vertices)) {
     render_state->vertices = vertices;
-    render::write(render::base_of(vertices), render::command(Command::Vertices, vertices));
+    render::write(render::base_of(vertices), gpu::vertices(vertices));
 }
 
 // Packs weights (3 bits) and weight-place (2 bits each) into a word: weights << 14 | weight << 9 | normal << 7 | colour << 5 | (texture | 4) << 2 | place.
@@ -363,7 +364,7 @@ GT_FUNCTION(0x08B55630u, pack_vertex_format, Word, (Game &, u32 weights, u32 wei
 // Keeps a0 in the graphics state (+0x2DC) and appends the command 0x12 with its low 24 bits to the display list.
 GT_FUNCTION(0x08B55678u, set_vertex_format_2, Void, (Game &game, u32 value)) {
     render_state->vertex_format = value;
-    render::write(render::command(Command::VertexFormat, value));
+    render::write(gpu::vertex_format(value));
 }
 
 GT_FUNCTION(0x08B556A0u, PspLists_set_vertex_format, Void, (Game &game, u32 weights, u32 weight, u32 normal, u32 colour, u32 texture, u32 place)) {
@@ -413,12 +414,12 @@ GT_FUNCTION(0x08B557B0u, PspLists_fill_rectangle_in_space, Word, (Game &game, fl
 }
 
 GT_FUNCTION(0x08B557E0u, PspLists_set_texture_offset, Void, (Game &game, float u, float v)) {
-    render::write(render::command(Command::TextureOffsetU, u), render::command(Command::TextureOffsetV, v));
+    render::write(gpu::texture_offset_u(u), gpu::texture_offset_v(v));
 }
 
 // PspLists_set_texture_scale(x, y) / PspLists_set_texture_offset(x, y): append two words, the top bytes 0x48 / 0x49 and 0x4A / 0x4B, each with the float's bits >> 8.
 GT_FUNCTION(0x08B55820u, PspLists_set_texture_scale, Void, (Game &game, float u, float v)) {
-    render::write(render::command(Command::TextureScaleU, u), render::command(Command::TextureScaleV, v));
+    render::write(gpu::texture_scale_u(u), gpu::texture_scale_v(v));
 }
 
 // Appends the two GE commands for a color (argument 0) to the display list and updates the graphics state for drawing with
@@ -437,12 +438,12 @@ GT_FUNCTION(0x08B55860u, set_palette, Void, (Game &game, u32 color, u32 mode, u3
     state->texture_changed = flags_27c | 0x30u;
     state->texture_given = flags_278 | 0x30u;
     state->pending = flags_6c | Pending::Texture;
-    render::write(state, render::command(Command::Palette, color), render::command(Command::PaletteTop, (color >> 24) << 16));
+    render::write(state, gpu::palette(color), gpu::palette_top(color));
 }
 
 // PspLists_set_texture_size_powers(a, b, c): appends (a + 184) << 24 | c << 8 | b.
 GT_FUNCTION(0x08B558F8u, PspLists_set_texture_size_powers, Void, (Game &game, u32 level, u32 width_power, u32 height_power)) {
-    render::write(render::command(Command::TextureSize0 + level, ((height_power & 0xFFu) << 8) | (width_power & 0xFFu)));
+    render::write(gpu::texture_size(level, width_power & 0xFFu, height_power & 0xFFu));
 }
 
 // Packs the widths of two counts (a1, a2) for the object a0 and appends the word to the table cursor.
@@ -505,8 +506,8 @@ GT_FUNCTION(0x08B55AACu, PspLists_set_texture_option, Void, (Game &game, u32 opt
 // and the byte is set to a2; then flags 0x800 are set in +0x278 / +0x27C and 0x80 in +0x6C.
 GT_FUNCTION(0x08B55AF8u, PspLists_set_texture, Void, (Game &game, u32 level, u32 pixels, u32 format, u32 row)) {
     const u32 pending = render_state->texture_given;
-    const u32 second = render::command(Command::TextureWidth0 + level, ((pixels >> 24) << 16) | (row & 0x7FFu));
-    const u32 first = render::command(Command::Texture0 + level, pixels);
+    const u32 second = gpu::texture_row(level, pixels, row);
+    const u32 first = gpu::texture(level, pixels);
     if ((pending & 8u) == 0u || format != render_state->texture_format) {
         const u32 other = render_state->texture_changed;
         render_state->texture_given = pending | 8u;

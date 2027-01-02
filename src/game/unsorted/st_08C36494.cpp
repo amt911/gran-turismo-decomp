@@ -197,7 +197,7 @@ GT_FUNCTION(0x08C3BBB8u, insert_holder_at, Void, (Game &game, Ptr<Object_08B8A03
     }
     u32 size = static_cast<u32>(signed_of(end - vector->begin) >> 2);
     if (size == 0x3FFFFFFFu) {
-        size = static_cast<u32>(throw_length_error(game, text_08CB425C));
+        throw_length_error(game, text_08CB425C);
     }
     u32 bytes = 4u;
     if (size != 0u) {

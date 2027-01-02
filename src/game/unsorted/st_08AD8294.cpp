@@ -19,22 +19,22 @@ using namespace gt::game::structured;
 namespace {
 
 // Unlinks `node` from whatever circular list it is in (+0 next, +4 previous) and puts it at the front of the list at `anchor`.
-static void move_to_front_109(Runtime &rt, u32 node, u32 anchor) {
-    const u32 next = word(rt, node);
-    put(rt, node + 0xCu, 0u);
+static void move_to_front_109(Game &game, u32 node, u32 anchor) {
+    const u32 next = word(game, node);
+    put(game, node + 0xCu, 0u);
     if (next != node) {
-        put(rt, next + 4u, word(rt, node + 4u));
-        const u32 previous = word(rt, node + 4u);
-        put(rt, node + 4u, node);
-        put(rt, previous, next);
-        put(rt, node, node);
+        put(game, next + 4u, word(game, node + 4u));
+        const u32 previous = word(game, node + 4u);
+        put(game, node + 4u, node);
+        put(game, previous, next);
+        put(game, node, node);
     }
-    const u32 front = word(rt, anchor);
-    put(rt, node + 4u, anchor);
-    put(rt, front + 4u, node);
-    const u32 link = word(rt, node + 4u);
-    put(rt, node, front);
-    put(rt, link, node);
+    const u32 front = word(game, anchor);
+    put(game, node + 4u, anchor);
+    put(game, front + 4u, node);
+    const u32 link = word(game, node + 4u);
+    put(game, node, front);
+    put(game, link, node);
 }
 
 } // namespace

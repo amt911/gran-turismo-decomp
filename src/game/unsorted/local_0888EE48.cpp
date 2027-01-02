@@ -36,13 +36,13 @@ constexpr u32 kRegistrations[][2] = {
     {text_08CAC710, 0x08A2DFA8u},
 };
 
-void copy_words(Runtime &rt, u32 to, u32 from, u32 count) {
-    for (u32 index = 0u; index != count; ++index) put(rt, to + index * 4u, word(rt, from + index * 4u));
+void copy_words(Game &game, u32 to, u32 from, u32 count) {
+    for (u32 index = 0u; index != count; ++index) put(game, to + index * 4u, word(game, from + index * 4u));
 }
 
-u32 word_unaligned(Runtime &rt, u32 address) {
-    return u8_at(rt, address) | (u8_at(rt, address + 1u) << 8) | (u8_at(rt, address + 2u) << 16) |
-           (u8_at(rt, address + 3u) << 24);
+u32 word_unaligned(Game &game, u32 address) {
+    return u8_at(game, address) | (u8_at(game, address + 1u) << 8) | (u8_at(game, address + 2u) << 16) |
+           (u8_at(game, address + 3u) << 24);
 }
 
 } // namespace

@@ -5157,3 +5157,8 @@ Two runs of one program gave one different picture out of a hundred (`dealer`, f
 - Standing still in Seoul brings about one new texture a picture, so it took two minutes; driving takes longer. Every route of a check ends before that, and a picture was never wrong, so no check could see it. `config/pad_routes/perf_seoul_stand.pad` gets there in under a minute without a limit of speed.
 - The failure was said in a log that nobody had turned on (`runtime_log_error`). The line of `GT_PERF_LOG=1` that gives `uploads` is the one that showed where the time went.
 - Patch 0085 counts them. Anything else that takes a set from `descriptor_pool` must add itself to `descriptor_sets_live`.
+
+## Reading commands into named fields was 1.3 % slower, until repeated ones were let out first (2027-01-01)
+
+- The renderer took the 256 numbers of the PSP's chip; now it takes `render::DrawState`. In the first form each word went through the checks of the state, of the matrices and the switch: a whole race took 1.3 % more processor time, although the card got the same.
+- Most commands repeat what was already so. A table by number lets those out first, and the race takes what it took before.

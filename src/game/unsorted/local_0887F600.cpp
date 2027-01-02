@@ -39,10 +39,10 @@ bool once_begin(Game &game, u32 object) {
     return static_cast<u32>(cxa_guard_acquire(game, object)) != 0u;
 }
 
-void init_node(Runtime &rt, u32 node, u32 vtable, u32 payload) {
-    put(rt, node + 8u, vtable);
-    put(rt, node + 4u, payload);
-    put(rt, node, 0u);
+void init_node(Game &game, u32 node, u32 vtable, u32 payload) {
+    put(game, node + 8u, vtable);
+    put(game, node + 4u, payload);
+    put(game, node, 0u);
 }
 
 u32 init_family(Game &game, u32 g, u32 tail, u32 x, u32 y, u32 y_vtable, u32 y_payload) {

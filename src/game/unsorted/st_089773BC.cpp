@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089773BC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/089D.hpp"
 #include "gt/globals/08CC9.hpp"
 #include "gt/globals/08CDE.hpp"
 #include "gt/globals/08CF4.hpp"
@@ -26,20 +27,20 @@ namespace {
 
 // Allocates an effect object of `size` bytes and constructs it (0x089D6378) from the effect source, its state, a word of the table at
 // 0x08CDE768, the row and the two floats the frame holds at +0x18 / +0x1C.
-static u32 build_effect_765(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame, u32 size, u32 table_index, u32 effect, u32 state, u32 row) {
-    const float x = float_at(rt, frame.at(0x18u));
-    const float y = float_at(rt, frame.at(0x1Cu));
-    const u32 table_word = word(rt, table_direction_key_entries + table_index * 4u);
-    const u32 object = call(rt, ctx, 0x08A5BC20u, {size, 4u});
-    call(rt, ctx, 0x089D6378u, {object, effect, state, table_word, row | 0x210u, 0u}, {x, y});
+static u32 build_effect_765(Game &game, const GuestFrame &frame, u32 size, u32 table_index, u32 effect, u32 state, u32 row) {
+    const float x = float_at(game, frame.at(0x18u));
+    const float y = float_at(game, frame.at(0x1Cu));
+    const u32 table_word = word(game, table_direction_key_entries + table_index * 4u);
+    const u32 object = allocate_memory(game, size, 4u);
+    construct_key_event(game, object, effect, state, table_word, row | 0x210u, 0u, x, y);
     return object;
 }
 
 // Wraps the object stored in `slot` into `holder` (0x089D5E8C), hands the holder to the grid (0x0897783C) and releases it.
-static void append_effect_765(Runtime &rt, AllegrexContext &ctx, u32 grid, u32 holder, u32 slot) {
-    call(rt, ctx, 0x089D5E8Cu, {holder, slot});
-    call(rt, ctx, 0x0897783Cu, {grid, holder});
-    call(rt, ctx, guest::holder_destroy, {holder});
+static void append_effect_765(Game &game, u32 grid, u32 holder, u32 slot) {
+    func_089D5E8C(game, holder, slot);
+    push_event(game, grid, holder);
+    call_address(game, guest::holder_destroy, {holder});
 }
 
 } // namespace
@@ -205,17 +206,17 @@ GT_FUNCTION(0x0897C134u, push_cell_key_events, Word, (Game &game, Ptr<Object_089
         if (*cell != 0u || next < 0) {
             return 0u;
         }
-        const Ptr<mKeyReleaseEvent> object = build_effect_765(game.rt, game.ctx, frame, 0x3Cu, column * 8u + static_cast<u32>(next), effect, state, row);
+        const Ptr<mKeyReleaseEvent> object = build_effect_765(game, frame, 0x3Cu, column * 8u + static_cast<u32>(next), effect, state, row);
         object->method_table = methods_of_mKeyReleaseEvent;
         put(game, frame.at(0u), object);
-        append_effect_765(game.rt, game.ctx, grid, frame.at(0xCu), frame.at(0u));
+        append_effect_765(game, grid, frame.at(0xCu), frame.at(0u));
     } else {
         u32 added = 0u;
         if (next >= 0 && current != next) {
-            const Ptr<mKeyReleaseEvent> object = build_effect_765(game.rt, game.ctx, frame, 0x3Cu, column * 8u + static_cast<u32>(next), effect, state, row);
+            const Ptr<mKeyReleaseEvent> object = build_effect_765(game, frame, 0x3Cu, column * 8u + static_cast<u32>(next), effect, state, row);
             object->method_table = methods_of_mKeyReleaseEvent;
             put(game, frame.at(8u), object);
-            append_effect_765(game.rt, game.ctx, grid, frame.at(0x14u), frame.at(8u));
+            append_effect_765(game, grid, frame.at(0x14u), frame.at(8u));
             *cell = 1u;
             added = 1u;
         }
@@ -223,11 +224,11 @@ GT_FUNCTION(0x0897C134u, push_cell_key_events, Word, (Game &game, Ptr<Object_089
         if (mark == 0u) {
             return added;
         }
-        const Ptr<mKeyPressEvent> object = build_effect_765(game.rt, game.ctx, frame, 0x40u, column * 8u + static_cast<u32>(current), effect, state, row);
+        const Ptr<mKeyPressEvent> object = build_effect_765(game, frame, 0x40u, column * 8u + static_cast<u32>(current), effect, state, row);
         object->method_table = methods_of_mKeyPressEvent;
         object->f3C = mark < 2u ? 0u : 1u;
         put(game, frame.at(4u), object);
-        append_effect_765(game.rt, game.ctx, grid, frame.at(0x10u), frame.at(4u));
+        append_effect_765(game, grid, frame.at(0x10u), frame.at(4u));
     }
     func_089773BC(game, grid, row, column, static_cast<u32>(current));
     return 1u;
