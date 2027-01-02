@@ -1595,7 +1595,8 @@ Spec: `docs/superpowers/specs/2026-10-10-phase3-diff-harness-design.md`.
   - [ ] Sin interfaces de la PSP: el renderizado del juego llama a la API gráfica del sistema en vez de construir listas de
         la GE, y las bibliotecas de Sony (HLE) pasan a ser la capa de plataforma, como en un port de PC. Diseño:
         `docs/superpowers/specs/2026-12-28-platform-layer-design.md`. Hechos el sistema y el renderizador por su nombre, y el dibujo sin listas
-        con la tarjeta gráfica (2026-12-30; el hilo de dibujo tarda un 18 % menos), el sonido por su nombre y los hilos: cada uno tiene su propia pila de C++ y espera como una función cualquiera, por turnos y en el
+        con la tarjeta gráfica (2026-12-30; el hilo de dibujo tarda un 18 % menos; desde el 2027-01-02 la
+        biblioteca y el renderizador se hablan con nombres y no con los números del chip), el sonido por su nombre y los hilos: cada uno tiene su propia pila de C++ y espera como una función cualquiera, por turnos y en el
         orden de la PSP. Las últimas 22 funciones están escritas o sustituidas, y las 42 que la lista no tenía (2026-12-31: son 36.051 en total). El juego
         se puede compilar sin nada de código recompilado (`-DGT_RECOMPILED=OFF`). El que se juega
         (`-DGT_PLAIN_MEMORY=ON -DGT_RECOMPILED=OFF`) no lleva la memoria emulada: la suya es `gt::PlacedMemory`, en las direcciones de la PSP. La versión que compara con el original la conserva a propósito.

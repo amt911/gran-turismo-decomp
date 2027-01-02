@@ -4,6 +4,7 @@
 
 #include "gt/globals/08D6C.hpp"
 #include "gt/render/commands.hpp"
+#include "gt/render/gpu.hpp"
 #include "gt/render/picture.hpp"
 #include "gt/render/state.hpp"
 
@@ -46,11 +47,11 @@ template <std::same_as<u32>... Words> inline Ptr<List> write(Ptr<State> state, W
 template <std::same_as<u32>... Words> inline Ptr<List> write(Words... words) { return write(&game::render_state, words...); }
 
 // The chip goes on with another list and comes back.
-inline Ptr<List> write_call(Ptr<State> state, u32 list) { return write(state, base_of(list), command(Command::Call, list)); }
+inline Ptr<List> write_call(Ptr<State> state, u32 list) { return write(state, base_of(list), gpu::call(list)); }
 
 // Draws `count` vertices, which are at `vertices` in the form `format`.
 inline Ptr<List> write_draw(Ptr<State> state, u32 vertices, u32 format, u32 shape, u32 count) {
-    return write(state, base_of(vertices), command(Command::Vertices, vertices), command(Command::VertexFormat, format), draw(shape, count));
+    return write(state, base_of(vertices), gpu::vertices(vertices), gpu::vertex_format(format), draw(shape, count));
 }
 
 }  // namespace gt::render

@@ -1,6 +1,7 @@
 // Unit tests for the software GE rasterizer's blend factors (lcs-recomp's ge_renderer.cpp, GT patch 0056). Plain
 // executable, run by CTest. Expected values follow PPSSPP's software GPU (GPU/Software/DrawPixel.cpp): the doubled
 // factors are 2*A (not clamped: the sum is) and 1 - min(2*A, 1), not min(1, 2*(1 - A)).
+#include "draw_numbers.hpp"
 #include "ge_renderer.hpp"
 
 #include "gt/memory_access.hpp"
@@ -49,7 +50,7 @@ std::uint32_t draw(std::uint32_t source, std::uint32_t destination, std::uint32_
     lcs::reset_ge_transform_state(transform);
     lcs::GeRenderStats stats;
     std::string error;
-    const bool ok = lcs::render_ge_primitive(memory, commands, transform, kVertices, 0u, (6u << 16u) | 2u, stats, error);
+    const bool ok = lcs::render_ge_primitive(memory, state_of(commands), transform, kVertices, 0u, (6u << 16u) | 2u, stats, error);
     lcs::flush_ge_deferred_rasterization(memory);
     if (!ok) std::fprintf(stderr, "render_ge_primitive: %s\n", error.c_str());
     return memory.load32(kFramebuffer + (2u * 512u + 2u) * 4u);

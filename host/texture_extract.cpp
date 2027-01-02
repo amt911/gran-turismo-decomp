@@ -141,18 +141,18 @@ std::vector<std::string> names_of(std::span<const std::uint8_t> file, const txs3
 // Level 0 decoded to RGBA8 the way the renderer samples it (palette, swizzle, DXT): the file sits at kFileAddress.
 bool decode(const gt::Memory &memory, const txs3::Texture &t, std::vector<std::byte> &rgba,
             std::uint32_t &width, std::uint32_t &height) {
-    std::array<std::uint32_t, 256> commands{};
+    using gt::render::Command;
+    gt::render::DrawState drawing;
     const std::uint32_t pixels = kFileAddress + t.pixels, palette = kFileAddress + t.palette;
-    commands[0xA0u] = 0xA0000000u | (pixels & 0x00FFFFFFu);
-    commands[0xA8u] = 0xA8000000u | ((pixels >> 8u) & 0x000F0000u) | (t.buffer_width & 0xFFFFu);
-    commands[0xB8u] = 0xB8000000u | t.dim;
-    commands[0xB0u] = 0xB0000000u | (palette & 0x00FFFFFFu);
-    commands[0xB1u] = 0xB1000000u | ((palette >> 8u) & 0x000F0000u);
-    commands[0xC2u] = 0xC2000000u | t.tmode;
-    commands[0xC3u] = 0xC3000000u | t.tpf;
-    commands[0xC4u] = 0xC4000000u | t.cload;
-    commands[0xC5u] = 0xC5000000u | t.clut;
-    return lcs::ge_decode_texture_level0_rgba(memory, commands, rgba, width, height);
+    apply(drawing, Command::Texture0, pixels);
+    apply(drawing, Command::TextureWidth0, ((pixels >> 8u) & 0x000F0000u) | (t.buffer_width & 0xFFFFu));
+    apply(drawing, Command::TextureSize0, t.dim);
+    apply(drawing, Command::Palette, palette);
+    apply(drawing, Command::PaletteTop, (palette >> 8u) & 0x000F0000u);
+    apply(drawing, Command::TextureMode, t.tmode);
+    apply(drawing, Command::TextureFormat, t.tpf);
+    apply(drawing, Command::PaletteFormat, t.clut);
+    return lcs::ge_decode_texture_level0_rgba(memory, drawing, rgba, width, height);
 }
 
 std::vector<std::uint8_t> read_file(const fs::path &path) {
