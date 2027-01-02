@@ -49,11 +49,13 @@ ESBMC_DIR="$REPO/tools/esbmc"
 
 with_ghidra=0
 with_equiv=0
+with_android=0
 for arg in "$@"; do
   case "$arg" in
     --with-ghidra) with_ghidra=1 ;;
     --with-equiv) with_equiv=1 ;;
-    -h|--help) echo "usage: tools/setup.sh [--with-ghidra] [--with-equiv]"; exit 0 ;;
+    --with-android) with_android=1 ;;
+    -h|--help) echo "usage: tools/setup.sh [--with-ghidra] [--with-equiv] [--with-android]"; exit 0 ;;
     *) echo "unknown option: $arg" >&2; exit 2 ;;
   esac
 done
@@ -239,6 +241,19 @@ if [ "$with_equiv" = 1 ]; then
   chmod +x "$ESBMC_DIR/release/bin/esbmc"
   "$ESBMC_DIR/release/bin/esbmc" --version | grep -q 'ESBMC version 8.8.0' \
     || { echo "tools/esbmc: unexpected ESBMC version" >&2; exit 1; }
+fi
+
+if [ "$with_android" = 1 ]; then
+  step "Android compiler (NDK r30), FFmpeg 9.0.3 and OpenSSL 3.5.10 for 64-bit ARM (about 3 GB)"
+  need curl; need unzip; need sha256sum; need make; need perl
+  android="$REPO/tools/android"; mkdir -p "$android/downloads"
+  while read -r sum url; do
+    fetch_verified "$url" "$sum" "$android/downloads/${url##*/}"
+    echo "$sum" > "$android/downloads/${url##*/}.sum"
+  done < "$REPO/config/android.sha256"
+  unpack "$android/downloads/android-ndk-r30-linux.zip" "$android" android-ndk-r30
+  ln -sfn android-ndk-r30 "$android/ndk"
+  capped "$REPO/tools/android_libraries.sh" "$android" "${GT_JOBS:-4}"
 fi
 
 step "done"

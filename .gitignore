@@ -41,6 +41,7 @@ objdiff.json
 tools/bin/
 tools/src/
 tools/compilers/
+tools/android/
 .venv/
 
 # --- Analysis databases and local RE state ---
