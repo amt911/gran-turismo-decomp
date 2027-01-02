@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089FD1BC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08C8C.hpp"
 #include "gt/globals/08C8D.hpp"
 #include "gt/globals/08CA8.hpp"
@@ -37,25 +38,18 @@ using namespace gt::game::structured;
 namespace {
 
 // Drops one reference to the string whose characters start at `text` (header 0xC bytes before); the static empty string is left alone.
-static void release_string_355(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
+static void release_string_355(Game &game, u32 text) {
     const u32 header = text - 0xCu;
     if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 // Calls self's virtual +0x108 with a temporary string made from `name`, then releases the string.
-static void call_with_name_355(Runtime &rt, AllegrexContext &ctx, u32 self, u32 name, u32 string_slot, u32 allocator, u32 scratch) {
-    const u32 method = word(rt, word(rt, self) + 0x108u);
-    call(rt, ctx, 0x08B85EB8u, {string_slot, name, allocator});
-    call(rt, ctx, method, {self, string_slot});
-    release_string_355(rt, ctx, word(rt, string_slot), scratch);
-}
-
-// Copies `source` into the sub-object `target` and its word +0x10, unless they are the same object.
-static void copy_sub_object_355(Runtime &rt, AllegrexContext &ctx, u32 target, u32 source) {
-    if (source == target) return;
-    call(rt, ctx, 0x089641C4u, {target, source});
-    put(rt, target + 0x10u, word(rt, source + 0x10u));
+static void call_with_name_355(Game &game, u32 self, u32 name, u32 string_slot, u32 allocator) {
+    const u32 method = word(game, word(game, self) + 0x108u);
+    String_from_text(game, string_slot, name, allocator);
+    call_address(game, method, {self, string_slot});
+    release_string_355(game, word(game, string_slot));
 }
 
 } // namespace
@@ -71,7 +65,7 @@ using namespace st_089FD1BC;
 // Sets up `self`: calls its virtual +0x108 with a name, replaces the weakly held object at +0x38 with a new one, registers two handlers.
 GT_FUNCTION(0x089FD1BCu, mExternalNode_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
-    call_with_name_355(game.rt, game.ctx, self, text_08CA878C, frame.at(4u), frame.at(1u), frame.at(0u));
+    call_with_name_355(game, self, text_08CA878C, frame.at(4u), frame.at(1u));
     const Ptr<Object_08808D54> made = mNode_the_class(game);
     if (made != 0u) gt_core_object_retain_weak(game, made);
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
@@ -84,7 +78,7 @@ GT_FUNCTION(0x089FD1BCu, mExternalNode_register_members, Word, (Game &game, Ptr<
 // Sets up `self`: calls its virtual +0x108 with a name, replaces the weakly held object at +0x38 with a new one, registers three handlers.
 GT_FUNCTION(0x089FDE5Cu, mEvent_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x20u);
-    call_with_name_355(game.rt, game.ctx, self, text_08CA8818, frame.at(4u), frame.at(1u), frame.at(0u));
+    call_with_name_355(game, self, text_08CA8818, frame.at(4u), frame.at(1u));
     const Ptr<Object_08808D54> made = hObject_the_class(game);
     if (made != 0u) gt_core_object_retain_weak(game, made);
     const Ptr<Object_08808D54> old = word(game, self + 0x38u);
@@ -218,12 +212,12 @@ GT_FUNCTION(0x08A03354u, mComposite_load_mask_path, Void, (Game &game, Ptr<Objec
     call_pointer(game, vtable->f8, {object, sink, vtable});
     const u32 sink_text = word(game, frame.at(0x10u));
     put(game, sink, methods_08CCD990);
-    release_string_355(game.rt, game.ctx, sink_text, frame.at(2u));
+    release_string_355(game, sink_text);
     copy_string_2(game, address_of(text_slot), object, &format_slot);
     String_assign(game, target, &text_slot);
-    release_string_355(game.rt, game.ctx, text_slot, frame.at(1u));
+    release_string_355(game, text_slot);
     const u32 format_text = format_slot;
-    release_string_355(game.rt, game.ctx, format_text, frame.at(0u));
+    release_string_355(game, format_text);
 }
 
 // Reads two floats of `object` (a1) and passes them, as the last half of a {0, 0, first, second} record, to its virtual +0x10C.

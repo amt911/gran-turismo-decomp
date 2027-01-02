@@ -32,14 +32,14 @@ using namespace structured;
 
 namespace {
 
-void descriptor_init(Runtime &rt, u32 desc, u32 vtable, u32 element) {
-    put(rt, desc, vtable);
-    put(rt, desc + 4u, &g_empty_string_table);
-    put(rt, desc + 8u, 0xFFFFFFFFu);
-    put(rt, desc + 0xCu, element);
+void descriptor_init(Game &game, u32 desc, u32 vtable, u32 element) {
+    put(game, desc, vtable);
+    put(game, desc + 4u, &g_empty_string_table);
+    put(game, desc + 8u, 0xFFFFFFFFu);
+    put(game, desc + 0xCu, element);
 }
 
-void descriptor_release(Game &game, u32 desc, u32 empty_v0, u32 frame_argument) {
+void descriptor_release(Game &game, u32 desc) {
     const u32 data = word(game, desc + 4u);
     put(game, desc, methods_08CCD990);
     const u32 rep = data - 0xCu;
@@ -153,7 +153,7 @@ GT_FUNCTION(0x08BED9A0u, Class_08CCDE20_read_element_vector, Void, (Game &game, 
             const Ptr<Object_089FB5B4_vtable> vtable = target->method_table;
             descriptor_init(game, desc, methods_08CCDE38, self->fC->begin + 0x30u * i);
             call_pointer(game, vtable->read_method, {target, desc, vtable});
-            descriptor_release(game, desc, &g_empty_string_sentinel, frame.at(1u));
+            descriptor_release(game, desc);
         }
         return;
     }
@@ -179,7 +179,7 @@ GT_FUNCTION(0x08BED9A0u, Class_08CCDE20_read_element_vector, Void, (Game &game, 
     const Ptr<Object_0897434C> first = pointer_cast<Object_0897434C>(self->fC->begin);
     descriptor_init(game, desc, methods_08CCDE38, first);
     Class_08CCDE38_read_named_block(game, desc, target);
-    descriptor_release(game, desc, methods_08CCD990, frame.at(0u));
+    descriptor_release(game, desc);
 }
 
 // Class_08CCFCC8_read_element_list(self, target): the same with elements of 0x40 bytes (count = (end - begin) >> 6): the default element t has the vtable 0x08CCFC90 and two sub-objects at t + 0x20 / t + 0x30 (construct_with_default_record_2 each; destroyed after the resize by destroy_range_and_free in reverse order),
@@ -213,7 +213,7 @@ GT_FUNCTION(0x08C0D538u, Class_08CCFCC8_read_element_list, Void, (Game &game, Pt
             const Ptr<Object_089FB5B4_vtable> vtable = target->method_table;
             descriptor_init(game, desc, methods_08CCFCE0, self->fC->begin + (i << 6u));
             call_pointer(game, vtable->read_method, {target, desc, vtable});
-            descriptor_release(game, desc, &g_empty_string_sentinel, frame.at(1u));
+            descriptor_release(game, desc);
         }
         return;
     }
@@ -239,7 +239,7 @@ GT_FUNCTION(0x08C0D538u, Class_08CCFCC8_read_element_list, Void, (Game &game, Pt
     const Ptr<Object_08BE5988> first = pointer_cast<Object_08BE5988>(self->fC->begin);
     descriptor_init(game, desc, methods_08CCFCE0, first);
     Class_08CCFCE0_read_matching_block(game, desc, target);
-    descriptor_release(game, desc, methods_08CCD990, frame.at(0u));
+    descriptor_release(game, desc);
 }
 
 // Class_08CCFFA8_serialize_element_vector(self, target): the same with elements of 0x60 bytes (count = ((end - begin) >> 5) * 0xAAAAAAAB): the default element t has the vtable 0x08CCFF88, t[0x30] = t[0x50] = -1 and 1.0f at t + 0x20 / 0x24 / 0x28 / 0x2C / 0x40 / 0x44 / 0x48 / 0x4C, the erase is erase_entry_range(v, begin + 96 n, end), the append insert_60byte_element_copies(v, end, n - count, t),
@@ -281,7 +281,7 @@ GT_FUNCTION(0x08C11D08u, Class_08CCFFA8_serialize_element_vector, Void, (Game &g
             const Ptr<Object_089FB5B4_vtable> vtable = target->method_table;
             descriptor_init(game, desc, methods_08CCFFC0, self->vector->begin + 0x60u * i);
             call_pointer(game, vtable->read_method, {target, desc, vtable});
-            descriptor_release(game, desc, &g_empty_string_sentinel, frame.at(1u));
+            descriptor_release(game, desc);
         }
         return;
     }
@@ -302,7 +302,7 @@ GT_FUNCTION(0x08C11D08u, Class_08CCFFA8_serialize_element_vector, Void, (Game &g
     const Ptr<Object_08BE7730> first = self->vector->begin;
     descriptor_init(game, desc, methods_08CCFFC0, first);
     Class_08CCFFC0_read_named_block(game, desc, target);
-    descriptor_release(game, desc, methods_08CCD990, frame.at(0u));
+    descriptor_release(game, desc);
 }
 
 } // namespace gt::game

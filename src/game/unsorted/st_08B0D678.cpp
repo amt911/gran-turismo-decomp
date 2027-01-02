@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08B0D678 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/types/08AC.hpp"
 #include "gt/types/08B0.hpp"
 #include "gt/types/shared.hpp"
@@ -18,34 +19,34 @@ using namespace gt::game::structured;
 namespace {
 
 // Copies a 0x3C-byte record (three 16-byte blocks, then three words) and returns its word at +0x34.
-static u32 copy_record_119(Runtime &rt, u32 destination, u32 source) {
+static u32 copy_record_119(Game &game, u32 destination, u32 source) {
     for (u32 offset = 0u; offset < 0x30u; offset += 0x10u) {
-        const u32 word0 = word(rt, source + offset);
-        const u32 word1 = word(rt, source + offset + 4u);
-        const u32 word2 = word(rt, source + offset + 8u);
-        const u32 word3 = word(rt, source + offset + 0xCu);
-        put(rt, destination + offset, word0);
-        put(rt, destination + offset + 4u, word1);
-        put(rt, destination + offset + 8u, word2);
-        put(rt, destination + offset + 0xCu, word3);
+        const u32 word0 = word(game, source + offset);
+        const u32 word1 = word(game, source + offset + 4u);
+        const u32 word2 = word(game, source + offset + 8u);
+        const u32 word3 = word(game, source + offset + 0xCu);
+        put(game, destination + offset, word0);
+        put(game, destination + offset + 4u, word1);
+        put(game, destination + offset + 8u, word2);
+        put(game, destination + offset + 0xCu, word3);
     }
-    const u32 last = word(rt, source + 0x38u);
-    const u32 first = word(rt, source + 0x30u);
-    const u32 middle = word(rt, source + 0x34u);
-    put(rt, destination + 0x38u, last);
-    put(rt, destination + 0x30u, first);
-    put(rt, destination + 0x34u, middle);
+    const u32 last = word(game, source + 0x38u);
+    const u32 first = word(game, source + 0x30u);
+    const u32 middle = word(game, source + 0x34u);
+    put(game, destination + 0x38u, last);
+    put(game, destination + 0x30u, first);
+    put(game, destination + 0x34u, middle);
     return middle;
 }
 
 // An unsigned 64-bit value as a float, through the signed conversion: a value the signed compare does not find positive is
 // halved (keeping its low bit), converted and doubled.
-static float unsigned_to_float_119(Runtime &rt, AllegrexContext &ctx, u64 value) {
+static float unsigned_to_float_119(Game &game, u64 value) {
     const u32 low = static_cast<u32>(value);
     const u32 high = static_cast<u32>(value >> 32);
-    if (signed_of(call(rt, ctx, 0x08B6EE4Cu, {low, high, 0u, 0u})) > 0) return call_float(rt, ctx, 0x08B6EF68u, {low, high});
+    if (signed_of(compare_signed_int64(game, low, high, 0u, 0u)) > 0) return convert_int64_to_float(game, low, high);
     const u64 halved = (value >> 1) | (value & 1u);
-    const float half = call_float(rt, ctx, 0x08B6EF68u, {static_cast<u32>(halved), static_cast<u32>(halved >> 32)});
+    const float half = convert_int64_to_float(game, static_cast<u32>(halved), static_cast<u32>(halved >> 32));
     return half + half;
 }
 
@@ -65,8 +66,8 @@ GT_FUNCTION(0x08B0D678u, get_item_sum_ratio, Float, (Game &game)) {
     const u64 whole = sum_item_values_2(game);
     const u64 part = sum_item_values(game);
     float divisor = 1.0f;
-    if (whole != 0u) divisor = unsigned_to_float_119(game.rt, game.ctx, whole);
-    return unsigned_to_float_119(game.rt, game.ctx, part) / divisor;
+    if (whole != 0u) divisor = unsigned_to_float_119(game, whole);
+    return unsigned_to_float_119(game, part) / divisor;
 }
 
 // Under the lock at object+4, runs the pending action chosen by the mode at +0xA4 (0, 1 or 2). If one ran and the low byte of

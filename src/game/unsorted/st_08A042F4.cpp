@@ -28,16 +28,16 @@ namespace {
 
 // Element `index` of the 96-byte element table at object+0xA8, where index is the word at +0xA4; with the byte at +0x8C set it
 // counts from the end of the virtual +0x1C8 count instead.
-static u32 current_element_577(Runtime &rt, AllegrexContext &ctx, u32 object) {
-    GuestFrame frame(ctx, 0x10u);
+static u32 current_element_577(Game &game, u32 object) {
+    Frame frame(game, 0x10u);
     u32 index;
-    if (u8_at(rt, object + 0x8Cu) != 0u) {
-        const u32 count = call_virtual(rt, ctx, object, 0x1C8u, {object});
-        index = count - word(rt, object + 0xA4u) - 1u;
+    if (u8_at(game, object + 0x8Cu) != 0u) {
+        const u32 count = call_virtual(game, object, 0x1C8u, {object}).v0;
+        index = count - word(game, object + 0xA4u) - 1u;
     } else {
-        index = word(rt, object + 0xA4u);
+        index = word(game, object + 0xA4u);
     }
-    return word(rt, object + 0xA8u) + index * 96u;
+    return word(game, object + 0xA8u) + index * 96u;
 }
 
 } // namespace
@@ -75,7 +75,7 @@ GT_FUNCTION(0x08A042F4u, mColorObject_new_object_for_2, Void, (Game &game, Ptr<u
 
 // Address of the field at +0x40 of the current 96-byte element of `object`.
 GT_FUNCTION(0x08A04F44u, get_current_second_color, Word, (Game &game, Ptr<mColorInterpolator> object)) {
-    return current_element_577(game.rt, game.ctx, object) + 0x40u;
+    return current_element_577(game, object) + 0x40u;
 }
 
 // Calls 0x089D8A60 on `out` with the data at 0x08CF6ED8, then goes on to 0x08A05058(out, source).
@@ -89,7 +89,7 @@ GT_FUNCTION(0x08A05104u, mColorInterpolator_holder_from, Void, (Game &game, u32 
 
 // Address of the field at +0x20 of the current 96-byte element of `object`.
 GT_FUNCTION(0x08A051A4u, get_current_first_color, Word, (Game &game, Ptr<mColorInterpolator> object)) {
-    return current_element_577(game.rt, game.ctx, object) + 0x20u;
+    return current_element_577(game, object) + 0x20u;
 }
 
 // Runs the virtual +0x1B8 of `object` with -1 as its argument.

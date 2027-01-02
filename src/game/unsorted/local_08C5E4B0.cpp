@@ -7,7 +7,6 @@
 #include "gt/functions/08C5.hpp"
 #include "gt/game/typed.hpp"
 
-
 namespace gt::game {
 
 using namespace structured;
@@ -73,10 +72,7 @@ u64 script_native(Game &game, const NativeShape &shape, u32 context, u32 input, 
     u32 entry = 0u;
     if (index < entries) entry = word(game, word(game, holder + 4u) + index * 4u);
     if (entry == 0u) {
-        const u32 status = static_cast<u32>(func_08B5A9FC(game));
-        if (status == 0u) put(game, flags, word(game, flags) | 2u);
-        put(game, slot_value, input_byte);
-        put(game, slot_other, context);
+        throw_bad_cast(game);  // does not come back
         return pair(word(game, slot_value), word(game, slot_other));
     }
 

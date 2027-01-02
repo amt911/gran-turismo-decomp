@@ -8,23 +8,9 @@
 #include "gt/functions/08C3.hpp"
 #include "gt/game/typed.hpp"
 
-
 namespace gt::game {
 
 using namespace structured;
-
-namespace {
-
-// record_query(this, a1): the record load_record_by_key fills (registry SpecDB_instance(), a1, the key words this[key_a] and this[key_b], a local at sp + 0);
-// returns the halfword at sp + `half_offset` of the local in v0 and nothing else.
-u32 record_query(Game &game, u32 self, u32 key_a, u32 key_b, u32 half_offset) {
-    GT_FRAME(0x30u);
-    const u32 registry = SpecDB_instance(game);
-    load_record_by_key(game, registry, 0u, word(game, self + key_a), word(game, self + key_b), frame.at(0u));
-    return u16_at(game, frame.at(half_offset));
-}
-
-} // namespace
 
 // Calls clear_and_visit_elements(object) and returns 0.
 GT_FUNCTION(0x088F12C0u, clear_elements, Word, (Game &game, u32 object, Ptr<Object_088F024C_1>, Ptr<Object_088F024C_1>, Ptr<Object_088F024C_1>, Ptr<Object_088F024C_1>)) {

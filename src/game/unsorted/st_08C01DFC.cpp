@@ -33,11 +33,11 @@ namespace {
 
 // Drops one use of the reference-counted string whose characters are at `text` (header 0xC bytes before them; the static
 // empty one at 0x08D74FD0 is never freed). `scratch` is a stack slot for the deallocation.
-static void release_string_441(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
+static void release_string_441(Game &game, u32 text) {
     const u32 header = text - 0xCu;
-    give(ctx, &g_empty_string_sentinel);
+    low_word_before(game, &g_empty_string_sentinel);
     if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 } // namespace
@@ -213,7 +213,7 @@ GT_FUNCTION(0x08C0FC84u, Class_08CCFE20_get_bound_string, Void, (Game &game, Ptr
     const u32 characters = name;
     if (destination != address_of(name)) gt_core_holder_reset(game, destination, characters);
     gt_core_holder_destroy(game, &name);
-    release_string_441(game.rt, game.ctx, text, frame.at(0u));
+    release_string_441(game, text);
 }
 
 // Calls 0x089FB570(element, extra) for each 16-byte element of [first, end).
@@ -240,7 +240,7 @@ GT_FUNCTION(0x08C13880u, insert_float_into_vector, Void, (Game &game, Ptr<Object
         return;
     }
     u32 size = static_cast<u32>(signed_of(end - vector->begin) >> 2);
-    if (size == 0x3FFFFFFFu) size = static_cast<u32>(throw_length_error(game, text_08CA91F0));
+    if (size == 0x3FFFFFFFu) throw_length_error(game, text_08CA91F0);
     u32 new_bytes = 4u;
     if (size != 0u) {
         const u32 doubled = size * 2u;
@@ -266,7 +266,7 @@ GT_FUNCTION(0x08C18DDCu, destroy_and_free_node_2, Void, (Game &game, u32, Ptr<Ob
     func_08B5C094(game, pointer_cast<Object_08B5C094>(object));
     const u32 owned = object->key;
     if (owned != 0u) gt_core_object_release_weak(game, owned);
-    release_string_441(game.rt, game.ctx, object->string, frame.at(0u));
+    release_string_441(game, object->string);
     free_memory(game, object);
 }
 

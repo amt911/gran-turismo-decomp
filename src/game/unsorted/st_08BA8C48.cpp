@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08BA8C48 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08D75.hpp"
 #include "gt/types/08BB.hpp"
 #include "gt/types/08BC.hpp"
@@ -21,16 +22,10 @@ namespace {
 
 // Drops one reference to the string whose characters start at `text` (the rep is 0xC bytes before, its count 4 before).
 // The shared empty rep is left alone; a count answered as <= 0 frees the rep with `free_rep`(rep, scratch).
-static void release_string_r419(Runtime &rt, AllegrexContext &ctx, u32 text, u32 empty_rep, u32 free_rep, u32 scratch) {
+static void release_string_r419(Game &game, u32 text, u32 empty_rep, u32 free_rep, u32 scratch) {
     const u32 rep = text - 0xCu;
     if (rep == empty_rep) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, free_rep, {rep, scratch});
-}
-
-// Moves a run of bytes with one inline byte store or a memcpy call (0x08B79A88).
-static void move_bytes_r419(Runtime &rt, AllegrexContext &ctx, u32 to, u32 from, u32 bytes) {
-    if (bytes == 1u) put8(rt, to, u8_at(rt, from));
-    else call(rt, ctx, 0x08B79A88u, {to, from, bytes});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) call_address(game, free_rep, {rep, scratch});
 }
 
 } // namespace
@@ -101,7 +96,7 @@ GT_FUNCTION(0x08BC17C8u, find_or_create_shared_entry, Void, (Game &game, Ptr<Obj
         }
         const u32 control = word(game, value + 8u);
         if (control != 0u && count_down(game, control + 8u)) call_virtual(game, control, 0xCu, {control});
-        release_string_r419(game.rt, game.ctx, word(game, value), empty_rep, 0x08B93554u, frame.at(0u));
+        release_string_r419(game, word(game, value), empty_rep, 0x08B93554u, frame.at(0u));
 
         const Ptr<Object_08BBE958_slot> name = address_of(inserted->slot);
         assign_shared_string(game, address_of(name->string), key);

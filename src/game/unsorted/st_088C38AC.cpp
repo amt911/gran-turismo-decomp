@@ -15,12 +15,12 @@ using namespace gt::game::structured;
 namespace {
 
 // Raises the 2-bit field at `position` of the halfword at `address` (last read as `value`) to `level`; v0 is the halfword.
-static void raise_field_r214(Runtime &rt, AllegrexContext &ctx, u32 address, u32 value, u32 position, u32 level) {
+static void raise_field_r214(Game &game, u32 address, u32 value, u32 position, u32 level) {
     if (bit_field(value, position, 2u) < level) {
         value = with_bit_field(value, level, position, 2u);
-        put16(rt, address, value);
+        put16(game, address, value);
     }
-    give(ctx, value);
+    low_word_before(game, value);
 }
 
 } // namespace
@@ -58,50 +58,50 @@ GT_FUNCTION(0x088C38ACu, flag_nearby_car_sectors, Void, (Game &game, Ptr<Object_
     if (limit_front < side) {
         const float rest = side - sum_front;
         if (lateral < -three_quarters) {
-            if (rest < 5.0f) raise_field_r214(game.rt, game.ctx, flags, *flags, 2u, 2u);
-            else if (rest < 20.0f) raise_field_r214(game.rt, game.ctx, flags, *flags, 2u, 1u);
+            if (rest < 5.0f) raise_field_r214(game, flags, *flags, 2u, 2u);
+            else if (rest < 20.0f) raise_field_r214(game, flags, *flags, 2u, 1u);
             return;
         }
         if (!(three_quarters < lateral)) {
-            if (rest < 20.0f) raise_field_r214(game.rt, game.ctx, flags, *flags, 0u, 2u);
+            if (rest < 20.0f) raise_field_r214(game, flags, *flags, 0u, 2u);
             if (lateral < -half_l) {
-                if (rest < 5.0f) raise_field_r214(game.rt, game.ctx, flags, *flags, 2u, 2u);
-                else if (rest < 20.0f) raise_field_r214(game.rt, game.ctx, flags, *flags, 2u, 1u);
+                if (rest < 5.0f) raise_field_r214(game, flags, *flags, 2u, 2u);
+                else if (rest < 20.0f) raise_field_r214(game, flags, *flags, 2u, 1u);
             }
             if (!(half_l < lateral)) return;
         }
-        if (rest < 5.0f) raise_field_r214(game.rt, game.ctx, flags, *flags, 4u, 2u);
-        else if (rest < 20.0f) raise_field_r214(game.rt, game.ctx, flags, *flags, 4u, 1u);
+        if (rest < 5.0f) raise_field_r214(game, flags, *flags, 4u, 2u);
+        else if (rest < 20.0f) raise_field_r214(game, flags, *flags, 4u, 1u);
         return;
     }
     if (side < -limit_back) {
         if (lateral < -sum_l) {
-            raise_field_r214(game.rt, game.ctx, flags, *flags, 10u, 2u);
+            raise_field_r214(game, flags, *flags, 10u, 2u);
             return;
         }
         u32 value = *flags;
         if (sum_l < lateral) {
-            raise_field_r214(game.rt, game.ctx, flags, value, 12u, 2u);
+            raise_field_r214(game, flags, value, 12u, 2u);
             return;
         }
         if (bit_field(value, 14u, 2u) < 2u) {
             value = (value & 0x3FFFu) | 0xFFFF8000u;
             *flags = value;
         }
-        raise_field_r214(game.rt, game.ctx, flags, value, 0.0f < lateral ? 12u : 10u, 1u);
+        raise_field_r214(game, flags, value, 0.0f < lateral ? 12u : 10u, 1u);
         return;
     }
     const float front_half = psp_mul(sum_front, 0.5f);
     const float back_half = psp_mul(sum_back, 0.5f);
     if (lateral < 0.0f) {
-        raise_field_r214(game.rt, game.ctx, flags, *flags, 6u, 2u);
-        if (front_half < side) raise_field_r214(game.rt, game.ctx, flags, *flags, 2u, 1u);
-        else if (side < -back_half) raise_field_r214(game.rt, game.ctx, flags, *flags, 10u, 1u);
+        raise_field_r214(game, flags, *flags, 6u, 2u);
+        if (front_half < side) raise_field_r214(game, flags, *flags, 2u, 1u);
+        else if (side < -back_half) raise_field_r214(game, flags, *flags, 10u, 1u);
         return;
     }
-    raise_field_r214(game.rt, game.ctx, flags, *flags, 8u, 2u);
-    if (front_half < side) raise_field_r214(game.rt, game.ctx, flags, *flags, 4u, 1u);
-    else if (side < -back_half) raise_field_r214(game.rt, game.ctx, flags, *flags, 12u, 1u);
+    raise_field_r214(game, flags, *flags, 8u, 2u);
+    if (front_half < side) raise_field_r214(game, flags, *flags, 4u, 1u);
+    else if (side < -back_half) raise_field_r214(game, flags, *flags, 12u, 1u);
 }
 
 } // namespace gt::game

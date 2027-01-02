@@ -24,8 +24,8 @@ using namespace gt::game::structured;
 
 namespace {
 
-static void copy_words_r2091(Runtime &rt, u32 target, u32 source, u32 count) {
-    for (u32 i = 0u; i != count; ++i) put(rt, target + i * 4u, word(rt, source + i * 4u));
+static void copy_words_r2091(Game &game, u32 target, u32 source, u32 count) {
+    for (u32 i = 0u; i != count; ++i) put(game, target + i * 4u, word(game, source + i * 4u));
 }
 
 } // namespace

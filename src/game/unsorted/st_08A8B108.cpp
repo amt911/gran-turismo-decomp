@@ -34,31 +34,30 @@ namespace {
 
 // Takes the word at node + 0x14 as an entry, clears its byte +0x20 while 0x08A8FA4C(self, key_slot, entry +0x14) runs, then
 // puts the byte back.
-static void notify_entry_598(Runtime &rt, AllegrexContext &ctx, u32 self, u32 node, u32 key_slot) {
-    u32 entry = word(rt, node + 0x14u);
+static void notify_entry_598(Game &game, u32 self, u32 node, u32 key_slot) {
+    u32 entry = word(game, node + 0x14u);
     const u32 first_entry = entry;
     if (entry == 0u) {
-        call(rt, ctx, guest::null_object_check, {text_08CB1D60});
-        entry = word(rt, node + 0x14u);
+        call_address(game, guest::null_object_check, {text_08CB1D60});
+        entry = word(game, node + 0x14u);
     }
-    const u32 saved = u8_at(rt, first_entry + 0x20u);
-    if (entry == 0u) call(rt, ctx, guest::null_object_check, {text_08CB1D60});
-    put8(rt, entry + 0x20u, 0u);
-    entry = word(rt, node + 0x14u);
-    if (entry == 0u) call(rt, ctx, guest::null_object_check, {text_08CB1D60});
-    call(rt, ctx, 0x08A8FA4Cu, {self, key_slot, word(rt, entry + 0x14u)});
-    entry = word(rt, node + 0x14u);
-    if (entry == 0u) call(rt, ctx, guest::null_object_check, {text_08CB1D60});
-    put8(rt, entry + 0x20u, saved);
+    const u32 saved = u8_at(game, first_entry + 0x20u);
+    if (entry == 0u) call_address(game, guest::null_object_check, {text_08CB1D60});
+    put8(game, entry + 0x20u, 0u);
+    entry = word(game, node + 0x14u);
+    if (entry == 0u) call_address(game, guest::null_object_check, {text_08CB1D60});
+    record_key_change(game, self, key_slot, word(game, entry + 0x14u));
+    entry = word(game, node + 0x14u);
+    if (entry == 0u) call_address(game, guest::null_object_check, {text_08CB1D60});
+    put8(game, entry + 0x20u, saved);
 }
 
 // Frees the word buffer {begin, used end, capacity end}: 0x08C2AE8C gets its used range, then 0x08A5BC54 gets the block.
-static void drop_word_buffer_598(Runtime &rt, AllegrexContext &ctx, u32 buffer, u32 range_slot) {
-    call(rt, ctx, 0x08C2AE8Cu, {word(rt, buffer), word(rt, buffer + 4u), range_slot});
-    const u32 begin = word(rt, buffer);
-    const s32 words = signed_of(word(rt, buffer + 8u) - begin) >> 2;
-    give(ctx, begin);
-    if (begin != 0u) call(rt, ctx, 0x08A5BC54u, {begin, static_cast<u32>(words) * 4u, 4u});
+static void drop_word_buffer_598(Game &game, u32 buffer, u32 range_slot) {
+    call_address(game, 0x08C2AE8Cu, {word(game, buffer), word(game, buffer + 4u), range_slot});
+    const u32 begin = word(game, buffer);
+    low_word_before(game, begin);
+    if (begin != 0u) free_memory(game, begin);
 }
 
 } // namespace
@@ -185,7 +184,7 @@ GT_FUNCTION(0x08A90034u, remove_matching_entries, Void, (Game &game, Ptr<Object_
                     const Ptr<Object_08A8FA4C_entry_tree> owner = pointer_cast<Object_08A8FA4C_entry_tree>(self->path.f0);
                     if (owner == 0u) gt_core_null_object_check(game);
                     insert_key_value(game, owner, &name_slot, address_of(found->f14));
-                    if (quiet == 0u) notify_entry_598(game.rt, game.ctx, self, found, address_of(name_slot));
+                    if (quiet == 0u) notify_entry_598(game, self, found, address_of(name_slot));
                 }
             } else {
                 const u32 end = item + 0x28u;
@@ -194,7 +193,7 @@ GT_FUNCTION(0x08A90034u, remove_matching_entries, Void, (Game &game, Ptr<Object_
                     if (owner == 0u) gt_core_null_object_check(game);
                     const Ptr<u32> node_key = address_of(node->key);
                     insert_key_value(game, owner, node_key, node + 0x14u);
-                    if (quiet == 0u) notify_entry_598(game.rt, game.ctx, self, node, node_key);
+                    if (quiet == 0u) notify_entry_598(game, self, node, node_key);
                 }
             }
         }
@@ -216,8 +215,8 @@ GT_FUNCTION(0x08A90A3Cu, hCode_destroy, Word, (Game &game, Ptr<hCode> object)) {
     object->method_table = methods_of_hCode;
     reset_code_and_release_owner(game, object);
     gt_core_holder_destroy(game, address_of(object->holder));
-    drop_word_buffer_598(game.rt, game.ctx, object + 0x24u, frame.at(1u));
-    drop_word_buffer_598(game.rt, game.ctx, object + 0x18u, frame.at(0u));
+    drop_word_buffer_598(game, object + 0x24u, frame.at(1u));
+    drop_word_buffer_598(game, object + 0x18u, frame.at(0u));
     const u32 handle = object->weak_reference;
     if (handle != 0u) gt_core_object_release_weak(game, handle);
     return SlotObject_destroy(game, pointer_cast<Object_0881C378>(object));

@@ -22,17 +22,6 @@ namespace st_0888B640 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Posts message 0xF with two words (a1 at +8, a2 at +0xC) to the object at self+0x18 through 0x088936A4.
-static void post_message_720(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame, u32 self, u32 id) {
-    put(rt, frame.at(0u), id);
-    give(ctx, id);
-    call(rt, ctx, 0x088936A4u, {word(rt, self + 0x18u), frame.at(0u)});
-}
-
-} // namespace
-
 } // namespace st_0888B640
 } // namespace gt::game
 

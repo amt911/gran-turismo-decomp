@@ -27,22 +27,6 @@ namespace st_08BAB48C {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// The head block of a small-object pool's free list for `block_size`-byte blocks: the cached one at +0x34 when it has that
-// size, else the one 0x08BB1D0C finds or makes, which is then cached. `size_slot` is the stack word that carries the size.
-static u32 pool_head_433(Runtime &rt, AllegrexContext &ctx, u32 pool, u32 block_size, u32 size_slot) {
-    put(rt, size_slot, block_size);
-    u32 head = word(rt, pool + 0x34u);
-    if (head != 0u && word(rt, head + 0x10u) == block_size) return head;
-    const u32 found = call(rt, ctx, 0x08BB1D0Cu, {word(rt, pool + 0x24u), word(rt, pool + 0x28u), size_slot, 0x08BB1B40u});
-    head = word(rt, found);
-    put(rt, pool + 0x34u, head);
-    return head;
-}
-
-} // namespace
-
 } // namespace st_08BAB48C
 } // namespace gt::game
 

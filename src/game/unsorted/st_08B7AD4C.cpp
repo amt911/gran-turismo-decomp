@@ -24,7 +24,7 @@ GT_FUNCTION(0x08B81F40u, convert_double_to_big_integer, Word, (Game &game, Ptr<O
     GT_FRAME(0x30u);
     GT_LOCAL(Object_08B815E4, local_0, 0u);
     GT_LOCAL(Object_08B815E4, local_4, 4u);
-    const Saved saved(game.rt, game.ctx, frame, {{17u, 0x14u}, {22u, 0x28u}, {21u, 0x24u}, {20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {16u, 0x10u},
+    const Saved saved(game, frame, {{17u, 0x14u}, {22u, 0x28u}, {21u, 0x24u}, {20u, 0x20u}, {19u, 0x1Cu}, {18u, 0x18u}, {16u, 0x10u},
                                     {31u, 0x2Cu}});
     const Ptr<Object_08B81630_1> base = allocate_block_of_class(game, object, 1u);
     const Ptr<Object_08B81630_at_> entry = base + 0x14u;
@@ -74,7 +74,7 @@ GT_FUNCTION(0x08B81F40u, convert_double_to_big_integer, Word, (Game &game, Ptr<O
 // when one of them answered non-zero, else 0.
 GT_FUNCTION(0x08B8509Cu, hObject_is_any_check_true, Word, (Game &game, u32 self)) {
     GT_FRAME(0x10u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
+    const Saved saved(game, frame, {{16u, 0x0u}, {31u, 0x4u}});
     if (call_virtual(game, self, 0x78u, {self}).v0 != 0u) {
         return 1u;
     }
@@ -101,7 +101,7 @@ GT_FUNCTION(0x08B85860u, hSymbol_assign_member_from_object, Void, (Game &game, P
     const Ptr<u32> member = address_of(self->symbol_value);
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08A6A23C_1, local_0, 0u);
-    const Saved saved(game.rt, game.ctx, frame, {{17u, 0x14u}, {31u, 0x18u}, {16u, 0x10u}});
+    const Saved saved(game, frame, {{17u, 0x14u}, {31u, 0x18u}, {16u, 0x10u}});
     const u32 object = holder->f0;
     if (object == 0u) gt_core_null_object_check(game);
     call_virtual(game, object, 0x5Cu, {address_of(local_0), object});

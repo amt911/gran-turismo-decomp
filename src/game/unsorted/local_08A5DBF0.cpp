@@ -18,7 +18,6 @@
 #include "gt/functions/08B8.hpp"
 #include "gt/game/typed.hpp"
 
-
 namespace gt::game {
 
 using namespace structured;
@@ -43,26 +42,6 @@ u32 ctor_member_tail(Game &game, u32 self, u32 vtable, void (*base)(Game &, u32)
     put(game, self, vtable);
     frame.close();
     return tail(game, self + 0x14u, second);
-}
-
-// Fills a VLA-sized buffer from `self`, then passes it to the consumer; returns what the sizing call left in v0.
-u32 vla_fill(Game &game, u32 self, u32 arg, u32 (*fill)(Game &, u32, u32, u32)) {
-    auto &[runtime, context] = game;
-    Frame frame(game, 0x20u);
-    SavedAndReloaded saved(runtime, context, frame, {{16u, 0x10u}, {17u, 0x14u}, {30u, 0x18u}, {31u, 0x1Cu}});
-    VisibleRegisters registers(context);
-    registers.set(0u, self);
-    registers.set(1u, arg);
-    call_enter_hook(game);
-    const u32 count = g_entry_capacity;
-    const u32 size = ((count << 2) + 0xFu) & ~0xFu;
-    Frame buffer_frame(game, size);
-    const u32 buffer = buffer_frame.at(0);
-    const u32 first = fill(game, buffer, self, 0u);
-    registers.set(0u, first);
-    const u32 left = call_leave_hook(game);
-    set_flag_on_all_nodes(game, buffer, first, arg);
-    return left;
 }
 
 // Calls the holder's object virtual slot and stores the two result words at +0x18 / +0x1C of `self`.

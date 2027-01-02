@@ -13,26 +13,26 @@ using namespace structured;
 
 namespace {
 
-void copy_block(Runtime &rt, u32 source, u32 target) {
+void copy_block(Game &game, u32 source, u32 target) {
     const u32 end = source + 0x90u;
     if (((source | target) & 3u) == 0u) {
         do {
             u32 words[4];
-            for (u32 index = 0u; index < 4u; ++index) words[index] = word(rt, source + index * 4u);
-            for (u32 index = 0u; index < 4u; ++index) put(rt, target + index * 4u, words[index]);
+            for (u32 index = 0u; index < 4u; ++index) words[index] = word(game, source + index * 4u);
+            for (u32 index = 0u; index < 4u; ++index) put(game, target + index * 4u, words[index]);
             source += 0x10u;
             target += 0x10u;
         } while (source != end);
     } else {
         do {
             u32 halves[4];
-            for (u32 index = 0u; index < 4u; ++index) halves[index] = u16_at(rt, source + index * 2u);
-            for (u32 index = 0u; index < 4u; ++index) put16(rt, target + index * 2u, halves[index]);
+            for (u32 index = 0u; index < 4u; ++index) halves[index] = u16_at(game, source + index * 2u);
+            for (u32 index = 0u; index < 4u; ++index) put16(game, target + index * 2u, halves[index]);
             source += 8u;
             target += 8u;
         } while (source != end);
     }
-    put16(rt, target, u16_at(rt, source));
+    put16(game, target, u16_at(game, source));
 }
 
 } // namespace

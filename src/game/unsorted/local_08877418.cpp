@@ -42,8 +42,8 @@ using namespace structured;
 
 namespace {
 
-u32 ptmf_function(Runtime &rt, u32 object, u32 pointer, u32 adjust) {
-    return (adjust & 1u) != 0u ? word(rt, word(rt, object) + pointer) : pointer;
+u32 ptmf_function(Game &game, u32 object, u32 pointer, u32 adjust) {
+    return (adjust & 1u) != 0u ? word(game, word(game, object) + pointer) : pointer;
 }
 
 u32 release_string(Game &game, u32 frame0, u32 chars, u32 empty, u32 drop, u32 skipped_v0) {

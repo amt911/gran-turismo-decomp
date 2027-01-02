@@ -241,6 +241,8 @@ add_library(gt_host_objs OBJECT
     host/absent_answers.cpp
     host/gt_ge_exec.cpp
     host/draw/direct.cpp
+    host/draw/draw_state.cpp
+    host/draw/card_draw.cpp
     host/texture_dump.cpp
     host/texture_name.cpp
     host/texture_coverage.cpp
@@ -266,7 +268,7 @@ set_source_files_properties("${GT_LCS_HOST_DIR}/lcs_host_style.cpp" PROPERTIES
 # gt_native: headless (no window, audio or input; GT_PAD scripts the pad). The differential harness
 # and the boot checks run this one.
 add_executable(gt_native $<TARGET_OBJECTS:gt_main_obj> $<TARGET_OBJECTS:gt_host_objs> $<TARGET_OBJECTS:gt_platform> $<TARGET_OBJECTS:gt_game_objs> host/headless_backends.cpp)
-target_include_directories(gt_native PRIVATE host "${GT_LCS_HOST_DIR}")
+target_include_directories(gt_native PRIVATE host include "${GT_LCS_HOST_DIR}")
 target_link_libraries(gt_native PRIVATE ${GT_FUNCTIONS} ${GT_CORE} PkgConfig::FFMPEG PkgConfig::LIBCRYPTO Threads::Threads)
 
 # gt_play: the same game with lcs-recomp's real host backends (SDL2 window and input, audio output,
@@ -406,7 +408,7 @@ if(GT_PLAY)
         target_include_directories(gt_play BEFORE PRIVATE "${CMAKE_SOURCE_DIR}/tools/src/Vulkan-Headers/include")
     endif()
     target_include_directories(gt_play BEFORE PRIVATE "${GT_PLAY_GENERATED}")
-    target_include_directories(gt_play PRIVATE host "${GT_LCS_HOST_DIR}")
+    target_include_directories(gt_play PRIVATE host include "${GT_LCS_HOST_DIR}")
     target_link_libraries(gt_play PRIVATE ${GT_FUNCTIONS} ${GT_CORE} PkgConfig::FFMPEG PkgConfig::LIBCRYPTO PkgConfig::SDL2
                           PkgConfig::VULKAN Threads::Threads ${CMAKE_DL_LIBS})
     # The user's settings live in build/gt_play.ini: copy the template only when there is none, so a reconfigure or a
@@ -439,18 +441,30 @@ add_test(NAME vblank_pacer COMMAND vblank_pacer_tests)
 add_executable(display_phase_tests host/tests/display_phase_test.cpp host/vblank_pacer.cpp host/display_phase.cpp)
 target_include_directories(display_phase_tests PRIVATE host include)
 add_test(NAME display_phase COMMAND display_phase_tests)
-add_executable(ge_blend_tests host/tests/ge_blend_test.cpp "${GT_LCS_HOST_DIR}/ge_renderer.cpp" host/headless_backends.cpp)
+# The renderer takes the state of a draw with names.
+set(GT_DRAW_STATE_SOURCES host/draw/draw_state.cpp host/draw/card_draw.cpp)
+add_executable(ge_blend_tests host/tests/ge_blend_test.cpp "${GT_LCS_HOST_DIR}/ge_renderer.cpp" ${GT_DRAW_STATE_SOURCES} host/headless_backends.cpp)
 target_include_directories(ge_blend_tests PRIVATE host include "${GT_LCS_HOST_DIR}")
 target_link_libraries(ge_blend_tests PRIVATE psprecomp_core)
 add_test(NAME ge_blend COMMAND ge_blend_tests)
-add_executable(ge_stencil_tests host/tests/ge_stencil_test.cpp "${GT_LCS_HOST_DIR}/ge_renderer.cpp" host/headless_backends.cpp)
+# What the graphics library asks of the card by name, against the chip's own numbers.
+add_executable(gpu_words_tests host/tests/gpu_words_test.cpp)
+target_include_directories(gpu_words_tests PRIVATE include)
+target_link_libraries(gpu_words_tests PRIVATE psprecomp_core)
+add_test(NAME gpu_words COMMAND gpu_words_tests)
+# The state of a draw with names, against the reader of numbers that the renderer had before.
+add_executable(draw_state_tests host/tests/draw_state_test.cpp host/ge_state_revision.cpp ${GT_DRAW_STATE_SOURCES} "${GT_LCS_HOST_DIR}/ge_renderer.cpp" host/headless_backends.cpp)
+target_include_directories(draw_state_tests PRIVATE host include "${GT_LCS_HOST_DIR}")
+target_link_libraries(draw_state_tests PRIVATE psprecomp_core)
+add_test(NAME draw_state COMMAND draw_state_tests)
+add_executable(ge_stencil_tests host/tests/ge_stencil_test.cpp "${GT_LCS_HOST_DIR}/ge_renderer.cpp" ${GT_DRAW_STATE_SOURCES} host/headless_backends.cpp)
 target_include_directories(ge_stencil_tests PRIVATE host include "${GT_LCS_HOST_DIR}")
 target_link_libraries(ge_stencil_tests PRIVATE psprecomp_core)
 add_test(NAME ge_stencil COMMAND ge_stencil_tests)
 add_executable(memory_blocks_tests host/tests/memory_blocks_test.cpp)
 target_include_directories(memory_blocks_tests PRIVATE host)
 add_test(NAME memory_blocks COMMAND memory_blocks_tests)
-add_executable(strip_groups_tests host/tests/strip_groups_test.cpp "${GT_LCS_HOST_DIR}/ge_renderer.cpp")
+add_executable(strip_groups_tests host/tests/strip_groups_test.cpp "${GT_LCS_HOST_DIR}/ge_renderer.cpp" ${GT_DRAW_STATE_SOURCES})
 target_include_directories(strip_groups_tests PRIVATE host include "${GT_LCS_HOST_DIR}")
 target_link_libraries(strip_groups_tests PRIVATE psprecomp_core)
 add_test(NAME strip_groups COMMAND strip_groups_tests)
@@ -738,7 +752,7 @@ foreach(form checked plain)
         GT_COMMANDS_HEADER="${CMAKE_SOURCE_DIR}/include/gt/render/commands.hpp")
     add_test(NAME render_names_${form} COMMAND render_names_${form}_tests)
     # The same calls with lists and without them: the renderer has to get the same draws.
-    add_executable(direct_draw_${form}_tests host/tests/direct_draw_test.cpp ${GT_RENDER_SOURCES} host/draw/direct.cpp host/gt_ge_exec.cpp
+    add_executable(direct_draw_${form}_tests host/tests/direct_draw_test.cpp ${GT_RENDER_SOURCES} host/draw/direct.cpp host/draw/draw_state.cpp host/gt_ge_exec.cpp
         host/ge_state_revision.cpp host/game_window.cpp host/direct_call.cpp host/guest_call.cpp host/platform/turns.cpp host/kernel_isolation.cpp)
     target_include_directories(direct_draw_${form}_tests PRIVATE host include "${GT_LCS_HOST_DIR}")
     target_link_libraries(direct_draw_${form}_tests PRIVATE psprecomp_core)

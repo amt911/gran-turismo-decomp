@@ -18,7 +18,7 @@ namespace {
 
 // A string representation keeps its length at data-0xC, its capacity at data-8, a shared flag at data-4, and the
 // terminator byte at 0x08CDBE28.
-static u32 string_length_212(Runtime &rt, u32 data) { return word(rt, data - 0xCu); }
+static u32 string_length_212(Game &game, u32 data) { return word(game, data - 0xCu); }
 
 } // namespace
 
@@ -35,7 +35,7 @@ using namespace st_08C741BC;
 // or guest::memcpy copies, the length and flag are stored and the terminator written. Returns a0.
 GT_FUNCTION(0x08C75D90u, append_string_object, Word, (Game &game, Ptr<Object_08C75D90> string, Ptr<Object_08C75D90_1> other)) {
     GT_FRAME(0x20u);
-    const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
+    const Saved callers(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
     Ptr<u8> text = other->text;
     const u32 length = string_length_212(game, text);
     if (length != 0u) {

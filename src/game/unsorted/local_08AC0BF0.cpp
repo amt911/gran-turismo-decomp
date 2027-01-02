@@ -9,12 +9,12 @@ using namespace structured;
 
 namespace {
 
-void fill_block(Runtime &rt, const GuestFrame &frame, u32 data, u32 copy_at) {
-    const u32 lo = word(rt, data);
-    const u32 hi = word(rt, data + 4u);
-    for (u32 offset = 0u; offset <= 0x14u; offset += 4u) put(rt, frame.at(offset), 0u);
-    put(rt, frame.at(copy_at), lo);
-    put(rt, frame.at(copy_at + 4u), hi);
+void fill_block(Game &game, const GuestFrame &frame, u32 data, u32 copy_at) {
+    const u32 lo = word(game, data);
+    const u32 hi = word(game, data + 4u);
+    for (u32 offset = 0u; offset <= 0x14u; offset += 4u) put(game, frame.at(offset), 0u);
+    put(game, frame.at(copy_at), lo);
+    put(game, frame.at(copy_at + 4u), hi);
 }
 
 } // namespace

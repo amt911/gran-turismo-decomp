@@ -1,23 +1,28 @@
 #include "ge_state_revision.hpp"
 
+#include "gt/render/commands.hpp"
+
 namespace gt {
 
+using render::Command;
+
 bool GeStateRevision::per_draw_register(std::uint32_t command) noexcept {
-    switch (command) {
-    case 0x01u: case 0x02u: case 0x04u:  // vertex / index address, PRIM
-    case 0x10u: case 0x13u:              // BASE, OFFSET
-    case 0x08u: case 0x09u: case 0x0Au: case 0x0Bu: case 0x0Cu: case 0x0Du: case 0x0Eu: case 0x0Fu:  // list flow
-    case 0xC8u:  // texture level: recomputed per draw (patch 0039 carries the LOD in the vertices)
+    switch (static_cast<Command>(command)) {
+    case Command::Vertices: case Command::Indices: case Command::Draw: case Command::Base: case Command::Offset:
+    case Command::Jump: case Command::JumpIfHidden: case Command::Call: case Command::Return: case Command::End: case Command::Signal: case Command::Finish:
+    case Command::TextureLevel:  // worked out again for each draw (patch 0039 carries the size in the vertices)
         return true;
     default:
-        return false;
+        return command == 0x0Du;  // the chip does nothing with it
     }
 }
 
 bool GeStateRevision::matrix_stream_register(std::uint32_t command) noexcept {
-    // Bone, world, view, projection and texture-generation matrix data: each write fills the next element, so the
-    // previous write's value says nothing about the element it replaces.
-    return command == 0x2Bu || command == 0x3Bu || command == 0x3Du || command == 0x3Fu || command == 0x41u;
+    // Each of these gives the next number of a matrix, so the value before it says nothing about the number that it takes the place of.
+    switch (static_cast<Command>(command)) {
+    case Command::BoneMatrix: case Command::WorldMatrix: case Command::ViewMatrix: case Command::LensMatrix: case Command::TextureMatrix: return true;
+    default: return false;
+    }
 }
 
 void GeStateRevision::on_command(std::uint32_t command, std::uint32_t old_data, std::uint32_t data) noexcept {

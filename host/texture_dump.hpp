@@ -5,6 +5,7 @@
 #pragma once
 
 #include "gt/memory_access.hpp"
+#include "gt/render/draw_state.hpp"
 
 #include <array>
 #include <cstddef>
@@ -19,7 +20,7 @@ void on_clut_load(const gt::Memory &memory, const std::array<std::uint32_t, 256>
 
 // GE command 0x04 (primitive) with texture mapping on (command 0x1E bit 0), before it is drawn: the vertex and index
 // addresses it reads and its data (count, primitive type). Texels no draw shows are written transparent.
-void on_textured_draw(const gt::Memory &memory, const std::array<std::uint32_t, 256> &commands,
+void on_textured_draw(const gt::Memory &memory, const std::array<std::uint32_t, 256> &commands, const gt::render::DrawState &drawing,
                       std::uint32_t vertex_address, std::uint32_t index_address, std::uint32_t primitive_data);
 
 // A movie picture was written at [address, address + bytes) (sceMpegAvcDecode). Textures read from there are not

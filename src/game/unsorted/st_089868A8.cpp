@@ -18,20 +18,20 @@ using namespace gt::game::structured;
 namespace {
 
 // Appends one character to the string at `text` (the data pointer; size, capacity and reference count sit before the data).
-static void append_zr925(Runtime &rt, AllegrexContext &ctx, u32 text, u32 character) {
-    u32 data = word(rt, text);
-    u32 size = word(rt, data - 12u);
+static void append_zr925(Game &game, u32 text, u32 character) {
+    u32 data = word(game, text);
+    u32 size = word(game, data - 12u);
     const u32 new_size = size + 1u;
-    if (word(rt, data - 8u) < new_size || s32_at(rt, data - 4u) > 0) {
-        call(rt, ctx, 0x08B864ECu, {text, new_size, data});
-        data = word(rt, text);
-        size = word(rt, data - 12u);
+    if (word(game, data - 8u) < new_size || s32_at(game, data - 4u) > 0) {
+        reserve_byte_string_capacity(game, text, new_size);
+        data = word(game, text);
+        size = word(game, data - 12u);
     }
-    put8(rt, data + size, character);
-    data = word(rt, text);
-    put(rt, data - 12u, new_size);
-    put(rt, data - 4u, 0u);
-    put8(rt, data + new_size, u8_at(rt, &g_narrow_string_terminator));
+    put8(game, data + size, character);
+    data = word(game, text);
+    put(game, data - 12u, new_size);
+    put(game, data - 4u, 0u);
+    put8(game, data + new_size, u8_at(game, &g_narrow_string_terminator));
 }
 
 static bool is_digit_zr925(u32 character) { return character - '0' < 10u; }
@@ -60,7 +60,7 @@ GT_FUNCTION(0x089868A8u, read_next_token, Word, (Game &game, Ptr<Object_08970758
     const auto read = [&] { return skip_comments_and_directives(game, stream); };
     const auto read_raw = [&] { return read_next_character(game, stream); };
     const auto unread = [&](u32 character) { push_back_character(game, stream, character); };
-    const auto append = [&](u32 character) { append_zr925(game.rt, game.ctx, text, character); };
+    const auto append = [&](u32 character) { append_zr925(game, text, character); };
     const auto assign_single = [&](u32 character) {
         const u32 length = word(game, text->string_data - 12u);
         replace_with_fill(game, text, 0u, length, 1u, character);

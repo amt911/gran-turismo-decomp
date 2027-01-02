@@ -17,7 +17,6 @@
 #include "gt/functions/08C7.hpp"
 #include "gt/game/typed.hpp"
 
-
 namespace gt::game {
 
 using namespace structured;
@@ -152,7 +151,7 @@ GT_FUNCTION(0x08C754BCu, insert_substring, Word, (Game &game, u32 text, u32 posi
         const Saved saved(game, frame, {{31u, 0x0u}});
         const u32 size = word(game, data - 0xCu);
         if (size < count) {
-            func_08B5AEDC(game, text_08CB58F0);
+            throw_out_of_range(game, text_08CB58F0);
             return func_08C75504(game, later_argument(game, 0u), later_argument(game, 1u), later_argument(game, 2u));
         }
         const u32 rest = size - count;

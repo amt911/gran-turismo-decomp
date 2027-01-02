@@ -26,25 +26,25 @@ using namespace gt::game::structured;
 namespace {
 
 // The two 0x30-byte records several functions keep on their stack: built in order, destroyed in reverse.
-static void construct_entries_020(Runtime &rt, AllegrexContext &ctx, u32 entries) {
-    for (u32 i = 0u; i < 2u; ++i) call(rt, ctx, 0x08897B8Cu, {entries + i * 0x30u});
+static void construct_entries_020(Game &game, u32 entries) {
+    for (u32 i = 0u; i < 2u; ++i) Class_08CC1FF0_construct(game, entries + i * 0x30u);
 }
-static void destroy_entries_020(Runtime &rt, AllegrexContext &ctx, u32 entries) {
-    for (u32 i = 2u; i-- > 0u;) call(rt, ctx, 0x088978B4u, {entries + i * 0x30u});
+static void destroy_entries_020(Game &game, u32 entries) {
+    for (u32 i = 2u; i-- > 0u;) release_held_object_2(game, entries + i * 0x30u);
 }
 
 // Marks the owner's byte +0x5A9, puts `self` and its four callbacks into the object at +0x5B8, then runs 0x0885E7DC.
-static void install_callbacks_020(Runtime &rt, AllegrexContext &ctx, u32 self) {
+static void install_callbacks_020(Game &game, u32 self) {
     // The owner and its object are reloaded between the stores, as a store may alias them.
-    put8(rt, word(rt, self) + 0x5A9u, 1u);
-    put(rt, word(rt, word(rt, self) + 0x5B8u) + 0x30u, self);
-    put(rt, word(rt, word(rt, self) + 0x5B8u) + 0x2Cu, 0x08860B3Cu);
-    const u32 menu = word(rt, word(rt, self) + 0x5B8u);
-    put(rt, menu + 0x24u, 0x0885F550u);
-    put(rt, menu + 0x20u, 0x08861FD0u);
-    const u32 owner = word(rt, self);
-    put(rt, word(rt, owner + 0x5B8u) + 0x28u, 0x08860C2Cu);
-    call(rt, ctx, 0x0885E7DCu, {self, owner, menu});
+    put8(game, word(game, self) + 0x5A9u, 1u);
+    put(game, word(game, word(game, self) + 0x5B8u) + 0x30u, self);
+    put(game, word(game, word(game, self) + 0x5B8u) + 0x2Cu, 0x08860B3Cu);
+    const u32 menu = word(game, word(game, self) + 0x5B8u);
+    put(game, menu + 0x24u, 0x0885F550u);
+    put(game, menu + 0x20u, 0x08861FD0u);
+    const u32 owner = word(game, self);
+    put(game, word(game, owner + 0x5B8u) + 0x28u, 0x08860C2Cu);
+    wait_until_ready(game, self);
 }
 
 } // namespace
@@ -66,7 +66,7 @@ GT_FUNCTION(0x0885FAA4u, set_up_entry_from_record, Word, (Game &game, Ptr<Object
     GT_LOCAL(Object_0885C1D0_3, entries, 0x40u);
     const Ptr<Object_0885F938_entry> record = address_of(self->entries[index]);
     create_car_parameter(game, &header, 0u);
-    construct_entries_020(game.rt, game.ctx, address_of(entries));
+    construct_entries_020(game, address_of(entries));
     load_parameters_from_record_2(game, record->parameters, record->f48, &local_8, pointer_cast<Object_08866510_3>(&header), pointer_cast<Object_08866510_4>(&entries));
     u32 applied = 0u;
     if (local_8.f9 != 0) {
@@ -85,7 +85,7 @@ GT_FUNCTION(0x0885FAA4u, set_up_entry_from_record, Word, (Game &game, Ptr<Object
         const Ptr<Object_08865F04_2> list = self->slot_objects;
         func_088F8A84(game, list, index, record->limit);
     }
-    destroy_entries_020(game.rt, game.ctx, address_of(entries));
+    destroy_entries_020(game, address_of(entries));
     release_info_and_object(game, &header);
     return applied;
 }
@@ -103,7 +103,7 @@ GT_FUNCTION(0x0885FF1Cu, rebuild_entry_from_record, Void, (Game &game, Ptr<Objec
     const Ptr<Object_0885FF1C_record> record = address_of(self->f0->f4120[index]);
     record->f24 = 0u;
     create_car_parameter(game, &header, 0u);
-    construct_entries_020(game.rt, game.ctx, address_of(entries));
+    construct_entries_020(game, address_of(entries));
     const u32 request = frame.at(8u);
     load_parameters_from_record_2(game, record->f44, record->key_high, request, pointer_cast<Object_08866510_3>(&header), pointer_cast<Object_08866510_4>(&entries));
     put(game, frame.at(0xCu), 1u);
@@ -111,7 +111,7 @@ GT_FUNCTION(0x0885FF1Cu, rebuild_entry_from_record, Void, (Game &game, Ptr<Objec
     put8(game, frame.at(0x13u), 0u);
     const u32 key_high = record->key_high;
     build_driver_parameters_from_record(game, address_of(record->f44->driver_parameters), key_high, request, pointer_cast<Object_088661B8_3>(&header), 0u, &entries);
-    destroy_entries_020(game.rt, game.ctx, address_of(entries));
+    destroy_entries_020(game, address_of(entries));
     release_info_and_object(game, &header);
 }
 
@@ -124,11 +124,11 @@ GT_FUNCTION(0x08860B3Cu, apply_entry_driver_parameter, Word, (Game &game, u32 in
     const Ptr<Object_08860B3C_table> table = table_pointer->table;
     const Ptr<Object_08860B3C_record> record = address_of(table->records[index]);
     create_car_parameter(game, &header, 0u);
-    construct_entries_020(game.rt, game.ctx, entries);
+    construct_entries_020(game, entries);
     const u32 key_high = record->key_high;
     load_parameters_from_record_2(game, record->f44, key_high, &local_8, pointer_cast<Object_08866510_3>(&header), entries);
     set_slot_driver_parameter(game, table->handle, index, slot, entries + slot * 0x30u);
-    destroy_entries_020(game.rt, game.ctx, entries);
+    destroy_entries_020(game, entries);
     return release_info_and_object(game, &header);
 }
 
@@ -141,7 +141,7 @@ GT_FUNCTION(0x08860FF8u, set_entry_driver_parameter_2, Void, (Game &game, Ptr<Ob
     const u32 entries = frame.at(0x40u);
     const Ptr<Object_08860FF8_record> record = address_of(self->owner->f4120[index]);
     create_car_parameter(game, &header, 0u);
-    construct_entries_020(game.rt, game.ctx, entries);
+    construct_entries_020(game, entries);
     load_parameters_from_record_2(game, record->parameters, record->f48, request, pointer_cast<Object_08866510_3>(&header), entries);
     const s32 count = s8_at(game, frame.at(0x12u));
     if (slot >= count) {
@@ -161,7 +161,7 @@ GT_FUNCTION(0x08860FF8u, set_entry_driver_parameter_2, Void, (Game &game, Ptr<Ob
     const Ptr<Object_08866510> key_low = record->parameters;
     const u32 entry_count = static_cast<u32>(s8_at(game, frame.at(0x12u)));
     build_driver_parameters_from_record(game, address_of(key_low->driver_parameters), key_high, request, pointer_cast<Object_088661B8_3>(&header), entry_count, entries);
-    destroy_entries_020(game.rt, game.ctx, entries);
+    destroy_entries_020(game, entries);
     release_info_and_object(game, &header);
 }
 
@@ -185,7 +185,7 @@ GT_FUNCTION(0x088619A8u, join_race_session, Word, (Game &game, Ptr<Object_088619
     reset_race_session_state(game, owner, 0u);
     if (title != 0u) copy_race_parameter(game, address_of(self->f0->session->course_codes[0u]), title);
     const u32 session = join_race_with_key(game, self->f0->session, pointer_cast<Object_088D46B8>(&state), 1u);
-    if (session != 0u) install_callbacks_020(game.rt, game.ctx, self);
+    if (session != 0u) install_callbacks_020(game, self);
     destroy_element_array(game, address_of(state));
     return session;
 }
@@ -199,7 +199,7 @@ GT_FUNCTION(0x08861B20u, set_up_race_session, Word, (Game &game, Ptr<Object_0885
     const u32 found = has_ghost_or_race_type_two(game, title);
     reset_race_session_state(game, owner, found);
     const u32 session = set_up_race_from_parameter(game, self->owner->session, title, options, 0u, 1u);
-    if (session != 0u) install_callbacks_020(game.rt, game.ctx, self);
+    if (session != 0u) install_callbacks_020(game, self);
     return session;
 }
 

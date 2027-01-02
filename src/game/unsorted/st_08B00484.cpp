@@ -11,24 +11,6 @@ namespace st_08B00484 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Copies a three-word vector; all of it is read before any of it is written.
-static void copy_vector_116(Runtime &rt, u32 to, u32 from) {
-    const u32 z = word(rt, from + 8u);
-    const u32 x = word(rt, from);
-    const u32 y = word(rt, from + 4u);
-    put(rt, to + 8u, z);
-    put(rt, to, x);
-    put(rt, to + 4u, y);
-}
-// Copies one 0xF0-byte record, word by word from the start.
-static void copy_record_116(Runtime &rt, u32 to, u32 from) {
-    for (u32 offset = 0u; offset < 0xF0u; offset += 4u) put(rt, to + offset, word(rt, from + offset));
-}
-
-} // namespace
-
 } // namespace st_08B00484
 } // namespace gt::game
 

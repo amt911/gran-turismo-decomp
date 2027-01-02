@@ -18,45 +18,6 @@ namespace st_08B04000 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Writes the geometry of one 0x70-byte record: the point at +0, then three 8-byte members at +0xC, +0x18 and +0x24
-// built from the point and the two side vectors. `pair` and `spare` are scratch words in the caller's frame.
-static void write_record_geometry_625(Runtime &rt, AllegrexContext &ctx, u32 record, u32 point, u32 near_side,
-                                      u32 far_side, u32 pair, u32 spare) {
-    const u32 x = word(rt, point);
-    const u32 y = word(rt, point + 4u);
-    const u32 z = word(rt, point + 8u);
-    put(rt, record, x);
-    put(rt, record + 8u, z);
-    put(rt, record + 4u, y);
-    const auto near_pair = call_full(rt, ctx, 0x08BAE264u, {near_side, point});
-    call(rt, ctx, 0x08BAE2B0u, {record + 0xCu, near_pair.v0, near_pair.v1});
-    const u32 joined = call(rt, ctx, 0x08C46D64u, {point});
-    call(rt, ctx, 0x08BAE364u, {record + 0x18u, joined});
-    const auto far_pair = call_full(rt, ctx, 0x08BAE264u, {far_side, point});
-    put(rt, pair + 4u, far_pair.v1);
-    put(rt, pair, far_pair.v0);
-    const u32 box = call(rt, ctx, 0x08C4ACC8u, {pair});
-    call(rt, ctx, 0x08BAE2B0u, {spare, word(rt, box), word(rt, box + 4u)});
-    call(rt, ctx, 0x08BAE364u, {record + 0x24u, spare});
-}
-
-// Ends a record: the float at +0x64 from 0x08B061D8, the word at +0x6C (0xFFF and two 10-bit fields), then 0x08B06978.
-static void finish_record_625(Runtime &rt, AllegrexContext &ctx, u32 record, u32 first_other, u32 second_other,
-                              u32 value, u32 field_low, u32 field_high, float scale, float bound, float offset) {
-    const float amount =
-        call_float(rt, ctx, 0x08B061D8u, {record, first_other, second_other}, {scale, bound, offset});
-    put_float(rt, record + 0x64u, amount);
-    u32 packed = with_bit_field(word(rt, record + 0x6Cu), 0xFFFu, 0u, 12u);
-    packed = with_bit_field(packed, field_low, 12u, 10u);
-    packed = with_bit_field(packed, field_high, 22u, 10u);
-    put(rt, record + 0x6Cu, packed);
-    call(rt, ctx, 0x08B06978u, {record, first_other, second_other, value});
-}
-
-} // namespace
-
 } // namespace st_08B04000
 } // namespace gt::game
 

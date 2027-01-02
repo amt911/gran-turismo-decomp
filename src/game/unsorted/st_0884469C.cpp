@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 0884469C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CE2.hpp"
 #include "gt/globals/08D74.hpp"
 #include "gt/types/0884.hpp"
@@ -20,12 +22,12 @@ using namespace gt::game::structured;
 namespace {
 
 // Drops the frame's reference to a reference-counted string (text - 0xC is its header); the shared empty string is left alone.
-static void release_string_708(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
+static void release_string_708(Game &game, u32 text) {
     constexpr u32 empty_string = &g_empty_string_sentinel;
     const u32 header = text - 0xCu;
-    give(ctx, empty_string);
+    low_word_before(game, empty_string);
     if (header == empty_string) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 } // namespace
@@ -112,7 +114,7 @@ GT_FUNCTION(0x0884CF78u, MCarThin_getCarCode, Word, (Game &game, u32 destination
         record->f18 = static_cast<u32>(number);
         record->f1C = static_cast<u32>(number >> 32);
         gt_core_holder_destroy(game, &holder);
-        release_string_708(game.rt, game.ctx, word(game, string), frame.at(0u));
+        release_string_708(game, word(game, string));
     } else {
         GT_LOCAL(u32, holder, 0x10u);
         mCarThin_holder_from(game, &holder, key);

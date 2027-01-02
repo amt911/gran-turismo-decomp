@@ -19,18 +19,6 @@ namespace st_08A89448 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Releases the string reference at `slot` unless it is the empty string sentinel 0x08D74FD0: 0x08B60804(ref - 4, -1) is asked
-// whether the reference was the last one; if so (or when the slot is not 0x08D74FD0 and the count went to zero) 0x08B8542C(ref - 0xC, flag) runs.
-static void release_string_818(Runtime &rt, AllegrexContext &ctx, u32 ref, u32 flag) {
-    if (ref - 0xCu == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {ref - 4u, 0xFFFFFFFFu})) > 0) return;
-    call(rt, ctx, 0x08B8542Cu, {ref - 0xCu, flag});
-}
-
-} // namespace
-
 } // namespace st_08A89448
 } // namespace gt::game
 

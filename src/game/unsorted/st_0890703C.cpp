@@ -11,51 +11,6 @@ namespace st_0890703C {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Adds one to the count at owner+0x2C, between the calls to 0x08B34888 and 0x08B34B24.
-static void add_owner_reference_045(Runtime &rt, AllegrexContext &ctx, u32 owner) {
-    call(rt, ctx, 0x08B34888u, {owner});
-    put(rt, owner + 0x2Cu, word(rt, owner + 0x2Cu) + 1u);
-    call(rt, ctx, 0x08B34B24u, {owner});
-}
-
-// Drops one from the count at owner+0x2C; a count already at zero tears the owner down instead.
-static void release_owner_reference_045(Runtime &rt, AllegrexContext &ctx, u32 owner) {
-    call(rt, ctx, 0x08B34888u, {owner});
-    if (word(rt, owner + 0x2Cu) == 0u) {
-        call(rt, ctx, 0x08B34B24u, {owner});
-        const u32 held = owner + 0x34u;
-        const u32 holder = word(rt, held + 4u);
-        if (holder != 0u) {
-            call_virtual(rt, ctx, holder, 0u, {holder, word(rt, owner + 0x34u)});
-            put(rt, held + 4u, 0u);
-            put(rt, owner + 0x34u, 0u);
-        }
-        call(rt, ctx, 0x08B28BE0u, {owner});
-        call(rt, ctx, 0x08B64654u, {owner});
-        return;
-    }
-    put(rt, owner + 0x2Cu, word(rt, owner + 0x2Cu) - 1u);
-    u32 item = 0u;
-    u32 disposer = 0u;
-    if (word(rt, owner + 0x2Cu) == 0u) {
-        const u32 pending = word(rt, owner + 0x34u);
-        if (pending != 0u) {
-            disposer = word(rt, owner + 0x38u);
-            item = pending;
-            put(rt, owner + 0x34u, 0u);
-            put(rt, owner + 0x38u, 0u);
-        }
-        if (u8_at(rt, owner + 0x30u) != 0u) call(rt, ctx, 0x08B34C1Cu, {owner});
-    }
-    call(rt, ctx, 0x08B34B24u, {owner});
-    if (item != 0u) call_virtual(rt, ctx, item, 8u, {item});
-    if (disposer != 0u) call_virtual(rt, ctx, disposer, 0u, {disposer, item});
-}
-
-} // namespace
-
 } // namespace st_0890703C
 } // namespace gt::game
 

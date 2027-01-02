@@ -14,28 +14,6 @@ namespace st_08A7951C {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Drops one reference to the string whose characters are at `data` (header 12 bytes before; the empty one is never freed).
-static void release_string_r399(Runtime &rt, AllegrexContext &ctx, u32 data, u32 allocator) {
-    const u32 header = data - 0xCu;
-    if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, allocator});
-}
-
-// True when the string at `key` sorts before the string at +0x10 of the map node (shorter length first, then the lengths).
-static bool key_before_node_r399(Runtime &rt, AllegrexContext &ctx, u32 key, u32 node) {
-    const u32 mine = word(rt, key);
-    const u32 length = word(rt, mine - 0xCu);
-    const u32 theirs = word(rt, node + 0x10u);
-    const u32 their_length = word(rt, theirs - 0xCu);
-    const u32 shorter = their_length < length ? their_length : length;
-    const u32 compared = call(rt, ctx, guest::memcmp, {mine, theirs, shorter});
-    return signed_of(compared != 0u ? compared : length - their_length) < 0;
-}
-
-} // namespace
-
 } // namespace st_08A7951C
 } // namespace gt::game
 

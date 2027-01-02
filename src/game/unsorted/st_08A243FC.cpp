@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A243FC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CAB.hpp"
 #include "gt/globals/08CDE.hpp"
 #include "gt/globals/08D69.hpp"
@@ -35,10 +36,10 @@ namespace {
 static constexpr u32 kEmptyStringBlock_087 = &g_empty_string_sentinel;
 
 // Drops one use of the string whose characters are at `text` and frees its block (12 bytes before) on the last one.
-static void release_string_087(Runtime &rt, AllegrexContext &ctx, u32 text, u32 pad) {
+static void release_string_087(Game &game, u32 text) {
     const u32 block = text - 0xCu;
     if (block == kEmptyStringBlock_087) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {block, pad});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, block);
 }
 
 } // namespace
@@ -73,8 +74,8 @@ GT_FUNCTION(0x08A243FCu, MEngineSound_loadPreset, Void, (Game &game, u32 destina
     call_virtual(game, second, 0xCu, {address_of(local_8), second});
 
     const u32 answer = forward_name_to_object(game, table, first_name, local_8);
-    release_string_087(game.rt, game.ctx, local_8, frame.at(1u));
-    release_string_087(game.rt, game.ctx, local_C, frame.at(0u));
+    release_string_087(game, local_8);
+    release_string_087(game, local_C);
 
     GT_LOCAL(u32, result, 4u);
     adhoc_new_bool_object(game, address_of(result), answer);
@@ -118,7 +119,7 @@ GT_FUNCTION(0x08A25FACu, MUnit_GetUnitKeywordOfTorque, Void, (Game &game, u32 de
     if (destination != address_of(result)) gt_core_holder_reset(game, destination, result);
     gt_core_holder_destroy(game, &result);
     const u32 characters = text;
-    release_string_087(game.rt, game.ctx, characters, frame.at(0u));
+    release_string_087(game, characters);
 }
 
 // Stores in the holder `destination` a new list of integer objects, one for each of the (up to 14) values 0x08ABD5EC reports.
@@ -164,9 +165,9 @@ GT_FUNCTION(0x08A29408u, MProductInformation_GetProductInformationString, Void, 
         StringObject_make(game, &result, &text);
         if (destination != address_of(result)) gt_core_holder_reset(game, destination, result);
         gt_core_holder_destroy(game, &result);
-        release_string_087(game.rt, game.ctx, text, frame.at(1u));
+        release_string_087(game, text);
     }
-    release_string_087(game.rt, game.ctx, word(game, source), frame.at(0u));
+    release_string_087(game, word(game, source));
 }
 
 // Script function (destination, argument count, argument array): packs the integers of the first two arguments as
@@ -286,7 +287,7 @@ GT_FUNCTION(0x08A29C9Cu, MSystemConfiguration_TimeToString, Void, (Game &game, u
     if (destination != result) gt_core_holder_reset(game, destination, word(game, result));
     gt_core_holder_destroy(game, result);
     const u32 made = Ptr<Object_08A29C9C_text>(text)->f0;
-    release_string_087(game.rt, game.ctx, made, release_pad);
+    release_string_087(game, made);
 }
 
 // Builds a 0x38-byte object from the text at 0x08CABD04, sets one integer attribute on it (name and value at 0x08CDEC44) and

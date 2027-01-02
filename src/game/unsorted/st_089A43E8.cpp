@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089A43E8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CA4.hpp"
 #include "gt/globals/08CBA.hpp"
 #include "gt/globals/08CF3.hpp"
@@ -32,24 +33,24 @@ using namespace gt::game::structured;
 namespace {
 
 // Drops one reference of the string whose characters are at `data` (header 0xC bytes before, count at data - 4) unless it is the shared empty one.
-static void release_string_065(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
+static void release_string_065(Game &game, u32 data) {
     const u32 header = data - 0xCu;
-    give(ctx, &g_empty_string_sentinel);
+    low_word_before(game, &g_empty_string_sentinel);
     if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 // One step of the owner's sub-state (+0x1C) on the child at `child_offset`: starts it (virtual +0x1B0) once, then
 // tells whether the sub-state is 1 and the child (if any) has flag 0x40000 of +0x60 clear.
-static bool child_done_065(Runtime &rt, AllegrexContext &ctx, u32 owner, u32 child_offset) {
-    if (word(rt, owner + 0x1Cu) == 0u) {
-        const u32 child = word(rt, owner + child_offset);
-        put(rt, owner + 0x1Cu, 1u);
-        if (child != 0u) call_virtual(rt, ctx, child, 0x1B0u, {child});
+static bool child_done_065(Game &game, u32 owner, u32 child_offset) {
+    if (word(game, owner + 0x1Cu) == 0u) {
+        const u32 child = word(game, owner + child_offset);
+        put(game, owner + 0x1Cu, 1u);
+        if (child != 0u) call_virtual(game, child, 0x1B0u, {child});
     }
-    if (word(rt, owner + 0x1Cu) != 1u) return false;
-    const u32 child = word(rt, owner + child_offset);
-    return child == 0u || (word(rt, child + 0x60u) & 0x40000u) == 0u;
+    if (word(game, owner + 0x1Cu) != 1u) return false;
+    const u32 child = word(game, owner + child_offset);
+    return child == 0u || (word(game, child + 0x60u) & 0x40000u) == 0u;
 }
 
 } // namespace
@@ -90,7 +91,7 @@ GT_FUNCTION(0x089A43E8u, MRootWindow_existGpbBinary, Void, (Game &game, u32 owne
     const u32 object = result;
     if (owner != address_of(result)) gt_core_holder_reset(game, owner, object);
     gt_core_holder_destroy(game, &result);
-    release_string_065(game.rt, game.ctx, text.string_rep, frame.at(0x0u));
+    release_string_065(game, text.string_rep);
     gt_core_holder_destroy(game, &source);
 }
 
@@ -122,7 +123,7 @@ GT_FUNCTION(0x089A44F0u, MRootWindow_getGpbBinary, Void, (Game &game, u32 out, P
     }
     if (out != made) gt_core_holder_reset(game, out, word(game, made));
     gt_core_holder_destroy(game, made);
-    release_string_065(game.rt, game.ctx, text, frame.at(0x0u));
+    release_string_065(game, text);
 }
 
 // When *a2 is set and the map at a0 + 0x16C passes the 0x08BF63A8 check: finds the string key a1 (inserting a default
@@ -160,7 +161,7 @@ GT_FUNCTION(0x089A54A0u, assign_value_by_key, Word, (Game &game, Ptr<Object_089A
         func_089FE2F0(game, address_of(built), &fallback.core_holder);
         record = insert_holder_map_hinted(game, map, record, entry);
         gt_core_holder_destroy(game, &built);
-        release_string_065(game.rt, game.ctx, word(game, entry), frame.at(0x0u));
+        release_string_065(game, word(game, entry));
         result = gt_core_holder_destroy(game, &fallback.core_holder);
     }
     const Ptr<u32> target = record + 0x14u;
@@ -257,7 +258,7 @@ GT_FUNCTION(0x089A7414u, advance_transition_state, Void, (Game &game, Ptr<mRootT
         gt_libc_page_heap_heap_lock(game, data_root_transition_lock);
         u32 state = owner->first_state;
         if (state == 0u) {
-            if (child_done_065(game.rt, game.ctx, owner, 0x20u)) {
+            if (child_done_065(game, owner, 0x20u)) {
                 state = 1u;
                 owner->first_state = state;
                 owner->second_state = 0u;
@@ -265,7 +266,7 @@ GT_FUNCTION(0x089A7414u, advance_transition_state, Void, (Game &game, Ptr<mRootT
                 state = owner->first_state;
             }
         } else if (state == 2u) {
-            if (child_done_065(game.rt, game.ctx, owner, 0x24u)) {
+            if (child_done_065(game, owner, 0x24u)) {
                 state = 3u;
                 owner->second_state = 2u;
                 owner->first_state = state;

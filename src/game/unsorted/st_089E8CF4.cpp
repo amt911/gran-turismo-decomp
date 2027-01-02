@@ -24,17 +24,17 @@ using namespace gt::game::structured;
 namespace {
 
 // Hands a script binding two member descriptors (8-byte pairs), each copied to the stack first.
-static void bind_property_zr907(Runtime &rt, AllegrexContext &ctx, u32 registrar, u32 object, u32 name, u32 getter_copy, u32 getter,
+static void bind_property_zr907(Game &game, u32 registrar, u32 object, u32 name, u32 getter_copy, u32 getter,
                                 u32 setter_copy, u32 setter) {
-    const u32 getter_low = word(rt, getter);
-    const u32 getter_high = word(rt, getter + 4u);
-    const u32 setter_low = word(rt, setter);
-    const u32 setter_high = word(rt, setter + 4u);
-    put(rt, getter_copy, getter_low);
-    put(rt, getter_copy + 4u, getter_high);
-    put(rt, setter_copy, setter_low);
-    put(rt, setter_copy + 4u, setter_high);
-    call(rt, ctx, registrar, {object, name, getter_copy, setter_copy, getter_high, setter_high});
+    const u32 getter_low = word(game, getter);
+    const u32 getter_high = word(game, getter + 4u);
+    const u32 setter_low = word(game, setter);
+    const u32 setter_high = word(game, setter + 4u);
+    put(game, getter_copy, getter_low);
+    put(game, getter_copy + 4u, getter_high);
+    put(game, setter_copy, setter_low);
+    put(game, setter_copy + 4u, setter_high);
+    call_address(game, registrar, {object, name, getter_copy, setter_copy, getter_high, setter_high});
 }
 
 } // namespace
@@ -52,7 +52,7 @@ using namespace st_089E8CF4;
 GT_FUNCTION(0x089E8CF4u, mIconBox_register_members, Word, (Game &game, Ptr<Object_08808D54> self)) {
     GT_FRAME(0x120u);
     GT_LOCAL(Object_08C0A010_2, local_8, 8u);
-    const Saved callers(game.rt, game.ctx, frame, {{16u, 0x100u}, {17u, 0x104u}, {18u, 0x108u}, {19u, 0x10Cu}, {31u, 0x110u}});
+    const Saved callers(game, frame, {{16u, 0x100u}, {17u, 0x104u}, {18u, 0x108u}, {19u, 0x10Cu}, {31u, 0x110u}});
 
     // The object's virtual +0x108 fills a string at frame+4, which is released right away.
     const u32 name_string = frame.at(4u);
@@ -75,21 +75,21 @@ GT_FUNCTION(0x089E8CF4u, mIconBox_register_members, Word, (Game &game, Ptr<Objec
 
     register_method_by_symbol(game, self, &g_method_symbol, 0x089E9504u);
 
-    bind_property_zr907(game.rt, game.ctx, 0x08C09D7Cu, self, text_08CA7A70, frame.at(0xF8u), method_08C8D7B8, frame.at(0xF0u), method_08C8D7B0);
-    bind_property_zr907(game.rt, game.ctx, 0x08C09D7Cu, self, text_08CA7A7C, frame.at(0xE8u), method_08C8D7A8, frame.at(0xE0u), method_08C8D7A0);
-    bind_property_zr907(game.rt, game.ctx, 0x08C09D7Cu, self, text_08CA78EC, frame.at(0xD8u), method_08C8D798, frame.at(0xD0u), method_08C8D790);
-    bind_property_zr907(game.rt, game.ctx, 0x08C09D7Cu, self, text_08CA78F8, frame.at(0xC8u), method_08C8D788, frame.at(0xC0u), method_08C8D780);
-    bind_property_zr907(game.rt, game.ctx, 0x08C09A84u, self, text_08CA7904, frame.at(0xB8u), method_08C8D778, frame.at(0xB0u), method_08C8D770);
-    bind_property_zr907(game.rt, game.ctx, 0x08C09A84u, self, text_08CA7918, frame.at(0xA8u), method_08C8D768, frame.at(0xA0u), method_08C8D760);
-    bind_property_zr907(game.rt, game.ctx, 0x08C09A84u, self, text_08CA7924, frame.at(0x98u), method_08C8D758, frame.at(0x90u), method_08C8D750);
-    bind_property_zr907(game.rt, game.ctx, 0x08C09C00u, self, text_08CA7968, frame.at(0x88u), method_08C8D748, frame.at(0x80u), method_08C8D740);
-    bind_property_zr907(game.rt, game.ctx, 0x08C09C00u, self, text_08CA7978, frame.at(0x78u), method_08C8D738, frame.at(0x70u), method_08C8D730);
-    bind_property_zr907(game.rt, game.ctx, 0x08C09C00u, self, text_08CA7994, frame.at(0x68u), method_08C8D728, frame.at(0x60u), method_08C8D720);
-    bind_property_zr907(game.rt, game.ctx, 0x08C09C00u, self, text_08CA7980, frame.at(0x58u), method_08C8D718, frame.at(0x50u), method_08C8D710);
-    bind_property_zr907(game.rt, game.ctx, 0x08C09A84u, self, text_08CA7930, frame.at(0x48u), method_08C8D708, frame.at(0x40u), method_08C8D700);
-    bind_property_zr907(game.rt, game.ctx, 0x08C09A84u, self, text_08CA7940, frame.at(0x38u), method_08C8D6F8, frame.at(0x30u), method_08C8D6F0);
-    bind_property_zr907(game.rt, game.ctx, 0x08C09A84u, self, text_08CA7950, frame.at(0x28u), method_08C8D6E8, frame.at(0x20u), method_08C8D6E0);
-    bind_property_zr907(game.rt, game.ctx, 0x08C09A84u, self, text_08CA795C, frame.at(0x18u), method_08C8D6D8, frame.at(0x10u), method_08C8D6D0);
+    bind_property_zr907(game, 0x08C09D7Cu, self, text_08CA7A70, frame.at(0xF8u), method_08C8D7B8, frame.at(0xF0u), method_08C8D7B0);
+    bind_property_zr907(game, 0x08C09D7Cu, self, text_08CA7A7C, frame.at(0xE8u), method_08C8D7A8, frame.at(0xE0u), method_08C8D7A0);
+    bind_property_zr907(game, 0x08C09D7Cu, self, text_08CA78EC, frame.at(0xD8u), method_08C8D798, frame.at(0xD0u), method_08C8D790);
+    bind_property_zr907(game, 0x08C09D7Cu, self, text_08CA78F8, frame.at(0xC8u), method_08C8D788, frame.at(0xC0u), method_08C8D780);
+    bind_property_zr907(game, 0x08C09A84u, self, text_08CA7904, frame.at(0xB8u), method_08C8D778, frame.at(0xB0u), method_08C8D770);
+    bind_property_zr907(game, 0x08C09A84u, self, text_08CA7918, frame.at(0xA8u), method_08C8D768, frame.at(0xA0u), method_08C8D760);
+    bind_property_zr907(game, 0x08C09A84u, self, text_08CA7924, frame.at(0x98u), method_08C8D758, frame.at(0x90u), method_08C8D750);
+    bind_property_zr907(game, 0x08C09C00u, self, text_08CA7968, frame.at(0x88u), method_08C8D748, frame.at(0x80u), method_08C8D740);
+    bind_property_zr907(game, 0x08C09C00u, self, text_08CA7978, frame.at(0x78u), method_08C8D738, frame.at(0x70u), method_08C8D730);
+    bind_property_zr907(game, 0x08C09C00u, self, text_08CA7994, frame.at(0x68u), method_08C8D728, frame.at(0x60u), method_08C8D720);
+    bind_property_zr907(game, 0x08C09C00u, self, text_08CA7980, frame.at(0x58u), method_08C8D718, frame.at(0x50u), method_08C8D710);
+    bind_property_zr907(game, 0x08C09A84u, self, text_08CA7930, frame.at(0x48u), method_08C8D708, frame.at(0x40u), method_08C8D700);
+    bind_property_zr907(game, 0x08C09A84u, self, text_08CA7940, frame.at(0x38u), method_08C8D6F8, frame.at(0x30u), method_08C8D6F0);
+    bind_property_zr907(game, 0x08C09A84u, self, text_08CA7950, frame.at(0x28u), method_08C8D6E8, frame.at(0x20u), method_08C8D6E0);
+    bind_property_zr907(game, 0x08C09A84u, self, text_08CA795C, frame.at(0x18u), method_08C8D6D8, frame.at(0x10u), method_08C8D6D0);
 
     register_attribute(game, self, text_08CA7A88, 0x089EBB1Cu, 0x089EBB1Cu);
     register_attribute(game, self, text_08CA7A98, 0x089EBC24u, 0x089EBC24u);

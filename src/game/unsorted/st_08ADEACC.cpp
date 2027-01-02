@@ -21,7 +21,7 @@ using namespace structured;
 // 0x08AD83B8 when the flag word at 0x08CDFB3C is odd and answers 0.
 GT_FUNCTION(0x08ADEACCu, get_table_word, Word, (Game &game, u32 index)) {
     GT_FRAME(0x10u);
-    Saved saved(game.rt, game.ctx, frame, {{31u, 0x0u}});
+    Saved saved(game, frame, {{31u, 0x0u}});
     if (index < 0x20u) {
         return word(game, &g_settings_pool + index * 4u + 0x234u);
     }
@@ -38,7 +38,7 @@ GT_FUNCTION(0x08AE70C0u, create_voice_group, Word, (Game &game, Ptr<Object_08AE7
     GT_FRAME(0x40u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    Saved saved(game.rt, game.ctx, frame,
+    Saved saved(game, frame,
                 {{30u, 0x30u}, {21u, 0x24u}, {20u, 0x20u}, {18u, 0x18u}, {31u, 0x34u}, {23u, 0x2Cu}, {22u, 0x28u},
                  {19u, 0x1Cu}, {17u, 0x14u}, {16u, 0x10u}});
     local_0 = first;
@@ -181,7 +181,7 @@ GT_FUNCTION(0x08AE70C0u, create_voice_group, Word, (Game &game, Ptr<Object_08AE7
 GT_FUNCTION(0x08AE7618u, create_voice_group_from_record, Word,
             (Game &game, Ptr<Object_08AE753C> object, u32 context, u32 kind, u32 mode, u32 first, u32 count, u32 second, u32 third)) {
     GT_FRAME(0xA0u);
-    Saved saved(game.rt, game.ctx, frame,
+    Saved saved(game, frame,
                 {{22u, 0x88u}, {21u, 0x84u}, {20u, 0x80u}, {19u, 0x7Cu}, {18u, 0x78u}, {16u, 0x70u}, {31u, 0x94u},
                  {30u, 0x90u}, {23u, 0x8Cu}, {17u, 0x74u}});
     put(game, frame.at(0x64u), object);

@@ -27,25 +27,17 @@ using namespace gt::game::structured;
 namespace {
 
 // Copies `size` bytes (a multiple of 16) in blocks of four words: each block is read whole before it is written.
-static void copy_blocks_881(Runtime &rt, u32 destination, u32 source, u32 size) {
+static void copy_blocks_881(Game &game, u32 destination, u32 source, u32 size) {
     for (u32 offset = 0u; offset != size; offset += 0x10u) {
-        const u32 first = word(rt, source + offset);
-        const u32 second = word(rt, source + offset + 4u);
-        const u32 third = word(rt, source + offset + 8u);
-        const u32 fourth = word(rt, source + offset + 0xCu);
-        put(rt, destination + offset, first);
-        put(rt, destination + offset + 4u, second);
-        put(rt, destination + offset + 8u, third);
-        put(rt, destination + offset + 0xCu, fourth);
+        const u32 first = word(game, source + offset);
+        const u32 second = word(game, source + offset + 4u);
+        const u32 third = word(game, source + offset + 8u);
+        const u32 fourth = word(game, source + offset + 0xCu);
+        put(game, destination + offset, first);
+        put(game, destination + offset + 4u, second);
+        put(game, destination + offset + 8u, third);
+        put(game, destination + offset + 0xCu, fourth);
     }
-}
-
-// Assigns a shared control block to the slot: the new one is retained, the one the slot holds then is released.
-static void assign_block_881(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 block) {
-    if (block == word(rt, slot)) return;
-    retain_block(rt, ctx, block);
-    release_block(rt, ctx, word(rt, slot));
-    put(rt, slot, block);
 }
 
 } // namespace

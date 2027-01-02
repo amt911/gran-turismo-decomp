@@ -18,15 +18,15 @@ using namespace gt::game::structured;
 namespace {
 
 // Initial state of the 0x38-byte object with table 0x08CD6F28: scale 1.0 at +0x30 and every other field up to +0x34 zero.
-static void initialise_scaled_object_836(Runtime &rt, u32 object) {
-    put(rt, object, methods_08CD6F28);
-    put_float(rt, object + 0x30u, 1.0f);
-    put16(rt, object + 0x34u, 0u);
-    for (u32 offset = 0x4u; offset <= 0x18u; offset += 4u) put(rt, object + offset, 0u);
-    for (u32 offset = 0x1Cu; offset <= 0x23u; ++offset) put8(rt, object + offset, 0u);
-    put(rt, object + 0x24u, 0u);
-    put(rt, object + 0x28u, 0u);
-    put(rt, object + 0x2Cu, 0u);
+static void initialise_scaled_object_836(Game &game, u32 object) {
+    put(game, object, methods_08CD6F28);
+    put_float(game, object + 0x30u, 1.0f);
+    put16(game, object + 0x34u, 0u);
+    for (u32 offset = 0x4u; offset <= 0x18u; offset += 4u) put(game, object + offset, 0u);
+    for (u32 offset = 0x1Cu; offset <= 0x23u; ++offset) put8(game, object + offset, 0u);
+    put(game, object + 0x24u, 0u);
+    put(game, object + 0x28u, 0u);
+    put(game, object + 0x2Cu, 0u);
 }
 
 } // namespace

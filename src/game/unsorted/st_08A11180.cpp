@@ -32,21 +32,21 @@ using namespace gt::game::structured;
 namespace {
 
 // Copies the word pair at `source` (a table that starts at 0x08C8E180) to its mirror slot in the frame; returns the pair.
-static std::pair<u32, u32> copy_pair_084(Runtime &rt, const GuestFrame &frame, u32 source) {
-    const u32 low = word(rt, source);
-    const u32 high = word(rt, source + 4u);
+static std::pair<u32, u32> copy_pair_084(Game &game, const Frame &frame, u32 source) {
+    const u32 low = word(game, source);
+    const u32 high = word(game, source + 4u);
     const u32 slot = frame.at(source - method_08C8E178);
-    put(rt, slot, low);
-    put(rt, slot + 4u, high);
+    put(game, slot, low);
+    put(game, slot + 4u, high);
     return {low, high};
 }
 
 // Registers a binding that takes two stack copies of consecutive table pairs (`source` and the one below it).
-static void bind_two_pairs_084(Runtime &rt, AllegrexContext &ctx, const GuestFrame &frame, u32 function, u32 object, u32 name,
+static void bind_two_pairs_084(Game &game, const Frame &frame, u32 function, u32 object, u32 name,
                                u32 source) {
-    const u32 first_high = copy_pair_084(rt, frame, source).second;
-    const u32 second_high = copy_pair_084(rt, frame, source - 8u).second;
-    call(rt, ctx, function,
+    const u32 first_high = copy_pair_084(game, frame, source).second;
+    const u32 second_high = copy_pair_084(game, frame, source - 8u).second;
+    call_address(game, function,
          {object, name, frame.at(source - method_08C8E178), frame.at(source - method_08C8E180), first_high, second_high});
 }
 
@@ -91,18 +91,18 @@ GT_FUNCTION(0x08A11180u, mActor_register_members, Word, (Game &game, Ptr<Object_
         source -= 8u;
     }
 
-    bind_two_pairs_084(game.rt, game.ctx, frame, 0x08C14C48u, object, text_08CA96BC, method_08C8E210);
-    bind_two_pairs_084(game.rt, game.ctx, frame, 0x08C14C48u, object, text_08CA96D4, method_08C8E200);
-    bind_two_pairs_084(game.rt, game.ctx, frame, 0x08C14F40u, object, text_08CA96E4, method_08C8E1F0);
-    bind_two_pairs_084(game.rt, game.ctx, frame, 0x08C14F40u, object, text_08CA96FC, method_08C8E1E0);
+    bind_two_pairs_084(game, frame, 0x08C14C48u, object, text_08CA96BC, method_08C8E210);
+    bind_two_pairs_084(game, frame, 0x08C14C48u, object, text_08CA96D4, method_08C8E200);
+    bind_two_pairs_084(game, frame, 0x08C14F40u, object, text_08CA96E4, method_08C8E1F0);
+    bind_two_pairs_084(game, frame, 0x08C14F40u, object, text_08CA96FC, method_08C8E1E0);
     register_attribute_with_one_handler(game, object, text_08CA97FC, 0x08A10358u, 0u);
     register_attribute_with_one_handler(game, object, text_08CA9808, 0x08A103E0u, 0u);
-    bind_two_pairs_084(game.rt, game.ctx, frame, 0x08C14DC4u, object, text_08CA9814, method_08C8E1D0);
-    bind_two_pairs_084(game.rt, game.ctx, frame, 0x08C14DC4u, object, text_08CA9824, method_08C8E1C0);
-    bind_two_pairs_084(game.rt, game.ctx, frame, 0x08C14DC4u, object, text_08CA9834, method_08C8E1B0);
-    bind_two_pairs_084(game.rt, game.ctx, frame, 0x08C14DC4u, object, text_08CA9844, method_08C8E1A0);
+    bind_two_pairs_084(game, frame, 0x08C14DC4u, object, text_08CA9814, method_08C8E1D0);
+    bind_two_pairs_084(game, frame, 0x08C14DC4u, object, text_08CA9824, method_08C8E1C0);
+    bind_two_pairs_084(game, frame, 0x08C14DC4u, object, text_08CA9834, method_08C8E1B0);
+    bind_two_pairs_084(game, frame, 0x08C14DC4u, object, text_08CA9844, method_08C8E1A0);
     register_attribute(game, object, text_08CA9604, 0x08A10468u, 0x08A10468u);
-    bind_two_pairs_084(game.rt, game.ctx, frame, 0x08C14C48u, object, text_08CA9854, data_08C8E190);
+    bind_two_pairs_084(game, frame, 0x08C14C48u, object, text_08CA9854, data_08C8E190);
     const auto [low, high] = copy_pair_084(game, frame, method_08C8E180);
     return register_actor_property_with_pair(game, object, text_08CA985C, 0u, frame.at(8u));
 }

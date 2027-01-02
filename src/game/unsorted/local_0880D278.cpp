@@ -22,7 +22,7 @@ using namespace structured;
 
 namespace {
 
-void release_string(Game &game, u32 data, u32 empty, u32 slot) {
+void release_string(Game &game, u32 data, u32 empty) {
     const u32 header = data - 0xCu;
     if (header == empty) return;
     if (static_cast<s32>(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) > 0) return;
@@ -103,7 +103,7 @@ GT_FUNCTION(0x0880D278u, MSceneFace_setPreviewPath, Word, (Game &game, u32 out, 
         u32 data = text;
         const u32 length = word(game, data - 0xCu);
         const u32 last = length - 1u;
-        if (!(last < length)) func_08B5AEDC(game, text_08C985B8);
+        if (!(last < length)) throw_out_of_range(game, text_08C985B8);
         Ptr<s8> character_at = data + last;
         if (static_cast<s32>(word(game, data - 0xCu + 8u)) >= 0) {
             String_leak_hard(game, &text);
@@ -118,13 +118,13 @@ GT_FUNCTION(0x0880D278u, MSceneFace_setPreviewPath, Word, (Game &game, u32 out, 
             String_from_text(game, pointer_cast<Object_08B85EB8>(&local_8), table_preview_path_text, frame.at(0x3));
             concatenate_strings(game, copy_slot, &text, &local_8);
             String_assign(game, &text, copy_slot);
-            release_string(game, word(game, frame.at(0xC)), kEmpty, frame.at(0x2));
-            release_string(game, local_8, kEmpty, frame.at(0x1));
+            release_string(game, word(game, frame.at(0xC)), kEmpty);
+            release_string(game, local_8, kEmpty);
         }
         Ptr<Object_0880D278_holder> holder = scope;
         if (holder == 0u) gt_core_null_object_check(game);
         func_0880B774(game, holder->fE8, pointer_cast<Object_0880B774_1>(&text));
-        release_string(game, text, kEmpty, frame.at(0x0));
+        release_string(game, text, kEmpty);
         gt_core_holder_destroy(game, &scope);
         answer = 1u;
     }

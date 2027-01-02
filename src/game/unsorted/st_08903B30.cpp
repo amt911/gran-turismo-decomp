@@ -12,40 +12,6 @@ namespace st_08903B30 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Axis-aligned extent of the segment at `base` (x, y, z at +0, +4, +8 and a fourth word at +0xC): the length from
-// 0x08B4A720 of the delta vector, scaled by the fourth word (minus 1 when `shrink` is set). The four 0x08B4xxxx calls
-// work on the frame slots at +0x24, +0x54 and +0x60; f12 comes from +0x48.
-static float segment_length_547(Runtime &rt, AllegrexContext &ctx, u32 base, u32 scratch, u32 work, u32 tail, bool shrink) {
-    const float dx = float_at(rt, base + 0xCu) - float_at(rt, base);
-    const float dy = float_at(rt, base + 0x14u) - float_at(rt, base + 8u);
-    const float dz = float_at(rt, tail + 0xCu) - float_at(rt, tail);
-    put_float(rt, scratch + 0xCu, dx);
-    put_float(rt, scratch + 0x14u, dy);
-    put_float(rt, scratch + 0x10u, 0.0f);
-    put_float(rt, scratch + 0x18u, dz);
-    put_float(rt, scratch + 0x1Cu, 0.0f);
-    call(rt, ctx, 0x08B4AA68u, {scratch + 0xCu, scratch + 0xCu, scratch + 0xCu});
-    put_float(rt, work, float_at(rt, scratch));
-    put_float(rt, work + 4u, float_at(rt, scratch + 4u));
-    put_float(rt, work + 8u, float_at(rt, scratch + 8u));
-    call(rt, ctx, 0x08B4A5E8u, {work}, {float_at(rt, work), float_at(rt, work + 4u), float_at(rt, work + 8u)});
-    put_float(rt, tail, float_at(rt, scratch + 0xCu));
-    put_float(rt, tail + 4u, float_at(rt, scratch + 0x10u));
-    put_float(rt, tail + 8u, float_at(rt, scratch + 0x14u));
-    call(rt, ctx, 0x08B4AA34u, {tail, tail, work});
-    put_float(rt, work, float_at(rt, tail));
-    put_float(rt, work + 4u, float_at(rt, tail + 4u));
-    put_float(rt, work + 8u, float_at(rt, tail + 8u));
-    const float squared = call_float(rt, ctx, 0x08B4A720u, {work});
-    const float length = std::sqrt(squared);
-    const float span = float_at(rt, scratch + 4u);
-    return psp_mul(length, shrink ? span - 1.0f : span);
-}
-
-} // namespace
-
 } // namespace st_08903B30
 } // namespace gt::game
 

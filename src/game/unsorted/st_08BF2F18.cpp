@@ -16,13 +16,13 @@ namespace {
 
 // Runs the pointer-to-member at +0x14/+0x18 of `binding` (function or vtable offset; this adjustment * 2 | virtual flag)
 // on `object`; returns what the member returns.
-static u32 run_first_member_r516(Runtime &rt, AllegrexContext &ctx, u32 binding, u32 object) {
-    const u32 adjust = word(rt, binding + 0x18u);
-    const u32 function = word(rt, binding + 0x14u);
+static u32 run_first_member_r516(Game &game, u32 binding, u32 object) {
+    const u32 adjust = word(game, binding + 0x18u);
+    const u32 function = word(game, binding + 0x14u);
     const u32 self = object + static_cast<u32>(signed_of(adjust) >> 1);
     u32 target = function;
-    if ((adjust & 1u) != 0u) target = word(rt, word(rt, self) + function);
-    return call_pointer(rt, ctx, target, {self, object, function});
+    if ((adjust & 1u) != 0u) target = word(game, word(game, self) + function);
+    return call_pointer(game, target, {self, object, function}).v0;
 }
 
 } // namespace
@@ -41,7 +41,7 @@ static u32 chain_members_r516(Game &game, u32 binding, u32 object, u32 extra) {
     u32 target = 0u;
     {
         GT_FRAME(0x10u);
-        const u32 result = run_first_member_r516(game.rt, game.ctx, binding, object);
+        const u32 result = run_first_member_r516(game, binding, object);
         const u32 adjust = word(game, binding + 0x28u);
         self = result + static_cast<u32>(signed_of(adjust) >> 1);
         if ((adjust & 1u) != 0u) {

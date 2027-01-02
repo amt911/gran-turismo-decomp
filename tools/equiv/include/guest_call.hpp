@@ -13,6 +13,8 @@ extern unsigned equiv_explicit_args;
 extern unsigned equiv_explicit_fargs;
 
 namespace gt {
+constexpr bool exceptions_in_cpp = false;  // nothing is thrown in a case
+
 struct GuestStopped : std::exception {
     const char *what() const noexcept override { return "call_guest on a stopped runtime"; }
 };

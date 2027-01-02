@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A45324 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CF6.hpp"
 #include "gt/globals/08D74.hpp"
 #include "gt/types/08A4.hpp"
@@ -27,10 +28,10 @@ namespace {
 // Drops a text node: `text` is the string pointer (its header sits 0xC bytes before it); the shared empty text
 // 0x08D74FD0 is left alone, otherwise 0x08B60804 drops a reference and, when none is left, 0x08B8542C frees the node
 // with the caller's frame base `scratch`.
-static void release_text_803(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
+static void release_text_803(Game &game, u32 text) {
     const u32 header = text - 0xCu;
     if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 } // namespace
@@ -54,7 +55,7 @@ GT_FUNCTION(0x08A45324u, mBlob_fill_class, Word, (Game &game)) {
 // destroyed, and both texts are released.
 GT_FUNCTION(0x08A46F64u, adhoc_init_242DCC_GetParameter, Void, (Game &game, u32 owner, s32 count, Ptr<Object_08A46F64_2> record_slot)) {
     GT_FRAME(0x30u);
-    const Saved saved(game.rt, game.ctx, frame, {{18u, 0x28u}, {17u, 0x24u}, {16u, 0x20u}, {31u, 0x2Cu}});
+    const Saved saved(game, frame, {{18u, 0x28u}, {17u, 0x24u}, {16u, 0x20u}, {31u, 0x2Cu}});
     if (count <= 0) return;
     const u32 record = record_slot->f0;
     if (record == 0u) gt_core_null_object_check(game);
@@ -68,7 +69,7 @@ GT_FUNCTION(0x08A46F64u, adhoc_init_242DCC_GetParameter, Void, (Game &game, u32 
         const u32 value = target;
         if (owner != address_of(target)) gt_core_holder_reset(game, owner, value);
         gt_core_holder_destroy(game, &target);
-        release_text_803(game.rt, game.ctx, dest, frame.at(0x1u));
+        release_text_803(game, dest);
     } else {
         GT_LOCAL(u32, target, 4u);
         Holder_make_empty(game, address_of(target));
@@ -76,7 +77,7 @@ GT_FUNCTION(0x08A46F64u, adhoc_init_242DCC_GetParameter, Void, (Game &game, u32 
         if (owner != address_of(target)) gt_core_holder_reset(game, owner, value);
         gt_core_holder_destroy(game, &target);
     }
-    release_text_803(game.rt, game.ctx, word(game, frame.at(0x10u)), frame.at(0x0u));
+    release_text_803(game, word(game, frame.at(0x10u)));
 }
 
 // (self, count, pair): returns at once (v0 untouched) when count < 2. Otherwise asks the two records at pair and
@@ -87,7 +88,7 @@ GT_FUNCTION(0x08A4B700u, pdistd_RenameFile, Void, (Game &game, u32 self, s32 cou
     GT_LOCAL(u32, local_4, 4u);
     GT_LOCAL(u32, local_8, 8u);
     GT_LOCAL(u32, local_C, 0xCu);
-    const Saved saved(game.rt, game.ctx, frame, {{18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}, {31u, 0x1Cu}});
+    const Saved saved(game, frame, {{18u, 0x18u}, {17u, 0x14u}, {16u, 0x10u}, {31u, 0x1Cu}});
     if (count < 2) return;
 
     const u32 first = pair->f0;
@@ -103,8 +104,8 @@ GT_FUNCTION(0x08A4B700u, pdistd_RenameFile, Void, (Game &game, u32 self, s32 cou
     if (self != address_of(local_4)) gt_core_holder_reset(game, self, local_4);
     gt_core_holder_destroy(game, &local_4);
 
-    release_text_803(game.rt, game.ctx, local_C, frame.at(1u));
-    release_text_803(game.rt, game.ctx, local_8, frame.at(0u));
+    release_text_803(game, local_C);
+    release_text_803(game, local_8);
 }
 
 // Parses the run of ASCII digits at `text` into *out, returning the first non-digit; *out is cleared and the run read

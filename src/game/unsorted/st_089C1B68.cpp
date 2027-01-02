@@ -33,27 +33,24 @@ using namespace gt::game::structured;
 namespace {
 
 // Destroys the elements of the {begin, end, capacity end} array at `array`, then frees its storage.
-static void release_array_350(Runtime &rt, AllegrexContext &ctx, u32 array, u32 destroy_range, u32 scratch,
-                              bool word_elements) {
-    call(rt, ctx, destroy_range, {word(rt, array), word(rt, array + 4u), scratch});
-    const u32 begin = word(rt, array);
-    u32 bytes = word(rt, array + 8u) - begin;
-    if (word_elements) bytes &= ~3u;
-    give(ctx, begin);
-    if (begin != 0u) call(rt, ctx, 0x08A5BC54u, {begin, bytes, 4u});
+static void release_array_350(Game &game, u32 array, u32 destroy_range, u32 scratch) {
+    call_address(game, destroy_range, {word(game, array), word(game, array + 4u), scratch});
+    const u32 begin = word(game, array);
+    low_word_before(game, begin);
+    if (begin != 0u) free_memory(game, begin);
 }
 
 // The part 0x089CB164, 0x089CB2B4 and 0x089CB3F4 share: sets the two vtables, releases the four arrays and runs the
 // base destructor. `scratch` is four bytes of the caller's stack, one for each array.
-static void destroy_four_arrays_350(Runtime &rt, AllegrexContext &ctx, u32 object, u32 scratch) {
-    put(rt, object, methods_of_mMBox);
-    put(rt, object + 0x38u, methods_08CCA230);
-    give(ctx, methods_08CCA230);
-    release_array_350(rt, ctx, object + 0x150u, 0x08C01F00u, scratch + 3u, false);
-    release_array_350(rt, ctx, object + 0x144u, 0x08C01F00u, scratch + 2u, false);
-    release_array_350(rt, ctx, object + 0x138u, 0x08BEEA84u, scratch + 1u, true);
-    release_array_350(rt, ctx, object + 0x12Cu, 0x08BEEA84u, scratch, true);
-    call(rt, ctx, 0x08A0DD40u, {object});
+static void destroy_four_arrays_350(Game &game, u32 object, u32 scratch) {
+    put(game, object, methods_of_mMBox);
+    put(game, object + 0x38u, methods_08CCA230);
+    low_word_before(game, methods_08CCA230);
+    release_array_350(game, object + 0x150u, 0x08C01F00u, scratch + 3u);
+    release_array_350(game, object + 0x144u, 0x08C01F00u, scratch + 2u);
+    release_array_350(game, object + 0x138u, 0x08BEEA84u, scratch + 1u);
+    release_array_350(game, object + 0x12Cu, 0x08BEEA84u, scratch);
+    mBox_destroy_2(game, object);
 }
 
 } // namespace
@@ -195,7 +192,7 @@ GT_FUNCTION(0x089C843Cu, push_tree_pair, Void, (Game &game, Ptr<Object_089C4FD4>
 // Deleting destructor of the object at a0: releases its four arrays and base, then frees its 0x170 bytes.
 GT_FUNCTION(0x089CB164u, mMBox_destroy_and_free, Void, (Game &game, Ptr<Object_08966DA4> object)) {
     GT_FRAME(0x30u);
-    destroy_four_arrays_350(game.rt, game.ctx, object, frame.at(0u));
+    destroy_four_arrays_350(game, object, frame.at(0u));
     free_memory(game, object);
 }
 

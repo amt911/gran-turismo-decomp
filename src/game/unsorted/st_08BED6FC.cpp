@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08BED6FC on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CA3.hpp"
 #include "gt/globals/08CCD.hpp"
 #include "gt/globals/08CCE.hpp"
@@ -40,20 +41,20 @@ struct MemberCall_663 {
     u32 object;
     u32 function;
 };
-static MemberCall_663 member_call_663(Runtime &rt, u32 object, u32 offset, u32 delta) {
+static MemberCall_663 member_call_663(Game &game, u32 object, u32 offset, u32 delta) {
     const u32 adjusted = object + static_cast<u32>(signed_of(delta) >> 1);
-    return {adjusted, (delta & 1u) != 0u ? word(rt, word(rt, adjusted) + offset) : offset};
+    return {adjusted, (delta & 1u) != 0u ? word(game, word(game, adjusted) + offset) : offset};
 }
 // Drops the reference of the string whose character pointer is in `holder` (the shared empty string is left alone).
-static void release_string_663(Runtime &rt, AllegrexContext &ctx, u32 holder, u32 scratch) {
+static void release_string_663(Game &game, u32 holder) {
     constexpr u32 empty_string = &g_empty_string_sentinel;
-    const u32 text = word(rt, holder);
+    const u32 text = word(game, holder);
     const u32 header = text - 0xCu;
     if (header == empty_string) {
-        give(ctx, empty_string);
+        low_word_before(game, empty_string);
         return;
     }
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 } // namespace
@@ -211,7 +212,7 @@ GT_FUNCTION(0x08BF2C58u, Class_08CCE2E8_get_bound_string, Void, (Game &game, Ptr
     assign_string_value(game, address_of(converted), &text);
     if (out != address_of(converted)) gt_core_holder_reset(game, out, converted);
     gt_core_holder_destroy(game, &converted);
-    release_string_663(game.rt, game.ctx, address_of(text), frame.at(0u));
+    release_string_663(game, address_of(text));
 }
 
 // Inserts the 0x28-byte record `source` at `position` in a vector {begin, end, capacity}: appends in place when there is room
@@ -269,7 +270,7 @@ GT_FUNCTION(0x08BF6B98u, Class_08CCE7F0_get_bound_string, Void, (Game &game, Ptr
     assign_string_value(game, address_of(converted), pointer_cast<u32>(&text));
     if (out != address_of(converted)) gt_core_holder_reset(game, out, converted);
     gt_core_holder_destroy(game, &converted);
-    release_string_663(game.rt, game.ctx, address_of(text), frame.at(0u));
+    release_string_663(game, address_of(text));
 }
 
 } // namespace gt::game

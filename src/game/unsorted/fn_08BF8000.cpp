@@ -655,7 +655,7 @@ GT_FUNCTION(0x08BFAA94u, insert_word_into_vector, Word, (Game &game, Ptr<Object_
         return left;
     }
     u32 count = static_cast<u32>(signed_of(end - self->f0) >> 2);
-    if (count == 0x3FFFFFFFu) count = static_cast<u32>(throw_length_error(game, text_08CA5140));
+    if (count == 0x3FFFFFFFu) throw_length_error(game, text_08CA5140);
     u32 size = 4u;
     if (count != 0u) {
         const u32 doubled = count << 1;

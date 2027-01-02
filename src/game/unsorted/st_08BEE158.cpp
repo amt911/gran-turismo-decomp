@@ -23,24 +23,24 @@ using namespace gt::game::structured;
 namespace {
 
 // Calls the member function {pointer at object+offset, this-adjust at object+offset+4} on base + adjust, with base as the second argument.
-static u32 call_member_with_base_150(Runtime &rt, AllegrexContext &ctx, u32 object, u32 base) {
-    const u32 delta = word(rt, object + 0x18u);
-    const u32 pointer = word(rt, object + 0x14u);
+static u32 call_member_with_base_150(Game &game, u32 object, u32 base) {
+    const u32 delta = word(game, object + 0x18u);
+    const u32 pointer = word(game, object + 0x14u);
     const u32 self = base + static_cast<u32>(signed_of(delta) >> 1);
     u32 target = pointer;
     if ((delta & 1u) != 0u) {
-        const u32 entry = word(rt, self) + pointer;  // virtual: the pointer is a vtable offset
-        target = word(rt, entry);
-        give(ctx, entry);
+        const u32 entry = word(game, self) + pointer;  // virtual: the pointer is a vtable offset
+        target = word(game, entry);
+        low_word_before(game, entry);
     } else {
-        give(ctx, 0u);
+        low_word_before(game, 0u);
     }
-    return call(rt, ctx, target, {self, base, pointer, target});
+    return call_address(game, target, {self, base, pointer, target}).v0;
 }
 
 // Copies one 0x24-byte element (nine floats), word by word in ascending order.
-static void copy_element_150(Runtime &rt, u32 to, u32 from) {
-    for (u32 offset = 0u; offset < 0x24u; offset += 4u) put(rt, to + offset, word(rt, from + offset));
+static void copy_element_150(Game &game, u32 to, u32 from) {
+    for (u32 offset = 0u; offset < 0x24u; offset += 4u) put(game, to + offset, word(game, from + offset));
 }
 
 } // namespace
@@ -56,7 +56,7 @@ using namespace st_08BEE158;
 // Two chained member calls: the first pair (+0x14) on base, the second (+0x1C) on what the first returned.
 static u32 call_member_chain_150(Game &game, u32 object, u32 base) {
     GT_FRAME(0x10u);
-    const u32 first = call_member_with_base_150(game.rt, game.ctx, object, base);
+    const u32 first = call_member_with_base_150(game, object, base);
     const u32 delta = word(game, object + 0x20u);
     const u32 self = first + static_cast<u32>(signed_of(delta) >> 1);
     u32 target = word(game, object + 0x1Cu);

@@ -34,7 +34,7 @@ GT_FUNCTION(0x0887D364u, forward_to_child_alternate, Void, (Game &game, Ptr<Obje
 GT_FUNCTION(0x0887E430u, Class_08CC1020_destroy, Word, (Game &game, Ptr<Object_0887E218> object)) {
     {
         GT_FRAME(0x10u);
-        Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
+        Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
         object->method_table = methods_08CC1020;
         const Ptr<Object_0887E430_handle> handle = object->handle;
         if (handle != 0u) {
@@ -52,7 +52,7 @@ GT_FUNCTION(0x0887E430u, Class_08CC1020_destroy, Word, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x0887E630u, Class_08CC0FE8_destroy, Word, (Game &game, Ptr<Object_0887E1F8> object)) {
     {
         GT_FRAME(0x10u);
-        Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
+        Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
         object->method_table = methods_08CC0FE8;
         const Ptr<Object_0887E630_handle> handle = object->handle;
         if (handle != 0u) {
@@ -70,7 +70,7 @@ GT_FUNCTION(0x0887E630u, Class_08CC0FE8_destroy, Word, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x0887E690u, Class_08CC1058_destroy, Word, (Game &game, Ptr<Object_0887E240> object)) {
     {
         GT_FRAME(0x10u);
-        Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
+        Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
         object->method_table = methods_08CC1058;
         const Ptr<Object_0887E360_allocator> handle = pointer_cast<Object_0887E360_allocator>(object->allocator.method_table);
         if (handle != 0u) {
@@ -88,7 +88,7 @@ GT_FUNCTION(0x0887E690u, Class_08CC1058_destroy, Word, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x0887E7C0u, Class_08CC1090_destroy, Word, (Game &game, Ptr<Object_0887E268> object)) {
     {
         GT_FRAME(0x10u);
-        Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
+        Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
         object->method_table = methods_08CC1090;
         const Ptr<Object_0887E7C0_handle> handle = object->handle;
         if (handle != 0u) {
@@ -106,7 +106,7 @@ GT_FUNCTION(0x0887E7C0u, Class_08CC1090_destroy, Word, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x0887E908u, Class_08CC10C8_destroy_and_free, Void, (Game &game, Ptr<Object_0887E8F0> self)) {
     {
         GT_FRAME(0x10u);
-        Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
+        Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
         self->method_table = methods_08CC10C8;
         remove_child(game, pointer_cast<Object_0886AA0C>(self), 2u);
         const Ptr<Object_08BA458C> held = self->table;
@@ -124,7 +124,7 @@ GT_FUNCTION(0x0887E908u, Class_08CC10C8_destroy_and_free, Void, (Game &game, Ptr
 GT_FUNCTION(0x0887E978u, Class_08CC10C8_flush_queue_and_forward_scale, Word, (Game &game, Ptr<Object_0887E8F0> self, float scale)) {
     {
         GT_FRAME(0x20u);
-        Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
+        Saved saved(game, frame, {{16u, 0x0u}, {31u, 0x4u}});
         func_0887C5A4(game, address_of(self->f64));
     }
     return func_0888119C(game, self->member, scale);
@@ -135,7 +135,7 @@ GT_FUNCTION(0x0887E978u, Class_08CC10C8_flush_queue_and_forward_scale, Word, (Ga
 GT_FUNCTION(0x0887E9B4u, Class_08CC10C8_destroy, Word, (Game &game, Ptr<Object_0887E8F0> object)) {
     {
         GT_FRAME(0x10u);
-        Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
+        Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
         object->method_table = methods_08CC10C8;
         remove_child(game, pointer_cast<Object_0886AA0C>(object), 2u);
         const Ptr<Object_08BA458C> handle = object->table;
@@ -154,7 +154,7 @@ GT_FUNCTION(0x0887E9B4u, Class_08CC10C8_destroy, Word, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x0887EA1Cu, release_owned_handle, Word, (Game &game, Ptr<Object_0887E8F0> self)) {
     {
         GT_FRAME(0x10u);
-        Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
+        Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
         self->method_table = methods_08CC10C8;
         remove_child(game, pointer_cast<Object_0886AA0C>(self), 2u);
         const Ptr<Object_08BA458C> owned = self->table;
@@ -171,7 +171,7 @@ GT_FUNCTION(0x0887EA1Cu, release_owned_handle, Word, (Game &game, Ptr<Object_088
 // stack buffer, compared with 0x08CA0398 (equal clears +0x50) and 0x08CA039C (equal sets +0x51). Returns 1 when the text is empty, 0 otherwise.
 GT_FUNCTION(0x0887EC04u, parse_flag_tokens, Void, (Game &game, Ptr<Object_0887E1B0> self, Ptr<u8> text)) {
     GT_FRAME(0x50u);
-    Saved saved(game.rt, game.ctx, frame, {{16u, 0x20u}, {17u, 0x24u}, {18u, 0x28u}, {19u, 0x2Cu}, {20u, 0x30u},
+    Saved saved(game, frame, {{16u, 0x20u}, {17u, 0x24u}, {18u, 0x28u}, {19u, 0x2Cu}, {20u, 0x30u},
                                  {21u, 0x34u}, {22u, 0x38u}, {23u, 0x3Cu}, {30u, 0x40u}, {31u, 0x44u}});
     self->low_flag_byte = 1u;
     self->high_flag_byte = 0u;
@@ -209,7 +209,7 @@ GT_FUNCTION(0x0887EC04u, parse_flag_tokens, Void, (Game &game, Ptr<Object_0887E1
 GT_FUNCTION(0x0887ED48u, Class_08CC1130_destroy_and_free, Void, (Game &game, Ptr<Object_08875418_1> self)) {
     {
         GT_FRAME(0x10u);
-        Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
+        Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {31u, 0x8u}});
         self->method_table = pointer_cast<Object_08BA5388>(methods_08CC1130);
         self->secondary_method_table = methods_08CC116C;
         remove_child(game, pointer_cast<Object_0886AA0C>(self), 5u);
@@ -232,7 +232,7 @@ GT_FUNCTION(0x0887ED48u, Class_08CC1130_destroy_and_free, Void, (Game &game, Ptr
 // word(holder+0x38) and returns it.
 GT_FUNCTION(0x08880874u, release_owner_and_clear_flag, Void, (Game &game, Ptr<Object_08880874> holder)) {
     GT_FRAME(0x10u);
-    Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}});
+    Saved saved(game, frame, {{16u, 0x0u}, {17u, 0x4u}});
     const u32 owner = holder->owner;
     holder->f30 = 0u;
     holder->owner = 0u;

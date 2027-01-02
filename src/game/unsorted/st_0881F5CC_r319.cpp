@@ -17,37 +17,6 @@ namespace st_0881F5CC_r319 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Puts the frame pointer ($fp = $sp) where callees save or read it, and gives the caller's back on the way out.
-class FramePointer_r319 {
-public:
-    FramePointer_r319(AllegrexContext &ctx, u32 value) : ctx_(ctx), entry_(ctx.gpr[30]) { ctx.gpr[30] = value; }
-    ~FramePointer_r319() { ctx_.gpr[30] = entry_; }
-
-private:
-    AllegrexContext &ctx_;
-    u32 entry_;
-};
-
-// s0-s3 as the original holds them across its calls (callees spill them, and the spills can be copied out of the stack).
-class CalleeSaved_r319 {
-public:
-    explicit CalleeSaved_r319(AllegrexContext &ctx) : ctx_(ctx) {
-        for (u32 i = 0u; i < 4u; ++i) entry_[i] = ctx.gpr[16u + i];
-    }
-    ~CalleeSaved_r319() {
-        for (u32 i = 0u; i < 4u; ++i) ctx_.gpr[16u + i] = entry_[i];
-    }
-    void set(u32 index, u32 value) { ctx_.gpr[16u + index] = value; }
-
-private:
-    AllegrexContext &ctx_;
-    u32 entry_[4];
-};
-
-} // namespace
-
 } // namespace st_0881F5CC_r319
 } // namespace gt::game
 

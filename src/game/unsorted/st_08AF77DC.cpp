@@ -25,33 +25,9 @@ using namespace gt::game::structured;
 
 namespace {
 
-// Runs self's virtual +0x14, stores the count (0 when below 2) and the value, starts a query on self + 0x2C and, when it
-// starts, keeps the two words and runs virtual +0x34. v0 = whether it started.
-static void start_query_114(Runtime &rt, AllegrexContext &ctx, u32 query_t2, u32 query_t3, u32 stacked) {
-    const u32 self = argument(ctx, 0);
-    const u32 first = argument(ctx, 1);
-    const u32 second = argument(ctx, 2);
-    const u32 value = argument(ctx, 3);
-    const u32 count = argument(ctx, 4);
-    GuestFrame frame(ctx, 0x30u);
-    call_virtual(rt, ctx, self, 0x14u, {self, first, second, value, count, argument(ctx, 5), argument(ctx, 6)});
-    put(rt, self + 0x28u, signed_of(count) < 2 ? 0u : count);
-    put(rt, self + 0xCu, value);
-    put(rt, frame.at(0u), stacked);
-    const u32 started =
-        call(rt, ctx, 0x08B52B70u, {self + 0x2Cu, first, second, 0u, value, count, query_t2, query_t3}) != 0u ? 1u : 0u;
-    if (started != 0u) {
-        const u32 table = word(rt, self);
-        put(rt, self + 4u, first);
-        put(rt, self + 8u, second);
-        call_pointer(rt, ctx, word(rt, table + 0x34u), {self, 0u, 0u, first, second});
-    }
-    give(ctx, started);
-}
-
 // Copies one 0x3C-byte record.
-static void copy_record_114(Runtime &rt, u32 to, u32 from) {
-    for (u32 offset = 0u; offset < 0x3Cu; offset += 4u) put(rt, to + offset, word(rt, from + offset));
+static void copy_record_114(Game &game, u32 to, u32 from) {
+    for (u32 offset = 0u; offset < 0x3Cu; offset += 4u) put(game, to + offset, word(game, from + offset));
 }
 
 } // namespace
@@ -65,7 +41,7 @@ using namespace structured;
 using namespace st_08AF77DC;
 
 // Calls `object->virtual_40(object, 0, ...)`, then tail calls 0x08B52B00 on self + 0x2C with the same arguments and the answer in t1.
-static void forward_through_virtual_114(Game &game, u32 self, u32 first, u32 second, u32 third, u32 fourth, u32 object, u32 sixth, u32 seventh) {
+static void forward_through_virtual_114(Game &game, u32 second, u32 third, u32 fourth, u32 object, u32 sixth, u32 seventh) {
     {
         Frame frame(game, 0x30u);
         // The caller's two stack arguments are put back after the virtual call.
@@ -238,12 +214,12 @@ GT_FUNCTION(0x08AFA364u, visit_all_entries, Void, (Game &game, Ptr<Object_088853
 
 // Asks the object in t1 (virtual +0x40), then forwards all arguments, with the answer as t1, to 0x08B52B00 on self + 0x2C.
 GT_FUNCTION(0x08AFA4B8u, func_08AFA4B8, Void, (Game &game, Ptr<Object_08AFA3F0> self, u32 first, u32 second, u32 third, u32 fourth, u32 object, u32 sixth, u32 seventh)) {
-    forward_through_virtual_114(game, self, first, second, third, fourth, object, sixth, seventh);
+    forward_through_virtual_114(game, second, third, fourth, object, sixth, seventh);
 }
 
 // Asks the object in t1 (virtual +0x40), then forwards all arguments, with the answer as t1, to 0x08B52B00 on self + 0x2C.
 GT_FUNCTION(0x08AFA6CCu, forward_through_virtual_subobject, Void, (Game &game, u32 self, u32 first, u32 second, u32 third, u32 fourth, u32 object, u32 sixth, u32 seventh)) {
-    forward_through_virtual_114(game, self, first, second, third, fourth, object, sixth, seventh);
+    forward_through_virtual_114(game, second, third, fourth, object, sixth, seventh);
 }
 
 // Formats a name from width/height and the four values after `source`, builds a record from it and the source; if that leaves no error,

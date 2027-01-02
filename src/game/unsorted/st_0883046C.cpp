@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 0883046C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08C88.hpp"
 #include "gt/globals/08C9A.hpp"
 #include "gt/globals/08C9B.hpp"
@@ -35,35 +36,35 @@ using namespace gt::game::structured;
 namespace {
 
 // The script's running context, read through 0x088297A8 into the stack slot `holder` (which is destroyed again).
-static u32 script_context_010(Runtime &rt, AllegrexContext &ctx, u32 holder, u32 source) {
-    call(rt, ctx, 0x088297A8u, {holder, source});
-    const u32 held = word(rt, holder);
-    if (held == 0u) call(rt, ctx, guest::null_object_check, {text_08C9A2F8});
-    const u32 context = call(rt, ctx, 0x088294D0u, {held});
-    call(rt, ctx, guest::holder_destroy, {holder});
+static u32 script_context_010(Game &game, u32 holder, u32 source) {
+    call_address(game, 0x088297A8u, {holder, source});
+    const u32 held = word(game, holder);
+    if (held == 0u) call_address(game, guest::null_object_check, {text_08C9A2F8});
+    const u32 context = func_088294D0(game, held);
+    call_address(game, guest::holder_destroy, {holder});
     return context;
 }
 
 // The object a smart pointer holds, reported through the release-build check when it is null.
-static u32 checked_object_010(Runtime &rt, AllegrexContext &ctx, u32 pointer) {
-    const u32 object = word(rt, pointer);
-    if (object == 0u) call(rt, ctx, guest::null_object_check, {text_08C9A2B4});
+static u32 checked_object_010(Game &game, u32 pointer) {
+    const u32 object = word(game, pointer);
+    if (object == 0u) call_address(game, guest::null_object_check, {text_08C9A2B4});
     return object;
 }
 
 // Assigns the holder in the stack slot `holder` to `destination` (unless they are the same) and destroys the slot.
-static void move_holder_010(Runtime &rt, AllegrexContext &ctx, u32 destination, u32 holder) {
-    if (destination != holder) call(rt, ctx, guest::holder_reset, {destination, word(rt, holder)});
-    call(rt, ctx, guest::holder_destroy, {holder});
+static void move_holder_010(Game &game, u32 destination, u32 holder) {
+    if (destination != holder) call_address(game, guest::holder_reset, {destination, word(game, holder)});
+    call_address(game, guest::holder_destroy, {holder});
 }
 
 // Drops one use of a reference-counted string given its characters; the shared empty string is left alone.
-static void release_string_010(Runtime &rt, AllegrexContext &ctx, u32 characters, u32 scratch) {
+static void release_string_010(Game &game, u32 characters) {
     const u32 header = characters - 0xCu;
-    give(ctx, &g_empty_string_sentinel);
+    low_word_before(game, &g_empty_string_sentinel);
     if (header == &g_empty_string_sentinel) return;
-    const u32 uses = call(rt, ctx, 0x08B60804u, {characters - 4u, 0xFFFFFFFFu});
-    if (signed_of(uses) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    const u32 uses = exchange_and_add(game, characters - 4u, 0xFFFFFFFFu);
+    if (signed_of(uses) <= 0) String_free_block(game, header);
 }
 
 } // namespace
@@ -80,14 +81,14 @@ using namespace st_0883046C;
 static void combine_getters_010(Game &game, u32 destination, u32 source, s32 count, u32 pointer, u32 combine) {
     GT_FRAME(0x30u);
     if (count <= 0) return;
-    const u32 context = script_context_010(game.rt, game.ctx, frame.at(4u), source);
-    const u32 first_object = checked_object_010(game.rt, game.ctx, pointer);
+    const u32 context = script_context_010(game, frame.at(4u), source);
+    const u32 first_object = checked_object_010(game, pointer);
     const u32 first = call_virtual(game, first_object, 0xDCu, {first_object, 0u}).v0;
-    const u32 second_object = checked_object_010(game.rt, game.ctx, pointer);
+    const u32 second_object = checked_object_010(game, pointer);
     const u32 second = call_virtual(game, second_object, 0xD8u, {second_object}).v0;
     const u32 result = call_address(game, combine, {context, first, second}).v0;
     adhoc_new_bool_object(game, frame.at(0u), result);
-    move_holder_010(game.rt, game.ctx, destination, frame.at(0u));
+    move_holder_010(game, destination, frame.at(0u));
 }
 
 // When count (a2) > 0, calls 0x088DA9E0 with the context's converted value and the virtual +0x3C of the object at a3;
@@ -95,14 +96,14 @@ static void combine_getters_010(Game &game, u32 destination, u32 source, s32 cou
 GT_FUNCTION(0x0883046Cu, MOrganizer_getGhostSlotID, Void, (Game &game, u32 destination, u32 source, s32 count, u32 pointer)) {
     GT_FRAME(0x30u);
     if (count <= 0) return;
-    const Ptr<Object_0885EDEC> context = script_context_010(game.rt, game.ctx, frame.at(4u), source);
+    const Ptr<Object_0885EDEC> context = script_context_010(game, frame.at(4u), source);
     const Ptr<Object_08865F04_2> converted = func_0885EDEC(game, context);
-    const u32 object = checked_object_010(game.rt, game.ctx, pointer);
+    const u32 object = checked_object_010(game, pointer);
     const u32 value = call_virtual(game, object, 0x3Cu, {object}).v0;
     const u32 result = get_slot_value_or_minus_one(game, converted, value);
     if (signed_of(result) < 0) return;
     adhoc_new_integer_object(game, frame.at(0u), result);
-    move_holder_010(game.rt, game.ctx, destination, frame.at(0u));
+    move_holder_010(game, destination, frame.at(0u));
 }
 
 // When count (a2) > 0, takes a 64-bit value from the object at a3 (parsed by 0x08931014 when it is a string, else its
@@ -111,11 +112,11 @@ GT_FUNCTION(0x08830D6Cu, MOrganizer_reloadCourse, Void, (Game &game, u32 destina
     GuestResult both{};
     GT_FRAME(0x30u);
     if (count <= 0) return;
-    const Ptr<Object_0885E9B8> context = script_context_010(game.rt, game.ctx, frame.at(8u), source);
-    const u32 probe = checked_object_010(game.rt, game.ctx, pointer);
+    const Ptr<Object_0885E9B8> context = script_context_010(game, frame.at(8u), source);
+    const u32 probe = checked_object_010(game, pointer);
     const u32 string_class = hString_the_class(game);
     const bool is_string = gt_game_isInstanceOf(game, probe, string_class) != 0u;
-    const u32 object = checked_object_010(game.rt, game.ctx, pointer);
+    const u32 object = checked_object_010(game, pointer);
     u32 low = 0u;
     u32 high = 0u;
     if (is_string) {
@@ -124,14 +125,14 @@ GT_FUNCTION(0x08830D6Cu, MOrganizer_reloadCourse, Void, (Game &game, u32 destina
         const u32 characters = word(game, frame.at(0xCu));
         low = static_cast<u32>(parsed);
         high = static_cast<u32>(parsed >> 32);
-        release_string_010(game.rt, game.ctx, characters, frame.at(0u));
+        release_string_010(game, characters);
     } else {
         low = (both = call_virtual(game, object, 0x50u, {object})).v0;
         high = both.v1;
     }
     const u32 result = reload_course(game, context, 0u, low, high);
     adhoc_new_bool_object(game, frame.at(4u), result);
-    move_holder_010(game.rt, game.ctx, destination, frame.at(4u));
+    move_holder_010(game, destination, frame.at(4u));
 }
 
 // When count (a2) > 0, gets a string from the object at a3 (virtual +0xC), passes it with the context to 0x088DAF90 and
@@ -139,14 +140,14 @@ GT_FUNCTION(0x08830D6Cu, MOrganizer_reloadCourse, Void, (Game &game, u32 destina
 GT_FUNCTION(0x088312C0u, MOrganizer_getGadgetIDFromName, Void, (Game &game, u32 destination, u32 source, s32 count, u32 pointer)) {
     GT_FRAME(0x30u);
     if (count <= 0) return;
-    const u32 object = checked_object_010(game.rt, game.ctx, pointer);
+    const u32 object = checked_object_010(game, pointer);
     call_virtual(game, object, 0xCu, {frame.at(0xCu), object});
-    const Ptr<Object_0881B068> context = script_context_010(game.rt, game.ctx, frame.at(8u), source);
+    const Ptr<Object_0881B068> context = script_context_010(game, frame.at(8u), source);
     const Ptr<Object_08865F04_2> target = func_0885EDF8(game, context);
     const u32 result = find_element_index_by_key_2(game, target, word(game, frame.at(0xCu)));
     adhoc_new_integer_object(game, frame.at(4u), result);
-    move_holder_010(game.rt, game.ctx, destination, frame.at(4u));
-    release_string_010(game.rt, game.ctx, word(game, frame.at(0xCu)), frame.at(0u));
+    move_holder_010(game, destination, frame.at(4u));
+    release_string_010(game, word(game, frame.at(0xCu)));
 }
 
 // Makes a temporary at sp+4, fills it from the chain 0x08B0979C / 0x08B0980C / 0x08B08AC0, converts it to an object with
@@ -161,7 +162,7 @@ GT_FUNCTION(0x08833454u, MOrganizer_extractRaceParameterFromGameWorld, Void, (Ga
     const u32 data = func_08B08AC0(game, node);
     read_header_from_buffer(game, &local_4, data);
     mRaceParameter_new_object_for(game, address_of(local_0), address_of(local_4));
-    move_holder_010(game.rt, game.ctx, destination, address_of(local_0));
+    move_holder_010(game, destination, address_of(local_0));
     release_owned_object(game, &local_4);
 }
 
@@ -181,14 +182,14 @@ GT_FUNCTION(0x088339F8u, MOrganizer_beginExternalReplayBuffer, Void, (Game &game
 // Otherwise a getter: stores in the destination (a0) an integer object with what 0x0885EEEC reads.
 GT_FUNCTION(0x088341ECu, MOrganizer_pauseHandleAvailable, Void, (Game &game, u32 destination, u32 source, s32 count, u32 pointer)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_0885EEEC> context = script_context_010(game.rt, game.ctx, frame.at(4u), source);
+    const Ptr<Object_0885EEEC> context = script_context_010(game, frame.at(4u), source);
     if (count <= 0) {
         const u32 value = get_pause_handle_available(game, context);
         adhoc_new_integer_object(game, frame.at(0u), value);
-        move_holder_010(game.rt, game.ctx, destination, frame.at(0u));
+        move_holder_010(game, destination, frame.at(0u));
         return;
     }
-    const u32 object = checked_object_010(game.rt, game.ctx, pointer);
+    const u32 object = checked_object_010(game, pointer);
     if (call_virtual(game, object, 0x3Cu, {object}).v0 != 0u) {
         func_0885EF18(game, context);
     } else {
@@ -221,7 +222,7 @@ GT_FUNCTION(0x088355B4u, set_name_and_organizer, Void, (Game &game, u32, u32 sou
             mOrganizer_holder_from(game, &local_8, address_of(list->f4));
             const u32 current = local_0;
             if (current == 0u) gt_core_null_object_check(game);
-            move_holder_010(game.rt, game.ctx, current + 0x7Cu, address_of(local_8));
+            move_holder_010(game, current + 0x7Cu, address_of(local_8));
         }
     }
     gt_core_holder_destroy(game, &local_4);
@@ -238,7 +239,7 @@ GT_FUNCTION(0x088357A0u, mRaceFadeActor_register_members, Word, (Game &game, Ptr
     const u32 method = object->method_table->registration_method;
     String_from_text(game, frame.at(4u), text_08C9B5DC, frame.at(1u));
     call_address(game, method, {object, frame.at(4u)});
-    release_string_010(game.rt, game.ctx, word(game, frame.at(4u)), frame.at(0u));
+    release_string_010(game, word(game, frame.at(4u)));
 
     const Ptr<Object_08808D54> found = mActor_the_class(game);
     if (found != 0u) gt_core_object_retain_weak(game, found);

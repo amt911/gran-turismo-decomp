@@ -36,13 +36,13 @@ struct BoundMember_153 {
     u32 target;
     u32 slot;
 };
-static BoundMember_153 bind_member_153(Runtime &rt, u32 member, u32 object) {
-    const u32 flags = word(rt, member + 4u);
-    const u32 pointer = word(rt, member);
+static BoundMember_153 bind_member_153(Game &game, u32 member, u32 object) {
+    const u32 flags = word(game, member + 4u);
+    const u32 pointer = word(game, member);
     const u32 self = object + static_cast<u32>(signed_of(flags) >> 1);
     if ((flags & 1u) == 0u) return {self, pointer, flags, pointer, 0u};
-    const u32 slot = word(rt, self) + pointer;
-    return {self, pointer, flags, word(rt, slot), slot};
+    const u32 slot = word(game, self) + pointer;
+    return {self, pointer, flags, word(game, slot), slot};
 }
 
 } // namespace

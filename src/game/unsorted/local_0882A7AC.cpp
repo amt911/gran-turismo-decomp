@@ -96,23 +96,23 @@ void lookup_then_call(Game &game, u32 source, s32 count, u32 list, u32 slot, u32
     call_address(game, target, {value, argument_value});
 }
 
-u32 store_clamped_field(Runtime &rt, u32 self, float base, float value) {
-    put_float(rt, self + 0x120u, value);
+u32 store_clamped_field(Game &game, u32 self, float base, float value) {
+    put_float(game, self + 0x120u, value);
     float clamped = value;
-    const float lower = float_at(rt, self + 0x124u);
+    const float lower = float_at(game, self + 0x124u);
     if (value < lower) {
         clamped = lower;
-        put_float(rt, self + 0x120u, lower);
+        put_float(game, self + 0x120u, lower);
     }
-    const float upper = float_at(rt, self + 0x128u);
+    const float upper = float_at(game, self + 0x128u);
     if (upper < clamped) {
         clamped = upper;
-        put_float(rt, self + 0x120u, upper);
+        put_float(game, self + 0x120u, upper);
     }
-    u32 flags = word(rt, self + 0x13Cu);
+    u32 flags = word(game, self + 0x13Cu);
     if (!(base == clamped)) {
         flags |= 0x60u;
-        put(rt, self + 0x13Cu, flags);
+        put(game, self + 0x13Cu, flags);
     }
     return (flags >> 5) & 1u;
 }

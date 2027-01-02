@@ -15,13 +15,6 @@ namespace st_08934238 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// The first callee-saved register: callees read it as a left-over, so these bodies keep the original's value in it.
-static u32 &kept_register_r2190(AllegrexContext &ctx) { return ctx.gpr[16]; }
-
-} // namespace
-
 } // namespace st_08934238
 } // namespace gt::game
 

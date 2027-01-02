@@ -15,9 +15,9 @@ using namespace structured;
 
 namespace {
 
-u32 tag_byte(Runtime &rt, u32 self, u32 tag) {
-    put8(rt, self + 4u, tag);
-    return word(rt, self + 4u) & 0xFFu;
+u32 tag_byte(Game &game, u32 self, u32 tag) {
+    put8(game, self + 4u, tag);
+    return word(game, self + 4u) & 0xFFu;
 }
 
 u32 query_slot(Game &game, u32 self, u32 slot) {

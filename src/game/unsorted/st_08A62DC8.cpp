@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A62DC8 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CB0.hpp"
 #include "gt/globals/08D74.hpp"
 #include "gt/types/08A6.hpp"
@@ -20,10 +21,10 @@ namespace {
 
 // Drops one reference of the string whose characters start at `data` (header 0xC bytes below, count at data - 4); the shared
 // empty string 0x08D74FD0 is left alone. `scratch` is a stack byte handed to the deallocator.
-static void release_string_r294(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
+static void release_string_r294(Game &game, u32 data) {
     const u32 header = data - 0xCu;
     if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 } // namespace
@@ -72,7 +73,7 @@ GT_FUNCTION(0x08A6A6F0u, hSymbol_format_escaped_string, Word, (Game &game, Ptr<h
         }
     }
     String_append_text(game, pointer_cast<Object_08BEED1C>(out), table_symbol_escape_text, 1u);
-    release_string_r294(game.rt, game.ctx, local_4, frame.at(0u));
+    release_string_r294(game, local_4);
     return out;
 }
 

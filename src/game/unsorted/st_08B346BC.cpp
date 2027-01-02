@@ -24,17 +24,17 @@ using namespace gt::game::structured;
 namespace {
 
 // The handle at `target` takes the object held by the handle at `source` (+4): the old one drops a use (virtual +4 at zero), the new one gains one.
-static void take_value_125(Runtime &rt, AllegrexContext &ctx, u32 target, u32 source) {
+static void take_value_125(Game &game, u32 target, u32 source) {
     if (target == source) return;
-    const u32 old = word(rt, target + 4u);
+    const u32 old = word(game, target + 4u);
     if (old != 0u) {
-        const u32 uses = word(rt, old + 4u) - 1u;
-        put(rt, old + 4u, uses);
-        if (uses == 0u) call_virtual(rt, ctx, old, 4u, {old});
+        const u32 uses = word(game, old + 4u) - 1u;
+        put(game, old + 4u, uses);
+        if (uses == 0u) call_virtual(game, old, 4u, {old});
     }
-    const u32 value = word(rt, source + 4u);
-    put(rt, target + 4u, value);
-    if (value != 0u) put(rt, value + 4u, word(rt, value + 4u) + 1u);
+    const u32 value = word(game, source + 4u);
+    put(game, target + 4u, value);
+    if (value != 0u) put(game, value + 4u, word(game, value + 4u) + 1u);
 }
 
 } // namespace
@@ -274,7 +274,7 @@ GT_FUNCTION(0x08B396D4u, parse_alternation, Void, (Game &game, Ptr<Object_08B395
             put(game, joined + 4u, value);
             if (value != 0u) value->reference_count += 1u;
             put(game, joined, methods_08CDA908);
-            take_value_125(game.rt, game.ctx, result, joined);
+            take_value_125(game, result, joined);
             Class_08CDA908_destroy(game, joined);
         }
         Class_08CDA908_destroy(game, rest);
@@ -291,7 +291,7 @@ GT_FUNCTION(0x08B3A1C4u, parse_concatenation, Void, (Game &game, Ptr<Object_08B3
         GT_LOCAL(Object_08B395AC, combined, 8u);
         parse_concatenation(game, &inner, context, node);
         concatenate_terms(game, &combined, context, result, pointer_cast<Object_08B395AC_3>(&inner));
-        take_value_125(game.rt, game.ctx, result, address_of(combined));
+        take_value_125(game, result, address_of(combined));
         Class_08CDA908_destroy(game, pointer_cast<Object_08B39804>(&combined));
         Class_08CDA908_destroy(game, pointer_cast<Object_08B39804>(&inner));
     } else if (node->code != 0xEu) {
@@ -308,7 +308,7 @@ GT_FUNCTION(0x08B3A1C4u, parse_concatenation, Void, (Game &game, Ptr<Object_08B3
         put(game, wrapper + 4u, value);
         if (value != 0u) value->reference_count += 1u;
         put(game, wrapper, methods_08CDA908);
-        take_value_125(game.rt, game.ctx, result, wrapper);
+        take_value_125(game, result, wrapper);
         Class_08CDA908_destroy(game, wrapper);
         Class_08CDA908_destroy(game, second);
         Class_08CDA908_destroy(game, first);

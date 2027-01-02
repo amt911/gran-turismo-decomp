@@ -20,16 +20,16 @@ struct Bounds_zr445 {
     float lo_x, hi_x, lo_z, hi_z;
 };
 
-static Bounds_zr445 ground_bounds_zr445(Runtime &rt, u32 box, float x, float z) {
+static Bounds_zr445 ground_bounds_zr445(Game &game, u32 box, float x, float z) {
     const u32 matrix = box + 0x28u;
-    const float left = -float_at(rt, matrix + 0x38u);
-    const float front = float_at(rt, matrix + 0x24u);
-    const float side_x = float_at(rt, matrix + 0xCu);
-    const float right = float_at(rt, matrix + 0x2Cu);
-    const float forward_x = float_at(rt, matrix + 0x18u);
-    const float back = -float_at(rt, matrix + 0x30u);
-    const float side_z = float_at(rt, matrix + 0x14u);
-    const float forward_z = float_at(rt, matrix + 0x20u);
+    const float left = -float_at(game, matrix + 0x38u);
+    const float front = float_at(game, matrix + 0x24u);
+    const float side_x = float_at(game, matrix + 0xCu);
+    const float right = float_at(game, matrix + 0x2Cu);
+    const float forward_x = float_at(game, matrix + 0x18u);
+    const float back = -float_at(game, matrix + 0x30u);
+    const float side_z = float_at(game, matrix + 0x14u);
+    const float forward_z = float_at(game, matrix + 0x20u);
 
     const float x_front_left = psp_mul(front, side_x) + psp_mul(forward_x, left);
     const float x_front_right = psp_mul(front, side_x) + psp_mul(right, forward_x);

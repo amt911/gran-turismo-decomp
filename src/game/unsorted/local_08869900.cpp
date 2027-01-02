@@ -19,14 +19,9 @@
 #include "gt/game/typed.hpp"
 #include "gt/platform/files.hpp"
 
-
 namespace gt::game {
 
 using namespace structured;
-
-namespace {
-
-} // namespace
 
 // Constructor of `self`: builds the sub-objects at +0x28, +0x74, +0x80, +0x90 and +0x1B0, sets the vtable word at +0x1A0,
 // reserves 8 words in the emptied vector at +0x1A4 and sets the byte at +0x1C4. Returns 1.
@@ -63,7 +58,6 @@ GT_FUNCTION(0x08B7748Cu, open_path_translate_flags, Word, (Game &game, u32 path,
     default: break;
     }
     if ((flags & 8u) != 0u) mode |= 0x100u;
-    const u32 with_bit_9 = mode | (flags & 0x200u);
     mode |= flags & 0xE00u;
     const u32 with_bit_2 = mode | 4u;
     if ((flags & 0x4000u) != 0u) mode = with_bit_2;

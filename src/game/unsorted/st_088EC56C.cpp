@@ -29,16 +29,16 @@ using namespace gt::game::structured;
 namespace {
 
 // Copies `bytes` (a multiple of 16) from one word-aligned block to another, four words read and then four written.
-static void copy_quads_041(Runtime &rt, u32 destination, u32 source, u32 bytes) {
+static void copy_quads_041(Game &game, u32 destination, u32 source, u32 bytes) {
     for (u32 offset = 0u; offset < bytes; offset += 16u) {
-        const u32 first = word(rt, source + offset);
-        const u32 second = word(rt, source + offset + 4u);
-        const u32 third = word(rt, source + offset + 8u);
-        const u32 fourth = word(rt, source + offset + 12u);
-        put(rt, destination + offset, first);
-        put(rt, destination + offset + 4u, second);
-        put(rt, destination + offset + 8u, third);
-        put(rt, destination + offset + 12u, fourth);
+        const u32 first = word(game, source + offset);
+        const u32 second = word(game, source + offset + 4u);
+        const u32 third = word(game, source + offset + 8u);
+        const u32 fourth = word(game, source + offset + 12u);
+        put(game, destination + offset, first);
+        put(game, destination + offset + 4u, second);
+        put(game, destination + offset + 8u, third);
+        put(game, destination + offset + 12u, fourth);
     }
 }
 

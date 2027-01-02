@@ -43,7 +43,7 @@ GT_FUNCTION(0x08965698u, mWidgetEvent_fill_class, Word, (Game &game)) {
 GT_FUNCTION(0x08965984u, mWidgetEvent_construct, Void, (Game &game, Ptr<Object_08965984> self, u32 arg, u32 value)) {
     {
         GT_FRAME(0x10u);
-        Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
+        Saved saved(game, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
         mNodeEvent_construct(game, pointer_cast<Object_089B9EA4>(self), arg);
     }
     self->method_table = methods_of_mWidgetEvent;
@@ -56,7 +56,7 @@ GT_FUNCTION(0x08965984u, mWidgetEvent_construct, Void, (Game &game, Ptr<Object_0
 GT_FUNCTION(0x089659E0u, mWidgetEvent_construct_2, Word, (Game &game, Ptr<Object_08965984> self, u32 arg, u32 value)) {
     {
         GT_FRAME(0x10u);
-        Saved saved(game.rt, game.ctx, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
+        Saved saved(game, frame, {{17u, 0x4u}, {16u, 0x0u}, {31u, 0x8u}});
         mNodeEvent_construct(game, pointer_cast<Object_089B9EA4>(self), arg);
     }
     self->method_table = methods_of_mWidgetEvent;

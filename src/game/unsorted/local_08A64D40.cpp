@@ -15,11 +15,11 @@ using namespace structured;
 
 namespace {
 
-u32 write_header(Runtime &rt, u32 self, u32 kind, u32 vtable) {
-    put8(rt, self + 4u, static_cast<u8>(kind));
-    const u32 low = word(rt, self + 4u) & 0xFFu;
-    put(rt, self, vtable);
-    put(rt, self + 4u, low);
+u32 write_header(Game &game, u32 self, u32 kind, u32 vtable) {
+    put8(game, self + 4u, static_cast<u8>(kind));
+    const u32 low = word(game, self + 4u) & 0xFFu;
+    put(game, self, vtable);
+    put(game, self + 4u, low);
     return low;
 }
 

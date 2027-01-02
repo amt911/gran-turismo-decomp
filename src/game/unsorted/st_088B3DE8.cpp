@@ -16,61 +16,6 @@ namespace st_088B3DE8 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Frees the block whose data starts at `pointer` into the pool at 0x08D75F5C, setting the pool up on first use: the free
-// list is ordered by address, a header is {next, size in 8-byte units} and neighbours are joined.
-static void free_block_r329(Runtime &rt, AllegrexContext &ctx, u32 pointer) {
-    constexpr u32 kPool = &g_pool_state;
-    constexpr u32 kGuard = &g_pool_state_is_ready;
-    constexpr u32 kListHead = &g_pool_list_sentinel;
-    give(ctx, 0x08D70000u);
-    if (s8_at(rt, kGuard) == 0 && call(rt, ctx, 0x08B6441Cu, {kGuard}) != 0u) {
-        put(rt, kPool + 0x18u, 0x1001u);
-        put(rt, kPool + 0xCu, kListHead);
-        put(rt, kPool + 0x10u, 0u);
-        put(rt, kPool + 4u, 0u);
-        put(rt, kPool + 8u, 0u);
-        put(rt, kPool + 0x14u, kListHead);
-        put(rt, kPool + 0x1Cu, 0u);
-        put(rt, kPool + 0x20u, 0u);
-        put(rt, kPool + 0x24u, 0u);
-        put(rt, kPool, 0u);
-        call(rt, ctx, 0x08B64494u, {kGuard, kListHead});
-        call(rt, ctx, 0x08B77B1Cu, {0x088B8234u});
-    }
-
-    const u32 block = pointer - 8u;
-    u32 previous = word(rt, kPool + 0x14u);
-    u32 next = 0u;
-    for (;;) {
-        next = word(rt, previous);
-        if (previous < block && block < next) break;
-        if (!(previous < next) && (previous < block || block < next)) break;
-        previous = next;
-    }
-    put(rt, kPool + 0x20u, word(rt, kPool + 0x20u) - word(rt, block + 4u));
-    const u32 size = word(rt, block + 4u);
-    next = word(rt, previous);
-    if (block + size * 8u == next) {
-        put(rt, block + 4u, size + word(rt, next + 4u));
-        put(rt, block, word(rt, next));
-    } else {
-        put(rt, block, next);
-    }
-    const u32 previous_size = word(rt, previous + 4u);
-    if (block == previous + previous_size * 8u) {
-        put(rt, previous + 4u, previous_size + word(rt, block + 4u));
-        put(rt, previous, word(rt, block));
-    } else {
-        put(rt, previous, block);
-    }
-    put(rt, kPool + 0x14u, previous);
-    give(ctx, kPool);
-}
-
-} // namespace
-
 } // namespace st_088B3DE8
 } // namespace gt::game
 
@@ -85,7 +30,7 @@ using namespace st_088B3DE8;
 GT_FUNCTION(0x088B3DE8u, refresh_every_third_call, Void, (Game &game, Ptr<Object_088B3D38> owner, Ptr<Object_088B16E0> sink)) {
     GT_FRAME(0x20u);
     GT_LOCAL(Object_08BB16EC_2, local_0, 0u);
-    Saved saved(game.rt, game.ctx, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {31u, 0x1Cu}});
+    Saved saved(game, frame, {{16u, 0x10u}, {17u, 0x14u}, {18u, 0x18u}, {31u, 0x1Cu}});
 
     const s32 previous = s8_at(game, owner + 0x12u);
     put8(game, owner + 0x13u, 1u);

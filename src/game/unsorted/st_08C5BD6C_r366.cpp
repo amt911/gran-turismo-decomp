@@ -15,10 +15,10 @@ using namespace gt::game::structured;
 namespace {
 
 // The character under a stream buffer's read position, or what its virtual +0x24 answers when the buffer is used up.
-static u32 peek_char_r366(Runtime &rt, AllegrexContext &ctx, u32 stream) {
-    const u32 at = word(rt, stream + 8u);
-    if (at < word(rt, stream + 0xCu)) return u8_at(rt, at);
-    return call_virtual(rt, ctx, stream, 0x24u, {stream});
+static u32 peek_char_r366(Game &game, u32 stream) {
+    const u32 at = word(game, stream + 8u);
+    if (at < word(game, stream + 0xCu)) return u8_at(game, at);
+    return call_virtual(game, stream, 0x24u, {stream}).v0;
 }
 
 } // namespace
@@ -44,7 +44,7 @@ GT_FUNCTION(0x08C5BD6Cu, TimeGet_do_get_year, DoubleWord, (Game &game, u32, Ptr<
     GT_LOCAL(u32, local_18, 0x18u);
     GT_LOCAL(u32, local_20, 0x20u);
     GT_LOCAL(u32, local_24, 0x24u);
-    Saved saved(game.rt, game.ctx, frame, {{16u, 0x30u}, {17u, 0x34u}, {18u, 0x38u}, {19u, 0x3Cu}, {20u, 0x40u},
+    Saved saved(game, frame, {{16u, 0x30u}, {17u, 0x34u}, {18u, 0x38u}, {19u, 0x3Cu}, {20u, 0x40u},
                                   {21u, 0x44u}, {22u, 0x48u}, {23u, 0x4Cu}, {30u, 0x50u}, {31u, 0x54u}});
     local_14 = state_argument;
     local_18 = record_argument;
@@ -56,11 +56,11 @@ GT_FUNCTION(0x08C5BD6Cu, TimeGet_do_get_year, DoubleWord, (Game &game, u32, Ptr<
     for (;;) {
         // A stream that runs out is dropped (null); a null stream is at its end.
         if (stream != 0u && held == 0xFFFFFFFFu) {
-            held = peek_char_r366(game.rt, game.ctx, stream);
+            held = peek_char_r366(game, stream);
             if (held == 0xFFFFFFFFu) stream = 0u;
         }
         if (end_stream != 0u && end_held == 0xFFFFFFFFu) {
-            end_held = peek_char_r366(game.rt, game.ctx, end_stream);
+            end_held = peek_char_r366(game, end_stream);
             if (end_held == 0xFFFFFFFFu) end_stream = 0u;
         }
         if ((stream == 0u) == (end_stream == 0u) || digits == 4) break;

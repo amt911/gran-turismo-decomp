@@ -35,11 +35,11 @@ using namespace gt::game::structured;
 namespace {
 
 // Drops one use of the string whose characters start at `data` (the header sits 0xC bytes before them); the last use frees it.
-static void release_string_r395(Runtime &rt, AllegrexContext &ctx, u32 data, u32 allocator) {
+static void release_string_r395(Game &game, u32 data) {
     const u32 header = data - 0xCu;
     if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) {
-        call(rt, ctx, 0x08B8542Cu, {header, allocator});
+    if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
+        String_free_block(game, header);
     }
 }
 
@@ -87,13 +87,13 @@ GT_FUNCTION(0x08A3C930u, MMusic_playDirect, Void, (Game &game, u32, u32 self_ref
         const u32 method = text->method_table->fC;
         call_address(game, method, {address_of(text_out), text});
         String_assign(game, &text_copy, &text_out);
-        release_string_r395(game.rt, game.ctx, text_out, frame.at(0x1u));
+        release_string_r395(game, text_out);
         const Ptr<mMusic> target = cast_out;
         if (target == 0u) gt_core_null_object_check(game);
         restart_playback(game, target, text_copy, flag, value);
     }
     gt_core_holder_destroy(game, &cast_out);
-    release_string_r395(game.rt, game.ctx, text_copy, frame.at(0x0u));
+    release_string_r395(game, text_copy);
 }
 
 // With a positive count (count), takes the object from the holder value (0x08A5BB7C checks it for null with 0x08CADA48), asks its
@@ -134,7 +134,6 @@ GT_FUNCTION(0x08A4A960u, pdistd_GetArgs, Word, (Game &game, u32 output_holder)) 
     GT_FRAME(0x50u);
     const u32 output_slot = frame.at(0x10u);
     put(game, output_slot, output_holder);
-    const u32 scratch = frame.at(0u);
     const u32 parser_scratch = frame.at(1u);
     GT_LOCAL(u32, text, 4u);
     GT_LOCAL(u32, item, 8u);
@@ -153,7 +152,7 @@ GT_FUNCTION(0x08A4A960u, pdistd_GetArgs, Word, (Game &game, u32 output_holder)) 
             ++index;
             if (destination != address_of(item)) gt_core_holder_reset(game, destination, item);
             gt_core_holder_destroy(game, &item);
-            release_string_r395(game.rt, game.ctx, text, scratch);
+            release_string_r395(game, text);
         } while (count != index);
     }
     const u32 output = word(game, output_slot);
@@ -201,7 +200,7 @@ GT_FUNCTION(0x08A4BCF0u, pdistd_GetFileEntries, Void, (Game &game, u32 destinati
             StringObject_make(game, &name, &name_text);
             if (name_field != address_of(name)) gt_core_holder_reset(game, name_field, name);
             gt_core_holder_destroy(game, &name);
-            release_string_r395(game.rt, game.ctx, name_text, frame.at(0x05u));
+            release_string_r395(game, name_text);
 
             StringObject_make(game, &label.core, &g_global_string_object);
             u32 kind_string;
@@ -243,7 +242,7 @@ GT_FUNCTION(0x08A4BCF0u, pdistd_GetFileEntries, Void, (Game &game, u32 destinati
             StringObject_make(game, value, pointer_cast<u32>(Ptr<u32>(text)));
             gt_core_holder_reset(game, &label, word(game, value));
             gt_core_holder_destroy(game, value);
-            release_string_r395(game.rt, game.ctx, *Ptr<u32>{text}, allocator);
+            release_string_r395(game, *Ptr<u32>{text});
 
             const u32 label_field = get_or_insert_value_by_text(game, &record, text_08CAEFE0);
             if (label_field != address_of(label)) gt_core_holder_reset(game, label_field, label.core);
@@ -293,7 +292,7 @@ GT_FUNCTION(0x08A4BCF0u, pdistd_GetFileEntries, Void, (Game &game, u32 destinati
         if (output != address_of(result)) gt_core_holder_reset(game, output, result);
         gt_core_holder_destroy(game, &result);
     }
-    release_string_r395(game.rt, game.ctx, word(game, list), frame.at(0x00u));
+    release_string_r395(game, word(game, list));
 }
 
 } // namespace gt::game

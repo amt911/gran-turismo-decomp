@@ -24,27 +24,27 @@ using namespace gt::game::structured;
 namespace {
 
 // The script stream has no alignment: its 16-bit operands are read a byte at a time.
-static u32 halfword_zr921(Runtime &rt, u32 address) {
-    const u32 low = u8_at(rt, address);
-    return low | u8_at(rt, address + 1u) << 8;
+static u32 halfword_zr921(Game &game, u32 address) {
+    const u32 low = u8_at(game, address);
+    return low | u8_at(game, address + 1u) << 8;
 }
 
-static u32 signed_halfword_zr921(Runtime &rt, u32 address) {
-    return static_cast<u32>(static_cast<s32>(static_cast<s16>(halfword_zr921(rt, address))));
+static u32 signed_halfword_zr921(Game &game, u32 address) {
+    return static_cast<u32>(static_cast<s32>(static_cast<s16>(halfword_zr921(game, address))));
 }
 
 // Moves the script cursor to the jump entry at `entry`, then along the signed offset stored there.
-static void follow_jump_zr921(Runtime &rt, u32 cursor, u32 entry) {
-    put(rt, cursor, entry);
-    const u32 offset = signed_halfword_zr921(rt, entry);
-    put(rt, cursor, entry + 2u + offset);
+static void follow_jump_zr921(Game &game, u32 cursor, u32 entry) {
+    put(game, cursor, entry);
+    const u32 offset = signed_halfword_zr921(game, entry);
+    put(game, cursor, entry + 2u + offset);
 }
 
 // Reads `count` float operands from `from`, moving the script cursor past each one.
-static void read_floats_zr921(Runtime &rt, u32 cursor, u32 from, float *values, u32 count) {
+static void read_floats_zr921(Game &game, u32 cursor, u32 from, float *values, u32 count) {
     for (u32 i = 0u; i < count; ++i) {
-        values[i] = float_of(unaligned_word(rt, from + 4u * i));
-        put(rt, cursor, from + 4u * i + 4u);
+        values[i] = float_of(unaligned_word(game, from + 4u * i));
+        put(game, cursor, from + 4u * i + 4u);
     }
 }
 

@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A4BCF0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CAF.hpp"
 #include "gt/globals/08D74.hpp"
 #include "gt/types/08AC.hpp"
@@ -30,11 +31,11 @@ namespace {
 
 // Drops one reference of the counted string whose characters are at `data` (header 0xC bytes before, count at data - 4);
 // the shared empty string is never counted. `allocator` is the stack byte handed to the deallocation.
-static void release_string_093(Runtime &rt, AllegrexContext &ctx, u32 data, u32 allocator) {
+static void release_string_093(Game &game, u32 data) {
     const u32 header = data - 0xCu;
     if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) {
-        call(rt, ctx, 0x08B8542Cu, {header, allocator});
+    if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
+        String_free_block(game, header);
     }
 }
 
@@ -64,7 +65,7 @@ GT_FUNCTION(0x08A4C1E0u, pdistd_GetDiskFreeSize, Void, (Game &game, u32 destinat
     if (destination != address_of(made)) gt_core_holder_reset(game, destination, made);
     gt_core_holder_destroy(game, &made);
       // the empty string it is compared with
-    release_string_093(game.rt, game.ctx, word(game, text), frame.at(0u));
+    release_string_093(game, word(game, text));
 }
 
 // With count > 0, asks the source object (*holder_slot) for a string, decodes it with 0x08C1CA2C into a temporary buffer
@@ -92,7 +93,7 @@ GT_FUNCTION(0x08A4C40Cu, pdistd_DecodeBase64, Void, (Game &game, u32 destination
     }
     gt_libc_free(game, buffer);
       // the empty string it is compared with
-    release_string_093(game.rt, game.ctx, word(game, text), frame.at(0u));
+    release_string_093(game, word(game, text));
 }
 
 // Runs a state object fed from the source objects in `sources` (one value for count 1; Y/N option letters and a text for
@@ -129,8 +130,8 @@ GT_FUNCTION(0x08A4C9A4u, MSystemDialog_open, Word, (Game &game, u32 destination,
         GT_LOCAL(u32, text, 0x10u);
         call_virtual(game, second, 0x0Cu, {address_of(text), second});
         func_08ACC8D8(game, &state, flags, text);
-        release_string_093(game.rt, game.ctx, text, frame.at(2u));
-        release_string_093(game.rt, game.ctx, letters, frame.at(1u));
+        release_string_093(game, text);
+        release_string_093(game, letters);
     }
 
     // -1 means no answer yet.
@@ -157,7 +158,7 @@ GT_FUNCTION(0x08A4C9A4u, MSystemDialog_open, Word, (Game &game, u32 destination,
     if (destination != address_of(made)) gt_core_holder_reset(game, destination, made);
     gt_core_holder_destroy(game, &made);
       // the empty string it is compared with
-    release_string_093(game.rt, game.ctx, literal, frame.at(0u));
+    release_string_093(game, literal);
     return finish_and_invoke_callback(game, &state);
 }
 

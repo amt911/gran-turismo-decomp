@@ -26,7 +26,7 @@ GT_FUNCTION(0x0887BB3Cu, build_missing_child_objects, Word, (Game &game, Ptr<Obj
     Ptr<Object_08865F04_2> last = 0u;
     {
         GT_FRAME(0x10u);
-        const Saved saved(game.rt, game.ctx, frame, {{16u, 0u}, {17u, 4u}, {18u, 8u}, {31u, 0xCu}});
+        const Saved saved(game, frame, {{16u, 0u}, {17u, 4u}, {18u, 8u}, {31u, 0xCu}});
         if (bit_field(word(game, self + 0x24u), 30u, 1u) == 0u) {
             const u32 low = self->f18.f4;
             const u32 high = self->f18.f8;

@@ -37,26 +37,17 @@ using namespace gt::game::structured;
 
 namespace {
 
-// Drops one reference of the counted string whose characters start at `text` (header of 0xC bytes, count at +8) and
-// frees it on the last one. The static empty string is never counted.
-static void release_string_105(Runtime &rt, AllegrexContext &ctx, u32 text, u32 allocator) {
-    const u32 header = text - 0xCu;
-    if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {header + 8u, 0xFFFFFFFFu})) > 0) return;
-    call(rt, ctx, 0x08B8542Cu, {header, allocator});
-}
-
 // Destroys the 32-byte elements of the counted array (count at array - 4) from the last down, through slot 0 of their
 // tables, and frees the block. The array pointer at pool + 8 is read again after each destructor.
-static void destroy_array_105(Runtime &rt, AllegrexContext &ctx, u32 pool, u32 array) {
-    u32 element = array + word(rt, array - 4u) * 0x20u;
+static void destroy_array_105(Game &game, u32 pool, u32 array) {
+    u32 element = array + word(game, array - 4u) * 0x20u;
     if (array != element) {
         do {
             element -= 0x20u;
-            call_virtual(rt, ctx, element, 0u, {element});
-        } while (element != word(rt, pool + 8u));
+            call_virtual(game, element, 0u, {element});
+        } while (element != word(game, pool + 8u));
     }
-    call(rt, ctx, 0x08B61FC0u, {element - 4u});
+    operator_delete_array(game, element - 4u);
 }
 
 } // namespace
@@ -292,7 +283,7 @@ GT_FUNCTION(0x08ABED84u, release_flagged_nodes, Word, (Game &game, Ptr<Object_08
                 if (free_stack != 0u) {
                     const Ptr<Object_08ABEAEC_buffer> array = pool->buffer;
                     if (array != 0u) {
-                        destroy_array_105(game.rt, game.ctx, pool, array);
+                        destroy_array_105(game, pool, array);
                         const Ptr<u32> block = pool->stack;
                         if (block != 0u) operator_delete_array(game, block);
                         pool->stack = 0u;
@@ -320,7 +311,7 @@ GT_FUNCTION(0x08ABF590u, Class_08CD6390_free_all_pools, Word, (Game &game, Ptr<O
             if (stack == 0u) continue;
             const u32 array = word(game, pool + 8u);
             if (array == 0u) continue;
-            destroy_array_105(game.rt, game.ctx, pool, array);
+            destroy_array_105(game, pool, array);
             const u32 block = word(game, pool + 0xCu);
             if (block != 0u) operator_delete_array(game, block);
             put(game, pool + 8u, 0u);

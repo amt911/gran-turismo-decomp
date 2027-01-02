@@ -93,8 +93,8 @@ void release_string(Game &game, u32 slot, u32 empty, u32 release, u32 frame_base
     call_address(game, release, {rep, frame_base});
 }
 
-void copy_words(Runtime &rt, u32 destination, u32 source, u32 count) {
-    for (u32 index = 0u; index < count; ++index) put(rt, destination + index * 4u, word(rt, source + index * 4u));
+void copy_words(Game &game, u32 destination, u32 source, u32 count) {
+    for (u32 index = 0u; index < count; ++index) put(game, destination + index * 4u, word(game, source + index * 4u));
 }
 
 u32 call_virtual_v1(Game &game, u32 object, u32 slot, std::initializer_list<u32> arguments) {
@@ -105,7 +105,7 @@ u32 call_virtual_v1(Game &game, u32 object, u32 slot, std::initializer_list<u32>
     return call_address(game, method_address, arguments).v0;
 }
 
-u32 checked(Game &game, u32 object, u32 message) {
+u32 checked(Game &game, u32 object) {
     if (object == 0u) gt_core_null_object_check(game);
     return object;
 }
@@ -399,10 +399,10 @@ GT_FUNCTION(0x08998838u, mScrollClip_reload_and_reset_scroll_clip, Word, (Game &
     if (object != 0u) {
         call_virtual(game, object, 0x198u, {object});
         const Ptr<Object_0881B068> holder = *slot_target;
-        checked(game, holder, text_08CA43F8);
+        checked(game, holder);
         const Ptr<Object_0881B068> again = holder == 0u ? Ptr<Object_0881B068>(*slot_target) : holder;
         self->f188 = holder->f9C;
-        checked(game, again, text_08CA43F8);
+        checked(game, again);
         call_virtual(game, again, 0x1B8u, {again});
     }
     return gt_core_holder_destroy(game, &slot[0]);
@@ -433,7 +433,7 @@ GT_FUNCTION(0x089C06C0u, mMovieFace_dispatch_pending_movie_events, Word, (Game &
         gt_core_holder_destroy(game, frame.at(object));
         release_string(game, frame.at(text), kEmptyString, kStringFree, frame.at(release_frame));
     };
-    const auto holder = [&]() { return checked(game, word(game, self + 0x264u), text_08CA5EA4); };
+    const auto holder = [&]() { return checked(game, word(game, self + 0x264u)); };
     gt_libc_page_heap_heap_lock(game, lock);
     do {
         u32 object = word(game, self + 0x264u);
@@ -554,10 +554,10 @@ GT_FUNCTION(0x08A43398u, MDomNode_addAttribute, Void, (Game &game, u32, u32 key,
     constexpr u32 kStringFree = 0x08B8542Cu;
     const auto target_of = [&](Ptr<u32> slot) {
         mDomNode_holder_from(game, slot, key);
-        return checked(game, *slot, text_08CADBFC);
+        return checked(game, *slot);
     };
     const auto fill_from_first = [&](u32 destination) {
-        const u32 object = checked(game, args->f0, text_08CADB98);
+        const u32 object = checked(game, args->f0);
         call_virtual_v1(game, object, 0xCu, {destination, object});
     };
     if (signed_of(count) < 2) {
@@ -570,7 +570,7 @@ GT_FUNCTION(0x08A43398u, MDomNode_addAttribute, Void, (Game &game, u32, u32 key,
         gt_core_holder_destroy(game, &local_C);
         return;
     }
-    const u32 second = checked(game, args->f4, text_08CADB98);
+    const u32 second = checked(game, args->f4);
     const u32 selector = mDomNode_the_class(game);
     if (gt_game_isInstanceOf(game, second, selector) != 0u) {
         GT_LOCAL(u32, temporary, 0x24u);
@@ -586,7 +586,7 @@ GT_FUNCTION(0x08A43398u, MDomNode_addAttribute, Void, (Game &game, u32, u32 key,
     GT_LOCAL(u32, temporary, 0x18u);
     const Ptr<Object_08A43288> target = target_of(&temporary);
     fill_from_first(address_of(local_14));
-    const u32 other = checked(game, args->f4, text_08CADB98);
+    const u32 other = checked(game, args->f4);
     call_virtual(game, other, 0xCu, {address_of(local_10), other});
     add_attribute(game, target, &local_14, &local_10);
     release_string(game, address_of(local_10), kEmptyString, kStringFree, frame.at(2u));
@@ -703,7 +703,7 @@ GT_FUNCTION(0x08C227FCu, Class_08CD2CA0_import_module_or_build_error, Word, (Gam
     GT_LOCAL(u32, path, 0x10u);
     const Ptr<u32> lookup = func_08A6158C(game, key);
     Holder_copy_3(game, address_of(local_C), lookup);
-    const u32 source = checked(game, local_C, text_08CB0284);
+    const u32 source = checked(game, local_C);
     call_virtual_v1(game, source, 0xCu, {address_of(path), source});
     if (word(game, path - 0xCu) != 0u) {
         u32 index = 0u;
@@ -732,27 +732,27 @@ GT_FUNCTION(0x08C227FCu, Class_08CD2CA0_import_module_or_build_error, Word, (Gam
     if (import_module_into_object(game, resolved, address_of(path)) == 0u) {
         GT_LOCAL(u32, holder, 8u);
         acquire_initialized_instance(game, address_of(holder));
-        const u32 holder_object = checked(game, holder, text_08CB0368);
+        const u32 holder_object = checked(game, holder);
         const u32 built = get_second_member_after_lock_2(game, holder_object);
         func_08A7C0F0(game, &local_14, built);
         gt_core_holder_destroy(game, &holder);
         GT_LOCAL(u32, list_slot, 0x18u);
         hArray_new_object(game, &list_slot);
-        const u32 owner = checked(game, local_14, text_08CB02AC);
+        const u32 owner = checked(game, local_14);
         lookup_named_value_by_key(game, owner, address_of(list_slot), table_module_value);
         const u32 message = frame.at(0x1Cu);
         put(game, message, kEmptyString + 0xCu);
         String_append_text(game, message, text_08CB0370, 0x13u);
         append_byte_string_in_place(game, message, pointer_cast<Object_08B89054_1>(&path));
         String_append_text(game, message, text_08CB0384, 0x1Au);
-        const Ptr<Object_08C227FC_list> list = checked(game, list_slot, text_08CB0294);
+        const Ptr<Object_08C227FC_list> list = checked(game, list_slot);
         const u32 count = static_cast<u32>(signed_of(list->end - list->begin) >> 2);
         if (signed_of(count) > 0) {
             String_append_text(game, message, text_08CB03A0, 4u);
             GT_LOCAL(u32, piece, 4u);
             for (u32 index = 0u; index != count;) {
                 String_append_text(game, message, table_module_import_error_text, 1u);
-                const u32 element = checked(game, word(game, word(game, list_slot + 0x14u) + index * 4u), text_08CB0284);
+                const u32 element = checked(game, word(game, word(game, list_slot + 0x14u) + index * 4u));
                 ++index;
                 call_virtual(game, element, 0xCu, {address_of(piece), element});
                 const Ptr<u8> text = piece;

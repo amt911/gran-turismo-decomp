@@ -84,23 +84,22 @@ constexpr u32 kFlagAlternate = 0x10u;
 constexpr u32 kFlagGeneral = 0x40u;
 
 struct Printer_r2262 {
-    Runtime &rt;
-    AllegrexContext &ctx;
-    GuestFrame &frame;
+    Game &game;
+    Frame &frame;
     u32 stream;
 
     u32 at(u32 offset) const { return frame.at(offset); }
 
-    u32 call(u32 target, std::initializer_list<u32> arguments) { return structured::call(rt, ctx, target, arguments); }
+    u32 call(u32 target, std::initializer_list<u32> arguments) { return call_address(game, target, arguments).v0; }
 
     u32 virtual_call(u32 slot, std::initializer_list<u32> arguments) {
-        return call_virtual(rt, ctx, stream, slot, arguments);
+        return call_virtual(game, stream, slot, arguments).v0;
     }
 
     // write(buffer, length); false when the sink answered -1, else the count grows.
     bool wrote(u32 written) {
         if (written == 0xFFFFFFFFu) return false;
-        put(rt, stream + kCountField, written + word(rt, stream + kCountField));
+        put(game, stream + kCountField, written + word(game, stream + kCountField));
         return true;
     }
     bool emit(u32 buffer, u32 length) { return wrote(virtual_call(kSlotWrite, {stream, buffer, length})); }
@@ -118,7 +117,7 @@ struct Printer_r2262 {
 
     // Drops a std::string: the count of the shared rep goes down and the last owner destroys it.
     void release_string(u32 string, u32 allocator) {
-        const u32 chars = word(rt, string);
+        const u32 chars = word(game, string);
         const u32 rep = chars - 0xCu;
         if (rep == kEmptyStringRep) return;
         if (signed_of(call(kExchangeAndAdd, {chars - 4u, 0xFFFFFFFFu})) > 0) return;
@@ -136,46 +135,46 @@ struct Field_r2262 {
 
 // Pad, then sign and prefix, zeros, the text from the string at frame 0xC, trailing pad.
 static bool emit_field_r2262(Printer_r2262 &p, u32 flags, s32 width, Field_r2262 field) {
-    Runtime &rt = p.rt;
+    Game &game = p.game;
     const u32 prefix_count = field.prefix_word & 0xFFu;
     const s32 total = field.length + (field.zeros + (static_cast<s32>(field.sign != 0u) + static_cast<s32>(prefix_count)));
     s32 trailing = 0;
-    put(rt, p.at(kTrailingSlot), 0u);
+    put(game, p.at(kTrailingSlot), 0u);
     if (total < width) {
         const s32 pad = width - total;
         if (flags & kFlagZero) {
             field.zeros += pad;
         } else {
-            put(rt, p.at(kTrailingSlot), static_cast<u32>(pad));
+            put(game, p.at(kTrailingSlot), static_cast<u32>(pad));
             if (flags & kFlagLeft) {
                 trailing = pad;
             } else {
                 if (!p.emit_run(kSpaces16, pad)) return false;
-                put(rt, p.at(kTrailingSlot), 0u);
+                put(game, p.at(kTrailingSlot), 0u);
             }
         }
     }
     u32 count = 0u;
-    if (field.sign != 0u) { put8(rt, p.at(kPrefix), field.sign); count = 1u; }
+    if (field.sign != 0u) { put8(game, p.at(kPrefix), field.sign); count = 1u; }
     if (prefix_count != 0u) {
-        put8(rt, p.at(kPrefix) + count, field.prefix_word >> 8);
+        put8(game, p.at(kPrefix) + count, field.prefix_word >> 8);
         ++count;
         if (prefix_count - 1u != 0u) {
-            put8(rt, p.at(kPrefix) + count, field.prefix_word >> 16);
+            put8(game, p.at(kPrefix) + count, field.prefix_word >> 16);
             ++count;
         }
     }
     if (!p.emit(p.at(kPrefix), count)) return false;
     if (field.zeros != 0 && !p.emit_run(kZeros16, field.zeros)) return false;
     if (field.length != 0) {
-        const u32 table = word(rt, p.stream);
-        const u32 target = word(rt, table + kSlotWrite);  // read before the string is unshared
-        u32 chars = word(rt, p.at(kText));
-        const u32 references = word(rt, chars - 4u);
-        give_pair(p.ctx, table, references);
+        const u32 table = word(game, p.stream);
+        const u32 target = word(game, table + kSlotWrite);  // read before the string is unshared
+        u32 chars = word(game, p.at(kText));
+        const u32 references = word(game, chars - 4u);
+        give_pair(game.ctx, table, references);
         if (signed_of(references) >= 0) {
             p.call(kStringUnshare, {p.at(kText)});
-            chars = word(rt, p.at(kText));
+            chars = word(game, p.at(kText));
         }
         if (!p.wrote(p.call(target, {p.stream, chars, static_cast<u32>(field.length)}))) return false;
     }
@@ -189,25 +188,25 @@ enum class Base_r2262 { Octal = 0, Decimal = 1, Hex = 2 };
 // `sign_marker` is true for the signed conversions; `point_digits` is 1 for 't' with a precision.
 static bool convert_integer_r2262(Printer_r2262 &p, u32 ch, u32 flags, s32 width, s32 precision, u32 length_modifier, Base_r2262 base,
                                 bool sign_marker, u32 prefix_word, u32 point_digits) {
-    Runtime &rt = p.rt;
+    Game &game = p.game;
     u32 low = 0u;
     u32 high = 0u;  // the value the sign test reads
-    put(rt, p.at(kPrefixWordSlot), prefix_word);
+    put(game, p.at(kPrefixWordSlot), prefix_word);
     if (length_modifier == 0u) {
         low = p.virtual_call(kSlotGetInt, {p.stream});
         high = static_cast<u32>(static_cast<s32>(low) >> 31);
-        put(rt, p.at(kValue), low);
-        put(rt, p.at(kValue + 4u), 0u);
+        put(game, p.at(kValue), low);
+        put(game, p.at(kValue + 4u), 0u);
     } else if (length_modifier - 2u < 2u) {
         low = p.virtual_call(kSlotGetLong, {p.stream});
-        high = given_high(p.ctx);
-        put(rt, p.at(kValue), low);
-        put(rt, p.at(kValue + 4u), high);
+        high = given_high(game.ctx);
+        put(game, p.at(kValue), low);
+        put(game, p.at(kValue + 4u), high);
     } else {  // length_modifier == 1: 'h'
         low = p.virtual_call(kSlotGetInt, {p.stream});
         high = static_cast<u32>(static_cast<s32>(low) >> 31);
-        put(rt, p.at(kValue), low & 0xFFFFu);
-        put(rt, p.at(kValue + 4u), 0u);
+        put(game, p.at(kValue), low & 0xFFFFu);
+        put(game, p.at(kValue + 4u), 0u);
     }
     Field_r2262 field;
     field.prefix_word = prefix_word;
@@ -217,25 +216,25 @@ static bool convert_integer_r2262(Printer_r2262 &p, u32 ch, u32 flags, s32 width
         if (static_cast<s32>(high) < 0) {
             const u32 negated_low = 0u - low;
             const u32 negated_high = 0u - high - (negated_low != 0u ? 1u : 0u);
-            put(rt, p.at(kValue), negated_low);
-            put(rt, p.at(kValue + 4u), negated_high);
+            put(game, p.at(kValue), negated_low);
+            put(game, p.at(kValue + 4u), negated_high);
             field.sign = 0x2Du;
         }
     }
 
     u32 digits = 0u;
     if (base == Base_r2262::Decimal) {
-        const u32 value_low = word(rt, p.at(kValue));
-        const u32 value_high = word(rt, p.at(kValue + 4u));
-        put(rt, p.at(kPointSlot), 0u);
+        const u32 value_low = word(game, p.at(kValue));
+        const u32 value_high = word(game, p.at(kValue + 4u));
+        put(game, p.at(kPointSlot), 0u);
         digits = p.call(kDecimalDigits, {value_low, value_high}) + 1u;
         u32 point = 0u;  // where the decimal point goes
         if (point_digits != 0u) {
             point = p.at(kIntegerEnd) - static_cast<u32>(precision) - 1u;
             if (!(precision < static_cast<s32>(digits))) digits = static_cast<u32>(precision) + 1u;
             precision = -1;
-            put(rt, p.at(kPointSlot), point);
-            put(rt, p.at(kPrecisionSlot), 0xFFFFFFFFu);
+            put(game, p.at(kPointSlot), point);
+            put(game, p.at(kPrecisionSlot), 0xFFFFFFFFu);
             digits += 1u;
         }
         const s32 count = static_cast<s32>(digits) - static_cast<s32>(point_digits);
@@ -244,13 +243,13 @@ static bool convert_integer_r2262(Printer_r2262 &p, u32 ch, u32 flags, s32 width
             u32 entry = kPowersOfTen + static_cast<u32>(count - 1) * 8u;
             s32 done = 0;
             do {
-                const u32 digit = p.call(kDigitOfMantissa, {p.at(kValue), 0u, word(rt, entry), word(rt, entry + 4u)});
+                const u32 digit = p.call(kDigitOfMantissa, {p.at(kValue), 0u, word(game, entry), word(game, entry + 4u)});
                 if (point == cursor) {
-                    put8(rt, cursor, '.');
+                    put8(game, cursor, '.');
                     ++cursor;
                 }
                 ++done;
-                put8(rt, cursor, digit + '0');
+                put8(game, cursor, digit + '0');
                 entry -= 8u;
                 ++cursor;
             } while (count != done);
@@ -259,15 +258,15 @@ static bool convert_integer_r2262(Printer_r2262 &p, u32 ch, u32 flags, s32 width
         const u32 table = (base == Base_r2262::Hex && ch == 'X') ? kDigitsUpper : kDigitsLower;
         const u32 shift = base == Base_r2262::Octal ? 3u : 4u;
         const u32 mask = base == Base_r2262::Octal ? 7u : 0xFu;
-        u64 value = static_cast<u64>(word(rt, p.at(kValue))) | (static_cast<u64>(word(rt, p.at(kValue + 4u))) << 32);
+        u64 value = static_cast<u64>(word(game, p.at(kValue))) | (static_cast<u64>(word(game, p.at(kValue + 4u))) << 32);
         const u32 end = p.at(kIntegerEnd) - 1u;
         u32 out = end;
         do {
-            put8(rt, out, u8_at(rt, table + (static_cast<u32>(value) & mask)));
+            put8(game, out, u8_at(game, table + (static_cast<u32>(value) & mask)));
             --out;
             value >>= shift;
-            put(rt, p.at(kValue), static_cast<u32>(value));
-            put(rt, p.at(kValue + 4u), static_cast<u32>(value >> 32));
+            put(game, p.at(kValue), static_cast<u32>(value));
+            put(game, p.at(kValue + 4u), static_cast<u32>(value >> 32));
         } while (value != 0u);
         digits = end - out;
     }
@@ -282,75 +281,75 @@ static bool convert_integer_r2262(Printer_r2262 &p, u32 ch, u32 flags, s32 width
 
 // '%s' (0x08A9EC58): the string the stream's getString slot returns, cut to the precision.
 static bool convert_string_r2262(Printer_r2262 &p, u32 flags, s32 width, s32 precision) {
-    Runtime &rt = p.rt;
+    Game &game = p.game;
     const u32 temporary = p.at(kTemporary);
-    const u32 table = word(rt, p.stream);
-    const u32 target = word(rt, table + kSlotGetString);
-    give_pair(p.ctx, table, target);
+    const u32 table = word(game, p.stream);
+    const u32 target = word(game, table + kSlotGetString);
+    give_pair(game.ctx, table, target);
     p.call(target, {temporary, p.stream});
     p.call(kStringAssign, {p.at(kText), temporary});
     p.release_string(temporary, p.at(1u));
-    const u32 chars = word(rt, p.at(kText));
-    s32 length = static_cast<s32>(word(rt, chars - 0xCu));
+    const u32 chars = word(game, p.at(kText));
+    s32 length = static_cast<s32>(word(game, chars - 0xCu));
     if (precision >= 0 && precision < length) length = precision;
     Field_r2262 field;
     field.length = length;
-    put(rt, p.at(kPrefixWordSlot), 0u);
+    put(game, p.at(kPrefixWordSlot), 0u);
     return emit_field_r2262(p, flags, width, field);
 }
 
 // e E f g G: the double through the table of powers of ten.
 static bool convert_float_r2262(Printer_r2262 &p, u32 ch, u32 flags, s32 width, s32 precision) {
-    Runtime &rt = p.rt;
+    Game &game = p.game;
     s32 exponent_char;  // 'e'/'E' for exponent notation, 0 for fixed, -1 while 'g' has to choose
     if (ch == 'f' || ch == 'e' || ch == 'E') {
         exponent_char = ch == 'f' ? 0 : static_cast<s32>(ch);
-        put(rt, p.at(kNotationSlot), static_cast<u32>(exponent_char));
+        put(game, p.at(kNotationSlot), static_cast<u32>(exponent_char));
         if (precision < 0) {
             precision = 6;
-            put(rt, p.at(kPrecisionSlot), 6u);
+            put(game, p.at(kPrecisionSlot), 6u);
         }
     } else {  // g, G
         flags |= kFlagGeneral;
-        put(rt, p.at(kFlagsSlot), flags);
+        put(game, p.at(kFlagsSlot), flags);
         exponent_char = -1;
-        put(rt, p.at(kNotationSlot), 0xFFFFFFFFu);
+        put(game, p.at(kNotationSlot), 0xFFFFFFFFu);
         if (!(precision > 0)) {
             precision = 6;
-            put(rt, p.at(kPrecisionSlot), 6u);
+            put(game, p.at(kPrecisionSlot), 6u);
         }
     }
     u32 sign = 0x20u;
-    put(rt, p.at(kSignSlot), sign);
+    put(game, p.at(kSignSlot), sign);
     // getDouble starts with v0 = the vtable and v1 = the sign just set up: one that leaves v1 alone returns it as the high word.
-    const u32 table = word(rt, p.stream);
-    const u32 target = word(rt, table + kSlotGetDouble);
-    give_pair(p.ctx, table, sign);
+    const u32 table = word(game, p.stream);
+    const u32 target = word(game, table + kSlotGetDouble);
+    give_pair(game.ctx, table, sign);
     const u32 low = p.call(target, {p.stream, target});
-    u32 high = given_high(p.ctx);
+    u32 high = given_high(game.ctx);
     if (!(flags & kFlagSpace)) sign = 0u;
     if (flags & kFlagPlus) sign = 0x2Bu;
-    put(rt, p.at(kSignSlot), sign);
-    put(rt, p.at(kValue), low);
-    put(rt, p.at(kValue + 4u), high);
+    put(game, p.at(kSignSlot), sign);
+    put(game, p.at(kValue), low);
+    put(game, p.at(kValue + 4u), high);
     if (static_cast<s32>(high) < 0) {
         high &= 0x7FFFFFFFu;
-        put(rt, p.at(kValue + 4u), high);  // the low word is unchanged
+        put(game, p.at(kValue + 4u), high);  // the low word is unchanged
         sign = 0x2Du;
-        put(rt, p.at(kSignSlot), sign);
+        put(game, p.at(kSignSlot), sign);
     }
-    const u32 value_low = word(rt, p.at(kValue));
-    const u32 value_high = word(rt, p.at(kValue + 4u));
+    const u32 value_low = word(game, p.at(kValue));
+    const u32 value_high = word(game, p.at(kValue + 4u));
 
     // The largest table entry not above the value: its index - 0x144 is the decimal exponent.
     s32 exponent = 0;
-    put(rt, p.at(kExponentSlot), 0u);
+    put(game, p.at(kExponentSlot), 0u);
     if ((value_low | value_high) != 0u) {
         s32 lo = 0, hi = 0x279;
         for (;;) {
             const s32 mid = (lo + hi) >> 1;
-            const u32 entry_low = word(rt, kPowerDoubles + static_cast<u32>(mid) * 8u);
-            const u32 entry_high = word(rt, kPowerDoubles + static_cast<u32>(mid) * 8u + 4u);
+            const u32 entry_low = word(game, kPowerDoubles + static_cast<u32>(mid) * 8u);
+            const u32 entry_high = word(game, kPowerDoubles + static_cast<u32>(mid) * 8u + 4u);
             if (entry_low == value_low && entry_high == value_high) { exponent = mid - 0x144; break; }
             if (lo == mid) { exponent = lo - 0x144; break; }
             if (value_high < entry_high) hi = mid;
@@ -358,7 +357,7 @@ static bool convert_float_r2262(Printer_r2262 &p, u32 ch, u32 flags, s32 width, 
             else if (value_low < entry_low) hi = mid;
             else lo = mid;
         }
-        put(rt, p.at(kExponentSlot), static_cast<u32>(exponent));
+        put(game, p.at(kExponentSlot), static_cast<u32>(exponent));
     }
     if (exponent_char < 0) {  // 'g': exponent notation when the exponent is below -4 or not below the precision
         if (exponent < -4) {
@@ -367,7 +366,7 @@ static bool convert_float_r2262(Printer_r2262 &p, u32 ch, u32 flags, s32 width, 
             exponent_char = 0;
             if (!(exponent < precision)) exponent_char = static_cast<s32>(ch) - 2;
         }
-        put(rt, p.at(kNotationSlot), static_cast<u32>(exponent_char));
+        put(game, p.at(kNotationSlot), static_cast<u32>(exponent_char));
     }
 
     s32 digit_count = precision + 1;
@@ -377,7 +376,7 @@ static bool convert_float_r2262(Printer_r2262 &p, u32 ch, u32 flags, s32 width, 
         point_at = exponent + 1;
         if (!(exponent >= 0)) {
             exponent = 0;
-            put(rt, p.at(kExponentSlot), 0u);
+            put(game, p.at(kExponentSlot), 0u);
             point_at = 1;
             table_index = 0x144;
         }
@@ -388,16 +387,16 @@ static bool convert_float_r2262(Printer_r2262 &p, u32 ch, u32 flags, s32 width, 
     u32 mantissa_high = value_high & 0xFFFFFu;
     if (value_exponent != 0) mantissa_high |= 0x100000u;
     digit_count = std::min(digit_count, table_index);
-    put(rt, p.at(kMantissa), value_low);
-    put(rt, p.at(kMantissa + 4u), mantissa_high);
+    put(game, p.at(kMantissa), value_low);
+    put(game, p.at(kMantissa + 4u), mantissa_high);
     s32 emitted = 0;  // characters of the digit buffer to write
-    put(rt, p.at(kEmittedSlot), 0u);
+    put(game, p.at(kEmittedSlot), 0u);
     if (digit_count > 0) {
         u32 entry = kPowerDoubles + static_cast<u32>(table_index) * 8u;
         s32 out = 0, done = 0;
         do {
-            const u32 power_low = word(rt, entry);
-            const u32 power_high = word(rt, entry + 4u);
+            const u32 power_low = word(game, entry);
+            const u32 power_high = word(game, entry + 4u);
             const s32 power_exponent = static_cast<s32>((power_high >> 20) & 0x7FFu);
             u32 power_mantissa_high = power_high & 0xFFFFFu;
             if (power_exponent != 0) power_mantissa_high |= 0x100000u;
@@ -405,35 +404,35 @@ static bool convert_float_r2262(Printer_r2262 &p, u32 ch, u32 flags, s32 width, 
             u32 digit = 0u;
             s32 digit_signed = 0;
             if (shift >= 0) {
-                u64 mantissa = static_cast<u64>(word(rt, p.at(kMantissa))) | (static_cast<u64>(word(rt, p.at(kMantissa + 4u))) << 32);
+                u64 mantissa = static_cast<u64>(word(game, p.at(kMantissa))) | (static_cast<u64>(word(game, p.at(kMantissa + 4u))) << 32);
                 mantissa <<= (static_cast<u32>(shift) & 63u);
                 value_exponent = power_exponent;
-                put(rt, p.at(kMantissa), static_cast<u32>(mantissa));
-                put(rt, p.at(kMantissa + 4u), static_cast<u32>(mantissa >> 32));
+                put(game, p.at(kMantissa), static_cast<u32>(mantissa));
+                put(game, p.at(kMantissa + 4u), static_cast<u32>(mantissa >> 32));
                 digit = p.call(kDigitOfMantissa, {p.at(kMantissa), static_cast<u32>(shift) & 0x20u, power_low, power_mantissa_high});
                 digit_signed = static_cast<std::int8_t>(digit);
-                u32 rest_low = word(rt, p.at(kMantissa));
-                u32 rest_high = word(rt, p.at(kMantissa + 4u));
+                u32 rest_low = word(game, p.at(kMantissa));
+                u32 rest_high = word(game, p.at(kMantissa + 4u));
                 if ((rest_low | rest_high) != 0u && !(0xFFFFFu < rest_high)) {
                     do {  // shift the remainder up until its high word is above 0xFFFFF
                         rest_high = (rest_high << 1) | (rest_low >> 31);
                         rest_low <<= 1;
                         --value_exponent;
                     } while (!(0xFFFFFu < rest_high));
-                    put(rt, p.at(kMantissa), rest_low);
-                    put(rt, p.at(kMantissa + 4u), rest_high);
+                    put(game, p.at(kMantissa), rest_low);
+                    put(game, p.at(kMantissa + 4u), rest_high);
                 }
             }
             if (out == point_at) {
-                put8(rt, p.at(kFloatDigits) + static_cast<u32>(point_at), '.');
+                put8(game, p.at(kFloatDigits) + static_cast<u32>(point_at), '.');
                 out = point_at + 1;
                 emitted = point_at;
             }
-            put8(rt, p.at(kFloatDigits) + static_cast<u32>(out), static_cast<u32>(digit_signed) + '0');
+            put8(game, p.at(kFloatDigits) + static_cast<u32>(out), static_cast<u32>(digit_signed) + '0');
             ++out;
             ++done;
             if (digit != 0u) emitted = out;
-            put(rt, p.at(kEmittedSlot), static_cast<u32>(emitted));
+            put(game, p.at(kEmittedSlot), static_cast<u32>(emitted));
             entry -= 8u;
         } while (digit_count != done);
     }
@@ -444,7 +443,7 @@ static bool convert_float_r2262(Printer_r2262 &p, u32 ch, u32 flags, s32 width, 
     if (exponent_char == 0) {
         if (precision != 0 || (flags & kFlagAlternate)) {
             if (point_at == emitted) emitted += 1;
-            put(rt, p.at(kEmittedSlot), static_cast<u32>(emitted));
+            put(game, p.at(kEmittedSlot), static_cast<u32>(emitted));
         }
         zeros_after = precision + exponent + 2 - emitted;
     } else {
@@ -453,7 +452,7 @@ static bool convert_float_r2262(Printer_r2262 &p, u32 ch, u32 flags, s32 width, 
             zeros_after = 0;
             if ((flags & kFlagAlternate) && emitted == 1) {
                 emitted = 2;
-                put(rt, p.at(kEmittedSlot), 2u);
+                put(game, p.at(kEmittedSlot), 2u);
             }
         }
         suffix_length = (static_cast<u32>(exponent + 0x63) < 0xC7u) ? 4 : 5;
@@ -471,30 +470,30 @@ static bool convert_float_r2262(Printer_r2262 &p, u32 ch, u32 flags, s32 width, 
         }
     }
     if (has_sign) {
-        put8(rt, p.at(kPrefix), sign);
+        put8(game, p.at(kPrefix), sign);
         if (!p.emit(p.at(kPrefix), 1u)) return false;
     }
     if (zero_pad != 0 && !p.emit_run(kZeros16, zero_pad)) return false;
     if (emitted != 0 && !p.emit(p.at(kFloatDigits), static_cast<u32>(emitted))) return false;
     if (zeros_after != 0 && !p.emit_run(kZeros16, zeros_after)) return false;
     if (exponent_char != 0) {
-        put8(rt, p.at(kPrefix), static_cast<u32>(exponent_char));
-        put(rt, p.at(kExponentInt), static_cast<u32>(exponent));
+        put8(game, p.at(kPrefix), static_cast<u32>(exponent_char));
+        put(game, p.at(kExponentInt), static_cast<u32>(exponent));
         u32 sign_char = '+';
         if (exponent < 0) {
-            put(rt, p.at(kExponentInt), static_cast<u32>(-exponent));
+            put(game, p.at(kExponentInt), static_cast<u32>(-exponent));
             sign_char = '-';
         }
-        put8(rt, p.at(kPrefix + 1u), sign_char);
+        put8(game, p.at(kPrefix + 1u), sign_char);
         const u32 hundreds = p.call(kDivideSmall, {p.at(kExponentInt), 100u});
         u32 at = p.at(kPrefix + 2u);
         if (hundreds != 0u) {
-            put8(rt, at, hundreds + '0');
+            put8(game, at, hundreds + '0');
             at = p.at(kPrefix + 3u);
         }
         const u32 tens = p.call(kDivideSmall, {p.at(kExponentInt), 10u});
-        put8(rt, at, tens + '0');
-        put8(rt, at + 1u, word(rt, p.at(kExponentInt)) + '0');
+        put8(game, at, tens + '0');
+        put8(game, at + 1u, word(game, p.at(kExponentInt)) + '0');
         if (!p.emit(p.at(kPrefix), at + 2u - p.at(kPrefix))) return false;
     }
     if (space_after != 0 && !p.emit_run(kSpaces16, space_after)) return false;
@@ -502,32 +501,32 @@ static bool convert_float_r2262(Printer_r2262 &p, u32 ch, u32 flags, s32 width, 
 }
 
 // The whole format; returns the count written, or -1.
-static s32 format_stream_r2262(Runtime &rt, AllegrexContext &ctx, GuestFrame &frame, u32 stream, u32 format) {
-    Printer_r2262 p{rt, ctx, frame, stream};
-    put(rt, stream + kSearchFrom, format);
-    put(rt, stream + kWriteStart, format);
-    put(rt, stream + kCountField, 0u);
+static s32 format_stream_r2262(Game &game, Frame &frame, u32 stream, u32 format) {
+    Printer_r2262 p{game, frame, stream};
+    put(game, stream + kSearchFrom, format);
+    put(game, stream + kWriteStart, format);
+    put(game, stream + kCountField, 0u);
     for (;;) {
-        const u32 found = p.call(guest::strchrnul, {word(rt, stream + kSearchFrom), '%'});
-        put(rt, frame.at(kCursor), found);
-        const u32 literal = word(rt, stream + kWriteStart);
+        const u32 found = p.call(guest::strchrnul, {word(game, stream + kSearchFrom), '%'});
+        put(game, frame.at(kCursor), found);
+        const u32 literal = word(game, stream + kWriteStart);
         if (found != literal && !p.emit(literal, found - literal)) return -1;
-        const u32 percent = word(rt, frame.at(kCursor));
-        put(rt, frame.at(kCursor), percent + 1u);
-        if (s8_at(rt, percent) != '%') return static_cast<s32>(word(rt, stream + kCountField));
-        if (s8_at(rt, percent + 1u) == '%') {  // "%%": the second '%' starts the next literal
-            put(rt, stream + kWriteStart, percent + 1u);
-            put(rt, stream + kSearchFrom, percent + 2u);
-            put(rt, frame.at(kCursor), percent + 2u);
+        const u32 percent = word(game, frame.at(kCursor));
+        put(game, frame.at(kCursor), percent + 1u);
+        if (s8_at(game, percent) != '%') return static_cast<s32>(word(game, stream + kCountField));
+        if (s8_at(game, percent + 1u) == '%') {  // "%%": the second '%' starts the next literal
+            put(game, stream + kWriteStart, percent + 1u);
+            put(game, stream + kSearchFrom, percent + 2u);
+            put(game, frame.at(kCursor), percent + 2u);
             continue;
         }
-        put(rt, stream + kSearchFrom, percent + 1u);
+        put(game, stream + kSearchFrom, percent + 1u);
 
         // Flags.
         u32 flags = 0u;
-        put(rt, frame.at(kFlagsSlot), flags);
+        put(game, frame.at(kFlagsSlot), flags);
         u32 cursor = percent + 1u;
-        s32 ch = s8_at(rt, cursor);
+        s32 ch = s8_at(game, cursor);
         for (;;) {
             u32 bit = 0u;
             switch (ch) {
@@ -540,88 +539,88 @@ static s32 format_stream_r2262(Runtime &rt, AllegrexContext &ctx, GuestFrame &fr
             }
             if (bit == 0u) break;
             flags |= bit;
-            put(rt, frame.at(kFlagsSlot), flags);
+            put(game, frame.at(kFlagsSlot), flags);
             ++cursor;
-            put(rt, frame.at(kCursor), cursor);
-            ch = s8_at(rt, cursor);
+            put(game, frame.at(kCursor), cursor);
+            ch = s8_at(game, cursor);
         }
-        put(rt, stream + kFlagsField, flags);
+        put(game, stream + kFlagsField, flags);
 
         // Width.
         s32 width = 0;
         if (static_cast<u32>(ch - '0') < 10u) {
             width = static_cast<s32>(p.call(kParseNumber, {frame.at(kCursor)}));
-            cursor = word(rt, frame.at(kCursor));
-            ch = s8_at(rt, cursor);
+            cursor = word(game, frame.at(kCursor));
+            ch = s8_at(game, cursor);
         } else if (ch == '*') {
             width = static_cast<s32>(p.virtual_call(kSlotGetInt, {stream}));
             if (width < 0) {
                 width = -width;
                 flags |= kFlagPlus;  // sic: the original sets 2, not 1
-                put(rt, frame.at(kFlagsSlot), flags);
+                put(game, frame.at(kFlagsSlot), flags);
             }
-            cursor = word(rt, frame.at(kCursor)) + 1u;
-            put(rt, frame.at(kCursor), cursor);
-            ch = s8_at(rt, cursor);
+            cursor = word(game, frame.at(kCursor)) + 1u;
+            put(game, frame.at(kCursor), cursor);
+            ch = s8_at(game, cursor);
         }
-        put(rt, stream + kWidthField, static_cast<u32>(width));
+        put(game, stream + kWidthField, static_cast<u32>(width));
 
         // Precision.
         s32 precision = -1;
-        put(rt, frame.at(kPrecisionSlot), 0xFFFFFFFFu);
+        put(game, frame.at(kPrecisionSlot), 0xFFFFFFFFu);
         if (ch == '.') {
             const u32 dot = cursor;
-            put(rt, frame.at(kCursor), dot + 1u);
-            const s32 next = s8_at(rt, dot + 1u);
+            put(game, frame.at(kCursor), dot + 1u);
+            const s32 next = s8_at(game, dot + 1u);
             if (static_cast<u32>(next - '0') < 10u || next == '*') {
                 if (next == '*') {
-                    put(rt, frame.at(kCursor), dot + 2u);
+                    put(game, frame.at(kCursor), dot + 2u);
                     precision = static_cast<s32>(p.virtual_call(kSlotGetInt, {stream}));
                 } else {
                     precision = static_cast<s32>(p.call(kParseNumber, {frame.at(kCursor)}));
                 }
-                put(rt, frame.at(kPrecisionSlot), static_cast<u32>(precision));
+                put(game, frame.at(kPrecisionSlot), static_cast<u32>(precision));
                 if (precision < 0) {
                     precision = 0;
-                    put(rt, frame.at(kPrecisionSlot), 0u);
+                    put(game, frame.at(kPrecisionSlot), 0u);
                 }
             } else {
                 precision = 0;
-                put(rt, frame.at(kPrecisionSlot), 0u);
+                put(game, frame.at(kPrecisionSlot), 0u);
             }
-            cursor = word(rt, frame.at(kCursor));
-            ch = s8_at(rt, cursor);
+            cursor = word(game, frame.at(kCursor));
+            ch = s8_at(game, cursor);
         }
-        put(rt, stream + kPrecisionField, static_cast<u32>(precision));
+        put(game, stream + kPrecisionField, static_cast<u32>(precision));
 
         // Length modifier: 0 none, 1 h, 2 l, 3 L or ll.
         u32 length_modifier = 0u;
         if (ch == 'L') {
             ++cursor;
-            put(rt, frame.at(kCursor), cursor);
+            put(game, frame.at(kCursor), cursor);
             length_modifier = 3u;
-            ch = s8_at(rt, cursor);
+            ch = s8_at(game, cursor);
         } else if (ch == 'h') {
             ++cursor;
-            put(rt, frame.at(kCursor), cursor);
+            put(game, frame.at(kCursor), cursor);
             length_modifier = 1u;
-            ch = s8_at(rt, cursor);
+            ch = s8_at(game, cursor);
         } else if (ch == 'l') {
             ++cursor;
-            put(rt, frame.at(kCursor), cursor);
+            put(game, frame.at(kCursor), cursor);
             length_modifier = 2u;
-            ch = s8_at(rt, cursor);
+            ch = s8_at(game, cursor);
             if (ch == 'l') {
                 ++cursor;
-                put(rt, frame.at(kCursor), cursor);
+                put(game, frame.at(kCursor), cursor);
                 length_modifier = 3u;
-                ch = s8_at(rt, cursor);
+                ch = s8_at(game, cursor);
             }
         }
-        put(rt, stream + kWriteStart, cursor + 1u);
-        put(rt, frame.at(kText), kEmptyStringChars);
-        put(rt, frame.at(kCursor), cursor + 1u);
-        put(rt, stream + kLengthField, length_modifier);
+        put(game, stream + kWriteStart, cursor + 1u);
+        put(game, frame.at(kText), kEmptyStringChars);
+        put(game, frame.at(kCursor), cursor + 1u);
+        put(game, stream + kLengthField, length_modifier);
 
         bool ok = true;
         switch (ch) {
@@ -630,7 +629,7 @@ static s32 format_stream_r2262(Runtime &rt, AllegrexContext &ctx, GuestFrame &fr
             break;
         case 'c': {
             const u32 character = p.virtual_call(kSlotGetInt, {stream});
-            put8(rt, frame.at(kPrefix), character);
+            put8(game, frame.at(kPrefix), character);
             ok = p.emit(frame.at(kPrefix), 1u);
             break;
         }
@@ -650,7 +649,7 @@ static s32 format_stream_r2262(Runtime &rt, AllegrexContext &ctx, GuestFrame &fr
             break;
         case 'p':
             flags |= kFlagAlternate;
-            put(rt, frame.at(kFlagsSlot), flags);
+            put(game, frame.at(kFlagsSlot), flags);
             ok = convert_integer_r2262(p, 'x', flags, width, precision, 0u, Base_r2262::Hex, false,
                                      (static_cast<u32>('x') << 16) | 0x3002u, 0u);
             break;
@@ -692,10 +691,10 @@ using namespace st_08A9E8E8;
 GT_FUNCTION(0x08A9E8E8u, print_formatted, Word, (Game &game, u32 stream, Ptr<Object_08838DA8_1> format)) {
     Frame frame(game, 0x320u);
     // The prologue's register slots (s0-s7, fp, ra): later code reads these stack words.
-    const Saved saved(game.rt, game.ctx, frame,
+    const Saved saved(game, frame,
                       {{16u, 0x2F0u}, {17u, 0x2F4u}, {18u, 0x2F8u}, {19u, 0x2FCu}, {20u, 0x300u},
                        {21u, 0x304u}, {22u, 0x308u}, {23u, 0x30Cu}, {30u, 0x310u}, {31u, 0x314u}});
-    return static_cast<u32>(format_stream_r2262(game.rt, game.ctx, frame, stream, format));
+    return static_cast<u32>(format_stream_r2262(game, frame, stream, format));
 }
 
 } // namespace gt::game

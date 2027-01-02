@@ -27,8 +27,8 @@ CallResult call_result(Game &game, u32 target, std::initializer_list<u32> argume
     return {result.v0, result.f0};
 }
 
-void copy_words(Runtime &rt, u32 destination, u32 source, u32 bytes) {
-    for (u32 at = 0u; at < bytes; at += 4u) put(rt, destination + at, word(rt, source + at));
+void copy_words(Game &game, u32 destination, u32 source, u32 bytes) {
+    for (u32 at = 0u; at < bytes; at += 4u) put(game, destination + at, word(game, source + at));
 }
 
 } // namespace

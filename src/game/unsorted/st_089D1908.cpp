@@ -1,4 +1,6 @@
 // Structured rewrites of functions from 089D1908 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B8.hpp"
+#include "gt/functions/08A7.hpp"
 #include "gt/globals/08C8C.hpp"
 #include "gt/globals/08CA6.hpp"
 #include "gt/globals/08CF6.hpp"
@@ -28,29 +30,29 @@ using namespace gt::game::structured;
 namespace {
 
 // Appends the integer `row` to the array of the list held at `list`, creating the list first when the holder is empty.
-static void append_row_zr920(Runtime &rt, AllegrexContext &ctx, u32 list, u32 row, u32 value, u32 temporary) {
-    u32 object = word(rt, list);
+static void append_row_zr920(Game &game, u32 list, u32 row, u32 value, u32 temporary) {
+    u32 object = word(game, list);
     if (object == 0u) {
-        call(rt, ctx, 0x08A98A70u, {temporary});
-        call(rt, ctx, guest::holder_reset, {list, word(rt, temporary)});
-        call(rt, ctx, guest::holder_destroy, {temporary});
-        object = word(rt, list);
-        if (object == 0u) call(rt, ctx, guest::null_object_check, {text_08CA6A44});
+        hArray_new_object(game, temporary);
+        call_address(game, guest::holder_reset, {list, word(game, temporary)});
+        call_address(game, guest::holder_destroy, {temporary});
+        object = word(game, list);
+        if (object == 0u) call_address(game, guest::null_object_check, {text_08CA6A44});
     }
     const u32 vector = object + 0x14u;
-    call(rt, ctx, guest::new_integer_object, {value, row});
-    u32 end = word(rt, vector + 4u);
-    const u32 capacity = word(rt, vector + 8u);
+    call_address(game, guest::new_integer_object, {value, row});
+    u32 end = word(game, vector + 4u);
+    const u32 capacity = word(game, vector + 8u);
     if (end != capacity) {
         if (end != 0u) {
-            call(rt, ctx, 0x08A76ABCu, {end, value});
-            end = word(rt, vector + 4u);
+            Holder_copy_3(game, end, value);
+            end = word(game, vector + 4u);
         }
-        put(rt, vector + 4u, end + 4u);
+        put(game, vector + 4u, end + 4u);
     } else {
-        call(rt, ctx, 0x08B8A03Cu, {vector, end, value});
+        insert_into_holder_vector(game, vector, end, value);
     }
-    call(rt, ctx, guest::holder_destroy, {value});
+    call_address(game, guest::holder_destroy, {value});
 }
 
 } // namespace
@@ -370,7 +372,7 @@ GT_FUNCTION(0x089D1908u, update_list_scroll, Void, (Game &game, Ptr<Object_0896E
             const u32 count = get_item_flags(game, self, row);
             if (signed_of(count) > 0) {
                 const u32 top_index = count - 1u;
-                if (top_index == 0u) append_row_zr920(game.rt, game.ctx, address_of(count_list), row, frame.at(0x18u), frame.at(0x1Cu));
+                if (top_index == 0u) append_row_zr920(game, address_of(count_list), row, frame.at(0x18u), frame.at(0x1Cu));
                 set_item_flags(game, self, row, top_index);
                 last_row = self->style.fC4;
                 previous = self->style.fC8;
@@ -379,7 +381,7 @@ GT_FUNCTION(0x089D1908u, update_list_scroll, Void, (Game &game, Ptr<Object_0896E
             set_item_flag_bit16(game, self, row, 1u);
             set_item_flags(game, self, row, 0u);
             if (get_record_flag_bit17(game, self, row) != 0u && get_record_flag_bit18(game, self, row) != 0u) {
-                append_row_zr920(game.rt, game.ctx, address_of(changed_list), row, frame.at(0x10u), frame.at(0x14u));
+                append_row_zr920(game, address_of(changed_list), row, frame.at(0x10u), frame.at(0x14u));
             }
             last_row = self->style.fC4;
             previous = self->style.fC8;
@@ -394,7 +396,7 @@ GT_FUNCTION(0x089D1908u, update_list_scroll, Void, (Game &game, Ptr<Object_0896E
                 set_item_flag_bit16(game, self, row, 0u);
                 set_item_flags(game, self, row, 0u);
                 if (get_record_flag_bit17(game, self, row) != 0u && get_record_flag_bit18(game, self, row) != 0u) {
-                    append_row_zr920(game.rt, game.ctx, address_of(changed_list), row, frame.at(8u), frame.at(0xCu));
+                    append_row_zr920(game, address_of(changed_list), row, frame.at(8u), frame.at(0xCu));
                 }
                 previous_last = self->style.fCC.begin;
             }

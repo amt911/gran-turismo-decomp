@@ -39,7 +39,7 @@ GT_FUNCTION(0x08B5C2F8u, install_slot_entry, Void, (Game &game, Ptr<Object_08B5C
     const Ptr<Object_08B5C2F8_1> handle = new_entry;
     const u32 index = slot_number * 4u;
     GT_FRAME(0x20u);
-    const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
+    const Saved callers(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {31u, 0x10u}});
     g_08D6E12C = platform::cpu_suspend_intr(game);
     const OnException resume([&] { platform::cpu_resume_intr(game, g_08D6E12C); });
     const Ptr<u32> slot = owner->slot_array + index;
@@ -61,7 +61,7 @@ GT_FUNCTION(0x08B5D3DCu, install_facet, Void, (Game &game, Ptr<Object_08B5D3DC> 
     const u32 temporary = index_key;
     const Ptr<Object_08B5D3DC_2> element = new_element;
     GT_FRAME(0x20u);
-    const Saved callers(game.rt, game.ctx, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {22u, 0x18u}, {31u, 0x1Cu}});
+    const Saved callers(game, frame, {{16u, 0x0u}, {17u, 0x4u}, {18u, 0x8u}, {19u, 0xCu}, {20u, 0x10u}, {21u, 0x14u}, {22u, 0x18u}, {31u, 0x1Cu}});
     if (element == 0u) return;
     const u32 index = LocaleId_index_of(game, temporary);
     if (container->facet_count - 1u < index) {

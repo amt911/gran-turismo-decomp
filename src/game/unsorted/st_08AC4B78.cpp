@@ -25,7 +25,7 @@ GT_FUNCTION(0x08AC6C48u, func_08AC6C48, Word, (Game &game, Ptr<Object_08AC6A10> 
 // Walks from the node at self+4 while its +8 word is non-negative, calling 0x08AE6DCC on it; v0 = 1 when the loop ends.
 GT_FUNCTION(0x08AE6E4Cu, release_all_fade_nodes, Void, (Game &game, Ptr<Object_08AE6DCC> self)) {
     GT_FRAME(0x10u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0x0u}, {31u, 0x4u}});
+    const Saved saved(game, frame, {{16u, 0x0u}, {31u, 0x4u}});
     for (;;) {
         const Ptr<Object_08AE6DCC> node = self->next;
         if (static_cast<s32>(node->f8) < 0) break;

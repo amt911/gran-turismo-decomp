@@ -14,10 +14,10 @@ using namespace structured;
 
 namespace {
 
-u32 table_entry(Runtime &rt, u32 owner, u32 index) {
-    const u32 table = word(rt, owner);
-    if (index >= word(rt, table + 8u)) return 0u;
-    return word(rt, word(rt, table + 4u) + index * 4u);
+u32 table_entry(Game &game, u32 owner, u32 index) {
+    const u32 table = word(game, owner);
+    if (index >= word(game, table + 8u)) return 0u;
+    return word(game, word(game, table + 4u) + index * 4u);
 }
 
 // --- constructor of one object (a0 = this) -----------------------------------------------------------------------------
@@ -57,7 +57,8 @@ u32 construct_with_lookup(Game &game, u32 self) {
         put(game, self + 0x90u, value);
         return value;
     }
-    return static_cast<u32>(func_08B5A9FC(game));
+    throw_bad_cast(game);
+    return 0u;
 }
 
 } // namespace

@@ -28,37 +28,37 @@ namespace {
 
 // Copies the 0x10-byte record at `source` to `record`: the halfword at +0, and the 4-byte elements between +4 and +8 into a
 // new block (guest::malloc). 0x08BDEAD8 copies the elements; its result is the block end, stored at +8, and the block end is at +0xC.
-static void copy_record_437(Runtime &rt, AllegrexContext &ctx, u32 record, u32 source, u32 scratch) {
-    put16(rt, record, u16_at(rt, source));
-    const u32 begin = word(rt, source + 4u);
-    const s32 elements = signed_of(word(rt, source + 8u) - begin) >> 2;
-    put(rt, record + 4u, 0u);
-    put(rt, record + 8u, 0u);
-    put(rt, record + 0xCu, 0u);
+static void copy_record_437(Game &game, u32 record, u32 source) {
+    put16(game, record, u16_at(game, source));
+    const u32 begin = word(game, source + 4u);
+    const s32 elements = signed_of(word(game, source + 8u) - begin) >> 2;
+    put(game, record + 4u, 0u);
+    put(game, record + 8u, 0u);
+    put(game, record + 0xCu, 0u);
     u32 bytes = 0u;
     u32 block = 0u;
     if (elements != 0) {
         bytes = static_cast<u32>(elements) * 4u;
-        block = call(rt, ctx, guest::malloc, {bytes});
+        block = call_address(game, guest::malloc, {bytes}).v0;
     }
-    put(rt, record + 8u, block);
-    put(rt, record + 4u, block);
-    put(rt, record + 0xCu, block + bytes);
-    const u32 copied_end = call(rt, ctx, 0x08BDEAD8u, {word(rt, source + 4u), word(rt, source + 8u), block, scratch});
-    put(rt, record + 8u, copied_end);
+    put(game, record + 8u, block);
+    put(game, record + 4u, block);
+    put(game, record + 0xCu, block + bytes);
+    const u32 copied_end = relocate_records_4(game, word(game, source + 4u), word(game, source + 8u), block);
+    put(game, record + 8u, copied_end);
 }
 
 // Takes `node` out of its chain: the previous node's +8 (or, when there is none, the slot that points at node) takes the
 // next node, and the next node's +4 takes the previous one.
-static void unlink_437(Runtime &rt, u32 node) {
-    const u32 previous = word(rt, node + 4u);
+static void unlink_437(Game &game, u32 node) {
+    const u32 previous = word(game, node + 4u);
     if (previous != 0u) {
-        put(rt, previous + 8u, word(rt, node + 8u));
+        put(game, previous + 8u, word(game, node + 8u));
     } else {
-        put(rt, word(rt, node), word(rt, node + 8u));
+        put(game, word(game, node), word(game, node + 8u));
     }
-    const u32 next = word(rt, node + 8u);
-    if (next != 0u) put(rt, next + 4u, word(rt, node + 4u));
+    const u32 next = word(game, node + 8u);
+    if (next != 0u) put(game, next + 4u, word(game, node + 4u));
 }
 
 } // namespace
@@ -149,7 +149,7 @@ GT_FUNCTION(0x08BDF14Cu, fill_records, Void, (Game &game, Ptr<Object_0892A58C> d
     GT_FRAME(0x40u);
     if (count != 0u) {}  // the upper half of the divide constant the original left in v0
     for (u32 i = 0u; i < count; ++i) {
-        if (destination != 0u) copy_record_437(game.rt, game.ctx, destination, source, frame.at(0u));
+        if (destination != 0u) copy_record_437(game, destination, source);
         ++destination;
     }
 }
@@ -159,7 +159,7 @@ GT_FUNCTION(0x08BDF14Cu, fill_records, Void, (Game &game, Ptr<Object_0892A58C> d
 GT_FUNCTION(0x08BDF244u, copy_records_when_fewer_follow, Void, (Game &game, Ptr<Object_08BDD878_1> first, Ptr<Object_08BDD878_1> last, Ptr<Object_08BDD878_1> destination)) {
     GT_FRAME(0x30u);
     for (Ptr<Object_08BDD878_1> source = first; source != last; ++source) {
-        if (destination != 0u) copy_record_437(game.rt, game.ctx, destination, source, frame.at(0u));
+        if (destination != 0u) copy_record_437(game, destination, source);
         ++destination;
     }
 }
@@ -169,7 +169,7 @@ GT_FUNCTION(0x08BDF33Cu, fill_records_2, Void, (Game &game, Ptr<Object_08BDD878_
     GT_FRAME(0x40u);
     if (count != 0u) {}  // the upper half of the divide constant the original left in v0
     for (u32 i = 0u; i < count; ++i) {
-        if (destination != 0u) copy_record_437(game.rt, game.ctx, destination, source, frame.at(0u));
+        if (destination != 0u) copy_record_437(game, destination, source);
         ++destination;
     }
 }

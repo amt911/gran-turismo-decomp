@@ -12,9 +12,9 @@ using namespace structured;
 
 namespace {
 
-u32 atomic_add(Runtime &rt, u32 address, s32 delta) {
-    const u32 old = word(rt, address);
-    put(rt, address, old + static_cast<u32>(delta));
+u32 atomic_add(Game &game, u32 address, s32 delta) {
+    const u32 old = word(game, address);
+    put(game, address, old + static_cast<u32>(delta));
     return old;
 }
 

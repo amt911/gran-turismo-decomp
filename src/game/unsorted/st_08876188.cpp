@@ -38,7 +38,7 @@ using namespace st_08876188;
 // the base vtable 0x08CBF428 at self. Leaves v0 = 0x08CBF428.
 GT_FUNCTION(0x08882DC0u, Class_08CC1460_destroy, Word, (Game &game, Ptr<Object_08881A4C> self)) {
     GT_FRAME(0x10u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0u}, {17u, 4u}, {31u, 8u}});
+    const Saved saved(game, frame, {{16u, 0u}, {17u, 4u}, {31u, 8u}});
     const Ptr<Object_088737EC> first = self->first_table;
     const Ptr<Object_0886AF24> second = self->f8;
     self->method_table = methods_08CC1460;
@@ -58,7 +58,7 @@ GT_FUNCTION(0x08882DC0u, Class_08CC1460_destroy, Word, (Game &game, Ptr<Object_0
 // 0x08B6EF68 (halving first when 0x08B6EE4C says they are not positive) and posts it to 0x088936A4(word(self+0x18)).
 GT_FUNCTION(0x0888B980u, Class_08CC1B78_post_message_nineteen, Word, (Game &game, Ptr<Object_0888B1F8> self, u32 low, u32 high, s32 milliseconds, u32 extra)) {
     GT_FRAME(0xB0u);
-    const Saved saved(game.rt, game.ctx, frame, {{16u, 0xA0u}, {17u, 0xA4u}, {18u, 0xA8u}, {31u, 0xACu}});
+    const Saved saved(game, frame, {{16u, 0xA0u}, {17u, 0xA4u}, {18u, 0xA8u}, {31u, 0xACu}});
     const float length = static_cast<float>(milliseconds) / 1000.0f;
     const Ptr<Object_08865F04_2> source = self->entry_list;
     put(game, frame.at(0x10u), extra);

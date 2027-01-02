@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08980F94 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CA3.hpp"
 #include "gt/globals/08CCD.hpp"
 #include "gt/globals/08D74.hpp"
@@ -25,12 +26,12 @@ using namespace gt::game::structured;
 namespace {
 
 // Drops one reference of the string whose characters start at `text` and frees it when none is left. The shared empty string is left alone.
-static void release_string_058(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
+static void release_string_058(Game &game, u32 text) {
     constexpr u32 empty_string = &g_empty_string_sentinel;
     const u32 representation = text - 0xCu;
     if (representation == empty_string) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
-        call(rt, ctx, 0x08B8542Cu, {representation, scratch});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
+        String_free_block(game, representation);
     }
 }
 
@@ -87,7 +88,7 @@ static u32 read_word_field_058(Game &game, u32 object, u32 stream, u32 offset) {
     call_pointer(game, word(game, table + 8u), {stream, descriptor, table});
     const u32 text = word(game, frame.at(0xCu));
     put(game, descriptor, methods_08CCD990);
-    release_string_058(game.rt, game.ctx, text, frame.at(0u));
+    release_string_058(game, text);
     const u32 loaded = value;
     put(game, object + offset, loaded);
     return loaded;
@@ -201,7 +202,7 @@ GT_FUNCTION(0x08984AFCu, MTextSetting_load_proportional, Word, (Game &game, Ptr<
     call_pointer(game, table->load_method, {stream, descriptor, table});
     const u32 text = word(game, frame.at(8u));
     put(game, descriptor, methods_08CCD990);
-    release_string_058(game.rt, game.ctx, text, frame.at(0u));
+    release_string_058(game, text);
     const u32 loaded = u8_at(game, value);
     object->fC4 = 1u;
     object->f35 = loaded;
@@ -234,7 +235,7 @@ GT_FUNCTION(0x089860D4u, Class_08CCE1A8_invoke_if_name_matches, Word, (Game &gam
     s32 difference = signed_of(wanted_length - current_length);
     const s32 order = signed_of(gt_libc_memcmp(game, wanted, current, shorter_at->f0));
     if (order != 0) difference = order;
-    release_string_058(game.rt, game.ctx, current, frame.at(0u));
+    release_string_058(game, current);
     if (difference != 0) {
         return 0u;
     }
@@ -258,9 +259,9 @@ GT_FUNCTION(0x08988BB8u, Class_08CCD9F0_parse_float_if_named, Void, (Game &game,
     s32 difference = signed_of(name_length - keyword_length);
     const s32 order = signed_of(gt_libc_memcmp(game, name, keyword, shorter_at->length));
     if (order != 0) difference = order;
-    release_string_058(game.rt, game.ctx, keyword, frame.at(2u));
+    release_string_058(game, keyword);
     name = word(game, frame.at(8u));
-    release_string_058(game.rt, game.ctx, name, frame.at(1u));
+    release_string_058(game, name);
     if (difference != 0) return;
     const u32 token = frame.at(0x14u);
     put(game, token, &g_empty_string_table);
@@ -274,7 +275,7 @@ GT_FUNCTION(0x08988BB8u, Class_08CCD9F0_parse_float_if_named, Void, (Game &game,
         *destination = number;
     }
     skip_brace_block(game, parser, 1u);
-    release_string_058(game.rt, game.ctx, word(game, token), frame.at(0u));
+    release_string_058(game, word(game, token));
 }
 
 } // namespace gt::game

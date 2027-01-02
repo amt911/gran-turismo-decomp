@@ -35,56 +35,56 @@ struct Insertion {
     u32 v0;         // v0 as the original leaves it
 };
 
-Insertion insert_node(Runtime &rt, u32 table, u32 slots, u32 key, u32 node) {
+Insertion insert_node(Game &game, u32 table, u32 slots, u32 key, u32 node) {
     const u32 keys = table + 4u * slots;
     const u32 used = table + 8u * slots;
     const u32 capacity_at = table + 9u * slots;
-    const u32 capacity = word(rt, capacity_at);
+    const u32 capacity = word(game, capacity_at);
     s32 index = -1;
     if (capacity != 0u) {
         for (u32 i = 0u; i != capacity; ++i) {
-            if (u8_at(rt, used + i) != 0u && word(rt, keys + 4u * i) == key) {
-                if (word(rt, table + 4u * i) != 0u) return {true, table + 4u * i};
+            if (u8_at(game, used + i) != 0u && word(game, keys + 4u * i) == key) {
+                if (word(game, table + 4u * i) != 0u) return {true, table + 4u * i};
                 break;
             }
         }
         u32 i = 0u;
-        if (u8_at(rt, used) != 0u) {
-            for (i = 1u; i != capacity && u8_at(rt, used + i) != 0u; ++i) {
+        if (u8_at(game, used) != 0u) {
+            for (i = 1u; i != capacity && u8_at(game, used + i) != 0u; ++i) {
             }
         }
         if (i != capacity) {
-            put8(rt, used + i, 1u);
+            put8(game, used + i, 1u);
             index = static_cast<s32>(i);
         }
     }
     const u32 slot = static_cast<u32>(index);
-    const u32 count = word(rt, capacity_at + 4u) + 1u;
-    put(rt, keys + 4u * slot, key);
-    put(rt, capacity_at + 4u, count);
-    put(rt, table + 4u * slot, node);
-    put(rt, node + 4u, 0u);
+    const u32 count = word(game, capacity_at + 4u) + 1u;
+    put(game, keys + 4u * slot, key);
+    put(game, capacity_at + 4u, count);
+    put(game, table + 4u * slot, node);
+    put(game, node + 4u, 0u);
     if (index > 0) {
-        const s32 limit = static_cast<s32>(word(rt, capacity_at));
+        const s32 limit = static_cast<s32>(word(game, capacity_at));
         for (s32 j = index - 1; j >= 0; --j) {
-            if (j >= limit || u8_at(rt, used + static_cast<u32>(j)) == 0u) continue;
-            const u32 previous = word(rt, table + 4u * static_cast<u32>(j));
+            if (j >= limit || u8_at(game, used + static_cast<u32>(j)) == 0u) continue;
+            const u32 previous = word(game, table + 4u * static_cast<u32>(j));
             if (previous == 0u) continue;
-            put(rt, previous + 8u, node);
-            put(rt, node + 4u, previous);
+            put(game, previous + 8u, node);
+            put(game, node + 4u, previous);
             break;
         }
     }
     const s32 next = index + 1;
-    put(rt, node + 8u, 0u);
+    put(game, node + 8u, 0u);
     if (static_cast<u32>(next) < slots) {
-        const s32 limit = static_cast<s32>(word(rt, capacity_at));
+        const s32 limit = static_cast<s32>(word(game, capacity_at));
         for (s32 j = next; j != static_cast<s32>(slots); ++j) {
-            if (j >= limit || j < 0 || u8_at(rt, used + static_cast<u32>(j)) == 0u) continue;
-            const u32 following = word(rt, table + 4u * static_cast<u32>(j));
+            if (j >= limit || j < 0 || u8_at(game, used + static_cast<u32>(j)) == 0u) continue;
+            const u32 following = word(game, table + 4u * static_cast<u32>(j));
             if (following == 0u) continue;
-            put(rt, following + 4u, node);
-            put(rt, node + 8u, following);
+            put(game, following + 4u, node);
+            put(game, node + 8u, following);
             return {false, following};
         }
     }
@@ -110,8 +110,8 @@ void release(Game &game, u32 block) {
     call_pointer(game, word(game, word(game, block) + 0xCu), {block});
 }
 
-void add_reference(Runtime &rt, u32 block) {
-    put(rt, block + 4u, word(rt, block + 4u) + 1u);
+void add_reference(Game &game, u32 block) {
+    put(game, block + 4u, word(game, block + 4u) + 1u);
 }
 
 } // namespace

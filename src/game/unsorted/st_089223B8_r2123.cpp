@@ -12,15 +12,6 @@ namespace st_089223B8_r2123 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-static float virtual_float_r2123(Runtime &rt, AllegrexContext &ctx, u32 object, u32 slot, std::initializer_list<u32> arguments,
-                                 std::initializer_list<float> floats = {}) {
-    return call_float(rt, ctx, word(rt, word(rt, object) + slot), arguments, floats);
-}
-
-} // namespace
-
 } // namespace st_089223B8_r2123
 } // namespace gt::game
 
@@ -32,7 +23,7 @@ using namespace st_089223B8_r2123;
 // Fills the table entries of owner (a0) for keys 0x19 and 0x1A of source (a1) at index (a2) with option (a3), unless the key answers (-1,-1).
 GT_FUNCTION(0x0892C4B8u, load_converted_table_entries, Void, (Game &game, Ptr<Object_088A3710_1> owner, Ptr<Object_0892C4B8_1> source, u32 index, u32 option)) {
     GT_FRAME(0x190u);
-    const Saved saved(game.rt, game.ctx, frame,
+    const Saved saved(game, frame,
                       {{23u, 0x17Cu}, {19u, 0x16Cu}, {30u, 0x180u}, {17u, 0x164u}, {16u, 0x160u}, {31u, 0x184u},
                        {22u, 0x178u}, {21u, 0x174u}, {20u, 0x170u}, {18u, 0x168u}});
     put(game, frame.at(0x150u), owner);

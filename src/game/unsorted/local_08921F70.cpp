@@ -52,25 +52,25 @@ void release_string(Game &game, u32 slot, u32 empty, u32 release, u32 frame_base
     call_address(game, release, {rep, frame_base});
 }
 
-void copy_words16(Runtime &rt, u32 destination, u32 source, u32 bytes) {
+void copy_words16(Game &game, u32 destination, u32 source, u32 bytes) {
     for (u32 offset = 0u; offset != bytes; offset += 16u) {
-        const u32 a = word(rt, source + offset);
-        const u32 b = word(rt, source + offset + 4u);
-        const u32 c = word(rt, source + offset + 8u);
-        const u32 d = word(rt, source + offset + 12u);
-        put(rt, destination + offset, a);
-        put(rt, destination + offset + 4u, b);
-        put(rt, destination + offset + 8u, c);
-        put(rt, destination + offset + 12u, d);
+        const u32 a = word(game, source + offset);
+        const u32 b = word(game, source + offset + 4u);
+        const u32 c = word(game, source + offset + 8u);
+        const u32 d = word(game, source + offset + 12u);
+        put(game, destination + offset, a);
+        put(game, destination + offset + 4u, b);
+        put(game, destination + offset + 8u, c);
+        put(game, destination + offset + 12u, d);
     }
 }
 
-u32 word_unaligned(Runtime &rt, u32 address) {
-    return u8_at(rt, address) | (u8_at(rt, address + 1u) << 8) | (u8_at(rt, address + 2u) << 16) | (u8_at(rt, address + 3u) << 24);
+u32 word_unaligned(Game &game, u32 address) {
+    return u8_at(game, address) | (u8_at(game, address + 1u) << 8) | (u8_at(game, address + 2u) << 16) | (u8_at(game, address + 3u) << 24);
 }
 
-void own_put_unaligned(Runtime &rt, u32 address, u32 value) {
-    for (u32 index = 0u; index < 4u; ++index) put8(rt, address + index, value >> (index * 8u));
+void own_put_unaligned(Game &game, u32 address, u32 value) {
+    for (u32 index = 0u; index < 4u; ++index) put8(game, address + index, value >> (index * 8u));
 }
 
 u32 pool_release(Game &game, u32 bp) {
@@ -130,7 +130,7 @@ void pool_setup(Game &game) {
     libc_atexit(game, 0x088B8234u);
 }
 
-u32 checked(Game &game, u32 object, u32 message) {
+u32 checked(Game &game, u32 object) {
     if (object == 0u) gt_core_null_object_check(game);
     return object;
 }
@@ -385,11 +385,11 @@ GT_FUNCTION(0x089AE690u, MRenderContext_translate, Void, (Game &game, u32 out, u
             text_value(table_render_context_text, 0x34u, 0x38u, 0xDu, 7u);
         } else {
             convert_to_string(game, frame.at(0x3Cu), address_of(args->f4));
-            const Ptr<Object_08968668> first = checked(game, local_40, text_08CA5170);
+            const Ptr<Object_08968668> first = checked(game, local_40);
             const Ptr<Object_089B3448> key = resolve_translation_lookup_target(game, first);
             const u32 second_raw = word(game, frame.at(0x3Cu));
             const Ptr<Object_08968668> first_object = local_40;
-            const u32 second = checked(game, second_raw, text_08CA517C);
+            const u32 second = checked(game, second_raw);
             const u32 second_value = func_08A6BF80(game, second);
             const u32 found = call_with_joined_path(game, key, first_object, second_value);
             if (found != 0u) {
@@ -412,10 +412,10 @@ GT_FUNCTION(0x089AE690u, MRenderContext_translate, Void, (Game &game, u32 out, u
         return;
     }
     mNode_holder_from(game, address_of(local_28), args);
-    const Ptr<Object_08968668> holder = checked(game, local_28, text_08CA5184);
+    const Ptr<Object_08968668> holder = checked(game, local_28);
     const Ptr<Object_089B3448> key = resolve_translation_lookup_target(game, holder);
     gt_core_holder_destroy(game, &local_28);
-    const u32 first = checked(game, args->f4, text_08CA50BC);
+    const u32 first = checked(game, args->f4);
     call_virtual(game, first, 0xCu, {frame.at(0x3Cu), first});
     const Ptr<Object_089AE690_second> second = args->f8;
     if (second == 0u) {

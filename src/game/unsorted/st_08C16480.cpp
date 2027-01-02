@@ -24,24 +24,24 @@ using namespace gt::game::structured;
 namespace {
 
 // Assigns one 0x2C-byte heap element (two words, two 16-byte groups, one last word) and returns that last word.
-static u32 copy_element_666(Runtime &rt, u32 destination, u32 source) {
-    const u32 first_word = word(rt, source);
-    const u32 second_word = word(rt, source + 4u);
-    put(rt, destination, first_word);
-    put(rt, destination + 4u, second_word);
+static u32 copy_element_666(Game &game, u32 destination, u32 source) {
+    const u32 first_word = word(game, source);
+    const u32 second_word = word(game, source + 4u);
+    put(game, destination, first_word);
+    put(game, destination + 4u, second_word);
     for (const u32 group : {8u, 0x18u}) {
         if (destination == source) break;
-        const u32 x = word(rt, source + group);
-        const u32 y = word(rt, source + group + 4u);
-        const u32 z = word(rt, source + group + 8u);
-        const u32 w = word(rt, source + group + 0xCu);
-        put(rt, destination + group, x);
-        put(rt, destination + group + 4u, y);
-        put(rt, destination + group + 8u, z);
-        put(rt, destination + group + 0xCu, w);
+        const u32 x = word(game, source + group);
+        const u32 y = word(game, source + group + 4u);
+        const u32 z = word(game, source + group + 8u);
+        const u32 w = word(game, source + group + 0xCu);
+        put(game, destination + group, x);
+        put(game, destination + group + 4u, y);
+        put(game, destination + group + 8u, z);
+        put(game, destination + group + 0xCu, w);
     }
-    const u32 last_word = word(rt, source + 0x28u);
-    put(rt, destination + 0x28u, last_word);
+    const u32 last_word = word(game, source + 0x28u);
+    put(game, destination + 0x28u, last_word);
     return last_word;
 }
 

@@ -27,13 +27,13 @@ namespace {
 
 // Drops one reference on the reference-counted text whose header is 0xC bytes before `data`; the shared empty string
 // (0x08D74FD0) is never counted. v0 is the empty string's header address when nothing was called.
-static void release_text_373(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
+static void release_text_373(Game &game, u32 data) {
     constexpr u32 kEmptyString = &g_empty_string_sentinel;
     const u32 header = data - 0xCu;
-    give(ctx, kEmptyString);
+    low_word_before(game, kEmptyString);
     if (header == kEmptyString) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) {
-        call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) {
+        String_free_block(game, header);
     }
 }
 
@@ -77,7 +77,7 @@ GT_FUNCTION(0x08A6BE64u, call_method_with_name, Word, (Game &game, Ptr<Object_08
     StringObject_make(game, &holder, &text);
     const u32 result = call_address(game, function, {object, address_of(holder)}).v0;
     gt_core_holder_destroy(game, &holder);
-    release_text_373(game.rt, game.ctx, text, frame.at(0u));
+    release_text_373(game, text);
     return result;
 }
 
@@ -112,7 +112,7 @@ GT_FUNCTION(0x08A6DE64u, set_handle_text_in_mode_one, Word, (Game &game, u32, Pt
     if (source == 0u) gt_core_null_object_check(game);
     call_pointer(game, source->f0->fC, {address_of(text), source});
     func_08A6C5C8(game, handle, &text);
-    release_text_373(game.rt, game.ctx, text, frame.at(0u));
+    release_text_373(game, text);
     return gt_core_holder_destroy(game, &handle_holder);
 }
 

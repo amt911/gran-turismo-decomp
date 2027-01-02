@@ -17,31 +17,6 @@ namespace st_08AFEAB8 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Quaternion product a * b of two float4 records (x, y, z, w): the vector part is the cross product plus the mixed
-// scalar terms, the scalar part w = aw*bw - (ax*bx + ay*by + az*bz). Result goes to out.
-static void quat_product_115(Runtime &rt, u32 out, u32 a, u32 b) {
-    const float aw = float_at(rt, a);
-    const float ax = float_at(rt, a + 4u);
-    const float ay = float_at(rt, a + 8u);
-    const float az = float_at(rt, a + 0xCu);
-    const float bw = float_at(rt, b);
-    const float bx = float_at(rt, b + 4u);
-    const float by = float_at(rt, b + 8u);
-    const float bz = float_at(rt, b + 0xCu);
-    const float x = ax * bw + aw * bx + (ay * bz - az * by);
-    const float y = ay * bw + aw * by + (az * bx - ax * bz);
-    const float z = az * bw + aw * bz + (ax * by - ay * bx);
-    const float w = aw * bw - ax * bx - ay * by - az * bz;
-    put_float(rt, out, x);
-    put_float(rt, out + 4u, y);
-    put_float(rt, out + 8u, z);
-    put_float(rt, out + 0xCu, w);
-}
-
-} // namespace
-
 } // namespace st_08AFEAB8
 } // namespace gt::game
 

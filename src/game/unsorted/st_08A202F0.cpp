@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A202F0 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08CAA.hpp"
 #include "gt/globals/08CD0.hpp"
 #include "gt/globals/08CF6.hpp"
@@ -26,43 +27,43 @@ using namespace gt::game::structured;
 namespace {
 
 // Stores the shared pointer built in `holder` into `target` (unless they are the same one), then destroys `holder`.
-static void move_holder_359(Runtime &rt, AllegrexContext &ctx, u32 target, u32 holder) {
-    if (target != holder) call(rt, ctx, guest::holder_reset, {target, word(rt, holder)});
-    call(rt, ctx, guest::holder_destroy, {holder});
+static void move_holder_359(Game &game, u32 target, u32 holder) {
+    if (target != holder) call_address(game, guest::holder_reset, {target, word(game, holder)});
+    call_address(game, guest::holder_destroy, {holder});
 }
 
 // Drops one reference of the counted string whose characters start at `data`; the shared empty string is left alone.
-static void release_text_359(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
+static void release_text_359(Game &game, u32 data) {
     const u32 header = data - 0xCu;
-    give(ctx, &g_empty_string_sentinel);
+    low_word_before(game, &g_empty_string_sentinel);
     if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 // The characters of the string in `cell`; 0x08B88FF8 runs on the cell first when its reference count is not negative.
-static u32 text_data_359(Runtime &rt, AllegrexContext &ctx, u32 cell) {
-    const u32 data = word(rt, cell);
-    const s32 references = s32_at(rt, data - 4u);
-    give(ctx, static_cast<u32>(references));
+static u32 text_data_359(Game &game, u32 cell) {
+    const u32 data = word(game, cell);
+    const s32 references = s32_at(game, data - 4u);
+    low_word_before(game, static_cast<u32>(references));
     if (references < 0) return data;
-    call(rt, ctx, 0x08B88FF8u, {cell});
-    return word(rt, cell);
+    String_leak_hard(game, cell);
+    return word(game, cell);
 }
 
 // The common start of the two screen setups: calls the object's virtual +0x108 with the formatted text, then puts the
 // (weakly retained) handle of 0x08A76A94 at +0x38 in place of the old one.
-static void setup_text_and_handle_359(Runtime &rt, AllegrexContext &ctx, u32 object, u32 format, GuestFrame &frame) {
+static void setup_text_and_handle_359(Game &game, u32 object, u32 format, GuestFrame &frame) {
     const u32 text = frame.at(4u);
-    const u32 show = word(rt, word(rt, object) + 0x108u);
-    call(rt, ctx, 0x08B85EB8u, {text, format, frame.at(1u)});
-    call(rt, ctx, show, {object, text});
-    release_text_359(rt, ctx, word(rt, text), frame.at(0u));
-    const u32 handle = call(rt, ctx, 0x08A76A94u);
-    if (handle != 0u) call(rt, ctx, guest::object_retain_weak, {handle});
-    const u32 previous = word(rt, object + 0x38u);
-    give(ctx, previous);
-    if (previous != 0u) call(rt, ctx, guest::object_release_weak, {previous});
-    put(rt, object + 0x38u, handle);
+    const u32 show = word(game, word(game, object) + 0x108u);
+    String_from_text(game, text, format, frame.at(1u));
+    call_address(game, show, {object, text});
+    release_text_359(game, word(game, text));
+    const u32 handle = hObject_the_class(game);
+    if (handle != 0u) call_address(game, guest::object_retain_weak, {handle});
+    const u32 previous = word(game, object + 0x38u);
+    low_word_before(game, previous);
+    if (previous != 0u) call_address(game, guest::object_release_weak, {previous});
+    put(game, object + 0x38u, handle);
 }
 
 } // namespace
@@ -105,10 +106,10 @@ GT_FUNCTION(0x08A205FCu, MSystemBGM_openDirectory, Void, (Game &game, u32 target
         if (object == 0u) gt_core_null_object_check(game);
         call_virtual(game, object, 0xCu, {frame.at(8u), object});
         answer = set_member_directory_by_id(game, found, word(game, frame.at(8u)));
-        release_text_359(game.rt, game.ctx, word(game, frame.at(8u)), frame.at(0u));
+        release_text_359(game, word(game, frame.at(8u)));
     }
     adhoc_new_bool_object(game, frame.at(4u), answer);
-    move_holder_359(game.rt, game.ctx, target, frame.at(4u));
+    move_holder_359(game, target, frame.at(4u));
 }
 
 // Builds a string with 0x08C193EC and lets 0x08AC3554 judge it: stores into the holder at a0 the object 0x08A950D0 makes
@@ -121,16 +122,16 @@ GT_FUNCTION(0x08A206E8u, MSystemBGM_getContext, Void, (Game &game, u32 target)) 
     const u32 source = func_08AC329C(game);
     GT_LOCAL(Object_08C193EC, cell, 0xCu);
     assign_filled_string(game, &cell, source, 0u, frame.at(1u));
-    Ptr<Object_08AC3490_1> data = text_data_359(game.rt, game.ctx, address_of(cell));
+    Ptr<Object_08AC3490_1> data = text_data_359(game, address_of(cell));
     if (copy_held_block_if_fits(game, found, data, word(game, data - 0xCu)) != 0u) {
-        data = text_data_359(game.rt, game.ctx, address_of(cell));
+        data = text_data_359(game, address_of(cell));
         make_holder_from_source(game, address_of(local_8), pointer_cast<u8>(data), word(game, data - 0xCu), 0x10u);
-        move_holder_359(game.rt, game.ctx, target, address_of(local_8));
+        move_holder_359(game, target, address_of(local_8));
     } else {
         func_08A94CC4(game, &local_4, &g_empty_holder);
-        move_holder_359(game.rt, game.ctx, target, address_of(local_4));
+        move_holder_359(game, target, address_of(local_4));
     }
-    release_text_359(game.rt, game.ctx, cell.text, frame.at(0u));
+    release_text_359(game, cell.text);
 }
 
 // With something pending at +0x18, passes it to virtual +0x34 of the object at +0x14; when the float argument is not
@@ -174,7 +175,7 @@ GT_FUNCTION(0x08A20D94u, MStreamPlayer_stop, Word, (Game &game, u32, u32 key, s3
 // Sets up the object at a0: its text (format 0x08CAA7F4), the handle at +0x38 and six callback registrations.
 GT_FUNCTION(0x08A21054u, mStreamPlayer_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x20u);
-    setup_text_and_handle_359(game.rt, game.ctx, object, text_08CAA7F4, frame);
+    setup_text_and_handle_359(game, object, text_08CAA7F4, frame);
     register_method_by_symbol(game, object, &g_method_symbol, 0x08A20E80u);
     register_native_method(game, object, text_08CAA848, 0x08A213C0u);
     register_native_method(game, object, text_08CAA850, 0x08A20D48u);
@@ -198,7 +199,7 @@ GT_FUNCTION(0x08A21AB4u, mSoundEffect_destroy_and_free, Void, (Game &game, Ptr<m
 // Sets up the object at a0: its text (format 0x08CAA91C), the handle at +0x38 and five callback registrations.
 GT_FUNCTION(0x08A21AF8u, mSoundEffect_register_members, Word, (Game &game, Ptr<Object_08808D54> object)) {
     Frame frame(game, 0x20u);
-    setup_text_and_handle_359(game.rt, game.ctx, object, text_08CAA91C, frame);
+    setup_text_and_handle_359(game, object, text_08CAA91C, frame);
     register_method_by_symbol(game, object, &g_method_symbol, 0x08A218E8u);
     register_value_member_with_pair(game, object, table_member_registrations, 0x08A21D5Cu);
     register_native_method(game, object, text_08CAA944, 0x08A21C48u);
@@ -221,7 +222,7 @@ GT_FUNCTION(0x08A21D5Cu, replace_sound_from_argument, Void, (Game &game, u32, u3
     const Ptr<mSoundEffect> object = holder;
     if (object == 0u) gt_core_null_object_check(game);
     replace_held_sound_2(game, object, word(game, frame.at(8u)));
-    release_text_359(game.rt, game.ctx, word(game, frame.at(8u)), frame.at(0u));
+    release_text_359(game, word(game, frame.at(8u)));
     gt_core_holder_destroy(game, &holder);
 }
 

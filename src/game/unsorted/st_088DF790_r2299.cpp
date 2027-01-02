@@ -21,10 +21,6 @@ static bool nan_operand_r2299(float a, float b, float &out) {
     if (b != b) { out = float_of(bits_of(b) | 0x00400000u); return true; }
     return false;
 }
-static float fadd_r2299(float a, float b) { float out; return nan_operand_r2299(a, b, out) ? out : a + b; }
-static float fsub_r2299(float a, float b) { float out; return nan_operand_r2299(a, b, out) ? out : a - b; }
-static float fdiv_r2299(float a, float b) { float out; return nan_operand_r2299(a, b, out) ? out : a / b; }
-static float fmul_r2299(float a, float b) { float out; return nan_operand_r2299(a, b, out) ? out : psp_mul(a, b); }
 
 } // namespace
 
@@ -44,7 +40,7 @@ GT_FUNCTION(0x088E0B78u, forward_value_to_entry_manager, Void, (Game &game, Ptr<
     {
         GT_FRAME(0x10u);
         // The caller's s2, s1, s0 and ra: the callees find them in the dead stack.
-        const Saved saved(game.rt, game.ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
+        const Saved saved(game, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
         if (self->f5D0 == 0u || self->entry_manager == 0u) {
             gt_libc_page_heap_heap_lock(game, member);
             gt_libc_page_heap_heap_unlock(game, member);

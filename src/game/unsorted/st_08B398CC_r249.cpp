@@ -27,16 +27,16 @@ namespace {
 
 // Copies the pointer of the {table, pointer} handle at `source` into the one at `destination`, releasing the old one (count at
 // +4, virtual +4 when it drops to zero) and retaining the new one.
-static void assign_handle_r249(Runtime &rt, AllegrexContext &ctx, u32 destination, u32 source) {
-    const u32 old = word(rt, destination + 4u);
+static void assign_handle_r249(Game &game, u32 destination, u32 source) {
+    const u32 old = word(game, destination + 4u);
     if (old != 0u) {
-        const u32 uses = word(rt, old + 4u) - 1u;
-        put(rt, old + 4u, uses);
-        if (uses == 0u) call_virtual(rt, ctx, old, 4u, {old});
+        const u32 uses = word(game, old + 4u) - 1u;
+        put(game, old + 4u, uses);
+        if (uses == 0u) call_virtual(game, old, 4u, {old});
     }
-    const u32 next = word(rt, source + 4u);
-    put(rt, destination + 4u, next);
-    if (next != 0u) put(rt, next + 4u, word(rt, next + 4u) + 1u);
+    const u32 next = word(game, source + 4u);
+    put(game, destination + 4u, next);
+    if (next != 0u) put(game, next + 4u, word(game, next + 4u) + 1u);
 }
 
 } // namespace
@@ -68,7 +68,7 @@ GT_FUNCTION(0x08B398CCu, parse_pattern_atom, Void, (Game &game, Ptr<Object_08B39
         put(game, temporary + 4u, created);
         if (created != 0u) created->reference_count += 1u;
         put(game, temporary, derived_table);
-        assign_handle_r249(game.rt, game.ctx, held, temporary);
+        assign_handle_r249(game, held, temporary);
         Class_08CDA908_destroy(game, temporary);
         state_holder->code = dispatch_token(game, source);
     } else if (state == 2u) {
@@ -76,7 +76,7 @@ GT_FUNCTION(0x08B398CCu, parse_pattern_atom, Void, (Game &game, Ptr<Object_08B39
         state_holder->code = dispatch_token(game, source);
         GT_LOCAL(Object_08B395AC_2, built, 8u);
         parse_alternation(game, &built, source, state_holder);
-        assign_handle_r249(game.rt, game.ctx, held, address_of(built));
+        assign_handle_r249(game, held, address_of(built));
         Class_08CDA908_destroy(game, pointer_cast<Object_08B39804>(&built));
         if (state_holder->code != 3u) {
             state_holder->code = report_pattern_error(game, text_08CB5600);
@@ -93,7 +93,7 @@ GT_FUNCTION(0x08B398CCu, parse_pattern_atom, Void, (Game &game, Ptr<Object_08B39
             put(game, extra + 4u, created);
             if (created != 0u) created->f4 += 1u;
             put(game, extra, derived_table);
-            assign_handle_r249(game.rt, game.ctx, held, extra);
+            assign_handle_r249(game, held, extra);
             Class_08CDA908_destroy(game, extra);
         }
         state_holder->code = dispatch_token(game, source);

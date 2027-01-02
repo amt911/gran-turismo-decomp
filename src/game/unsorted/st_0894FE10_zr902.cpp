@@ -22,12 +22,12 @@ static float magnitude_zr902(float value) { return value < 0.0f ? -value : value
 
 // Gain for an extent past the table's limit: 1 up to the limit, then a ramp towards the upper bound that goes down to 0
 // (mode word set) or up to 2 (mode word clear).
-static float gain_curve_zr902(Runtime &rt, float extent, u32 limit_offset, u32 mode_offset, u32 high_offset) {
+static float gain_curve_zr902(Game &game, float extent, u32 limit_offset, u32 mode_offset, u32 high_offset) {
     const u32 table = &g_yaw_ratio_target;
-    const float limit = float_at(rt, table + limit_offset);
+    const float limit = float_at(game, table + limit_offset);
     if (!(limit < extent)) return 1.0f;
-    const u32 falling = word(rt, table + mode_offset);
-    const float high = float_at(rt, table + high_offset);
+    const u32 falling = word(game, table + mode_offset);
+    const float high = float_at(game, table + high_offset);
     if (falling != 0u) {
         const float ramp = 1.0f - (extent - limit) / (high - limit);
         return ramp < 0.0f ? 0.0f : ramp;

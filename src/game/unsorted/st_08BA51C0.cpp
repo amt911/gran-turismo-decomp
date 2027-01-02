@@ -24,16 +24,16 @@ using namespace gt::game::structured;
 namespace {
 
 // Assigns the (value, shared block) pair at `source` to the one at `destination`; v0 keeps the value unless a count changes it.
-static void assign_pair_140(Runtime &rt, AllegrexContext &ctx, u32 destination, u32 source) {
-    const u32 value = word(rt, source);
-    give(ctx, value);
-    const u32 current = word(rt, destination + 4u);
-    put(rt, destination, value);
-    const u32 block = word(rt, source + 4u);
+static void assign_pair_140(Game &game, u32 destination, u32 source) {
+    const u32 value = word(game, source);
+    low_word_before(game, value);
+    const u32 current = word(game, destination + 4u);
+    put(game, destination, value);
+    const u32 block = word(game, source + 4u);
     if (block != current) {
-        retain_block(rt, ctx, block);
-        release_block(rt, ctx, word(rt, destination + 4u));
-        put(rt, destination + 4u, block);
+        retain_block(game, block);
+        release_block(game, word(game, destination + 4u));
+        put(game, destination + 4u, block);
     }
 }
 
@@ -51,7 +51,7 @@ using namespace st_08BA51C0;
 static void fill_pairs_140(Game &game, u32 first, u32 last, u32 source) {
     GT_FRAME(0x20u);
     for (u32 slot = first; slot != last; slot += 8u) {
-        assign_pair_140(game.rt, game.ctx, slot, source);
+        assign_pair_140(game, slot, source);
     }
 }
 

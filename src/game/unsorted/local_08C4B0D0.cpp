@@ -9,7 +9,7 @@ using namespace structured;
 
 namespace {
 
-u32 copy_blocks_of_0x70_in_16_byte_chunks(Runtime &rt, u32 source, u32 limit, u32 destination) {
+u32 copy_blocks_of_0x70_in_16_byte_chunks(Game &game, u32 source, u32 limit, u32 destination) {
     if (source == limit) return destination;
     u32 source_cursor = source;
     u32 destination_cursor = destination;
@@ -18,9 +18,9 @@ u32 copy_blocks_of_0x70_in_16_byte_chunks(Runtime &rt, u32 source, u32 limit, u3
             for (u32 offset = 0u; offset < 0x70u; offset += 0x10u) {
                 u32 chunk[4];
                 for (u32 word_index = 0u; word_index < 4u; ++word_index)
-                    chunk[word_index] = word(rt, source_cursor + offset + 4u * word_index);
+                    chunk[word_index] = word(game, source_cursor + offset + 4u * word_index);
                 for (u32 word_index = 0u; word_index < 4u; ++word_index)
-                    put(rt, destination_cursor + offset + 4u * word_index, chunk[word_index]);
+                    put(game, destination_cursor + offset + 4u * word_index, chunk[word_index]);
             }
         }
         source_cursor += 0x70u;

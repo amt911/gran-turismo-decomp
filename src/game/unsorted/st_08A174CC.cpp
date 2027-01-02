@@ -22,24 +22,6 @@ namespace st_08A174CC {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// The callee-saved registers $s0-$s2 as the original holds them across its calls (callees spill them); restored on exit.
-struct KeptRegisters_r19 {
-    AllegrexContext &ctx;
-    const u32 before[3];
-    explicit KeptRegisters_r19(AllegrexContext &context) : ctx(context), before{context.gpr[16], context.gpr[17], context.gpr[18]} {}
-    ~KeptRegisters_r19() {
-        for (unsigned i = 0u; i < 3u; ++i) ctx.gpr[16u + i] = before[i];
-    }
-    KeptRegisters_r19(const KeptRegisters_r19 &) = delete;
-    KeptRegisters_r19 &operator=(const KeptRegisters_r19 &) = delete;
-    void hold(unsigned n, u32 value) { ctx.gpr[16u + n] = value; }  // $s0 + n
-    u32 link() const { return ctx.gpr[31]; }
-};
-
-} // namespace
-
 } // namespace st_08A174CC
 } // namespace gt::game
 

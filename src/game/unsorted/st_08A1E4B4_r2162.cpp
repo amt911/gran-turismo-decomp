@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 08A1E4B4 on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B8.hpp"
 #include "gt/globals/08D74.hpp"
 #include "gt/types/08A1.hpp"
 #include "gt/functions/08A1.hpp"
@@ -21,12 +22,12 @@ namespace {
 
 // Drops one reference on the reference-counted text at `text`; the shared empty string is never counted.
 // v0 is left as the original leaves it: the sentinel, or what the last callee returned.
-static void release_string_r2162(Runtime &rt, AllegrexContext &ctx, u32 text, u32 scratch) {
+static void release_string_r2162(Game &game, u32 text) {
     const u32 header = text - 0xCu;
-    give(ctx, &g_empty_string_sentinel);  // the sentinel compared against
+    low_word_before(game, &g_empty_string_sentinel);  // the sentinel compared against
     if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) {
-        call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) {
+        String_free_block(game, header);
     }
 }
 
@@ -111,7 +112,7 @@ GT_FUNCTION(0x08A1E4B4u, run_load_request, Word, (Game &game, u32 first, u32 out
                 call_virtual(game, element, 0xCu, {address_of(text_slot), element});
                 gt_core_holder_destroy(game, &element_holder);
                 libc_strncpy(game, address_of(names[i].f0), text_slot, 0x14u);
-                release_string_r2162(game.rt, game.ctx, text_slot, frame.at(3u));
+                release_string_r2162(game, text_slot);
             }
             names[length].f0 = 0u;
               // the end entry's address, as the asm leaves it in v0
@@ -140,9 +141,9 @@ GT_FUNCTION(0x08A1E4B4u, run_load_request, Word, (Game &game, u32 first, u32 out
     gt_core_holder_destroy(game, &second_box);
 
     if (out != holder) gt_core_holder_reset(game, out, word(game, holder));
-    release_string_r2162(game.rt, game.ctx, word(game, frame.at(0x24u)), frame.at(2u));
-    release_string_r2162(game.rt, game.ctx, word(game, frame.at(0x20u)), frame.at(1u));
-    release_string_r2162(game.rt, game.ctx, word(game, frame.at(0x1Cu)), frame.at(0u));
+    release_string_r2162(game, word(game, frame.at(0x24u)));
+    release_string_r2162(game, word(game, frame.at(0x20u)));
+    release_string_r2162(game, word(game, frame.at(0x1Cu)));
     return gt_core_holder_destroy(game, holder);
 }
 

@@ -18,7 +18,7 @@ GT_FUNCTION(0x08892C28u, format_report_times, Void, (Game &game, Ptr<Object_0889
     GT_FRAME(0x50u);
     GT_LOCAL(u32, local_0, 0u);
     GT_LOCAL(u32, local_4, 4u);
-    const Saved saved(game.rt, game.ctx, frame,
+    const Saved saved(game, frame,
                       {{31u, 0x44u}, {30u, 0x40u}, {23u, 0x3Cu}, {22u, 0x38u}, {21u, 0x34u}, {20u, 0x30u}, {19u, 0x2Cu},
                        {18u, 0x28u}, {17u, 0x24u}, {16u, 0x20u}});
     local_4 = rows;

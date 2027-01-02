@@ -12,10 +12,10 @@ using namespace structured;
 
 namespace {
 
-u32 release_count(Runtime &rt, u32 object, u32 count_offset) {
+u32 release_count(Game &game, u32 object, u32 count_offset) {
     const u32 counter = object + count_offset;
-    const u32 old = word(rt, counter);
-    put(rt, counter, old - 1u);
+    const u32 old = word(game, counter);
+    put(game, counter, old - 1u);
     return old;
 }
 

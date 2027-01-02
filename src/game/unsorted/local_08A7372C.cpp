@@ -35,18 +35,18 @@ u32 unsigned_remainder(u32 dividend, u32 divisor) {
 
 enum class Field { Word, SignedHalf, UnsignedHalf, SignedByte, UnsignedByte };
 
-u32 field_at(Runtime &rt, u32 address, Field kind) {
+u32 field_at(Game &game, u32 address, Field kind) {
     switch (kind) {
-    case Field::Word: return word(rt, address);
-    case Field::SignedHalf: return static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(rt, address))));
-    case Field::UnsignedHalf: return u16_at(rt, address);
-    case Field::SignedByte: return static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(rt, address))));
-    case Field::UnsignedByte: return u8_at(rt, address);
+    case Field::Word: return word(game, address);
+    case Field::SignedHalf: return static_cast<u32>(static_cast<s32>(static_cast<s16>(u16_at(game, address))));
+    case Field::UnsignedHalf: return u16_at(game, address);
+    case Field::SignedByte: return static_cast<u32>(static_cast<s32>(static_cast<s8>(u8_at(game, address))));
+    case Field::UnsignedByte: return u8_at(game, address);
     }
     return 0u;
 }
 
-u32 divide_through(Game &game, u32 self, u32 out, u32 arguments, u32 vtable_offset, u32 guard_text, Field kind, bool is_signed, bool quotient, u32 builder) {
+u32 divide_through(Game &game, u32 self, u32 out, u32 arguments, u32 vtable_offset, Field kind, bool is_signed, bool quotient, u32 builder) {
     GT_FRAME(0x30u);
     GT_LOCAL(u32, local_0, 0u);
     u32 holder = word(game, arguments);
@@ -72,7 +72,7 @@ u32 divide_through(Game &game, u32 self, u32 out, u32 arguments, u32 vtable_offs
 } // namespace
 
 GT_FUNCTION(0x08A7372Cu, divide_signed_half_by_boxed, Word, (Game &game, u32 self, u32 out, u32, Ptr<Object_08A7372C_3> arguments)) {
-    return divide_through(game, self, out, arguments, 0x38u, text_08CB0BA8, Field::SignedHalf, true, true, 0x08A85B1Cu);
+    return divide_through(game, self, out, arguments, 0x38u, Field::SignedHalf, true, true, 0x08A85B1Cu);
 }
 
 } // namespace gt::game

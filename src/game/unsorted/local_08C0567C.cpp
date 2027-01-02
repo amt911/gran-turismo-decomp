@@ -18,14 +18,14 @@ struct Dispatch {
     u32 v1;         // and in v1
 };
 
-Dispatch second_dispatch(Runtime &rt, u32 invoker, u32 pointer) {
-    const u32 tag = word(rt, invoker + 0x28u);
+Dispatch second_dispatch(Game &game, u32 invoker, u32 pointer) {
+    const u32 tag = word(game, invoker + 0x28u);
     const u32 half = static_cast<u32>(static_cast<s32>(tag) >> 1);
     const u32 at = pointer + half;
-    if ((tag & 1u) == 0u) return {word(rt, invoker + 0x24u), at, 0u, half};
-    const u32 base = word(rt, invoker + 0x24u);
-    const u32 sum = word(rt, at) + base;
-    return {word(rt, sum), at, sum, base};
+    if ((tag & 1u) == 0u) return {word(game, invoker + 0x24u), at, 0u, half};
+    const u32 base = word(game, invoker + 0x24u);
+    const u32 sum = word(game, at) + base;
+    return {word(game, sum), at, sum, base};
 }
 
 u32 first_dispatch(Game &game, u32 invoker, u32 index) {

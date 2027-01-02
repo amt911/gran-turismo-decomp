@@ -34,10 +34,10 @@ namespace {
 static constexpr u32 kEmptyStringBlock_353 = &g_empty_string_sentinel;
 
 // Drops one reference of the string whose characters are at `text` and frees its block when that was the last one.
-static void release_string_353(Runtime &rt, AllegrexContext &ctx, u32 text, u32 allocator) {
+static void release_string_353(Game &game, u32 text) {
     const u32 block = text - 0xCu;
     if (block == kEmptyStringBlock_353) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {text - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {block, allocator});
+    if (signed_of(exchange_and_add(game, text - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, block);
 }
 
 } // namespace
@@ -88,7 +88,7 @@ static u32 rebuild_child_353(Game &game, u32 self, u32 name, u32 create, u32 fir
     String_from_text(game, label, name, frame.at(0x1u));
     call_pointer(game, method, {self, label});
     const u32 text = word(game, label);
-    release_string_353(game.rt, game.ctx, text, frame.at(0x0u));
+    release_string_353(game, text);
     const u32 child = call_address(game, create, {}).v0;
     if (child != 0u) gt_core_object_retain_weak(game, child);
     const u32 previous = word(game, self + 0x38u);
@@ -126,7 +126,7 @@ GT_FUNCTION(0x089ECE50u, Class_08CCFA30_destroy_and_free, Void, (Game &game, Ptr
     } else {
         gt_core_holder_destroy(game, address_of(self->holder));
     }
-    release_string_353(game.rt, game.ctx, self->string_data, frame.at(0x1u));
+    release_string_353(game, self->string_data);
     const u32 text = self->text;
     const u32 block = text - 0xCu;
     if (block == kEmptyStringBlock_353) {
@@ -195,13 +195,13 @@ GT_FUNCTION(0x089F0450u, mGraphFace_load_head_image_path, Void, (Game &game, Ptr
     call_pointer(game, table->method, {object, request, table});
     const u32 request_text = word(game, frame.at(0x10u));
     put(game, request, methods_08CCD990);
-    release_string_353(game.rt, game.ctx, request_text, frame.at(0x2u));
+    release_string_353(game, request_text);
     copy_string_2(game, address_of(text), object, &value);
     refresh_path_holder_from_string(game, target, &text);
     const u32 formatted = text;
-    release_string_353(game.rt, game.ctx, formatted, frame.at(0x1u));
+    release_string_353(game, formatted);
     const u32 filled = value;
-    release_string_353(game.rt, game.ctx, filled, frame.at(0x0u));
+    release_string_353(game, filled);
 }
 
 // Rebuilds the child of `self` (string 0x08CA8058, factory 0x089FD934, handlers 0x089F1468 and 0x089F15E4).

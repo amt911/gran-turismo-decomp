@@ -23,10 +23,6 @@ namespace st_08BCCDE4 {
 
 using namespace gt::game::structured;
 
-namespace {
-
-} // namespace
-
 } // namespace st_08BCCDE4
 } // namespace gt::game
 

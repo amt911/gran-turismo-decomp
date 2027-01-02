@@ -17,16 +17,6 @@ namespace st_088BC31C {
 
 using namespace gt::game::structured;
 
-namespace {
-
-// Tail call with the float argument f12 set.
-static void float_call_tail_r2010(AllegrexContext &ctx, float value, u32 target, std::initializer_list<u32> arguments) {
-    ctx.fpr[12] = value;
-    tail_call(ctx, target, arguments);
-}
-
-} // namespace
-
 } // namespace st_088BC31C
 } // namespace gt::game
 
@@ -100,7 +90,7 @@ GT_FUNCTION(0x088BD6BCu, blend_directional_curve_value, Float, (Game &game, Ptr<
 GT_FUNCTION(0x088C58F0u, probe_surface_height_and_slopes, Word,
             (Game &game, Ptr<Object_088C5834> object, Ptr<float> height_out, Ptr<float> slope_out, u32 third_out, Ptr<Object_088C58F0_4> kind_out, Ptr<Object_088C58F0_5> type_out, Ptr<Object_088C58F0_6> flag_out, float x, float y, float z, float angle)) {
     Frame frame(game, 0xC0u);
-    const Saved saved(game.rt, game.ctx, frame,
+    const Saved saved(game, frame,
                       {{31u, 0x84u}, {30u, 0x80u}, {23u, 0x7Cu}, {22u, 0x78u}, {21u, 0x74u}, {20u, 0x70u},
                        {19u, 0x6Cu}, {18u, 0x68u}, {17u, 0x64u}, {16u, 0x60u}});
     const u32 id_low = word(game, frame.at(0xC0u));  // the caller's stack words

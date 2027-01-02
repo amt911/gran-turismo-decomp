@@ -1,4 +1,5 @@
 // Structured rewrites of functions from 089B4E2C on, in address order (each was a register-style body before; same address, same behaviour).
+#include "gt/functions/08B6.hpp"
 #include "gt/globals/08C8C.hpp"
 #include "gt/globals/08CA5.hpp"
 #include "gt/globals/08CCD.hpp"
@@ -34,19 +35,19 @@ using namespace gt::game::structured;
 namespace {
 
 // Copies a two-word constant to the stack (both words are read first) and returns its first word.
-static u32 copy_pair_068(Runtime &rt, u32 to, u32 from) {
-    const u32 first = word(rt, from);
-    const u32 second = word(rt, from + 4u);
-    put(rt, to, first);
-    put(rt, to + 4u, second);
+static u32 copy_pair_068(Game &game, u32 to, u32 from) {
+    const u32 first = word(game, from);
+    const u32 second = word(game, from + 4u);
+    put(game, to, first);
+    put(game, to + 4u, second);
     return first;
 }
 
 // Drops one use of the string whose characters are at `data`; the shared empty string is never freed.
-static void release_text_068(Runtime &rt, AllegrexContext &ctx, u32 data, u32 scratch) {
+static void release_text_068(Game &game, u32 data) {
     const u32 header = data - 0xCu;
     if (header == &g_empty_string_sentinel) return;
-    if (signed_of(call(rt, ctx, 0x08B60804u, {data - 4u, 0xFFFFFFFFu})) <= 0) call(rt, ctx, 0x08B8542Cu, {header, scratch});
+    if (signed_of(exchange_and_add(game, data - 4u, 0xFFFFFFFFu)) <= 0) String_free_block(game, header);
 }
 
 } // namespace
@@ -67,7 +68,7 @@ GT_FUNCTION(0x089B4E2Cu, mProgressFace_register_members, Word, (Game &game, Ptr<
     String_from_text(game, frame.at(4u), text_08CA57CC, frame.at(1u));
     call_address(game, method, {object, frame.at(4u)});
     const u32 data = word(game, frame.at(4u));
-    release_text_068(game.rt, game.ctx, data, frame.at(0u));
+    release_text_068(game, data);
 
     const Ptr<Object_08808D54> found = mImageFace_the_class(game);
     if (found != 0u) gt_core_object_retain_weak(game, found);
@@ -202,7 +203,7 @@ GT_FUNCTION(0x089B7230u, query_item_byte_flag, Word, (Game &game, Ptr<Object_089
     call_pointer(game, table->f8, {item, frame.at(4u), table});
     const u32 data = word(game, frame.at(8u));
     put(game, frame.at(4u), methods_08CCD990);
-    release_text_068(game.rt, game.ctx, data, frame.at(0u));
+    release_text_068(game, data);
     const u32 answer = u8_at(game, frame.at(1u));
     self->f15A = answer;
     return answer;
@@ -237,7 +238,7 @@ GT_FUNCTION(0x089B7378u, lay_out_children_in_sequence, Float, (Game &game, Ptr<O
                 String_from_text(game, pointer_cast<Object_08B85EB8>(&local_4), table_layout_children_default_text, frame.at(1u));
                 mWidget_set_tooltip_key(game, child, &local_4);
                 const u32 data = local_4;
-                release_text_068(game.rt, game.ctx, data, frame.at(0u));
+                release_text_068(game, data);
             }
         }
 

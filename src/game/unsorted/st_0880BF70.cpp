@@ -16,31 +16,10 @@ using namespace gt::game::structured;
 
 namespace {
 
-// The callee-saved registers as the original holds them across its calls (some callees store them); restored on exit.
-struct KeptRegisters_r17 {
-    AllegrexContext &ctx;
-    u32 before[10];
-    explicit KeptRegisters_r17(AllegrexContext &context) : ctx(context) {
-        for (unsigned i = 0u; i < 8u; ++i) before[i] = ctx.gpr[16u + i];
-        before[8] = ctx.gpr[30];
-        before[9] = ctx.gpr[31];
-    }
-    ~KeptRegisters_r17() {
-        for (unsigned i = 0u; i < 8u; ++i) ctx.gpr[16u + i] = before[i];
-        ctx.gpr[30] = before[8];
-        ctx.gpr[31] = before[9];
-    }
-    KeptRegisters_r17(const KeptRegisters_r17 &) = delete;
-    KeptRegisters_r17 &operator=(const KeptRegisters_r17 &) = delete;
-    void saved(unsigned n, u32 value) { ctx.gpr[16u + n] = value; }  // $s0 + n
-    void frame_pointer(u32 value) { ctx.gpr[30] = value; }
-    void link(u32 return_address) { ctx.gpr[31] = return_address; }
-};
-
 // $s0-$s5 and $ra stored from `at` upwards, as a prologue does.
-static void spill_registers_r17(Runtime &rt, const AllegrexContext &ctx, u32 at) {
-    for (u32 i = 0u; i < 6u; ++i) put(rt, at + i * 4u, ctx.gpr[16u + i]);
-    put(rt, at + 0x18u, ctx.gpr[31]);
+static void spill_registers_r17(Game &game, u32 at) {
+    for (u32 i = 0u; i < 6u; ++i) put(game, at + i * 4u, game.ctx.gpr[16u + i]);
+    put(game, at + 0x18u, game.ctx.gpr[31]);
 }
 
 } // namespace
@@ -59,7 +38,7 @@ GT_FUNCTION(0x088955D4u, write_input_state, Word, (Game &game, Ptr<Object_08894B
     GT_FRAME(0x40u);
     // The counted bytes at +0x16 of the stack copy run past it into the saved registers and ra (up to 127 entries) and
     // reach the setters, so the frame holds them where the original spills them.
-    spill_registers_r17(game.rt, game.ctx, frame.at(0x20u));
+    spill_registers_r17(game, frame.at(0x20u));
     if (object->is_done != 0u) {
         return 0u;
     }

@@ -76,7 +76,7 @@ GT_FUNCTION(0x08944304u, fill_percentage_ramp_table, Void, (Game &game)) {
 // (b0 == 0 flagged) or 0 (failed order checks) in v0.
 GT_FUNCTION(0x0895E6A8u, load_parameters_from_record, Word, (Game &game, Ptr<Object_0895E63C> self, Ptr<Object_0895E6A8_1> record, u32 mode)) {
     GT_FRAME(0x10u);
-    const Saved saved(game.rt, game.ctx, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
+    const Saved saved(game, frame, {{18u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}, {31u, 0xCu}});
     clear_world_record_members(game, self);
     if ((mode & 0xFFu) == 0u) {
         return 0x08CF0000u;

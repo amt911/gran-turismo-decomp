@@ -19,12 +19,12 @@ namespace {
 
 // The script value made from `source`: 0x088547C4 puts it in the holder at `slot`, 0x08854678 takes what the caller needs
 // from it, and the holder is destroyed again.
-static u32 converted_value_017(Runtime &rt, AllegrexContext &ctx, u32 slot, u32 source) {
-    call(rt, ctx, 0x088547C4u, {slot, source});
-    const u32 holder = word(rt, slot);
-    if (holder == 0u) call(rt, ctx, guest::null_object_check, {text_08C9D3BC});
-    const u32 converted = call(rt, ctx, 0x08854678u, {holder});
-    call(rt, ctx, guest::holder_destroy, {slot});
+static u32 converted_value_017(Game &game, u32 slot, u32 source) {
+    call_address(game, 0x088547C4u, {slot, source});
+    const u32 holder = word(game, slot);
+    if (holder == 0u) call_address(game, guest::null_object_check, {text_08C9D3BC});
+    const u32 converted = func_08854678(game, holder);
+    call_address(game, guest::holder_destroy, {slot});
     return converted;
 }
 
@@ -45,7 +45,7 @@ static u32 block_attribute_017(Game &game, u32 output, u32 source, u32 count, u3
     const bool writing = signed_of(count) > 0;
     GT_FRAME(0x20u);
     if (writing) {
-        const u32 converted = converted_value_017(game.rt, game.ctx, frame.at(8u), source);
+        const u32 converted = converted_value_017(game, frame.at(8u), source);
         const u32 block = CarParameter_selected_block_address(game, converted);
         const u32 new_value = word(game, new_value_holder);
         if (new_value == 0u) gt_core_null_object_check(game);
@@ -57,7 +57,7 @@ static u32 block_attribute_017(Game &game, u32 output, u32 source, u32 count, u3
         }
         return returned;
     }
-    const u32 converted = converted_value_017(game.rt, game.ctx, frame.at(4u), source);
+    const u32 converted = converted_value_017(game, frame.at(4u), source);
     const u32 block = get_selected_parameter_block(game, converted);
     const u32 value = halfword ? u16_at(game, block + field) : u8_at(game, block + field);
     GT_LOCAL(u32, result, 0u);
@@ -72,7 +72,7 @@ static u32 block_attribute_017(Game &game, u32 output, u32 source, u32 count, u3
 GT_FUNCTION(0x08850854u, adhoc_init_04B808_isApplicable, Void, (Game &game, u32 output, u32 source, s32 count, Ptr<Object_08850854_3> object_holder)) {
     GT_FRAME(0x30u);
     if (count <= 0) return;
-    const Ptr<Object_088A6ABC> converted = converted_value_017(game.rt, game.ctx, frame.at(4u), source);
+    const Ptr<Object_088A6ABC> converted = converted_value_017(game, frame.at(4u), source);
     const u32 first_object = object_holder->f0;
     if (first_object == 0u) gt_core_null_object_check(game);
     const Ptr<u32> first = call_virtual(game, first_object, 0xDCu, {first_object, 0u}).v0;
@@ -90,8 +90,8 @@ GT_FUNCTION(0x08850854u, adhoc_init_04B808_isApplicable, Void, (Game &game, u32 
 // Combines the blocks made from a1 and a3 with 0x088A78B4 and stores the integer result in the holder at a0.
 GT_FUNCTION(0x08851670u, adhoc_init_04B808_equalSettings, Word, (Game &game, u32 output, u32 first_source, u32, u32 second_source)) {
     GT_FRAME(0x30u);
-    const Ptr<Object_088A78B4> first = converted_value_017(game.rt, game.ctx, frame.at(8u), first_source);
-    const Ptr<Object_088A78B4_1> second = converted_value_017(game.rt, game.ctx, frame.at(4u), second_source);
+    const Ptr<Object_088A78B4> first = converted_value_017(game, frame.at(8u), first_source);
+    const Ptr<Object_088A78B4_1> second = converted_value_017(game, frame.at(4u), second_source);
     const u32 combined = compare_settings_records(game, first, second);
     GT_LOCAL(u32, result, 0u);
     adhoc_new_integer_object(game, address_of(result), combined);
