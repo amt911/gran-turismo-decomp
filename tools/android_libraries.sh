@@ -23,7 +23,8 @@ ffmpeg() {
 crypto() {
   cd "$root/work/openssl-3.5.10"
   ./Configure android-arm64 -D__ANDROID_API__=29 --prefix="$made" --libdir=lib no-shared no-tests no-apps no-docs no-engine no-legacy no-dso
-  make -j "$jobs" build_generated libcrypto.a libcrypto.pc
+  make -j "$jobs" build_generated   # first and alone: the library does not wait for its own generated headers
+  make -j "$jobs" libcrypto.a libcrypto.pc
   mkdir -p "$made/lib/pkgconfig" "$made/include"
   cp libcrypto.a "$made/lib/"; cp libcrypto.pc "$made/lib/pkgconfig/"; cp -r include/openssl "$made/include/"
 }
