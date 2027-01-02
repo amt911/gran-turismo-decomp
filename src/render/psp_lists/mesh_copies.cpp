@@ -3,7 +3,7 @@
 #include "gt/game/typed.hpp"
 #include "gt/globals/08D69.hpp"
 #include "gt/globals/08D6C.hpp"
-#include "gt/render/commands.hpp"
+#include "gt/render/gpu.hpp"
 #include "gt/types/08B5.hpp"
 #include "gt/vector_math.hpp"
 
@@ -11,6 +11,7 @@ namespace gt::game {
 
 using namespace structured;
 using render::Command;
+namespace gpu = render::gpu;
 
 namespace {
 
@@ -302,7 +303,7 @@ GT_FUNCTION(0x08B54D28u, get_cached_list_address, Word, (Game &game, Ptr<Object_
         if (u8_at(game, address) != 0u) continue;
         const u32 target = address->target_address + copy;
         const Ptr<Object_08B54D28_command> command = (address->command_address >> 8) + copy;
-        command->vertex_command = render::command(Command::Vertices, target);
+        command->vertex_command = gpu::vertices(target);
         command->base_address = render::base_of(target);
         entries = list->entry_count;
     }

@@ -3,6 +3,7 @@
 #pragma once
 
 #include "gt/memory_access.hpp"
+#include "gt/render/commands.hpp"
 
 #include <array>
 #include <cstdint>
@@ -42,21 +43,22 @@ ListWalk walk_list(const gt::Memory &memory, std::uint32_t list, Visit visit) {
         visit(next, word);
         ++walk.words;
         next = (next + 4u) & 0x0FFFFFFFu;
-        switch (word >> 24u) {
-        case 0x08u: next = target(value); break;  // JUMP
-        case 0x0Au:                                // CALL
+        switch (render::which_of(word)) {
+        using render::Command;
+        case Command::Jump: next = target(value); break;
+        case Command::Call:
             if (depth < returns.size()) returns[depth++] = next;
             next = target(value);
             break;
-        case 0x0Bu:  // RET
+        case Command::Return:
             if (depth != 0u) next = returns[--depth];
             break;
-        case 0x0Cu: walk.end = ListEnd::Finished; return walk;  // END
-        case 0x10u:                                               // BASE
+        case Command::End: walk.end = ListEnd::Finished; return walk;
+        case Command::Base:
             base = (value & 0x000F0000u) << 8u;
             has_base = true;
             break;
-        case 0x13u: offset = value << 8u; break;  // OFFSET
+        case Command::Offset: offset = value << 8u; break;
         default: break;
         }
     }

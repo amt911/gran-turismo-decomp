@@ -162,6 +162,19 @@ risk: several days. 4 and 5 are smaller. **It does not fit before the end of Dec
 | Same picture | `race`, `garage`, `save_garage` and `perf_tt_newyork`: the card gets the same 45,277 pictures with lists and without, and before and after. Against the renderer in software, 1,005 of 1,005 pictures pass |
 | Put off | names for the state of a draw (task 5 of the plan). The models are still read in the format of the disc: `render::Mesh` was not needed |
 
+## Results: step 3, the drawing by name (2027-01-02)
+
+What step 3 had put off. Decision and plan in `docs/superpowers/plans/2027-01-01-draw-by-name.md`.
+
+| | |
+| --- | --- |
+| How | the library asks the card with one function for each thing (`render::gpu::…`, `include/gt/render/gpu.hpp`), and the renderer takes the state of a draw as a struct with named fields (`render::DrawState`). A command becomes a field in one place, `apply` |
+| What stays | between the two, a picture is kept as one word for each request, in the format of the PSP's chip. The models of the disc have the same format |
+| The library | 197 of its 210 functions compile to the same instructions; the other 13 put a word together in another order |
+| Same picture | the played form, against main: the same in `race`, `garage` and `save_garage`. Against the renderer in software, 1,939 of 1,940 pictures; the other one (garage, 004380) fails on main too |
+| Speed | a race (median of five): 48.67 s of processor before, 48.60 s now. The slowest picture takes 27.9 ms |
+| Checked to fail | four mistakes put in the reader of commands and two in the functions that ask: the unit tests tell each of them. None was tried in the whole game |
+
 ## Results: step 5, the threads (2026-12-30)
 
 | | |
