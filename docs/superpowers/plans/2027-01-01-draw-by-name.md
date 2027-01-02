@@ -89,6 +89,11 @@ The text of both tasks as they were planned:
 - [ ] The dump of textures and the mods' mesh hooks with names.
 - [ ] Results in the spec, FINDINGS, ROADMAP. One pull request with its full verdict.
 
+## Result (2027-01-02)
+
+Done with the decision above; Tasks 2 and 3 were not done as they were planned, so their boxes stay empty. From Task 4: the renderer takes names, the pictures
+and the speed were compared, and the faults on purpose are the ones of the unit tests. The numbers are in the spec, "Results: step 3, the drawing by name".
+
 ## After this
 
 The places of `src/` that still pass values in the processor's registers (about 400) and the calls by address (138), with the gate of always. Then the design for Android.
