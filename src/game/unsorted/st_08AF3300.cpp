@@ -39,7 +39,7 @@ GT_FUNCTION(0x08AF3300u, fit_camera_to_points, Void, (Game &game, Ptr<Object_08A
     call_virtual(game, camera, 0xCu, {camera_matrix, camera});
     func_08B507B8(game, camera_matrix);
     call_virtual(game, camera, 8u, {frame.at(0xB0u), camera});
-    copy_matrix4_vfpu(game, self + 0x20u, frame.at(0xB0u));
+    copy_matrix4(game, self + 0x20u, frame.at(0xB0u));
 
     const float inverse_height = 1.0f / self->height;
     const float inverse_width = 1.0f / self->width;

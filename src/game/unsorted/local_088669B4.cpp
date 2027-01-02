@@ -32,7 +32,6 @@
 #include "gt/game/typed.hpp"
 #include "gt/platform/clock.hpp"
 #include "gt/platform/threads.hpp"
-#include "gt/vfpu.hpp"
 
 namespace gt::game {
 
@@ -50,7 +49,6 @@ void store_float_and_call_08A238A8(Game &game, u32 object, u32 offset, float val
     apply_voice_settings(game, object);
 }
 
-namespace vfpu {} // namespace vfpu
 
 } // namespace
 

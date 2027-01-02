@@ -18,7 +18,7 @@
 #include "gt/functions/08BB.hpp"
 #include "gt/functions/08BD.hpp"
 #include "gt/game/typed.hpp"
-#include "gt/vfpu.hpp"
+#include "gt/vector_math.hpp"
 
 
 namespace gt::game {
@@ -72,18 +72,9 @@ GT_FUNCTION(0x0893A3DCu, get_element_at_offset_sixteen, Word, (Game &game, Ptr<O
 // pack_color_scaled_alpha(color, f12 = alpha) -> the colour's four floats clamped to [0, 1], times 255, the fourth also times
 // alpha, truncated and packed into bytes (vsat0, vscl, vmul, vf2iz 23, vi2uc).
 GT_FUNCTION(0x08964254u, pack_color_scaled_alpha, Word, (Game &game, u32 color, float alpha)) {
-    GT_FRAME(0x10u);
-    put_float(game, frame.at(0u), alpha);
-    vfpu::load_quad(game.rt, game.ctx, 0x00u, color);
-    vfpu::unary(game.ctx, 4u, 0x00u, 0x00u, 4u);
-    vfpu::move_to(game.ctx, 0x437F0000u, 0x01u);
-    vfpu::load_scalar(game.rt, game.ctx, 0x21u, frame.at(0u));
-    vfpu::scale(game.ctx, 0x00u, 0x00u, 0x01u, 4u);
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 0x60u, 0x60u, 0x21u, 1u);
-    vfpu::float_to_int(game.ctx, 17u, 0x00u, 0x00u, 23u, 4u);
-    vfpu::pack_ints(game.ctx, 0u, 0x00u, 0x00u, 4u);
-    vfpu::store_scalar(game.rt, game.ctx, 0x00u, frame.at(0u));
-    return word(game, frame.at(0u));
+    math::Vector bytes = math::between_0_and_1(math::load_vector(game, color)) * 255.0f;
+    bytes.w *= alpha;
+    return math::bytes_word<math::ToByte::Lower>(bytes);
 }
 
 // construct_layout_transform(this) -> func_08A17B28(this), after which the words at +0x4..+0x14 are cleared.

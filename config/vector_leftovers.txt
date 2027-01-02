@@ -1,0 +1,105 @@
+# What these functions of the original leave in the vector registers and nobody reads; ours, written without those registers, leave it no more. The gate does
+# not ask for it in them, and marks it so that who reads it fails (host/vector_leftovers.hpp; approved by the user on 2027-01-01,
+# docs/superpowers/specs/2027-01-01-vector-unit-design.md). ADDRESS<TAB>REGISTERS[+condition]<TAB>evidence. Only functions of that design, each one measured.
+088F7D54	0000000000000000000000000000011F	no caller (0 places) nor what it calls reads them: every path followed, 2027-01-01
+088F82D0	0000000000000000000000000001FFFF	no caller (0 places) nor what it calls reads them: every path followed, 2027-01-01
+08964154	0000000000000000000000000000000F	no caller (0 places) nor what it calls reads them: every path followed, 2027-01-01
+0896418C	0000000000000000000000000000000F	no caller (46 places) nor what it calls reads them: every path followed, 2027-01-01
+089641C4	0000000000000000000000000000000F	no caller (68 places) nor what it calls reads them: every path followed, 2027-01-01
+089641DC	0000000000000000000000000000001F	no caller (3 places) nor what it calls reads them: every path followed, 2027-01-01
+0896422C	0000000000000000000000000000001F	no caller (1 places) nor what it calls reads them: every path followed, 2027-01-01
+08964254	0000000000000000000000000000003F	its callers (5 places) never use them: only the functions that draw points and multiply matrices read some, and they give no result from them, 2027-01-01
+089A900C	00000000000000000000000000001FFF	no caller (2 places) nor what it calls reads them: every path followed, 2027-01-01
+089A9064	00000000000000000000000000F01FFF	no caller (2 places) nor what it calls reads them: every path followed, 2027-01-01
+089AD0E0	00000000000000000000000000000FFF	no caller (1 places) nor what it calls reads them: every path followed, 2027-01-01
+089C3DA8	00000000000000000000000703330007	no caller (5 places) nor what it calls reads them: every path followed, 2027-01-01
+089C3DF0	00000000000000000000003300330033	no caller (1 places) nor what it calls reads them: every path followed, 2027-01-01
+08A4CDF4	0000000000000000000000000000001F	its callers (3 places) never use them: only the functions that draw points and multiply matrices read some, and they give no result from them, 2027-01-01
+08AD45F4	000000000000000000000000000000FF	no caller (1 places) nor what it calls reads them: every path followed, 2027-01-01
+08AD47E4	000000000000000000000000000000FF	no caller (4 places) nor what it calls reads them: every path followed, 2027-01-01
+08AD4890	00000000000000000EF70EF700FFFFFF	no caller (0 places) nor what it calls reads them: every path followed, 2027-01-01
+08AD49E8	000000000000000000000FFFFFFFFFFF	no caller (0 places) nor what it calls reads them: every path followed, 2027-01-01
+08AD4B78	0000000000000000FFFFFFFFFFFFFFFF	no caller (0 places) nor what it calls reads them: every path followed, 2027-01-01
+08AD4DF4	0000000000000000000000000FFFFFFF	no caller (0 places) nor what it calls reads them: every path followed, 2027-01-01
+08B498AC	00000000000000000000000000000FFF	no caller (50 places) nor what it calls reads them: every path followed, 2027-01-01
+08B4A774	000000000000000000000000FFFF00FF	its callers (22 places) never use them: only the functions that draw points and multiply matrices read some, and they give no result from them, 2027-01-01
+08B4ACE0	000000000000000000000000FFFF00F7	no caller (5 places) nor what it calls reads them: every path followed, 2027-01-01
+08B4ADBC	000000000000000000000000FFFF00F7	no caller (0 places) nor what it calls reads them: every path followed, 2027-01-01
+08B4ADEC	000000000000000000000000FFFF00FF	no caller (0 places) nor what it calls reads them: every path followed, 2027-01-01
+08B4E4FC	0000000000000000FFFFFFFF0777FFFF	no caller (1 places) nor what it calls reads them: every path followed, 2027-01-01
+08B4E630	0000000000000000000000000000FFFF	no caller (0 places) nor what it calls reads them: every path followed, 2027-01-01
+08B4E648	0000000000000000000000000000FFFF	no caller (37 places) nor what it calls reads them: every path followed, 2027-01-01
+08B4E700	0000000000000000000000000000FFFF	no caller (2 places) nor what it calls reads them: every path followed, 2027-01-01
+08B4E734	0000000000000000000000000000FFFF	its callers (38 places) never use them: only the functions that draw points and multiply matrices read some, and they give no result from them, 2027-01-01
+08B4E994	00000000000000000000FFFFFFFFFFFF	no caller (10 places) nor what it calls reads them: every path followed, 2027-01-01
+08B4EF9C	0000000000000000000007FF0777FFFF	no caller (1 places) nor what it calls reads them: every path followed, 2027-01-01
+08B4F0BC	000000000000000000000000000FFFFF	no caller (0 places) nor what it calls reads them: every path followed, 2027-01-01
+08B4F174	000000000000000000000000000FFFFF	no caller (4 places) nor what it calls reads them: every path followed, 2027-01-01
+08B4F22C	000000000000000000000000000FFFFF	no caller (0 places) nor what it calls reads them: every path followed, 2027-01-01
+08B4F2E4	00000000000000000000FFFFFFFFFFFF	no caller (26 places) nor what it calls reads them: every path followed, 2027-01-01
+08B4F3B0	00000000000000000000FFFFFFFFFFFF	no caller (24 places) nor what it calls reads them: every path followed, 2027-01-01
+08B4F47C	00000000000000000000FFFFFFFFFFFF	no caller (21 places) nor what it calls reads them: every path followed, 2027-01-01
+08B53898	000000000000000000000000000FFFFF	no caller (1 places) nor what it calls reads them: every path followed, 2027-01-01
+08B53978	0000000000000000000000000FFFFFFF	no caller (2 places) nor what it calls reads them: every path followed, 2027-01-01
+08B53D2C	000000000000000000000000000FFFFF	its callers (1 places) never use them: only the functions that draw points and multiply matrices read some, and they give no result from them, 2027-01-01
+08B53EFC	0000000000000000000000000FFFFFFF	no caller (0 places) nor what it calls reads them: every path followed, 2027-01-01
+08B54104	00000000000000000000FFFFFFFF1FFF	no caller (5 places) nor what it calls reads them: every path followed, 2027-01-01
+08B54180	0000000000000000000000000000000F	no caller (0 places) nor what it calls reads them: every path followed, 2027-01-01
+08B541B4	0000000000000000000000000000000F	no caller (0 places) nor what it calls reads them: every path followed, 2027-01-01
+08B5420C	0000000000000000000000000000000F	no caller (4 places) nor what it calls reads them: every path followed, 2027-01-01
+08B54264	0000000000000000000000000000000F	no caller (0 places) nor what it calls reads them: every path followed, 2027-01-01
+08B54288	0000000000000000000000000000000F	no caller (1 places) nor what it calls reads them: every path followed, 2027-01-01
+08B542AC	00000000000000000000007FFFFFFFFF+condition	no caller (2 places) nor what it calls reads them: every path followed, 2027-01-01
+08B5436C	0000000000000000000000000000FFFF	no caller (1 places) nor what it calls reads them: every path followed, 2027-01-01
+08B543B4	000000000000000000000000FFFF00FF	no caller (7 places) nor what it calls reads them: every path followed, 2027-01-01
+08B54474	00000000000000000000000000000077	no caller (1 places) nor what it calls reads them: every path followed, 2027-01-01
+08B54D28	000000000000000000000000000000FF	no caller (1 places) nor what it calls reads them: every path followed, 2027-01-01
+08B55218	000000000000000000000000000000FF	no caller (3 places) nor what it calls reads them: every path followed, 2027-01-01
+08B55BC0	000000000000000000000000FFFF0FFF	no caller (1 places) nor what it calls reads them: every path followed, 2027-01-01
+08B55F14	0000000000000000FFFF0007FFFFFFFF	no caller (1 places) nor what it calls reads them: every path followed, 2027-01-01
+08B55FD0	0000000000000000FFFF0007FFFFFFFF	no caller (1 places) nor what it calls reads them: every path followed, 2027-01-01
+08B5608C	0000000000000000FFFF0007FFFFFFFF	no caller (1 places) nor what it calls reads them: every path followed, 2027-01-01
+08B56148	0000000000000000FFFFFFFF0777FFFF	no caller (1 places) nor what it calls reads them: every path followed, 2027-01-01
+08B56270	0000000000000000000000000000FFF7	no caller (1 places) nor what it calls reads them: every path followed, 2027-01-01
+08B56300	000000000000000000000000FFFF00F7	no caller (1 places) nor what it calls reads them: every path followed, 2027-01-01
+08B563E0	0000000000000000000000000000FFFF	no caller (1 places) nor what it calls reads them: every path followed, 2027-01-01
+08B564C8	0000000000000000000000000000FFFF	its callers (1 places) never use them: only the functions that draw points and multiply matrices read some, and they give no result from them, 2027-01-01
+08B56530	0000000000000000000000000000FFFF	no caller (1 places) nor what it calls reads them: every path followed, 2027-01-01
+08B5661C	00000000000000000000FFFFFFFF0000	its callers (3 places) never use them: only the functions that draw points and multiply matrices read some, and they give no result from them, 2027-01-01
+08B56674	0000000000000000000000000000FFFF	no caller (1 places) nor what it calls reads them: every path followed, 2027-01-01
+08B566E0	00000000000000000000000000B0FFFF	its callers (1 places) never use them: only the functions that draw points and multiply matrices read some, and they give no result from them, 2027-01-01
+08B566F8	0000000000000000000000000000FFFF	no caller (1 places) nor what it calls reads them: every path followed, 2027-01-01
+08B567B0	0000000000000000000000000000FFFF	no caller (1 places) nor what it calls reads them: every path followed, 2027-01-01
+08B56804	0000000000000000000000000000FFFF	no caller (0 places) nor what it calls reads them: every path followed, 2027-01-01
+08B56858	0000000000000000000000000000FFFF	no caller (1 places) nor what it calls reads them: every path followed, 2027-01-01
+08B56960	0000000000000000000000000000FFFF	its callers (1 places) never use them: only the functions that draw points and multiply matrices read some, and they give no result from them, 2027-01-01
+08B56A30	0000000000000000000000000000FFFF	no caller (0 places) nor what it calls reads them: every path followed, 2027-01-01
+08B56A88	000000000000000000000000000FFFFF	no caller (2 places) nor what it calls reads them: every path followed, 2027-01-01
+08B56B10	00000000000000000000FFFFFFFFFFFF	no caller (1 places) nor what it calls reads them: every path followed, 2027-01-01
+08B56B70	0000000000000000000000000000FFFF	no caller (1 places) nor what it calls reads them: every path followed, 2027-01-01
+08B56C34	00000000000000000000FFFFFFFFFFFF	no caller (4 places) nor what it calls reads them: every path followed, 2027-01-01
+08B56C94	00000000000000000000FFFFFFFFFFFF	no caller (1 places) nor what it calls reads them: every path followed, 2027-01-01
+08B56CF4	00000000000000000000FFFFFFFFFFFF	no caller (1 places) nor what it calls reads them: every path followed, 2027-01-01
+08B56D4C	00000000000000000000FFFFFFFFFFFF	no caller (1 places) nor what it calls reads them: every path followed, 2027-01-01
+08B56DC0	00000000000000000000FFFFFFFFFFFF	no caller (1 places) nor what it calls reads them: every path followed, 2027-01-01
+08B56F34	00000000000000000000FFFFFFFFFFFF	no caller (1 places) nor what it calls reads them: every path followed, 2027-01-01
+08B57860	000000000000000000000000FFFF00F0	no caller (2 places) nor what it calls reads them: every path followed, 2027-01-01
+08B578E8	0000000000000000000000000FFF0070	no caller (2 places) nor what it calls reads them: every path followed, 2027-01-01
+08B57AB8	0000000000000000000000000000000F	no caller (2 places) nor what it calls reads them: every path followed, 2027-01-01
+08B57C00	0000000000000000000000000000000F	no caller (0 places) nor what it calls reads them: every path followed, 2027-01-01
+08B57DF4	0000000000000000000000000000001F	its callers (3 places) never use them: only the functions that draw points and multiply matrices read some, and they give no result from them, 2027-01-01
+08B57E10	000000000000000000000000000000FF	no caller (0 places) nor what it calls reads them: every path followed, 2027-01-01
+08B57E40	0000000000000000000000000000000F	its callers (5 places) never use them: only the functions that draw points and multiply matrices read some, and they give no result from them, 2027-01-01
+08B57E68	0000000000000000000000000000000F	no caller (3 places) nor what it calls reads them: every path followed, 2027-01-01
+08B57F2C	00000000000000000000FFFFFFFFFFFF+condition	no caller (2 places) nor what it calls reads them: every path followed, 2027-01-01
+08B580F0	00000000000000000000000000000007	no caller (2 places) nor what it calls reads them: every path followed, 2027-01-01
+08B58134	00000000000000000000000000000007	no caller (0 places) nor what it calls reads them: every path followed, 2027-01-01
+08B58178	00000000000000000000000000000007	no caller (1 places) nor what it calls reads them: every path followed, 2027-01-01
+08B5A558	000000000000000000000000FFFF00FF	no caller (1 places) nor what it calls reads them: every path followed, 2027-01-01
+08B5A5E0	000000000000000000000000FFFF00FF	no caller (2 places) nor what it calls reads them: every path followed, 2027-01-01
+08B5A668	000000000000000000000000FFFF00FF	no caller (3 places) nor what it calls reads them: every path followed, 2027-01-01
+08B5A6F0	000000000000000000000000FFFF00FF	no caller (1 places) nor what it calls reads them: every path followed, 2027-01-01
+08B5A75C	000000000000000000000000FFFF00FF	no caller (2 places) nor what it calls reads them: every path followed, 2027-01-01
+08B5A7A8	000000000000000000000000FFFF00FF	no caller (2 places) nor what it calls reads them: every path followed, 2027-01-01
+08B5A7F0	000000000000000000000000FFFF00FF	no caller (9 places) nor what it calls reads them: every path followed, 2027-01-01
+08B5A838	000000000000000000000000000000FF	no caller (8 places) nor what it calls reads them: every path followed, 2027-01-01

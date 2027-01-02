@@ -626,11 +626,11 @@ GT_FUNCTION(0x08AF1524u, Class_08CD7000_draw_layers, Word, (Game &game, Ptr<Obje
                     const u32 converted = frame.at(0xC0u);
                     render::select_matrices(game, 1u);
                     call_pointer(game, camera->method_table->f8, {source, camera});
-                    copy_matrix4_vfpu(game, converted, source);
+                    copy_matrix4(game, converted, source);
                     render::load_matrix(game, converted);
                     render::select_matrices(game, 0u);
                     call_pointer(game, camera->method_table->fC, {frame.at(0u), camera});
-                    copy_matrix4_vfpu(game, converted, frame.at(0u));
+                    copy_matrix4(game, converted, frame.at(0u));
                     render::load_matrix(game, converted);
                 }
                 call_both_sources(game, pointer_cast<Object_08AF2864>(view));
@@ -1247,12 +1247,12 @@ GT_FUNCTION(0x08AF3084u, Class_08CD7168_get_adjusted_projection_matrix, Word, (G
     const float second = record->f18;
     put_float(game, frame.at(0x24u), float_at(game, frame.at(0x24u)) + (second + second));
     put_float(game, frame.at(0x20u), float_at(game, frame.at(0x20u)) + shift);
-    (void)copy_matrix4_vfpu(game, out, frame.at(0u));
+    (void)copy_matrix4(game, out, frame.at(0u));
     return out;
 }
 
 // Class_08CD71A8_build_offset_projection_matrix(out, source) -> out: the matrix the source's object (+0x4, else +0x8) builds (virtual +0x8)
-// with its translation moved by twice (+0xC + +0x14 m00, +0x10 + +0x18 m11), copied by copy_matrix4_vfpu;
+// with its translation moved by twice (+0xC + +0x14 m00, +0x10 + +0x18 m11), copied by copy_matrix4;
 // Class_08CD7240_get_source_projection_matrix(out, source) without an object.
 GT_FUNCTION(0x08AF3170u, Class_08CD71A8_build_offset_projection_matrix, Word, (Game &game, Ptr<u32> out, Ptr<Object_08AF3084_1> source)) {
     GT_FRAME(0x50u);
@@ -1267,19 +1267,19 @@ GT_FUNCTION(0x08AF3170u, Class_08CD71A8_build_offset_projection_matrix, Word, (G
     const float y = source->y + hot::psp_mul(source->f18, float_at(game, frame.at(20u)));
     put(game, frame.at(32u), std::bit_cast<u32>(float_at(game, frame.at(32u)) + (x + x)));
     put(game, frame.at(36u), std::bit_cast<u32>(float_at(game, frame.at(36u)) + (y + y)));
-    (void)copy_matrix4_vfpu(game, out, frame.at(0u));
+    (void)copy_matrix4(game, out, frame.at(0u));
     return out;
 }
 
 GT_FUNCTION(0x08AF32A8u, Class_08CD71E8_get_view_matrix, Word, (Game &game, Ptr<u32> self, u32 object)) {
     GT_FRAME(0x10u);
-    copy_matrix4_vfpu(game, self, object + 0x60u);
+    copy_matrix4(game, self, object + 0x60u);
     return self;
 }
 
 GT_FUNCTION(0x08AF32D4u, Class_08CD71E8_get_projection_matrix, Word, (Game &game, Ptr<u32> self, u32 object)) {
     GT_FRAME(0x10u);
-    copy_matrix4_vfpu(game, self, object + 0x20u);
+    copy_matrix4(game, self, object + 0x20u);
     return self;
 }
 
@@ -1323,7 +1323,7 @@ GT_FUNCTION(0x08AF3E48u, Class_08CD7200_build_scaled_projection_matrix, Word, (G
     put(game, frame.at(0x5Cu), 0u);
     put(game, frame.at(0x6Cu), 0u);
     func_08B4E9D4(game, frame.at(0x0u), frame.at(0x40u));
-    copy_matrix4_vfpu(game, out, frame.at(0x0u));
+    copy_matrix4(game, out, frame.at(0x0u));
     return out;
 }
 

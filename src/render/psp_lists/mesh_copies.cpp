@@ -5,7 +5,7 @@
 #include "gt/globals/08D6C.hpp"
 #include "gt/render/gpu.hpp"
 #include "gt/types/08B5.hpp"
-#include "gt/vfpu.hpp"
+#include "gt/vector_math.hpp"
 
 namespace gt::game {
 
@@ -15,13 +15,9 @@ namespace gpu = render::gpu;
 
 namespace {
 
-// Copies four 16-byte blocks from one address to another through the VFPU registers.
+// Copies four 16-byte blocks from one address to another.
 void copy_block_h00(Game &game, u32 to, u32 from) {
-    for (u32 offset = 0u; offset < 0x40u; offset += 0x10u) {
-        const u32 vector = offset % 0x20u == 0u ? 1u : 0u;
-        vfpu::load_quad(game.rt, game.ctx, vector, from + offset);
-        vfpu::store_quad(game.rt, game.ctx, vector, to + offset);
-    }
+    for (u32 offset = 0u; offset < 0x40u; offset += 0x10u) math::store(game, to + offset, math::load_vector(game, from + offset));
 }
 
 // 0x08B54984: allocates a block of a1-tagged memory of a2 rounded up to 0x400 from the pool a0: finds a free chunk (0x08B54884); an exact

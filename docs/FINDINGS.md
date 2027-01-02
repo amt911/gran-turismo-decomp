@@ -5162,3 +5162,26 @@ Two runs of one program gave one different picture out of a hundred (`dealer`, f
 
 - The renderer took the 256 numbers of the PSP's chip; now it takes `render::DrawState`. In the first form each word went through the checks of the state, of the matrices and the switch: a whole race took 1.3 % more processor time, although the card got the same.
 - Most commands repeat what was already so. A table by number lets those out first, and the race takes what it took before.
+
+## A thread started with the vector unit in a state no PSP program sees (2027-01-02)
+
+- The unit's three settings for the next operation (which lanes it takes, and how it writes them) were 0 when a thread of the game started. On the console they mean "leave everything as it is" (`0xE4`, `0xE4`, 0). With 0 the first vector operation of a thread took the first lane four times.
+- Nobody saw it while both sides of the gate ran the same numbered operations: both were wrong alike. 64 of the 66 differences of the functions written in plain C++ were this one. `run_thread` (`host/platform/scheduler.cpp`) sets them now.
+- Two differences were left, each in one synthetic case, and both are a "not a number" on the two sides with other bits inside: `0x08B5A668` (`FFE1FFA1` against `FFDEFFA1`) and `0x08B56C94` (`FFFFFFFF` against `FFFFFF00`, four words). x86 keeps the operand that comes first, and the compiler picks the order. Read the whole words before saying so: the gate's report gives single bytes.
+
+## A function with a result and no `return` compiled (2027-01-02)
+
+- A body that forgot its `return` gave only a warning among many, and left whatever was in the register. `-Werror=return-type` is on now for all that is not generated.
+
+## A texture's signature also covers what lies after the texture (2027-01-02)
+
+- `tools/both_forms.sh` said that the card got other pictures in 2-8 % of them, with the same lists of commands, pictures and vertices. Written in full (`GT_DRAW_WORDS=N`), one draw differed, and only in the signature of its texture or of its palette.
+- A texture is taken with its height rounded up to a power of two and a palette with its 256 colours, used or not. What comes after it in memory belongs to something else: here an address of a variable in the program's stack, moved by 96 to 864 bytes because the frames of the functions changed size. A dump of the memory at that very picture (`GT_RAM_DUMP=DIR:VBLANK`) shows it.
+- So two plain builds with other frames differ in that too, besides the addresses themselves in `ram_*.bin`. Before calling it noise: every word that differs has to be an address of the same stack, moved by a multiple of 16.
+- It also means that a texture is sent again when its neighbour in memory changes, although it has not. Not measured yet.
+
+## A check that could not fail: the mark that only the outer function got (2027-01-02)
+
+- The gate marks the vector registers that a function of `config/vector_leftovers.txt` leaves, so that whoever reads one fails. It did so only after **our** function, and in a case the functions that ours calls are the originals: what they left was there as always, and a read of it passed unmarked.
+- Found with a fault on purpose: `PspLists_translate` giving back a register that `translate_matrix_2` had left got 1000.0, not the mark. The case was red all the same, which could have been taken for a pass. Look at **why** a fault is detected, not only whether.
+- `run_called_original` (`host/diff_harness.cpp`) marks after those too. The same fault gives `7F95C0DE`, and the 102 functions compare as before.

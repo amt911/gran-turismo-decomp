@@ -44,7 +44,7 @@ GT_FUNCTION(0x08927A0Cu, get_current_matrix, Void, (Game &game, Ptr<Object_0891F
     const Saved saved(game, frame, {{31u, 0x8u}, {17u, 0x4u}, {16u, 0x0u}});
     const u32 object = func_08927120(game, self);
     const u32 result = call_virtual(game, object, 0x24u, {object}).v0;
-    copy_matrix4_vfpu(game, value, result);
+    copy_matrix4(game, value, result);
     if (self->projection_flag != 0u) {
         frame.close();
         rotate_about_z(game, value, float_of(0x3FC90FDBu));

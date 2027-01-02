@@ -358,7 +358,7 @@ GT_FUNCTION(0x08AF8FF0u, set_frame_if_changed, Void, (Game &game, Ptr<Object_08A
 
 // set_up_loaded_resources(this): nothing else happens (v0 = the answer) when func_08AF7FEC(this) answers non-zero. Otherwise func_08AFC9F4(this[0x4C]) when that is non-null and place_all_textures(this[0x48], D_08CE0A00's word (0x08CE0A00)) when this[0x48] is non-null; then four loops over tables: this[0x2C] (halfword) entries of 0x28 bytes at this[0x88]: func_08AFCE8C(entry, this[0x4C]);
 // this[0x1C] entries of 0x18 bytes at this[0x44]: func_08AFCE54(entry, this[0x48], this[0x4C], D_08CE0A00's word); this[0x18] entries of 0x30 bytes at this[0x40]: func_08AFBD90(entry, this[0x4C]); with this[0x38] non-null, this[0x14] entries of 0x30 bytes at this[0x38]: create_vertex_index_buffers(entry, this[0x40] + entry[2] * 0x30, this[0x94]). Then, when this[0xA8] is non-null, this[0x14]
-// entries of 32 bytes: func_08B537B4(this[0xA8] + i * 32); set_animation_frame(this, 0) when this[0x84] is non-zero; with this[0x9C] non-zero: func_08B4E648(sp + 0x40), s1 = this[0x8C] (halfword), copy_matrix4_vfpu(sp, sp + 0x40), update_node_tree_matrices(this, s1, sp). The halfword this[0xE] gets bit 15 set and v0 = that halfword | 0xFFFF8000.
+// entries of 32 bytes: func_08B537B4(this[0xA8] + i * 32); set_animation_frame(this, 0) when this[0x84] is non-zero; with this[0x9C] non-zero: func_08B4E648(sp + 0x40), s1 = this[0x8C] (halfword), copy_matrix4(sp, sp + 0x40), update_node_tree_matrices(this, s1, sp). The halfword this[0xE] gets bit 15 set and v0 = that halfword | 0xFFFF8000.
 // Each loop runs its body at least once when the count (a halfword, so never negative) is non-zero (blezl / blez on the first test); the counts are re-read after every round.
 // Branches the compared cases do not take (from `tools.decomp_gate coverage` of the fast gate, read against the asm by hand, branch targets and delay slots included): `if (early != 0u) return;`; `if (word(rt, self + 0x4Cu) != 0u) (void)call_set(rt, ctx, 0x08AFC9F4u, {word(rt, self + 0x4Cu)});`; `if (word(rt, self + 0x48u) != 0u) (void)call_set(rt, ctx, 0x08AF7B0Cu, {word(rt, self + 0x48u), word(rt, se...`; `if (half_u(rt, self + 0x2Cu) != 0u) {`; `do {`; `} while (signed_of(index) < signed_of(half_u(rt, self + 0x2Cu)));`; `if (half_u(rt, self + 0x1Cu) != 0u) {`; `} while (signed_of(index) < signed_of(half_u(rt, self + 0x1Cu)));`; `if (half_u(rt, self + 0x18u) != 0u) {`; `} while (signed_of(index) < signed_of(half_u(rt, self + 0x18u)));`; `if (word(rt, self + 0x38u) != 0u && half_u(rt, self + 0x14u) != 0u) {`; `} while (signed_of(index) < signed_of(half_u(rt, self + 0x14u)));`; `if (word(rt, self + 0xA8u) != 0u && half_u(rt, self + 0x14u) != 0u) {`; `if (word(rt, self + 0x84u) != 0u) (void)call_set(rt, ctx, 0x08AF8EB4u, {self, 0u});`; `if (word(rt, self + 0x9Cu) != 0u) {`
 GT_FUNCTION(0x08AF9010u, set_up_loaded_resources, Void, (Game &game, Ptr<Object_088853F0_1> self)) {
@@ -422,7 +422,7 @@ GT_FUNCTION(0x08AF9010u, set_up_loaded_resources, Void, (Game &game, Ptr<Object_
         const u32 scratch = frame.at(0x40u);
         func_08B4E648(game, scratch);
         const u32 kind = self->kind;
-        copy_matrix4_vfpu(game, address_of(local_0), scratch);
+        copy_matrix4(game, address_of(local_0), scratch);
         update_node_tree_matrices(game, self, kind, &local_0);
     }
     const u32 flags = self->fE | 0xFFFF8000u;

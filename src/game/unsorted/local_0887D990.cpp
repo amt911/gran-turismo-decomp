@@ -216,7 +216,7 @@ GT_FUNCTION(0x0887D990u, update_controller_with_scale, Void, (Game &game, Ptr<Ob
 // view is self->+0x44 when self->+0x5C is set; when call_child_virtual(0x08CE9F74) holds and (float)(owner->+0xF0) x 1e-6 is
 // below 0.0171 the flag byte 0x08CDD7F0 toggles and the scales are 0.5 / (float)(*a->+0x18 / +0x1C) or 0, the view
 // becoming the record). `object`, when given and a view exists, gets virtual slot 0x30(view). func_08AF1254 binds the view
-// to self->+0x20 and a second record to self->+0x10; the view's slots 8 and 0xC fill matrices copied by copy_matrix4_vfpu to self + 0x60 /
+// to self->+0x20 and a second record to self->+0x10; the view's slots 8 and 0xC fill matrices copied by copy_matrix4 to self + 0x60 /
 // + 0xA0; self->+0x34 goes to both through func_08AF1274; the rest is more state calls, slot 0 of *(self->+0x20) and
 // func_08AF484C on both records with their vtable word reset to 0x08CD7310.
 GT_FUNCTION(0x0890B92Cu, render_view, Word, (Game &game, Ptr<Object_08869D04_1> self, Ptr<Object_0890B92C_1> second, u32 object)) {
@@ -288,9 +288,9 @@ GT_FUNCTION(0x0890B92Cu, render_view, Word, (Game &game, Ptr<Object_08869D04_1> 
     func_08AF1254(game, self->channels, address_of(pass[0]));
     if (view != 0u) {
         call_virtual_v1(game, view, 8u, {frame.at(0x80u), view});
-        copy_matrix4_vfpu(game, self + 0x60u, frame.at(0x80u));
+        copy_matrix4(game, self + 0x60u, frame.at(0x80u));
         call_virtual(game, view, 0xCu, {frame.at(0x40u), view});
-        copy_matrix4_vfpu(game, self + 0xA0u, frame.at(0x40u));
+        copy_matrix4(game, self + 0xA0u, frame.at(0x40u));
     }
     const Ptr<Object_08AF1274_1> shared = self->shared;
     func_08AF1274(game, target_slot->f0, shared);

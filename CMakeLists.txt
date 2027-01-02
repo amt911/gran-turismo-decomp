@@ -98,6 +98,7 @@ endif()
 # (08BAAD9C copied one element too many, 089275B0 took the wrong branch; both found by random inputs). The generated code above only adds unsigned numbers.
 if(NOT MSVC)
     add_compile_options(-fwrapv)
+    add_compile_options($<$<COMPILE_LANGUAGE:CXX>:-Werror=return-type>)  # a function that gives a value and ends without one goes on into whatever comes after it
 endif()
 # The console rounds after each product and after each sum, and its compiler gives `char` a sign. ARM has one instruction for both with a single rounding, which
 # clang takes when it can, and there `char` has no sign. On a PC processor these two change nothing.
@@ -152,7 +153,7 @@ option(GT_PRECOMPILED_HEADERS "The headers of the game are read once for all its
 if(GT_PRECOMPILED_HEADERS AND CMAKE_CXX_COMPILER_ID MATCHES "Clang")
     file(GLOB GT_GAME_HEADERS CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/include/gt/types/*.hpp" "${CMAKE_SOURCE_DIR}/include/gt/functions/*.hpp"
         "${CMAKE_SOURCE_DIR}/include/gt/globals/*.hpp")
-    target_precompile_headers(gt_game_objs PRIVATE "${CMAKE_SOURCE_DIR}/include/gt/game/typed.hpp" "${CMAKE_SOURCE_DIR}/include/gt/vfpu.hpp" ${GT_GAME_HEADERS})
+    target_precompile_headers(gt_game_objs PRIVATE "${CMAKE_SOURCE_DIR}/include/gt/game/typed.hpp" "${CMAKE_SOURCE_DIR}/include/gt/vector_math.hpp" ${GT_GAME_HEADERS})
     target_compile_options(gt_game_objs PRIVATE "SHELL:-Xclang -fno-pch-timestamp")  # so that ccache can give one back
 endif()
 
@@ -228,6 +229,7 @@ add_library(gt_host_objs OBJECT
     host/terminal_stop.cpp
     host/diff_compare.cpp
     host/known_difference.cpp
+    host/vector_leftovers.cpp
     host/probes.cpp
     host/direct_call.cpp
     host/guest_call.cpp
@@ -512,6 +514,13 @@ add_test(NAME unwind_input COMMAND unwind_input_tests)
 add_executable(known_difference_tests host/tests/known_difference_test.cpp host/known_difference.cpp)
 target_include_directories(known_difference_tests PRIVATE host include)
 add_test(NAME known_difference COMMAND known_difference_tests)
+add_executable(vector_leftovers_tests host/tests/vector_leftovers_test.cpp host/vector_leftovers.cpp)
+target_include_directories(vector_leftovers_tests PRIVATE host)
+add_test(NAME vector_leftovers COMMAND vector_leftovers_tests)
+add_executable(vector_math_tests host/tests/vector_math_test.cpp)
+target_include_directories(vector_math_tests PRIVATE host include)
+target_link_libraries(vector_math_tests PRIVATE psprecomp_core)
+add_test(NAME vector_math COMMAND vector_math_tests)
 add_executable(terminal_stop_tests host/tests/terminal_stop_test.cpp host/terminal_stop.cpp)
 target_include_directories(terminal_stop_tests PRIVATE host include)
 add_test(NAME terminal_stop COMMAND terminal_stop_tests)

@@ -55,7 +55,7 @@ GT_FUNCTION(0x08AF4054u, func_08AF4054, Void, (Game &game, Ptr<Object_08AF4054> 
 }
 
 // get_source_view_matrix(this, source) -> this: the virtual +0xC (this, object) of source's +0x4 or +0x8 object,
-// or func_08B4E648 / copy_matrix4_vfpu with a fresh local when it has neither.
+// or func_08B4E648 / copy_matrix4 with a fresh local when it has neither.
 GT_FUNCTION(0x08AF4088u, get_source_view_matrix, Word, (Game &game, Ptr<u32> self, Ptr<Object_08AF3000_1> source)) {
     GT_FRAME(0x50u);
     Ptr<Object_08AF3000_handler> object = source->handler;
@@ -63,7 +63,7 @@ GT_FUNCTION(0x08AF4088u, get_source_view_matrix, Word, (Game &game, Ptr<u32> sel
     if (object != 0u) (void)call_pointer(game, object->f0->fC, {self, object});
     else {
         (void)func_08B4E648(game, frame.at(0u));
-        (void)copy_matrix4_vfpu(game, self, frame.at(0u));
+        (void)copy_matrix4(game, self, frame.at(0u));
     }
     return self;
 }
@@ -261,7 +261,7 @@ GT_FUNCTION(0x08AF487Cu, copy_global_matrix, Word, (Game &game, u32 value)) {
     GT_FRAME(0x10u);
     {
         const u32 self = value;
-        copy_matrix4_vfpu(game, self, &g_global_matrix);
+        copy_matrix4(game, self, &g_global_matrix);
         return self;
     }
 }
@@ -406,7 +406,7 @@ GT_FUNCTION(0x08AF4DC4u, load_global_matrix, Word, (Game &game, u32 value)) {
     GT_FRAME(0x10u);
     {
         const u32 self = value;
-        copy_matrix4_vfpu(game, self, &g_global_matrix);
+        copy_matrix4(game, self, &g_global_matrix);
         return self;
     }
 }
@@ -528,7 +528,7 @@ GT_FUNCTION(0x08AF5630u, get_record_value_or_zero, Word, (Game &game, Ptr<Object
     return value;
 }
 
-// Calls func_08B4E648 and copy_matrix4_vfpu on two stack buffers (sp+0x40 and sp), then build_node_tree_matrices with five arguments.
+// Calls func_08B4E648 and copy_matrix4 on two stack buffers (sp+0x40 and sp), then build_node_tree_matrices with five arguments.
 GT_FUNCTION(0x08AF5B68u, build_root_tree_matrices, Word, (Game &game, Ptr<Object_08AF5A4C> self, Ptr<Object_08AF5A4C_3> out, Ptr<Object_08AF5830_1> keys)) {
     GT_FRAME(0xA0u);
     const u32 sp = frame.at(0u);
@@ -539,7 +539,7 @@ GT_FUNCTION(0x08AF5B68u, build_root_tree_matrices, Word, (Game &game, Ptr<Object
     }
     func_08B4E648(game, buffer);
     const u32 count = static_cast<u32>(self->count);
-    copy_matrix4_vfpu(game, sp, buffer);
+    copy_matrix4(game, sp, buffer);
     return build_node_tree_matrices(game, self, count, sp, out, keys);
 }
 

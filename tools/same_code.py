@@ -315,7 +315,7 @@ def _headers(tree: Path) -> Path | None:
     include = tree / "include"
     if not (include / "gt/game/typed.hpp").exists():
         return None
-    names = ["gt/game/typed.hpp", "gt/vfpu.hpp", *sorted(str(x.relative_to(include)) for kind in ("types", "functions", "globals") for x in (include / "gt" / kind).glob("*.hpp"))]
+    names = ["gt/game/typed.hpp", "gt/vector_math.hpp", *sorted(str(x.relative_to(include)) for kind in ("types", "functions", "globals") for x in (include / "gt" / kind).glob("*.hpp"))]
     text = "".join(f'#include "{name}"\n' for name in names)
     read = [*sorted(include.rglob("*.hpp")), *sorted((tree / "host").glob("*.hpp")), *sorted((CACHE / "overlay").rglob("*.hpp"))]
     key = hashlib.sha256("\0".join([text, *FLAGS, *(x.read_text() for x in read)]).encode()).hexdigest()[:16]

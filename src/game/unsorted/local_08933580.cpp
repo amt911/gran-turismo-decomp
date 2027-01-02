@@ -19,28 +19,12 @@
 #include "gt/functions/08C6.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/platform/sound.hpp"
-#include "gt/vfpu.hpp"
+#include "gt/vector_math.hpp"
 
 
 namespace gt::game {
 
 using namespace structured;
-
-namespace {
-
-constexpr u32 kScratch = 0x00u;
-constexpr u32 kFirst = 0x01u;
-constexpr u32 kSecond = 0x02u;
-constexpr u32 kScale = 0x03u;
-constexpr u32 kThird = 0x05u;  // C000 C010 C020 C030 C110
-// Moves the quad `from` towards the quad `to` by the scale held in C030's first lane (from += (to - from) * S030), using C000 as scratch.
-void approach(Game &game, u32 from, u32 to, u32 length) {
-    vfpu::binary(game.ctx, vfpu::Binary::Sub, kScratch, to, from, length);
-    vfpu::scale(game.ctx, kScratch, kScratch, kScale, length);
-    vfpu::binary(game.ctx, vfpu::Binary::Add, from, from, kScratch, length);
-}
-
-} // namespace
 
 // Looks up the 64-bit id at object+0x100 and returns byte 6 of the 16-byte record that 0x08936584 fills; -1 when the id is
 // all ones.
@@ -67,16 +51,9 @@ GT_FUNCTION(0x08950688u, translate_two_bytes_by_table, Word, (Game &game, u32 se
 // The point (s, t) of a quad of four 4-component corners, written to `result`: by s along the edges from corner 0 to 1 and from
 // corner 3 to 2, then by t between those two points.
 GT_FUNCTION(0x089A9064u, interpolate_quad_vector, Void, (Game &game, u32 result, u32 corners, float s, float t)) {
-    vfpu::move_to(game.ctx, bits_of(s), kScale);
-    vfpu::load_quad(game.rt, game.ctx, kFirst, corners);
-    vfpu::load_quad(game.rt, game.ctx, kSecond, corners + 0x10u);
-    approach(game, kFirst, kSecond, 4u);
-    vfpu::load_quad(game.rt, game.ctx, kThird, corners + 0x30u);
-    vfpu::load_quad(game.rt, game.ctx, kSecond, corners + 0x20u);
-    approach(game, kThird, kSecond, 4u);
-    vfpu::move_to(game.ctx, bits_of(t), kScale);
-    approach(game, kFirst, kThird, 4u);
-    vfpu::store_quad(game.rt, game.ctx, kFirst, result);
+    const auto between = [](const math::Vector &from, const math::Vector &to, float how_far) { return from + (to - from) * how_far; };
+    const auto corner = [&](u32 n) { return math::load_vector(game, corners + 0x10u * n); };
+    math::store(game, result, between(between(corner(0u), corner(1u), s), between(corner(3u), corner(2u), s), t));
 }
 
 // Formats "%s/%s/rtext.rt2" into a stack buffer with the 64-bit value 0x08B70F28 gives for `scale`, applies the text to

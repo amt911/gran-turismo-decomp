@@ -368,7 +368,7 @@ GT_FUNCTION(0x0886EC54u, Class_08CBF7D8_get_matrix_unless_rejected, Word, (Game 
     u32 result = 0u;
     if (build) {
         call_pointer(game, header->method_table->fC, {frame.at(0), header});
-        copy_matrix4_vfpu(game, target, frame.at(0));
+        copy_matrix4(game, target, frame.at(0));
         func_08B507B8(game, target);
         result = 1u;
     }

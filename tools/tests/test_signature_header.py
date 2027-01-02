@@ -46,6 +46,15 @@ def test_a_pointer_to_a_struct_is_an_integer():
     assert '#include "gt/types/declared.hpp"\n' in out["0885.hpp"] and "declared" not in out["0886.hpp"]
 
 
+def test_vectors_are_not_counted_with_the_integers_nor_the_floats():
+    found = definitions("GT_FUNCTION(0x08850854u, func_08850854, Void, (Game &game, math::Vector from, u32, math::Matrix by, float)) {\n")
+    assert found[0x08850854].parameters == (("math::Vector", "from"), ("u32", "a0"), ("math::Matrix", "by"), ("float", "f0"))
+    page = pages({0x08850854: signature(0x08850854, "void", ints=1, floats=1)}, {0x08850854: "func_08850854"}, found)["0885.hpp"]
+    assert "(Game &game, math::Vector from, u32 a0, math::Matrix by, float f0), (game, from, a0, by, f0)" in page
+    with pytest.raises(ValueError, match="has a name"):
+        parameters("(Game &game, math::Vector)")
+
+
 def test_a_parameter_that_the_body_does_not_use_has_the_name_of_its_register():
     assert parameters("(Game &game, u32, u32 x, float, float y, s32)") == (
         ("u32", "a0"), ("u32", "x"), ("float", "f0"), ("float", "y"), ("s32", "a2"))

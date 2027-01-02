@@ -6,7 +6,7 @@
 #include "gt/functions/08B4.hpp"
 #include "gt/functions/08C5.hpp"
 #include "gt/game/typed.hpp"
-#include "gt/vfpu.hpp"
+#include "gt/vector_math.hpp"
 
 #include <bit>
 #include <cmath>
@@ -760,80 +760,11 @@ GT_FUNCTION(0x08B4E468u, compute_outer_product3, Void, (Game &game, u32 out, u32
 
 // Rotates the matrix at a0 by the angle f15 around the axis (f12, f13, f14), sine and cosine from the polynomial at 0x08CB69C0.
 GT_FUNCTION(0x08B4E4FCu, rotate_about_axis, Word, (Game &game, u32 matrix, float value, float direction_y, float direction_z, float rotation_angle)) {
-    const u32 angle = std::bit_cast<u32>(rotation_angle);
-    vfpu::constant(game.ctx, 0u, 1u, 8u);
-    vfpu::load_half(game.ctx, 72u, 0x3800u);
-    vfpu::constant(game.ctx, 32u, 1u, 9u);
-    vfpu::move_to(game.ctx, angle, 40u);
-    vfpu::constant(game.ctx, 64u, 1u, 6u);
-    vfpu::constant(game.ctx, 96u, 1u, 15u);
-    vfpu::binary(game.ctx, vfpu::Binary::Sub, 8u, 40u, 0u, 1u);
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 64u, 64u, 72u, 1u);
-    vfpu::load_quad(game.rt, game.ctx, 12u, matrix);
-    vfpu::load_quad(game.rt, game.ctx, 13u, matrix + 0x10u);
-    vfpu::load_quad(game.rt, game.ctx, 14u, matrix + 0x20u);
-    vfpu::load_quad(game.rt, game.ctx, 15u, matrix + 0x30u);
-    vfpu::load_quad(game.rt, game.ctx, 1u, data_rotate_about_axis_constants);
-    vfpu::unary(game.ctx, 1u, 8u, 8u, 2u);
-    const u32 axis_x = std::bit_cast<u32>(value);
-    vfpu::scale(game.ctx, 72u, 8u, 64u, 2u);
-    const u32 axis_y = std::bit_cast<u32>(direction_y);
-    vfpu::float_to_int(game.ctx, 17u, 72u, 72u, 0u, 2u);
-    const u32 axis_z = std::bit_cast<u32>(direction_z);
-    vfpu::int_to_float(game.ctx, 72u, 72u, 0u, 2u);
-    vfpu::move_to(game.ctx, axis_x, 9u);
-    vfpu::scale(game.ctx, 72u, 72u, 96u, 2u);
-    vfpu::move_to(game.ctx, axis_y, 41u);
-    vfpu::prefix(game.ctx, 1u, 0xE5u);
-    vfpu::binary(game.ctx, vfpu::Binary::Sub, 8u, 8u, 0u, 2u);
-    vfpu::move_to(game.ctx, axis_z, 73u);
-    vfpu::binary(game.ctx, vfpu::Binary::Sub, 8u, 8u, 72u, 2u);
-    vfpu::dot(game.ctx, 105u, 9u, 9u, 3u);
-    vfpu::unary(game.ctx, 1u, 8u, 8u, 2u);
-    vfpu::unary(game.ctx, 17u, 105u, 105u, 1u);
-    vfpu::prefix(game.ctx, 1u, 0xE0u);
-    vfpu::binary(game.ctx, vfpu::Binary::Sub, 8u, 8u, 0u, 2u);
-    vfpu::scale(game.ctx, 9u, 9u, 105u, 3u);
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 0u, 8u, 8u, 2u);
-    vfpu::vector_init(game.ctx, 105u, 1u, false);
-    vfpu::scale(game.ctx, 72u, 0u, 97u, 2u);
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 64u, 0u, 8u, 2u);
-    vfpu::prefix(game.ctx, 1u, 0xE0u);
-    vfpu::binary(game.ctx, vfpu::Binary::Add, 72u, 72u, 65u, 2u);
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 72u, 72u, 0u, 2u);
-    vfpu::prefix(game.ctx, 1u, 0xE5u);
-    vfpu::binary(game.ctx, vfpu::Binary::Add, 72u, 72u, 1u, 2u);
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 72u, 72u, 0u, 2u);
-    vfpu::prefix(game.ctx, 1u, 0xE0u);
-    vfpu::binary(game.ctx, vfpu::Binary::Add, 72u, 72u, 1u, 2u);
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 72u, 72u, 64u, 2u);
-    vfpu::binary(game.ctx, vfpu::Binary::Add, 8u, 72u, 8u, 2u);
-    vfpu::vector_init(game.ctx, 104u, 1u, true);
-    vfpu::unary(game.ctx, 2u, 72u, 8u, 1u);
-    vfpu::binary(game.ctx, vfpu::Binary::Sub, 104u, 104u, 40u, 1u);
-    vfpu::scale(game.ctx, 10u, 9u, 104u, 3u);
-    vfpu::unary(game.ctx, 0u, 4u, 40u, 1u);
-    vfpu::scale(game.ctx, 32u, 9u, 10u, 4u);
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 5u, 72u, 73u, 1u);
-    vfpu::scale(game.ctx, 33u, 9u, 42u, 4u);
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 6u, 8u, 41u, 1u);
-    vfpu::scale(game.ctx, 34u, 9u, 74u, 4u);
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 36u, 8u, 73u, 1u);
-    vfpu::unit(game.ctx, 35u, 4u);
-    vfpu::unary(game.ctx, 0u, 37u, 40u, 1u);
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 38u, 72u, 9u, 1u);
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 68u, 72u, 41u, 1u);
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 69u, 8u, 9u, 1u);
-    vfpu::unary(game.ctx, 0u, 70u, 40u, 1u);
-    vfpu::binary(game.ctx, vfpu::Binary::Add, 32u, 32u, 36u, 3u);
-    vfpu::binary(game.ctx, vfpu::Binary::Add, 33u, 33u, 37u, 3u);
-    vfpu::binary(game.ctx, vfpu::Binary::Add, 34u, 34u, 38u, 3u);
-    vfpu::matrix_multiply(game.ctx, 8u, 44u, 0u, 4u);
-    vfpu::store_quad(game.rt, game.ctx, 11u, matrix + 0x30u);
-    vfpu::store_quad(game.rt, game.ctx, 8u, matrix);
-    vfpu::store_quad(game.rt, game.ctx, 9u, matrix + 0x10u);
-    vfpu::store_quad(game.rt, game.ctx, 10u, matrix + 0x20u);
-    return axis_z;
+    const math::Vector series = math::load_vector(game, data_rotate_about_axis_constants);
+    const math::SineCosine turn{math::sine(rotation_angle, series), math::cosine(rotation_angle, series)};
+    const math::Matrix rotation = math::rotation_about({value, direction_y, direction_z}, turn);
+    math::store(game, matrix, math::load_matrix(game, matrix) * rotation);
+    return bits_of(direction_z);
 }
 
 // Jumps to the function at 0x08B4E4FC.
@@ -843,21 +774,13 @@ GT_FUNCTION(0x08B4E628u, func_08B4E628, Word, (Game &game, u32 matrix, float fir
 
 // Zeroes the 4x4 matrix at a0 (vmzero.q M000, stored column by column, the fourth first).
 GT_FUNCTION(0x08B4E630u, func_08B4E630, Void, (Game &game, u32 out)) {
-    vfpu::matrix_init(game.ctx, 0x00u, 4u, 6u);
-    vfpu::store_quad(game.rt, game.ctx, 0x03u, out + 0x30u);
-    vfpu::store_quad(game.rt, game.ctx, 0x00u, out);
-    vfpu::store_quad(game.rt, game.ctx, 0x01u, out + 0x10u);
-    vfpu::store_quad(game.rt, game.ctx, 0x02u, out + 0x20u);
+    math::store(game, out, math::Matrix{});
 }
 
 // func_08B4E648(m): m = the 4x4 identity, built in VFPU M000 (vmidt.q, left there) and stored column by column in the
 // original's order (C030, C000, C010, C020).
 GT_FUNCTION(0x08B4E648u, func_08B4E648, Void, (Game &game, u32 m)) {
-    vfpu::matrix_init(game.ctx, 0u, 4u, 3u);
-    vfpu::store_quad(game.rt, game.ctx, 3u, m + 0x30u);
-    vfpu::store_quad(game.rt, game.ctx, 0u, m);
-    vfpu::store_quad(game.rt, game.ctx, 1u, m + 0x10u);
-    vfpu::store_quad(game.rt, game.ctx, 2u, m + 0x20u);
+    math::store(game, m, math::kIdentity);
 }
 
 // True when the two 16-float blocks compare equal.
@@ -886,8 +809,7 @@ GT_FUNCTION(0x08B4E6BCu, compute_outer_product2, Void, (Game &game, Ptr<Vector4>
 
 // 0x08B4E700: copies the matrix at a1 to a0 transposed.
 GT_FUNCTION(0x08B4E700u, copy_matrix4_transposed, Void, (Game &game, u32 target, u32 source)) {
-    for (unsigned column = 0u; column < 4u; ++column) vfpu::load_column(game.rt, game.ctx, 0u, column, source + 16u * column);
-    for (unsigned row = 0u; row < 4u; ++row) vfpu::store_quad(game.rt, game.ctx, 0x20u + 0u * 4u + row, target + 16u * row);
+    math::store(game, target, math::transposed(math::load_matrix(game, source)));
 }
 
 // func_08B4E724: tail jump to copy_matrix4_transposed with the caller's registers.
@@ -895,20 +817,16 @@ GT_FUNCTION(0x08B4E724u, func_08B4E724, Void, (Game &game, u32 target, u32 sourc
     copy_matrix4_transposed(game, target, source);
 }
 
-// copy_matrix4_vfpu(to, from): copies a 4x4 matrix through VFPU M000 (left loaded), stored C030, C000, C010, C020.
-GT_FUNCTION(0x08B4E734u, copy_matrix4_vfpu, Void, (Game &game, u32 to, u32 from)) {
-    for (u32 column = 0u; column < 4u; ++column) vfpu::load_quad(game.rt, game.ctx, column, from + 0x10u * column);
-    vfpu::store_quad(game.rt, game.ctx, 3u, to + 0x30u);
-    vfpu::store_quad(game.rt, game.ctx, 0u, to);
-    vfpu::store_quad(game.rt, game.ctx, 1u, to + 0x10u);
-    vfpu::store_quad(game.rt, game.ctx, 2u, to + 0x20u);
+// Copies a matrix of 4 x 4.
+GT_FUNCTION(0x08B4E734u, copy_matrix4, Void, (Game &game, u32 to, u32 from)) {
+    math::store(game, to, math::load_matrix(game, from));
 }
 
 // 0x08B4E878 (a0 = out, a1 = matrix, a2 = vector): 0x08B4E734(out, matrix, vector), then each of out's +0x30..+0x3C is
 // increased by the matching matrix row (+0 / +0x10 / +0x20, +4 / +0x14 / +0x24, ...) dotted with the vector's +0x30..+0x38.
 GT_FUNCTION(0x08B4E878u, copy_and_translate_by_vector, Void, (Game &game, Ptr<Object_08B4E878> out, Ptr<Object_08B4E780_1> matrix, Ptr<Object_08B4E878_2> vector)) {
     GT_FRAME(0x10u);
-    copy_matrix4_vfpu(game, out, matrix);
+    copy_matrix4(game, out, matrix);
     const float o0 = out->translation_x, o1 = out->translation_y;
     const float o2 = out->translation_z, o3 = out->f3C;
     const float first0 = vector->f30, first1 = vector->translation_y;
@@ -932,13 +850,7 @@ GT_FUNCTION(0x08B4E878u, copy_and_translate_by_vector, Void, (Game &game, Ptr<Ob
 // multiply_matrix4(out, a, b): out = a x b for 4x4 matrices: a in M200, b in M000, vmmul.q M100, E200, M000, the result
 // stored C130, C100, C110, C120 (all left in the VFPU).
 GT_FUNCTION(0x08B4E994u, multiply_matrix4, Void, (Game &game, u32 out, u32 a, u32 b)) {
-    for (u32 column = 0u; column < 4u; ++column) vfpu::load_quad(game.rt, game.ctx, 8u + column, a + 0x10u * column);
-    for (u32 column = 0u; column < 4u; ++column) vfpu::load_quad(game.rt, game.ctx, column, b + 0x10u * column);
-    vfpu::matrix_multiply(game.ctx, 4u, 0x28u, 0u, 4u);
-    vfpu::store_quad(game.rt, game.ctx, 7u, out + 0x30u);
-    vfpu::store_quad(game.rt, game.ctx, 4u, out);
-    vfpu::store_quad(game.rt, game.ctx, 5u, out + 0x10u);
-    vfpu::store_quad(game.rt, game.ctx, 6u, out + 0x20u);
+    math::store(game, out, math::load_matrix(game, a) * math::load_matrix(game, b));
 }
 
 GT_FUNCTION(0x08B4E9CCu, func_08B4E9CC, Void, (Game &game, Ptr<Object_0886CBE8_1> out, u32 first, u32 second)) {
@@ -1111,75 +1023,11 @@ GT_FUNCTION(0x08B4EF04u, set_matrix3_block2, Void, (Game &game, u32 matrix, Ptr<
 
 // Builds at a0 the rotation by the angle f15 around the axis (f12, f13, f14), sine and cosine from the polynomial at 0x08CB69D0.
 GT_FUNCTION(0x08B4EF9Cu, build_axis_angle_rotation, Word, (Game &game, u32 matrix, float value, float direction_y, float direction_z, float rotation_angle)) {
-    const u32 angle = std::bit_cast<u32>(rotation_angle);
-    vfpu::constant(game.ctx, 0u, 1u, 8u);
-    vfpu::load_half(game.ctx, 72u, 0x3800u);
-    vfpu::constant(game.ctx, 32u, 1u, 9u);
-    vfpu::move_to(game.ctx, angle, 40u);
-    vfpu::constant(game.ctx, 64u, 1u, 6u);
-    vfpu::constant(game.ctx, 96u, 1u, 15u);
-    vfpu::binary(game.ctx, vfpu::Binary::Sub, 8u, 40u, 0u, 1u);
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 64u, 64u, 72u, 1u);
-    vfpu::load_quad(game.rt, game.ctx, 1u, data_axis_angle_rotation_constants);
-    vfpu::unary(game.ctx, 1u, 8u, 8u, 2u);
-    const u32 axis_x = std::bit_cast<u32>(value);
-    vfpu::scale(game.ctx, 72u, 8u, 64u, 2u);
-    const u32 axis_y = std::bit_cast<u32>(direction_y);
-    vfpu::float_to_int(game.ctx, 17u, 72u, 72u, 0u, 2u);
-    const u32 axis_z = std::bit_cast<u32>(direction_z);
-    vfpu::int_to_float(game.ctx, 72u, 72u, 0u, 2u);
-    vfpu::move_to(game.ctx, axis_x, 9u);
-    vfpu::scale(game.ctx, 72u, 72u, 96u, 2u);
-    vfpu::move_to(game.ctx, axis_y, 41u);
-    vfpu::prefix(game.ctx, 1u, 0xE5u);
-    vfpu::binary(game.ctx, vfpu::Binary::Sub, 8u, 8u, 0u, 2u);
-    vfpu::move_to(game.ctx, axis_z, 73u);
-    vfpu::binary(game.ctx, vfpu::Binary::Sub, 8u, 8u, 72u, 2u);
-    vfpu::dot(game.ctx, 105u, 9u, 9u, 3u);
-    vfpu::unary(game.ctx, 1u, 8u, 8u, 2u);
-    vfpu::unary(game.ctx, 17u, 105u, 105u, 1u);
-    vfpu::prefix(game.ctx, 1u, 0xE0u);
-    vfpu::binary(game.ctx, vfpu::Binary::Sub, 8u, 8u, 0u, 2u);
-    vfpu::scale(game.ctx, 9u, 9u, 105u, 3u);
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 0u, 8u, 8u, 2u);
-    vfpu::vector_init(game.ctx, 105u, 1u, false);
-    vfpu::scale(game.ctx, 72u, 0u, 97u, 2u);
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 64u, 0u, 8u, 2u);
-    vfpu::prefix(game.ctx, 1u, 0xE0u);
-    vfpu::binary(game.ctx, vfpu::Binary::Add, 72u, 72u, 65u, 2u);
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 72u, 72u, 0u, 2u);
-    vfpu::prefix(game.ctx, 1u, 0xE5u);
-    vfpu::binary(game.ctx, vfpu::Binary::Add, 72u, 72u, 1u, 2u);
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 72u, 72u, 0u, 2u);
-    vfpu::prefix(game.ctx, 1u, 0xE0u);
-    vfpu::binary(game.ctx, vfpu::Binary::Add, 72u, 72u, 1u, 2u);
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 72u, 72u, 64u, 2u);
-    vfpu::binary(game.ctx, vfpu::Binary::Add, 8u, 72u, 8u, 2u);
-    vfpu::vector_init(game.ctx, 104u, 1u, true);
-    vfpu::unary(game.ctx, 2u, 72u, 8u, 1u);
-    vfpu::binary(game.ctx, vfpu::Binary::Sub, 104u, 104u, 40u, 1u);
-    vfpu::scale(game.ctx, 10u, 9u, 104u, 3u);
-    vfpu::unary(game.ctx, 0u, 4u, 40u, 1u);
-    vfpu::scale(game.ctx, 32u, 9u, 10u, 4u);
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 5u, 72u, 73u, 1u);
-    vfpu::scale(game.ctx, 33u, 9u, 42u, 4u);
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 6u, 8u, 41u, 1u);
-    vfpu::scale(game.ctx, 34u, 9u, 74u, 4u);
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 36u, 8u, 73u, 1u);
-    vfpu::unit(game.ctx, 35u, 4u);
-    vfpu::unary(game.ctx, 0u, 37u, 40u, 1u);
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 38u, 72u, 9u, 1u);
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 68u, 72u, 41u, 1u);
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 69u, 8u, 9u, 1u);
-    vfpu::unary(game.ctx, 0u, 70u, 40u, 1u);
-    vfpu::binary(game.ctx, vfpu::Binary::Add, 32u, 32u, 36u, 3u);
-    vfpu::binary(game.ctx, vfpu::Binary::Add, 33u, 33u, 37u, 3u);
-    vfpu::binary(game.ctx, vfpu::Binary::Add, 34u, 34u, 38u, 3u);
-    vfpu::store_quad(game.rt, game.ctx, 3u, matrix + 0x30u);
-    vfpu::store_quad(game.rt, game.ctx, 0u, matrix);
-    vfpu::store_quad(game.rt, game.ctx, 1u, matrix + 0x10u);
-    vfpu::store_quad(game.rt, game.ctx, 2u, matrix + 0x20u);
-    return axis_z;
+    const math::Vector series = math::load_vector(game, data_axis_angle_rotation_constants);
+    const math::SineCosine turn{math::sine(rotation_angle, series), math::cosine(rotation_angle, series)};
+    const math::Matrix rotation = math::rotation_about({value, direction_y, direction_z}, turn);
+    math::store(game, matrix, rotation);
+    return bits_of(direction_z);
 }
 
 // Jumps to the function at 0x08B4EF9C.
@@ -1189,99 +1037,15 @@ GT_FUNCTION(0x08B4F0B4u, func_08B4F0B4, Word, (Game &game, u32 matrix, float fir
 
 // Builds at a0 a matrix from the sine and cosine of the angle f12, approximated with the polynomial at 0x08CB69E0.
 GT_FUNCTION(0x08B4F0BCu, build_rotation_x, Word, (Game &game, u32 matrix, float value)) {
-    const u32 angle = std::bit_cast<u32>(value);
-    vfpu::constant(game.ctx, 0u, 1u, 8u);
-    vfpu::load_half(game.ctx, 68u, 0x3800u);
-    vfpu::constant(game.ctx, 32u, 1u, 9u);
-    vfpu::move_to(game.ctx, angle, 36u);
-    vfpu::constant(game.ctx, 64u, 1u, 6u);
-    vfpu::constant(game.ctx, 96u, 1u, 15u);
-    vfpu::binary(game.ctx, vfpu::Binary::Sub, 4u, 36u, 0u, 1u);
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 64u, 64u, 68u, 1u);
-    vfpu::load_quad(game.rt, game.ctx, 1u, data_rotation_x_constants);
-    vfpu::unary(game.ctx, 1u, 4u, 4u, 2u);
-    vfpu::scale(game.ctx, 68u, 4u, 64u, 2u);
-    vfpu::float_to_int(game.ctx, 17u, 68u, 68u, 0u, 2u);
-    vfpu::int_to_float(game.ctx, 68u, 68u, 0u, 2u);
-    vfpu::scale(game.ctx, 68u, 68u, 96u, 2u);
-    vfpu::prefix(game.ctx, 1u, 0xE5u);
-    vfpu::binary(game.ctx, vfpu::Binary::Sub, 4u, 4u, 0u, 2u);
-    vfpu::binary(game.ctx, vfpu::Binary::Sub, 4u, 4u, 68u, 2u);
-    vfpu::unary(game.ctx, 1u, 4u, 4u, 2u);
-    vfpu::prefix(game.ctx, 1u, 0xE0u);
-    vfpu::binary(game.ctx, vfpu::Binary::Sub, 4u, 4u, 0u, 2u);
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 0u, 4u, 4u, 2u);
-    vfpu::scale(game.ctx, 68u, 0u, 97u, 2u);
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 64u, 0u, 4u, 2u);
-    vfpu::prefix(game.ctx, 1u, 0xE0u);
-    vfpu::binary(game.ctx, vfpu::Binary::Add, 68u, 68u, 65u, 2u);
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 68u, 68u, 0u, 2u);
-    vfpu::prefix(game.ctx, 1u, 0xE5u);
-    vfpu::binary(game.ctx, vfpu::Binary::Add, 68u, 68u, 1u, 2u);
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 68u, 68u, 0u, 2u);
-    vfpu::prefix(game.ctx, 1u, 0xE0u);
-    vfpu::binary(game.ctx, vfpu::Binary::Add, 68u, 68u, 1u, 2u);
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 68u, 68u, 64u, 2u);
-    vfpu::binary(game.ctx, vfpu::Binary::Add, 4u, 68u, 4u, 2u);
-    vfpu::prefix(game.ctx, 0u, 0xC001u);
-    vfpu::unary(game.ctx, 0u, 0u, 4u, 4u);
-    vfpu::prefix(game.ctx, 0u, 0x1C004u);
-    vfpu::unary(game.ctx, 0u, 1u, 4u, 4u);
-    vfpu::unit(game.ctx, 2u, 4u);
-    vfpu::unit(game.ctx, 3u, 4u);
-    vfpu::store_quad(game.rt, game.ctx, 3u, matrix + 0x30u);
-    vfpu::store_quad(game.rt, game.ctx, 0u, matrix);
-    vfpu::store_quad(game.rt, game.ctx, 1u, matrix + 0x10u);
-    vfpu::store_quad(game.rt, game.ctx, 2u, matrix + 0x20u);
+    const math::Vector series = math::load_vector(game, data_rotation_x_constants);
+    math::store(game, matrix, math::rotation_about_z({math::sine(value, series), math::cosine(value, series)}));
     return 0x08CB0000u; // the lui of the coefficients' address
 }
 
 // Builds at a0 a matrix from the sine and cosine of the angle f12, approximated with the polynomial at 0x08CB6A00.
 GT_FUNCTION(0x08B4F22Cu, make_x_rotation_matrix, Word, (Game &game, u32 matrix, float value)) {
-    const u32 angle = std::bit_cast<u32>(value);
-    vfpu::constant(game.ctx, 0u, 1u, 8u);
-    vfpu::load_half(game.ctx, 68u, 0x3800u);
-    vfpu::constant(game.ctx, 32u, 1u, 9u);
-    vfpu::move_to(game.ctx, angle, 36u);
-    vfpu::constant(game.ctx, 64u, 1u, 6u);
-    vfpu::constant(game.ctx, 96u, 1u, 15u);
-    vfpu::binary(game.ctx, vfpu::Binary::Sub, 4u, 36u, 0u, 1u);
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 64u, 64u, 68u, 1u);
-    vfpu::load_quad(game.rt, game.ctx, 1u, data_x_rotation_matrix_constants);
-    vfpu::unary(game.ctx, 1u, 4u, 4u, 2u);
-    vfpu::scale(game.ctx, 68u, 4u, 64u, 2u);
-    vfpu::float_to_int(game.ctx, 17u, 68u, 68u, 0u, 2u);
-    vfpu::int_to_float(game.ctx, 68u, 68u, 0u, 2u);
-    vfpu::scale(game.ctx, 68u, 68u, 96u, 2u);
-    vfpu::prefix(game.ctx, 1u, 0xE5u);
-    vfpu::binary(game.ctx, vfpu::Binary::Sub, 4u, 4u, 0u, 2u);
-    vfpu::binary(game.ctx, vfpu::Binary::Sub, 4u, 4u, 68u, 2u);
-    vfpu::unary(game.ctx, 1u, 4u, 4u, 2u);
-    vfpu::prefix(game.ctx, 1u, 0xE0u);
-    vfpu::binary(game.ctx, vfpu::Binary::Sub, 4u, 4u, 0u, 2u);
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 0u, 4u, 4u, 2u);
-    vfpu::scale(game.ctx, 68u, 0u, 97u, 2u);
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 64u, 0u, 4u, 2u);
-    vfpu::prefix(game.ctx, 1u, 0xE0u);
-    vfpu::binary(game.ctx, vfpu::Binary::Add, 68u, 68u, 65u, 2u);
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 68u, 68u, 0u, 2u);
-    vfpu::prefix(game.ctx, 1u, 0xE5u);
-    vfpu::binary(game.ctx, vfpu::Binary::Add, 68u, 68u, 1u, 2u);
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 68u, 68u, 0u, 2u);
-    vfpu::prefix(game.ctx, 1u, 0xE0u);
-    vfpu::binary(game.ctx, vfpu::Binary::Add, 68u, 68u, 1u, 2u);
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 68u, 68u, 64u, 2u);
-    vfpu::unit(game.ctx, 0u, 4u);
-    vfpu::binary(game.ctx, vfpu::Binary::Add, 4u, 68u, 4u, 2u);
-    vfpu::prefix(game.ctx, 0u, 0x9004u);
-    vfpu::unary(game.ctx, 0u, 1u, 4u, 4u);
-    vfpu::prefix(game.ctx, 0u, 0x29010u);
-    vfpu::unary(game.ctx, 0u, 2u, 4u, 4u);
-    vfpu::unit(game.ctx, 3u, 4u);
-    vfpu::store_quad(game.rt, game.ctx, 3u, matrix + 0x30u);
-    vfpu::store_quad(game.rt, game.ctx, 0u, matrix);
-    vfpu::store_quad(game.rt, game.ctx, 1u, matrix + 0x10u);
-    vfpu::store_quad(game.rt, game.ctx, 2u, matrix + 0x20u);
+    const math::Vector series = math::load_vector(game, data_x_rotation_matrix_constants);
+    math::store(game, matrix, math::rotation_about_x({math::sine(value, series), math::cosine(value, series)}));
     return 0x08CB0000u; // the lui of the coefficients' address
 }
 

@@ -117,14 +117,14 @@ GT_FUNCTION(0x08AF5A4Cu, build_node_tree_matrices, Word, (Game &game, Ptr<Object
     const s32 first_child = node->first_child;
     const Ptr<Object_08AF5830_1> key = index * 24u + keys;
     if (first_child >= 0) {
-        copy_matrix4_vfpu(game, address_of(local_40), work);
+        copy_matrix4(game, address_of(local_40), work);
         build_node_tree_matrices(game, tree, static_cast<u32>(first_child), &local_40, out, keys);
     }
     build_transform_matrix_3(game, work, key, address_of(node->vector), key + 0xCu, node->rotation_order);
     const u32 result = gt_libc_memmove(game, address_of(out[index].f0), work, 0x40u);
     const s32 second_child = node->second_child;
     if (second_child >= 0) {
-        copy_matrix4_vfpu(game, address_of(local_0), work);
+        copy_matrix4(game, address_of(local_0), work);
         return build_node_tree_matrices(game, tree, static_cast<u32>(second_child), &local_0, out, keys);
     }
     return result;
@@ -139,13 +139,13 @@ GT_FUNCTION(0x08AF5BF0u, update_node_tree_matrices, Void, (Game &game, Ptr<Objec
     const Ptr<Object_08AF5BF0_node> node = object->nodes + index * 128u;
     const s32 first_child = node->first_child;
     if (first_child >= 0) {
-        copy_matrix4_vfpu(game, address_of(local_40), matrix);
+        copy_matrix4(game, address_of(local_40), matrix);
         update_node_tree_matrices(game, object, static_cast<u32>(first_child), &local_40);
     }
     build_transform_matrix_3(game, matrix, address_of(node->position), address_of(node->f40), node + 0x5Cu, node->rotation_order);
     const s32 second_child = node->second_child;
     if (second_child >= 0) {
-        copy_matrix4_vfpu(game, address_of(local_0), matrix);
+        copy_matrix4(game, address_of(local_0), matrix);
         update_node_tree_matrices(game, object, static_cast<u32>(second_child), &local_0);
     }
     const s32 slot = node->slot;

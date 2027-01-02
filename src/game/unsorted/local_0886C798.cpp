@@ -9,18 +9,13 @@
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08B9.hpp"
 #include "gt/game/typed.hpp"
-#include "gt/vfpu.hpp"
+#include "gt/vector_math.hpp"
 
+#include <algorithm>
 
 namespace gt::game {
 
 using namespace structured;
-
-namespace {
-
-constexpr u32 lane_h01(u32 column, u32 index) { return column + index * 0x20u; }
-
-} // namespace
 
 // (result, output, text, count): builds a string in `result` from `text`: an empty one from 0x08C8913C, "/x" from "x", "name:..."
 // from the whole text; otherwise from what 0x0886B31C answers for the character that stopped the scan. Returns `result`.
@@ -68,117 +63,31 @@ GT_FUNCTION(0x0886C798u, build_source_text_string, Void, (Game &game, Ptr<Object
 // and adds them to its measures; at 0x2274 samples the meter is read out by 0x08AD47E4.
 // Meter: +0 the filter's memory, +0x10 the peaks, +0x20 the sums of squares, +0x30 the samples so far, +0x34 feedback, +0x38 gain.
 GT_FUNCTION(0x08AD49E8u, Class_08C907F8_filter_samples_one_pole_and_meter, DoubleWord, (Game &game, Ptr<Object_08AD47E4> meter, u32 data, u32 added)) {
-    using vfpu::Binary;
-    // The vectors, by what they hold between the steps of the loop.
-    constexpr u32 scratch = 0u;
-    constexpr u32 memory = 1u;
-    constexpr u32 output = 2u;
-    constexpr u32 input = 3u;                          // C000 C010 C020 C030
-    constexpr u32 samples = 4u;
-    constexpr u32 squares = 5u;
-    constexpr u32 filtered = 6u;
-    constexpr u32 feedback = 7u;                    // C100 C110 C120 C130
-    constexpr u32 peaks = 8u;
-    constexpr u32 sums = 9u;
-    constexpr u32 gain = 10u;                                           // C200 C210 C220
-    constexpr u32 later_scratch = 64u;
-    constexpr u32 later_memory = 65u;
-    constexpr u32 later_output = 66u;
-    constexpr u32 later_samples = 68u;  // their second pair of lanes
-    const auto load_pair = [&](u32 vector, u32 address) {
-        vfpu::load_scalar(game.rt, game.ctx, lane_h01(vector, 0u), address);
-        vfpu::load_scalar(game.rt, game.ctx, lane_h01(vector, 1u), address + 4u);
-    };
-    const auto copy = [&](u32 to, u32 from) { vfpu::unary(game.ctx, 0u, to, from, 4u); };
-    const auto add_absolute_peak = [&](u32 to, u32 values, u32 against) {
-        vfpu::prefix(game.ctx, 0u, 0xFE4u);  // the source reads as its absolute values
-        vfpu::min_max(game.ctx, to, values, against, 4u, true);
-    };
-
-    const u32 before = meter->sample_count;
-    vfpu::vector_init(game.ctx, sums, 4u, false);
-    vfpu::load_quad(game.rt, game.ctx, input, meter);
-    meter->sample_count = before + added;
-    copy(scratch, sums);
-    copy(memory, sums);
-    load_pair(scratch, data);
-    vfpu::load_scalar(game.rt, game.ctx, memory, meter + 0x34u);
-    copy(output, sums);
-    vfpu::unpack_ints(game.ctx, 3u, scratch, scratch, 2u);
-    copy(feedback, memory);
-    vfpu::load_scalar(game.rt, game.ctx, output, meter + 0x38u);
-    vfpu::int_to_float(game.ctx, memory, scratch, 31u, 4u);
-    copy(gain, output);
-    load_pair(scratch, data + 8u);
-    copy(output, memory);
-    vfpu::unpack_ints(game.ctx, 3u, scratch, scratch, 2u);
-    vfpu::binary(game.ctx, Binary::Add, output, memory, input, 2u);
-    copy(peaks, sums);
-    vfpu::scale(game.ctx, input, output, feedback, 2u);
-    copy(memory, output);
-    vfpu::int_to_float(game.ctx, samples, scratch, 31u, 4u);
-    vfpu::binary(game.ctx, Binary::Add, later_memory, later_output, input, 2u);
-    vfpu::scale(game.ctx, filtered, memory, gain, 4u);
-    vfpu::scale(game.ctx, memory, later_memory, feedback, 2u);
-
-    // Each step stores the four samples filtered before it and reads the four after the next.
-    const s32 steps = (signed_of(added) >> 1) - 2;
-    u32 next = data + 0x10u;
-    for (s32 i = 0; i < steps; ++i, next += 8u) {
-        load_pair(input, next);
-        copy(scratch, samples);
-        vfpu::float_to_int(game.ctx, 17u, output, filtered, 31u, 4u);
-        vfpu::binary(game.ctx, Binary::Add, scratch, samples, memory, 2u);
-        vfpu::binary(game.ctx, Binary::Mul, squares, filtered, filtered, 4u);
-        vfpu::pack_ints(game.ctx, 3u, output, output, 4u);
-        vfpu::scale(game.ctx, samples, scratch, feedback, 2u);
-        copy(memory, scratch);
-        vfpu::unpack_ints(game.ctx, 3u, input, input, 2u);
-        vfpu::store_scalar(game.rt, game.ctx, lane_h01(output, 1u), next - 0xCu);
-        add_absolute_peak(peaks, filtered, peaks);
-        vfpu::binary(game.ctx, Binary::Add, later_memory, later_scratch, samples, 2u);
-        vfpu::store_scalar(game.rt, game.ctx, lane_h01(output, 0u), next - 0x10u);
-        vfpu::binary(game.ctx, Binary::Add, sums, sums, squares, 4u);
-        vfpu::int_to_float(game.ctx, samples, input, 31u, 4u);
-        vfpu::scale(game.ctx, filtered, memory, gain, 4u);
-        vfpu::scale(game.ctx, memory, later_memory, feedback, 2u);
+    meter->sample_count = meter->sample_count + added;
+    const float feedback = math::load_float(game, meter + 0x34u), gain = math::load_float(game, meter + 0x38u);
+    float first = math::load_float(game, meter), second = math::load_float(game, meter + 4u);  // what the filter of each ear remembers
+    math::Vector sums{}, peaks{}, passed{};
+    const s32 groups = std::max(signed_of(added) >> 1, 2);
+    for (s32 group = 0; group < groups; ++group) {
+        const u32 place = data + 8u * group;
+        const math::Vector samples = math::load_samples(game, place);
+        passed.x = samples.x + first, passed.y = samples.y + second;
+        first = passed.x * feedback, second = passed.y * feedback;
+        passed.z = samples.z + first, passed.w = samples.w + second;
+        first = passed.z * feedback, second = passed.w * feedback;
+        const math::Vector out = passed * gain;
+        math::store_samples(game, place, out);
+        sums = sums + out * out;
+        peaks = math::larger(math::magnitude(out), peaks);
     }
-
-    // The last eight samples, already read.
-    const u32 last = next - 0x10u;
-    copy(scratch, samples);
-    vfpu::float_to_int(game.ctx, 17u, output, filtered, 31u, 4u);
-    vfpu::binary(game.ctx, Binary::Add, scratch, samples, memory, 2u);
-    vfpu::binary(game.ctx, Binary::Mul, input, filtered, filtered, 4u);
-    vfpu::pack_ints(game.ctx, 3u, output, output, 4u);
-    vfpu::scale(game.ctx, memory, scratch, feedback, 2u);
-    copy(samples, scratch);
-    vfpu::store_scalar(game.rt, game.ctx, lane_h01(output, 0u), last);
-    vfpu::binary(game.ctx, Binary::Add, input, sums, input, 4u);
-    vfpu::binary(game.ctx, Binary::Add, later_samples, later_scratch, memory, 2u);
-    vfpu::store_scalar(game.rt, game.ctx, lane_h01(output, 1u), last + 4u);
-    add_absolute_peak(squares, filtered, peaks);
-    vfpu::scale(game.ctx, memory, samples, gain, 4u);
-    vfpu::scale(game.ctx, samples, later_samples, feedback, 2u);
-    vfpu::float_to_int(game.ctx, 17u, scratch, memory, 31u, 4u);
-    vfpu::binary(game.ctx, Binary::Mul, output, memory, memory, 4u);
-    add_absolute_peak(memory, memory, squares);
-    vfpu::pack_ints(game.ctx, 3u, scratch, scratch, 4u);
-    vfpu::binary(game.ctx, Binary::Add, input, input, output, 4u);
-    vfpu::store_scalar(game.rt, game.ctx, lane_h01(scratch, 0u), last + 8u);
-    vfpu::store_scalar(game.rt, game.ctx, lane_h01(scratch, 1u), last + 0xCu);
-
-    vfpu::load_quad(game.rt, game.ctx, output, meter + 0x20u);
-    vfpu::load_quad(game.rt, game.ctx, scratch, meter + 0x10u);
-    const s32 total = signed_of(meter->sample_count);
-    vfpu::binary(game.ctx, Binary::Add, input, input, output, 4u);
-    vfpu::store_quad(game.rt, game.ctx, samples, meter);
-    vfpu::min_max(game.ctx, memory, memory, scratch, 4u, true);
-    const bool full = total >= 0x2274;
-    vfpu::store_quad(game.rt, game.ctx, memory, meter + 0x10u);
-    vfpu::store_quad(game.rt, game.ctx, input, meter + 0x20u);
+    const bool full = signed_of(meter->sample_count) >= 0x2274;
+    sums = sums + math::load_vector(game, meter + 0x20u);
+    peaks = math::larger(peaks, math::load_vector(game, meter + 0x10u));
+    math::store(game, meter, math::Vector{first, second, passed.z, passed.w});
+    math::store(game, meter + 0x10u, peaks);
+    math::store(game, meter + 0x20u, sums);
     if (full) return compute_rms_and_peak_flags(game, meter);
-    return pair(0u, last + 4u);
+    return pair(0u, data + 8u * (groups - 1) + 4u);
 }
 
 } // namespace gt::game

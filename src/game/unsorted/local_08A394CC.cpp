@@ -10,7 +10,7 @@
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B6.hpp"
 #include "gt/game/typed.hpp"
-#include "gt/vfpu.hpp"
+#include "gt/vector_math.hpp"
 
 namespace gt::game {
 
@@ -75,41 +75,9 @@ GT_FUNCTION(0x08B34430u, get_storage_byte_count_2, DoubleWord, (Game &game)) {
 // the VFPU, the angle first reduced against pi/2, pi, 1/pi and 2pi (vcst). One VFPU instruction a line, prefixes
 // (vpfxt) included, as the asm runs them; S000 is stored to s_out and S001 to c_out.
 GT_FUNCTION(0x08B498ACu, compute_sine_cosine, Word, (Game &game, u32 sin_out, Ptr<float> cos_out, float angle)) {
-    gt::vfpu::constant(game.ctx, 0x01u, 1u, 8u);
-    gt::vfpu::load_half(game.ctx, 0x40u, 0x3800u);
-    gt::vfpu::constant(game.ctx, 0x21u, 1u, 9u);
-    gt::vfpu::move_to(game.ctx, bits_of(angle), 0x20u);
-    gt::vfpu::constant(game.ctx, 0x41u, 1u, 6u);
-    gt::vfpu::constant(game.ctx, 0x61u, 1u, 15u);
-    gt::vfpu::binary(game.ctx, gt::vfpu::Binary::Sub, 0x00u, 0x20u, 0x01u, 1u);
-    gt::vfpu::binary(game.ctx, gt::vfpu::Binary::Mul, 0x41u, 0x41u, 0x40u, 1u);
-    gt::vfpu::load_quad(game.rt, game.ctx, 0x02u, lui_of(data_sine_cosine_constants) + 0x69B0u);
-    gt::vfpu::unary(game.ctx, 1u, 0x00u, 0x00u, 2u);
-    gt::vfpu::scale(game.ctx, 0x40u, 0x00u, 0x41u, 2u);
-    gt::vfpu::float_to_int(game.ctx, 17u, 0x40u, 0x40u, 0u, 2u);
-    gt::vfpu::int_to_float(game.ctx, 0x40u, 0x40u, 0u, 2u);
-    gt::vfpu::scale(game.ctx, 0x40u, 0x40u, 0x61u, 2u);
-    gt::vfpu::prefix(game.ctx, 1u, 0xE5u);
-    gt::vfpu::binary(game.ctx, gt::vfpu::Binary::Sub, 0x00u, 0x00u, 0x01u, 2u);
-    gt::vfpu::binary(game.ctx, gt::vfpu::Binary::Sub, 0x00u, 0x00u, 0x40u, 2u);
-    gt::vfpu::unary(game.ctx, 1u, 0x00u, 0x00u, 2u);
-    gt::vfpu::prefix(game.ctx, 1u, 0xE0u);
-    gt::vfpu::binary(game.ctx, gt::vfpu::Binary::Sub, 0x00u, 0x00u, 0x01u, 2u);
-    gt::vfpu::binary(game.ctx, gt::vfpu::Binary::Mul, 0x01u, 0x00u, 0x00u, 2u);
-    gt::vfpu::scale(game.ctx, 0x40u, 0x01u, 0x62u, 2u);
-    gt::vfpu::binary(game.ctx, gt::vfpu::Binary::Mul, 0x41u, 0x01u, 0x00u, 2u);
-    gt::vfpu::prefix(game.ctx, 1u, 0xE0u);
-    gt::vfpu::binary(game.ctx, gt::vfpu::Binary::Add, 0x40u, 0x40u, 0x42u, 2u);
-    gt::vfpu::binary(game.ctx, gt::vfpu::Binary::Mul, 0x40u, 0x40u, 0x01u, 2u);
-    gt::vfpu::prefix(game.ctx, 1u, 0xE5u);
-    gt::vfpu::binary(game.ctx, gt::vfpu::Binary::Add, 0x40u, 0x40u, 0x02u, 2u);
-    gt::vfpu::binary(game.ctx, gt::vfpu::Binary::Mul, 0x40u, 0x40u, 0x01u, 2u);
-    gt::vfpu::prefix(game.ctx, 1u, 0xE0u);
-    gt::vfpu::binary(game.ctx, gt::vfpu::Binary::Add, 0x40u, 0x40u, 0x02u, 2u);
-    gt::vfpu::binary(game.ctx, gt::vfpu::Binary::Mul, 0x40u, 0x40u, 0x41u, 2u);
-    gt::vfpu::binary(game.ctx, gt::vfpu::Binary::Add, 0x00u, 0x40u, 0x00u, 2u);
-    gt::vfpu::store_scalar(game.rt, game.ctx, 0x00u, sin_out);
-    gt::vfpu::store_scalar(game.rt, game.ctx, 0x20u, cos_out);
+    const math::Vector series = math::load_vector(game, data_sine_cosine_constants);
+    math::store_float(game, sin_out, math::sine(angle, series));
+    math::store_float(game, cos_out, math::cosine(angle, series));
     return lui_of(data_sine_cosine_constants);
 }
 

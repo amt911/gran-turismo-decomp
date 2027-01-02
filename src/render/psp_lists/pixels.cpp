@@ -9,7 +9,7 @@
 #include "gt/render/output.hpp"
 #include "gt/render/state.hpp"
 #include "gt/types/08B5.hpp"
-#include "gt/vfpu.hpp"
+#include "gt/vector_math.hpp"
 
 #include <bit>
 
@@ -27,21 +27,6 @@ u32 sext(u32 value, unsigned bits) {
     return static_cast<u32>(static_cast<s32>(value << shift) >> shift);
 }
 
-// Sine and cosine of `degrees` on the vector unit, after reducing the angle modulo one turn: leaves sine in S000, cosine in S001.
-void rotate_degrees(Game &game, float degrees) {
-    vfpu::move_to(game.ctx, bits_of(degrees), 0x00u);
-    vfpu::move_to(game.ctx, 0x3C360B61u, 0x20u);  // 1 / 90
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 0x40u, 0x00u, 0x20u, 1u);
-    vfpu::load_half(game.ctx, 0x00u, 0x3400u);  // 0.25
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 0x20u, 0x40u, 0x00u, 1u);
-    vfpu::float_to_int(game.ctx, 17u, 0x20u, 0x20u, 0u, 1u);
-    vfpu::int_to_float(game.ctx, 0x20u, 0x20u, 0u, 1u);
-    vfpu::load_half(game.ctx, 0x00u, 0x4400u);  // 4
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 0x20u, 0x20u, 0x00u, 1u);
-    vfpu::binary(game.ctx, vfpu::Binary::Sub, 0x40u, 0x40u, 0x20u, 1u);
-    vfpu::rotation(game.ctx, 0x00u, 0x40u, 2u, 1u);
-}
-
 u32 trunc_to_word(float value) {
     if (std::isnan(value)) return 0x7FFFFFFFu;
     const double t = std::trunc(static_cast<double>(value));
@@ -55,37 +40,19 @@ u32 trunc_to_word(float value) {
 // PspLists_sin_cos(f12 = angle, s_out, c_out): the angle times 0x3C360B61 (2 / pi) reduced by a multiple of 4 (vf2iz of a
 // quarter, times 4) and turned into sin and cos by vrot.p [S, C]; S000 to s_out, S001 to c_out.
 GT_FUNCTION(0x08B580F0u, PspLists_sin_cos, Void, (Game &game, u32 sine, u32 cosine, float angle)) {
-    u32 angle_bits = 0u;
-    angle_bits = std::bit_cast<u32>(angle);
-    vfpu::move_to(game.ctx, angle_bits, 0x00u);
-    vfpu::move_to(game.ctx, 0x3C360B61u, 0x20u);
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 0x40u, 0x00u, 0x20u, 1u);  // vmul.s S002, S000, S001
-    vfpu::load_half(game.ctx, 0x00u, 0x3400u);                                // vfim.s S000, 0.25
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 0x20u, 0x40u, 0x00u, 1u);  // vmul.s S001, S002, S000
-    vfpu::float_to_int(game.ctx, 17u, 0x20u, 0x20u, 0u, 1u);                  // vf2iz.s S001, S001, 0
-    vfpu::int_to_float(game.ctx, 0x20u, 0x20u, 0u, 1u);                       // vi2f.s S001, S001, 0
-    vfpu::load_half(game.ctx, 0x00u, 0x4400u);                                // vfim.s S000, 4
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 0x20u, 0x20u, 0x00u, 1u);  // vmul.s S001, S001, S000
-    vfpu::binary(game.ctx, vfpu::Binary::Sub, 0x40u, 0x40u, 0x20u, 1u);  // vsub.s S002, S002, S001
-    vfpu::rotation(game.ctx, 0u, 0x40u, 2u, 1u);                              // vrot.p C000, S002, [S, C]
-    vfpu::store_scalar(game.rt, game.ctx, 0x00u, sine);
-    vfpu::store_scalar(game.rt, game.ctx, 0x20u, cosine);
+    const math::SineCosine turn = math::sine_cosine_of_degrees(angle);
+    math::store_float(game, sine, turn.sine);
+    math::store_float(game, cosine, turn.cosine);
 }
 
 // Sine of an angle in degrees, as the vector unit gives it.
 GT_FUNCTION(0x08B58134u, sin_degrees, Float, (Game &game, float degrees)) {
-    rotate_degrees(game, degrees);
-    GT_FRAME(0x10u);
-    vfpu::store_scalar(game.rt, game.ctx, 0x00u, frame.at(0u));
-    return float_at(game, frame.at(0u));
+    return math::sine_cosine_of_degrees(degrees).sine;
 }
 
 // Cosine of an angle in degrees, as the vector unit gives it.
 GT_FUNCTION(0x08B58178u, cos_degrees, Float, (Game &game, float degrees)) {
-    rotate_degrees(game, degrees);
-    GT_FRAME(0x10u);
-    vfpu::store_scalar(game.rt, game.ctx, 0x20u, frame.at(0u));
-    return float_at(game, frame.at(0u));
+    return math::sine_cosine_of_degrees(degrees).cosine;
 }
 
 // PspLists_set_clear_depth(x): the float at +0xC4 of the state = x clamped to [0, K], K the float at 0x08CB61D0.

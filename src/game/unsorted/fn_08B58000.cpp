@@ -18,7 +18,6 @@
 #include "gt/platform/memory.hpp"
 #include "gt/platform/screen.hpp"
 #include "gt/platform/threads.hpp"
-#include "gt/vfpu.hpp"
 #include "gt/game/stream_failure.hpp"
 
 #include <algorithm>

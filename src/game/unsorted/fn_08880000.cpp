@@ -525,7 +525,7 @@ GT_FUNCTION(0x08882B20u, create_point_set_by_name, Void, (Game &game, Ptr<Object
     const Ptr<Object_08BA5388> object = static_cast<u32>(operator_new(game, 0x60u));
     object->method_table = pointer_cast<Object_08BA53E8_table>(methods_08CC1488);
     const Ptr<Object_08BA51C0> vector = address_of(object->point_list);
-    copy_matrix4_vfpu(game, object + 0x10u, address_of(tmp));
+    copy_matrix4(game, object + 0x10u, address_of(tmp));
     object->point_list.begin = 0u;
     vector->end = 0u;
     vector->capacity = 0u;
@@ -637,7 +637,7 @@ GT_FUNCTION(0x08883010u, get_named_point_transform, Word, (Game &game, Ptr<Objec
     build_matrix4_from_quaternion_translation(game, address_of(object->point_data), pointer_cast<Object_08B4B114_1>(out), position3->x, position3->y, position3->z);
     const float x = local_0.x;
     if (state == 13u) {
-        copy_matrix4_vfpu(game, frame.at(0x10u), out);
+        copy_matrix4(game, frame.at(0x10u), out);
         build_frame_from_plane(game, out, frame.at(0x10u), object + 0x164u);
     }
     const float y = local_0.y;

@@ -87,7 +87,7 @@ GT_STRUCT(Matrices, 0xd7c) {
     GT_MEMBER(float, fD2C, 0xd2c);
     GT_MEMBER(float, fD30, 0xd30);
     GT_MEMBER(float, fD34, 0xd34);
-    GT_MEMBER(u32, fD38, 0xd38);
+    GT_MEMBER(float, fD38, 0xd38);
     GT_MEMBER(u32[16], fD3C, 0xd3c);
 };
 
