@@ -11,6 +11,12 @@
 namespace gt {
 namespace {
 
+// Android on ARM marks the top byte of what malloc gives, and the address of a fault comes without the mark. No address of a PC has that byte.
+template <typename T>
+T *without_mark(T *address) {
+    return reinterpret_cast<T *>(reinterpret_cast<std::uintptr_t>(address) & 0x00FFFFFFFFFFFFFFull);
+}
+
 std::atomic<DirtyPages *> g_active{nullptr};
 struct sigaction g_previous_segv {};
 struct sigaction g_previous_bus {};
@@ -60,6 +66,7 @@ DirtyPages::~DirtyPages() {
 void DirtyPages::begin(std::uint8_t *base, std::size_t size) {
     end();
     install_handler();
+    base = without_mark(base);
     const auto address = reinterpret_cast<std::uintptr_t>(base);
     aligned_ = reinterpret_cast<std::uint8_t *>(address & ~static_cast<std::uintptr_t>(kPageSize - 1u));
     base_ = base;
@@ -116,7 +123,7 @@ std::vector<std::size_t> DirtyPages::ever_written() const {
 }
 
 std::size_t DirtyPages::page_of(const std::uint8_t *address) const {
-    return static_cast<std::size_t>(address - aligned_) / kPageSize;
+    return static_cast<std::size_t>(without_mark(address) - aligned_) / kPageSize;
 }
 
 void DirtyPages::page_span(std::size_t page, std::size_t &begin, std::size_t &end) const {
