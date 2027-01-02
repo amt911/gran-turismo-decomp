@@ -215,3 +215,18 @@ def test_the_routes_that_need_the_saved_game_have_it(tree: Path, route: str, has
                           text=True, capture_output=True, timeout=60)
     out = Path(done.stdout.split("logs and dumps: ")[1].splitlines()[0])
     assert (out / f"first.{route}" / "save" / "UCES01245-GAMEDAT" / "PARAM.SFO").is_file() is has
+
+
+def test_a_program_of_another_processor_starts_through_its_runner(tree: Path) -> None:
+    runner = tree / "bin" / "emulator"
+    runner.write_text(f'#!/usr/bin/env bash\necho "$1 $2" >> "{tree}/started"\nexec "$@"\n')
+    runner.chmod(0o755)
+    done = compare(tree, GT_FORMS_RUNNER="emulator")
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert (tree / "started").read_text().splitlines() == ["build-plain/gt_native --max-seconds"]
+
+
+def test_a_runner_with_arguments(tree: Path) -> None:
+    done = compare(tree, GT_FORMS_RUNNER="env SOUND=another")
+    assert done.returncode == 1, done.stdout + done.stderr
+    assert "audio/channel_0.wav" in done.stdout

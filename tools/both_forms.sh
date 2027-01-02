@@ -20,6 +20,7 @@
 # GT_FORMS_DIRECT=1, with it and with GT_FORMS_CHANGE=1, plays the second one without lists of commands ([Rendering] Direct=true): what the card gets has to be the
 # same as with them, and the memory too, except where the lists would be.
 # GT_FORMS_SKIP=every:N leaves out one picture of each N, as a slow computer does (GT_FRAMESKIP).
+# GT_FORMS_RUNNER="COMMAND ARGUMENTS" starts the second program through a command: qemu-aarch64 for one built for 64-bit ARM.
 # GT_FORMS_JOBS=N runs at once (6) and GT_FORMS_SECONDS=N for each (1200): with more runs than cores each one needs longer.
 # GT_FORMS_CALLS=N calls to the system are written (40 million). A run that makes more counts as different, and says so.
 # Both builds must be there. Not a real-time gate: the runs are uncapped and their clock is fixed. Exit 1 if anything differs, 3 if a run did not reach its end.
@@ -51,7 +52,8 @@ play() { # NAME BUILD LATE ROUTE: the first press of the script LATE vblanks lat
     awk -F: -v OFS=: -v late="$3" '!done && /^[0-9]+:/ { $1 += late; done = 1 } 1' "config/pad_routes/$4.pad" > "$d/script.pad"
     [ "$4" != race ] || echo ",600:CROSS:2400" >> "$d/script.pad"  # the route ends at the start of the race: here the car also drives
     case $4 in save_* | perf_*) cp -rL game_files/UCES01245-GAMEDAT "$d/save/" ;; esac
-    local card=() lists=$d/lists
+    local card=() runner=() lists=$d/lists
+    [ "$1" != plain ] || read -ra runner <<< "${GT_FORMS_RUNNER:-}"
     if [ "$program" = gt_play ]; then
         printf '[Rendering]\nBackend=Vulkan\nNativeGE=true\nInternalResolutionMode=Scale\nInternalScale=1\n' > "$d/card.ini"
         if [ -n "$direct" ] && [ "$1" = plain ]; then echo Direct=true; lists=; else echo Direct=false; fi >> "$d/card.ini"
@@ -59,7 +61,7 @@ play() { # NAME BUILD LATE ROUTE: the first press of the script LATE vblanks lat
     fi
     GT_SAVEDATA_DIR=$d/save GT_FIXED_CLOCK=1262304000 GT_IO_LOG=1 GT_SCHED_LOG=1 GT_PAD_LOG=1 GT_FRAME_DUMP=$d/frames GT_FRAME_EVERY=120 GT_AUDIO_DUMP=$d/audio GT_LIST_LOG=$lists \
         GT_RAM_DUMP=$d/ram:$(seq -s, 3000 1500 27000) LCS_UNCAPPED=1 GT_PAD_EXIT_AFTER=1800 GT_PAD_FILE=$d/script.pad \
-        systemd-run --user --scope --quiet --slice=gt-heavy.slice -- timeout $((seconds + 100)) "${card[@]}" "$2/$program" --max-seconds "$seconds" --trace "$d/trace" --trace-limit "$calls" --decomp on > "$d/log" 2>&1
+        systemd-run --user --scope --quiet --slice=gt-heavy.slice -- timeout $((seconds + 100)) "${card[@]}" "${runner[@]}" "$2/$program" --max-seconds "$seconds" --trace "$d/trace" --trace-limit "$calls" --decomp on > "$d/log" 2>&1
     echo "$? $(grep -ac '\[pad\] script done' "$d/log")" > "$d/end"
 }
 
