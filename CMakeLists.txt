@@ -101,10 +101,11 @@ if(NOT MSVC)
     add_compile_options($<$<COMPILE_LANGUAGE:CXX>:-Werror=return-type>)  # a function that gives a value and ends without one goes on into whatever comes after it
 endif()
 # The console rounds after each product and after each sum, and its compiler gives `char` a sign. ARM has one instruction for both with a single rounding, which
-# clang takes when it can, and there `char` has no sign. On a PC processor these two change nothing.
+# clang takes when it can, and there `char` has no sign. The third option
+# gives a number too large for its integer the largest one, as the console does, instead of whatever the compiler likes. Only for ARM: the PC's program stays as it was.
 if(NOT MSVC)
     if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64)")
-        add_compile_options(-ffp-contract=off -fsigned-char)
+        add_compile_options(-ffp-contract=off -fsigned-char -fno-strict-float-cast-overflow)
     endif()
 endif()
 

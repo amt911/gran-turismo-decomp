@@ -50,8 +50,10 @@ the page is larger than what was set apart; it needs a system with pages of 16 K
 - [x] Test: with `volatile` operands `a = 1 + 2^-12`, `a * a - (1 + 2^-11)` is `0.0f` (one rounding per operation; joined it would be `2^-24`); `static_cast<char>(0xFF) < 0`; `trunc_word` of `3e9f`, `-3e9f` and NaN is `0x7FFFFFFF`, `0x80000000`, `0x7FFFFFFF`.
 - [x] `add_compile_options(-ffp-contract=off -fsigned-char)`, for ARM only. On the PC 2,667 of the 2,741 objects are the same with and without them, and 74 are not: without
   any joined operation, `-ffp-contract` still changes the order and the grouping in which clang writes the sums. The results are the same, but so that the PC's program does not change at all it does not get them.
-- [ ] Build the played form with `-fsanitize=float-cast-overflow` and play `race garage save_garage`. Each place it names is looked up in the original's instructions: `trunc.w.s` means `trunc_word`; a check before it means that the check is ours to write.
-- [ ] The functions changed are compared with the original (`synth`, their routes). Commit.
+- [x] Build the played form with `-fsanitize=float-cast-overflow` and play the routes. 587 conversions in 194 files have the check, and in eight routes (`race garage save_garage drift dirt dealer buy
+  challenge`) none gets a number that does not fit; a small program with one that does is told, so the check works. It says nothing of the conversions that no route reaches.
+- [x] So no function changes. ARM's own instruction gives the largest integer for a number that is too large, as the console's; `-fno-strict-float-cast-overflow` keeps clang from assuming that it
+  never happens. Left different: "not a number" gives 0 on ARM and 0x7FFFFFFF on the console.
 
 ### Task 3: The Android compiler and its libraries
 
