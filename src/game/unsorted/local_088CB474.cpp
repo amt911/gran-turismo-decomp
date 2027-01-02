@@ -9,7 +9,7 @@
 #include "gt/functions/08B3.hpp"
 #include "gt/functions/08C4.hpp"
 #include "gt/game/typed.hpp"
-#include "gt/vfpu.hpp"
+#include "gt/vector_math.hpp"
 
 
 namespace gt::game {
@@ -64,23 +64,12 @@ GT_FUNCTION(0x089424ECu, compute_blended_moment_of_inertia, Float, (Game &game, 
 // Rotates the 2x2 matrix at a0 (rows of two floats at +0 and +0xC) by the angle in degrees; returns nothing.
 GT_FUNCTION(0x089C3DF0u, rotate_matrix, Void, (Game &game, Ptr<Object_089C3CF0> matrix, float degrees)) {
     const float radians = psp_mul(degrees, float_of(0x3C8EFA35u));
-    GT_FRAME(0x10u);
-    put_float(game, frame.at(0u), radians);
-    gt::vfpu::load_scalar(game.rt, game.ctx, 0x04u, frame.at(0u));
-    gt::vfpu::constant(game.ctx, 0x24u, 1u, 5u);
-    gt::vfpu::binary(game.ctx, gt::vfpu::Binary::Mul, 0x04u, 0x04u, 0x24u, 1u);
-    gt::vfpu::rotation(game.ctx, 0x00u, 0x04u, 2u, 4u);
-    gt::vfpu::rotation(game.ctx, 0x01u, 0x04u, 2u, 17u);
-    gt::vfpu::matrix_move(game.ctx, 0x28u, 0x20u, 2u);
-    gt::vfpu::load_scalar(game.rt, game.ctx, 0x04u, matrix);
-    gt::vfpu::load_scalar(game.rt, game.ctx, 0x24u, matrix + 4u);
-    gt::vfpu::load_scalar(game.rt, game.ctx, 0x05u, matrix + 0xCu);
-    gt::vfpu::load_scalar(game.rt, game.ctx, 0x25u, matrix + 0x10u);
-    gt::vfpu::matrix_multiply(game.ctx, 0x28u, 0x04u, 0x20u, 2u);
-    gt::vfpu::store_scalar(game.rt, game.ctx, 0x08u, matrix);
-    gt::vfpu::store_scalar(game.rt, game.ctx, 0x28u, matrix + 4u);
-    gt::vfpu::store_scalar(game.rt, game.ctx, 0x09u, matrix + 0xCu);
-    gt::vfpu::store_scalar(game.rt, game.ctx, 0x29u, matrix + 0x10u);
+    const math::SineCosine turn = math::sine_cosine_of_quarters(radians * float_of(0x3F22F983u));  // 2 / pi
+    const float a = math::load_float(game, matrix), b = math::load_float(game, matrix + 4u), c = math::load_float(game, matrix + 0xCu), d = math::load_float(game, matrix + 0x10u);
+    math::store_float(game, matrix, 0.0f + a * turn.cosine + b * -turn.sine);
+    math::store_float(game, matrix + 4u, 0.0f + a * turn.sine + b * turn.cosine);
+    math::store_float(game, matrix + 0xCu, 0.0f + c * turn.cosine + d * -turn.sine);
+    math::store_float(game, matrix + 0x10u, 0.0f + c * turn.sine + d * turn.cosine);
 }
 
 // Spills a2..a7 to sp+0x418, formats with gt_libc_vsprintf(sp, format, sp+0x418), then calls stop_entries_by_name(sp, argument_one, 0.0f).

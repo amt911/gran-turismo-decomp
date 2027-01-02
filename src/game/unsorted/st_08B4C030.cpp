@@ -50,7 +50,7 @@ GT_FUNCTION(0x08B4C030u, rotate_about_z_3, Void, (Game &game, Ptr<Vector4> objec
 GT_FUNCTION(0x08B4E758u, set_inverted_rigid_transform, Void, (Game &game, Ptr<Object_08B4DFF4> object, u32 from)) {
     {
         GT_FRAME(0x10u);
-        copy_matrix4_vfpu(game, object, from);
+        copy_matrix4(game, object, from);
     }
     invert_rigid_transform(game, object);
 }

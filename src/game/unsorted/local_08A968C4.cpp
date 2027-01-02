@@ -7,7 +7,6 @@
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08B7.hpp"
 #include "gt/game/typed.hpp"
-#include "gt/vfpu.hpp"
 
 namespace gt::game {
 

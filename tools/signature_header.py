@@ -24,7 +24,8 @@ TYPES = '#include "gt/types/declared.hpp"\n'
 KINDS = {"void": "Void", "u32": "Word", "float": "Float", "pair": "DoubleWord"}  # gt::ReturnKind
 _DEFINITION = re.compile(r"^GT_FUNCTION\(\s*0x([0-9A-Fa-f]{8})u?,\s*(\w+),\s*(\w+),\s*(\([^()]*\))\)", re.MULTILINE)
 _SYMBOL = re.compile(r"^([A-Za-z_][\w:]*) = 0x([0-9A-Fa-f]{8});", re.MULTILINE)
-_PARAMETER = re.compile(r"(u32|s32|float|Ptr<[\w:]+>)(?: (\w+))?")  # a Ptr: an address of a struct of include/gt/types
+_PARAMETER = re.compile(r"(u32|s32|float|Ptr<[\w:]+>|math::Vector|math::Matrix)(?: (\w+))?")  # a Ptr: an address of a struct of include/gt/types
+_VECTORS = ("math::Vector", "math::Matrix")  # in registers of their own, which the table of signatures does not count
 
 
 @dataclass(frozen=True)
@@ -52,8 +53,10 @@ def parameters(text: str) -> tuple[tuple[str, str], ...]:
     for one in rest:
         match = _PARAMETER.fullmatch(one)
         if match is None:
-            raise ValueError(f"{text}: {one} is no u32, s32, float or Ptr of a struct")
-        number = sum((kind == "float") == (match[1] == "float") for kind, _ in out)
+            raise ValueError(f"{text}: {one} is no u32, s32, float, Ptr of a struct, math::Vector or math::Matrix")
+        if match[1] in _VECTORS and match[2] is None:
+            raise ValueError(f"{text}: a {match[1]} has a name")
+        number = sum((kind == "float") == (match[1] == "float") for kind, _ in out if kind not in _VECTORS)
         out.append((match[1], match[2] or f"{'f' if match[1] == 'float' else 'a'}{number}"))
     return tuple(out)
 
@@ -78,7 +81,7 @@ def identifiers(symbols: str, addresses: Iterable[int]) -> dict[int, str]:
 def _check(definition: Definition, signature: Signature, name: str) -> None:
     where = f"{definition.address:08X}"
     floats = sum(kind == "float" for kind, _ in definition.parameters)
-    ints = len(definition.parameters) - floats
+    ints = len(definition.parameters) - floats - sum(kind in _VECTORS for kind, _ in definition.parameters)
     if definition.name != name:
         raise ValueError(f"{where} is called {definition.name}, {SYMBOLS} says {name}")
     if definition.kind != KINDS[signature.result]:

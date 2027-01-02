@@ -8,17 +8,8 @@
 #include <algorithm>
 
 namespace gt::game {
-namespace st_08B56530 {
-
-using namespace gt::game::structured;
-
-} // namespace st_08B56530
-} // namespace gt::game
-
-namespace gt::game {
 
 using namespace structured;
-using namespace st_08B56530;
 
 // Walks the ring of nodes starting at a0, swapping each node's next (+0) and previous (+4) links until it comes back to a0.
 GT_FUNCTION(0x08B5C054u, reverse_list, Word, (Game &game, Ptr<Object_08B5C054> head)) {

@@ -3,7 +3,7 @@
 #include "gt/types/shared.hpp"
 #include "gt/functions/088F.hpp"
 #include "gt/game/typed.hpp"
-#include "gt/vfpu.hpp"
+#include "gt/vector_math.hpp"
 
 #include <cmath>
 
@@ -35,13 +35,7 @@ GT_FUNCTION(0x088F7D54u, advance_particle, Void, (Game &game, Ptr<Object_088F6F0
     float position = state->position - base;
     float tick = 1.0f - decay;
     state->decay = dust;
-    // 2^exponent through the vector unit; the word at state+0x38 carries it out and is written again just below.
-    vfpu::prefix(game.ctx, 0u, 0u);
-    vfpu::move_to(game.ctx, bits_of(exponent), 2u);
-    vfpu::unary(game.ctx, 0u, 0u, 2u, 4u);
-    vfpu::unary(game.ctx, 20u, 1u, 0u, 1u);
-    vfpu::store_scalar(game.rt, game.ctx, 1u, state + 0x38u);
-    position = psp_mul(position, state->position);
+    position = psp_mul(position, std::exp2(exponent));
     state->position = add_from(position, base);
     if (tick < float_of(0x3C23D70Au)) tick = float_of(0x3C23D70Au);
 

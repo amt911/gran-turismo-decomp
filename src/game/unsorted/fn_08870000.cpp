@@ -328,7 +328,7 @@ GT_FUNCTION(0x08872470u, func_08872470, Void, (Game &game, Ptr<Object_08872470> 
 }
 
 // Class_08CBFA00_build_view_matrix(out, obj): out = the matrix Class_08CD72C0_build_look_at_from_fields builds from obj + 12; when bits 0 and 1 of the word at obj[23]'s +0x100 are both set it is
-// multiplied (multiply_matrix4) by the matrix at obj[23] + 0x130 and copied (copy_matrix4_vfpu) to out. v0 = out.
+// multiplied (multiply_matrix4) by the matrix at obj[23] + 0x130 and copied (copy_matrix4) to out. v0 = out.
 // Branches the routes do not take (checked against the asm by hand): the multiplying path (both bits set): the matrix is built in the frame (+0), the
 // product goes to +0x40, a2 = obj[23] + 0x130 is loaded after the first call and added in the delay slot of the second, the copy gets (out, frame + 0x40) and
 // the function leaves through the `j` with v0 = out. The routes only reach the single call with the destination `out`.
@@ -339,7 +339,7 @@ GT_FUNCTION(0x08872484u, Class_08CBFA00_build_view_matrix, Word, (Game &game, Pt
         (void)Class_08CD72C0_build_look_at_from_fields(game, frame.at(0u), address_of(obj->view_matrix));
         const u32 basis = obj->f5C + 0x130u;
         (void)multiply_matrix4(game, frame.at(0x40u), frame.at(0u), basis);
-        (void)copy_matrix4_vfpu(game, out, frame.at(0x40u));
+        (void)copy_matrix4(game, out, frame.at(0x40u));
     } else {
         (void)Class_08CD72C0_build_look_at_from_fields(game, pointer_cast<Object_08872548_1>(out), address_of(obj->view_matrix));
     }

@@ -6,33 +6,12 @@
 #include "gt/functions/08B6.hpp"
 #include "gt/game/typed.hpp"
 #include "gt/game/structured.hpp"
-#include "gt/vfpu.hpp"
 
 #include <algorithm>
 
 namespace gt::game {
-namespace st_08B53898 {
-
-using namespace gt::game::structured;
-
-namespace {
-
-namespace v = gt::vfpu;
-
-enum Vector_r185 : u32 {
-    C000 = 0x00u, C010 = 0x01u, C020 = 0x02u, C030 = 0x03u, C100 = 0x04u,
-    C400 = 0x10u, C410 = 0x11u, C420 = 0x12u, C430 = 0x13u
-};
-
-} // namespace
-
-} // namespace st_08B53898
-} // namespace gt::game
-
-namespace gt::game {
 
 using namespace structured;
-using namespace st_08B53898;
 
 // Calls 0x08B62884(self, first, second, third); when it answers zero the object at *(self + 8) runs its slot 0x18 with
 // the same arguments. Returns 1 or that slot's answer (both in v0 and v1).

@@ -20,7 +20,9 @@
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08C3.hpp"
 #include "gt/game/typed.hpp"
-#include "gt/vfpu.hpp"
+#include "gt/vector_math.hpp"
+
+#include <algorithm>
 
 #include <bit>
 #include <cmath>
@@ -321,20 +323,12 @@ GT_FUNCTION(0x08AD45F4u, prepare_animation_transform_and_dispatch, Void, (Game &
     self->f38 = (1.0f - turned) * record->fC;
     func_08AD7334(game, frame.at(0u));
     func_08AD791C(game, frame.at(0u), record->fC, static_cast<float>(steps), 250.0f);
-    // mtv zero,S012; lv.s S010,0xC(sp); lv.s S011,0x10(sp); vmov.s S013,S012; lv.s S000..S002 from sp+0/4/8; vmov.s S003,S012;
-    // vneg.q C010,C010. The registers stay as the original leaves them: later graphics code reads them.
-    vfpu::move_to(game.ctx, 0u, 65u);
-    vfpu::load_scalar(game.rt, game.ctx, 1u, frame.at(0xCu));
-    vfpu::load_scalar(game.rt, game.ctx, 33u, frame.at(0x10u));
-    vfpu::unary(game.ctx, 0u, 97u, 65u, 1u);
-    vfpu::load_scalar(game.rt, game.ctx, 0u, frame.at(0u));
-    vfpu::load_scalar(game.rt, game.ctx, 32u, frame.at(4u));
-    vfpu::load_scalar(game.rt, game.ctx, 64u, frame.at(8u));
-    vfpu::unary(game.ctx, 0u, 96u, 65u, 1u);
-    vfpu::unary(game.ctx, 2u, 1u, 1u, 4u);
-    for (u32 offset = 0u; offset < 0x20u; offset += 4u) put(game, self + 0x40u + offset, 0u);  // C400 is zero here
-    vfpu::store_quad(game.rt, game.ctx, 1u, self + 0x60u);
-    vfpu::store_quad(game.rt, game.ctx, 0u, self + 0x70u);
+    const math::Vector ahead{float_at(game, frame.at(0u)), float_at(game, frame.at(4u)), float_at(game, frame.at(8u)), 0.0f};
+    const math::Vector back{-float_at(game, frame.at(0xCu)), -float_at(game, frame.at(0x10u)), -0.0f, -0.0f};
+    math::store(game, self + 0x40u, math::Vector{});
+    math::store(game, self + 0x50u, math::Vector{});
+    math::store(game, self + 0x60u, back);
+    math::store(game, self + 0x70u, ahead);
     const u32 target = word(game, kAnimationTable + mode);
     self->target = target;
     call_pointer(game, target, {self, first, second});
@@ -352,218 +346,46 @@ GT_FUNCTION(0x08AD479Cu, prepare_animation_after_preamble, Void, (Game &game, Pt
 // Moves added_count/4 packed points at value (four at a time, at least one block of five kept in flight) by the offset and scales at
 // accumulator, in place; flushes past 0x2274.
 GT_FUNCTION(0x08AD4B78u, Class_08C907F8_filter_samples_one_pole, Word, (Game &game, Ptr<Object_08AD47E4> accumulator, u32 value, u32 added_count)) {
-    u32 result = 0u;
-    bool flush = false;
-    {
-        const Ptr<Object_08AD47E4> self = accumulator;
-        u32 data = value;
-        const u32 added = added_count;
-        const u32 previous = self->sample_count;
-        vfpu::vector_init(game.ctx, 3u, 4u, false);
-        vfpu::load_quad(game.rt, game.ctx, 1u, self);
-        self->sample_count = previous + added;
-        vfpu::load_quad(game.rt, game.ctx, 4u, data);
-        vfpu::unpack_ints(game.ctx, 3u, 2u, 4u, 2u);
-        vfpu::unary(game.ctx, 0u, 0u, 3u, 4u);
-        vfpu::load_scalar(game.rt, game.ctx, 0u, self + 0x34u);
-        vfpu::int_to_float(game.ctx, 2u, 2u, 31u, 4u);
-        vfpu::load_scalar(game.rt, game.ctx, 3u, self + 0x38u);
-        vfpu::unary(game.ctx, 0u, 11u, 0u, 4u);
-        vfpu::unpack_ints(game.ctx, 3u, 4u, 68u, 2u);
-        vfpu::unary(game.ctx, 0u, 13u, 3u, 4u);
-        vfpu::binary(game.ctx, vfpu::Binary::Add, 1u, 2u, 1u, 2u);
-        vfpu::load_quad(game.rt, game.ctx, 6u, data + 0x10u);
-        vfpu::int_to_float(game.ctx, 4u, 4u, 31u, 4u);
-        vfpu::load_quad(game.rt, game.ctx, 7u, data + 0x20u);
-        vfpu::unpack_ints(game.ctx, 3u, 8u, 6u, 2u);
-        vfpu::scale(game.ctx, 0u, 1u, 11u, 2u);
-        const Frame frame(game, 0x20u);
-        vfpu::int_to_float(game.ctx, 8u, 8u, 31u, 4u);
-        vfpu::store_quad(game.rt, game.ctx, 17u, frame.at(0x10u));
-        vfpu::unpack_ints(game.ctx, 3u, 6u, 70u, 2u);
-        vfpu::binary(game.ctx, vfpu::Binary::Add, 65u, 66u, 0u, 2u);
-        vfpu::store_quad(game.rt, game.ctx, 16u, frame.at(0u));
-        vfpu::int_to_float(game.ctx, 6u, 6u, 31u, 4u);
-        vfpu::load_quad(game.rt, game.ctx, 5u, data + 0x30u);
-        vfpu::unpack_ints(game.ctx, 3u, 9u, 7u, 2u);
-        vfpu::scale(game.ctx, 2u, 65u, 11u, 2u);
-        const s32 points = static_cast<s32>(added) >> 2;
-        vfpu::scale(game.ctx, 1u, 1u, 13u, 4u);
-        const s32 rest = points - 5;
-        vfpu::int_to_float(game.ctx, 9u, 9u, 31u, 4u);
-        vfpu::load_quad(game.rt, game.ctx, 15u, data + 0x40u);
-        vfpu::binary(game.ctx, vfpu::Binary::Add, 2u, 4u, 2u, 2u);
-        vfpu::float_to_int(game.ctx, 17u, 1u, 1u, 31u, 4u);
-        vfpu::pack_ints(game.ctx, 3u, 10u, 1u, 4u);
-        vfpu::unpack_ints(game.ctx, 3u, 7u, 71u, 2u);
-        vfpu::unary(game.ctx, 0u, 0u, 2u, 4u);
-        vfpu::scale(game.ctx, 2u, 2u, 11u, 2u);
-        vfpu::int_to_float(game.ctx, 7u, 7u, 31u, 4u);
-        vfpu::unpack_ints(game.ctx, 3u, 3u, 69u, 2u);
-        vfpu::binary(game.ctx, vfpu::Binary::Add, 64u, 68u, 2u, 2u);
-        vfpu::unpack_ints(game.ctx, 3u, 5u, 5u, 2u);
-        vfpu::int_to_float(game.ctx, 14u, 3u, 31u, 4u);
-        vfpu::scale(game.ctx, 1u, 64u, 11u, 2u);
-        vfpu::scale(game.ctx, 0u, 0u, 13u, 4u);
-        vfpu::int_to_float(game.ctx, 12u, 5u, 31u, 4u);
-        vfpu::binary(game.ctx, vfpu::Binary::Add, 1u, 8u, 1u, 2u);
-        vfpu::float_to_int(game.ctx, 17u, 0u, 0u, 31u, 4u);
-        vfpu::pack_ints(game.ctx, 3u, 74u, 0u, 4u);
-        vfpu::scale(game.ctx, 2u, 1u, 11u, 2u);
-        vfpu::binary(game.ctx, vfpu::Binary::Add, 65u, 72u, 2u, 2u);
-        vfpu::scale(game.ctx, 0u, 65u, 11u, 2u);
-        vfpu::scale(game.ctx, 17u, 1u, 13u, 4u);
-        vfpu::binary(game.ctx, vfpu::Binary::Add, 0u, 6u, 0u, 2u);
-        vfpu::scale(game.ctx, 2u, 0u, 11u, 2u);
-        vfpu::binary(game.ctx, vfpu::Binary::Add, 64u, 70u, 2u, 2u);
-        vfpu::scale(game.ctx, 1u, 64u, 11u, 2u);
-        vfpu::scale(game.ctx, 16u, 0u, 13u, 4u);
-        vfpu::binary(game.ctx, vfpu::Binary::Add, 1u, 9u, 1u, 2u);
-        vfpu::scale(game.ctx, 2u, 1u, 11u, 2u);
-        vfpu::unary(game.ctx, 0u, 8u, 1u, 4u);
-        vfpu::binary(game.ctx, vfpu::Binary::Add, 72u, 73u, 2u, 2u);
-        vfpu::scale(game.ctx, 0u, 72u, 11u, 2u);
-        vfpu::binary(game.ctx, vfpu::Binary::Add, 0u, 7u, 0u, 2u);
-        vfpu::scale(game.ctx, 1u, 0u, 11u, 2u);
-        vfpu::unary(game.ctx, 0u, 5u, 0u, 4u);
-        vfpu::binary(game.ctx, vfpu::Binary::Add, 69u, 71u, 1u, 2u);
-        vfpu::scale(game.ctx, 0u, 69u, 11u, 2u);
-        if (rest > 0) {
-            const s32 limit = points - 4;
-            s32 done = 1;
-            do {
-                vfpu::float_to_int(game.ctx, 17u, 4u, 17u, 31u, 4u);
-                vfpu::store_quad(game.rt, game.ctx, 10u, data);
-                vfpu::scale(game.ctx, 17u, 8u, 13u, 4u);
-                ++done;
-                vfpu::binary(game.ctx, vfpu::Binary::Add, 8u, 12u, 0u, 2u);
-                vfpu::float_to_int(game.ctx, 17u, 2u, 16u, 31u, 4u);
-                vfpu::scale(game.ctx, 16u, 5u, 13u, 4u);
-                vfpu::scale(game.ctx, 0u, 8u, 11u, 2u);
-                vfpu::binary(game.ctx, vfpu::Binary::Add, 72u, 76u, 0u, 2u);
-                vfpu::scale(game.ctx, 1u, 72u, 11u, 2u);
-                vfpu::unpack_ints(game.ctx, 3u, 0u, 15u, 2u);
-                vfpu::unpack_ints(game.ctx, 3u, 3u, 79u, 2u);
-                vfpu::pack_ints(game.ctx, 3u, 10u, 4u, 4u);
-                vfpu::binary(game.ctx, vfpu::Binary::Add, 5u, 14u, 1u, 2u);
-                vfpu::load_quad(game.rt, game.ctx, 15u, data + 0x50u);
-                vfpu::int_to_float(game.ctx, 12u, 0u, 31u, 4u);
-                data += 0x10u;
-                vfpu::pack_ints(game.ctx, 3u, 74u, 2u, 4u);
-                vfpu::scale(game.ctx, 0u, 5u, 11u, 2u);
-                vfpu::binary(game.ctx, vfpu::Binary::Add, 69u, 78u, 0u, 2u);
-                vfpu::int_to_float(game.ctx, 14u, 3u, 31u, 4u);
-                vfpu::scale(game.ctx, 0u, 69u, 11u, 2u);
-            } while (limit != done);
-        }
-        vfpu::binary(game.ctx, vfpu::Binary::Add, 0u, 12u, 0u, 2u);
-        vfpu::store_quad(game.rt, game.ctx, 10u, data);
-        vfpu::float_to_int(game.ctx, 17u, 1u, 16u, 31u, 4u);
-        vfpu::unpack_ints(game.ctx, 3u, 6u, 15u, 2u);
-        vfpu::unary(game.ctx, 0u, 2u, 0u, 4u);
-        vfpu::scale(game.ctx, 0u, 0u, 11u, 2u);
-        vfpu::int_to_float(game.ctx, 6u, 6u, 31u, 4u);
-        vfpu::unpack_ints(game.ctx, 3u, 7u, 79u, 2u);
-        vfpu::binary(game.ctx, vfpu::Binary::Add, 66u, 76u, 0u, 2u);
-        vfpu::float_to_int(game.ctx, 17u, 0u, 17u, 31u, 4u);
-        vfpu::pack_ints(game.ctx, 3u, 0u, 0u, 4u);
-        vfpu::pack_ints(game.ctx, 3u, 64u, 1u, 4u);
-        vfpu::scale(game.ctx, 4u, 66u, 11u, 2u);
-        vfpu::store_quad(game.rt, game.ctx, 0u, data + 0x10u);
-        vfpu::scale(game.ctx, 2u, 2u, 13u, 4u);
-        vfpu::int_to_float(game.ctx, 7u, 7u, 31u, 4u);
-        vfpu::binary(game.ctx, vfpu::Binary::Add, 4u, 14u, 4u, 2u);
-        vfpu::float_to_int(game.ctx, 17u, 2u, 2u, 31u, 4u);
-        vfpu::pack_ints(game.ctx, 3u, 2u, 2u, 4u);
-        vfpu::scale(game.ctx, 3u, 8u, 13u, 4u);
-        vfpu::unary(game.ctx, 0u, 1u, 4u, 4u);
-        vfpu::scale(game.ctx, 4u, 4u, 11u, 2u);
-        vfpu::scale(game.ctx, 5u, 5u, 13u, 4u);
-        vfpu::float_to_int(game.ctx, 17u, 3u, 3u, 31u, 4u);
-        vfpu::pack_ints(game.ctx, 3u, 3u, 3u, 4u);
-        vfpu::binary(game.ctx, vfpu::Binary::Add, 65u, 78u, 4u, 2u);
-        vfpu::float_to_int(game.ctx, 17u, 5u, 5u, 31u, 4u);
-        vfpu::pack_ints(game.ctx, 3u, 67u, 5u, 4u);
-        vfpu::store_quad(game.rt, game.ctx, 3u, data + 0x20u);
-        vfpu::scale(game.ctx, 0u, 65u, 11u, 2u);
-        vfpu::scale(game.ctx, 1u, 1u, 13u, 4u);
-        vfpu::binary(game.ctx, vfpu::Binary::Add, 0u, 6u, 0u, 2u);
-        vfpu::float_to_int(game.ctx, 17u, 1u, 1u, 31u, 4u);
-        vfpu::pack_ints(game.ctx, 3u, 66u, 1u, 4u);
-        vfpu::store_quad(game.rt, game.ctx, 2u, data + 0x30u);
-        vfpu::scale(game.ctx, 1u, 0u, 11u, 2u);
-        vfpu::binary(game.ctx, vfpu::Binary::Add, 64u, 70u, 1u, 2u);
-        vfpu::scale(game.ctx, 2u, 64u, 11u, 2u);
-        vfpu::scale(game.ctx, 0u, 0u, 13u, 4u);
-        vfpu::binary(game.ctx, vfpu::Binary::Add, 2u, 7u, 2u, 2u);
-        vfpu::float_to_int(game.ctx, 17u, 0u, 0u, 31u, 4u);
-        vfpu::pack_ints(game.ctx, 3u, 0u, 0u, 4u);
-        vfpu::scale(game.ctx, 3u, 2u, 11u, 2u);
-        vfpu::binary(game.ctx, vfpu::Binary::Add, 66u, 71u, 3u, 2u);
-        vfpu::scale(game.ctx, 1u, 2u, 13u, 4u);
-        vfpu::scale(game.ctx, 2u, 66u, 11u, 2u);
-        vfpu::float_to_int(game.ctx, 17u, 1u, 1u, 31u, 4u);
-        vfpu::pack_ints(game.ctx, 3u, 64u, 1u, 4u);
-        vfpu::store_quad(game.rt, game.ctx, 0u, data + 0x40u);
-        const u32 total = self->sample_count;
-        const u32 full = (static_cast<s32>(total) < 0x2274 ? 1u : 0u) ^ 1u;
-        vfpu::store_quad(game.rt, game.ctx, 2u, self);
-        vfpu::load_quad(game.rt, game.ctx, 17u, frame.at(0x10u));
-        vfpu::load_quad(game.rt, game.ctx, 16u, frame.at(0u));
-        result = full;
-        flush = full != 0u;
+    const Ptr<Object_08AD47E4> self = accumulator;
+    self->sample_count += added_count;
+    const float kept = math::load_float(game, self + 0x34u), gain = math::load_float(game, self + 0x38u);
+    // Each output is its sample plus a part of the output before it, for each ear. At the end that part of the last one is kept, and the last one.
+    math::Vector last = math::load_vector(game, self), carried = last;
+    const s32 blocks = std::max(static_cast<s32>(added_count) >> 2, 5);
+    for (s32 i = 0; i < 2 * blocks; ++i) {
+        const u32 at = value + 8u * i;
+        math::Vector samples = math::load_samples(game, at);
+        samples.x = samples.x + carried.x, samples.y = samples.y + carried.y;
+        samples.z = samples.z + samples.x * kept, samples.w = samples.w + samples.y * kept;
+        carried = {samples.z * kept, samples.w * kept, 0.0f, 0.0f};
+        last = samples;
+        math::store_samples(game, at, samples * gain);
     }
-    if (flush) return static_cast<u32>(compute_rms_and_peak_flags(game, accumulator));
-    return result;
+    math::store(game, self, math::Vector{carried.x, carried.y, last.z, last.w});
+    if (static_cast<s32>(self->sample_count) < 0x2274) return 0u;
+    return static_cast<u32>(compute_rms_and_peak_flags(game, accumulator));
 }
 
-// Grows the bounds and the sum at a0 with the packed pairs at a1 (a2 halfwords); flushes past 0x2274.
+// Measures `added` samples of 16 bits at `data` without changing them: the peaks at +0x10 of the meter, the sums of squares at +0x20; at 0x2274 samples the
+// meter is read out by 0x08AD47E4.
 GT_FUNCTION(0x08AD4DF4u, Class_08C907F8_accumulate_sample_levels, Word, (Game &game, Ptr<Object_08AD47E4> self, u32 data, u32 added)) {
-    const u32 previous = self->sample_count;
-    vfpu::vector_init(game.ctx, 6u, 4u, false);
-    const u32 total = previous + added;
+    const u32 total = self->sample_count + added;
     self->sample_count = total;
-    vfpu::unary(game.ctx, 0u, 0u, 6u, 4u);
-    const s32 count = (static_cast<s32>(added) >> 1) - 1;
-    vfpu::load_scalar(game.rt, game.ctx, 0u, data);
-    vfpu::load_scalar(game.rt, game.ctx, 32u, data + 4u);
-    vfpu::unpack_ints(game.ctx, 3u, 0u, 0u, 2u);
-    vfpu::unary(game.ctx, 0u, 5u, 6u, 4u);
-    vfpu::unary(game.ctx, 0u, 4u, 6u, 4u);
-    vfpu::int_to_float(game.ctx, 2u, 0u, 31u, 4u);
-    if (count > 0) {
-        u32 cursor = data;
-        for (s32 i = 0; i != count;) {
-            vfpu::load_scalar(game.rt, game.ctx, 0u, cursor + 8u);
-            vfpu::load_scalar(game.rt, game.ctx, 32u, cursor + 0xCu);
-            cursor += 8u;
-            vfpu::binary(game.ctx, vfpu::Binary::Mul, 1u, 2u, 2u, 4u);
-            vfpu::unpack_ints(game.ctx, 3u, 0u, 0u, 2u);
-            vfpu::prefix(game.ctx, 0u, 0xFE4u);
-            vfpu::min_max(game.ctx, 4u, 2u, 4u, 4u, true);
-            vfpu::int_to_float(game.ctx, 2u, 0u, 31u, 4u);
-            ++i;
-            vfpu::binary(game.ctx, vfpu::Binary::Add, 5u, 5u, 1u, 4u);
-        }
+    const s32 groups = std::max(static_cast<s32>(added) >> 1, 1);
+    math::Vector sums{}, peaks{};
+    for (s32 group = 0; group < groups; ++group) {
+        const math::Vector samples = math::load_samples(game, data + 8u * group);
+        sums = sums + samples * samples;
+        peaks = math::larger(math::magnitude(samples), peaks);
     }
-    vfpu::binary(game.ctx, vfpu::Binary::Mul, 0u, 2u, 2u, 4u);
-    vfpu::load_quad(game.rt, game.ctx, 3u, self + 0x20u);
-    vfpu::prefix(game.ctx, 0u, 0xFE4u);
-    vfpu::min_max(game.ctx, 1u, 2u, 4u, 4u, true);
-    vfpu::load_quad(game.rt, game.ctx, 2u, self + 0x10u);
-    const u32 below = static_cast<s32>(total) < 0x2274 ? 1u : 0u;
-    vfpu::binary(game.ctx, vfpu::Binary::Add, 0u, 5u, 0u, 4u);
-    const u32 full = below ^ 1u;
-    vfpu::min_max(game.ctx, 1u, 1u, 2u, 4u, true);
-    vfpu::binary(game.ctx, vfpu::Binary::Add, 0u, 0u, 3u, 4u);
-    vfpu::store_quad(game.rt, game.ctx, 1u, self + 0x10u);
-    vfpu::store_quad(game.rt, game.ctx, 0u, self + 0x20u);
-    if (count > 0) ;
-    if (full != 0u) {
-        vfpu::store_quad(game.rt, game.ctx, 6u, self);
-        return static_cast<u32>(compute_rms_and_peak_flags(game, self));
-    }
-    return full;
+    const bool full = static_cast<s32>(total) >= 0x2274;
+    sums = sums + math::load_vector(game, self + 0x20u);
+    peaks = math::larger(peaks, math::load_vector(game, self + 0x10u));
+    math::store(game, self + 0x10u, peaks);
+    math::store(game, self + 0x20u, sums);
+    if (!full) return 0u;
+    math::store(game, self, math::Vector{});
+    return static_cast<u32>(compute_rms_and_peak_flags(game, self));
 }
 
 GT_FUNCTION(0x08AD4EA4u, reset_event_handler_returning_handler, Word, (Game &game, Ptr<Object_08AD4EA4> self)) {

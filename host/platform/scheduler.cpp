@@ -250,6 +250,7 @@ std::pair<u32, const SubInterruptRecord *> vblank_function(u32 first) {
 
 [[noreturn]] void run_thread(psprecomp::AllegrexContext registers) {
     auto &runtime = host::console();
+    registers.vfpu_ctrl[0] = registers.vfpu_ctrl[1] = 0xE4u;  // the vector unit as the console gives it: each number in its place
     call_place = {&registers, 0u};
     call_counted = false;
     try {

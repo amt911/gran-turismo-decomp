@@ -180,7 +180,7 @@ GT_FUNCTION(0x08BA47D0u, Class_08CC1238_destroy_and_free, Void, (Game &game, Ptr
 // copy_member_holder with other constants:
 GT_FUNCTION(0x08BA47E0u, Class_08CC1218_copy_matrix_from_offset, Word, (Game &game, Ptr<Object_08BA47E0> self, u32 base_address)) {
     GT_FRAME(0x10u);
-    copy_matrix4_vfpu(game, self, base_address + 0x10u);
+    copy_matrix4(game, self, base_address + 0x10u);
     return self;
 }
 
@@ -639,7 +639,7 @@ GT_FUNCTION(0x08BA5388u, func_08BA5388, Word, (Game &game, Ptr<Object_08BA5388> 
 
 GT_FUNCTION(0x08BA53A0u, Class_08CC1488_copy_matrix_from_offset, Word, (Game &game, Ptr<Object_08BA5388> self, u32 base_address)) {
     GT_FRAME(0x10u);
-    copy_matrix4_vfpu(game, self, base_address + 0x10u);
+    copy_matrix4(game, self, base_address + 0x10u);
     return self;
 }
 

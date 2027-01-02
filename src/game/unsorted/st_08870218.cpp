@@ -231,9 +231,9 @@ GT_FUNCTION(0x088728C0u, apply_pending_view_matrices, Void, (Game &game, Ptr<Obj
     if (pending == 0u) return;
     const u32 first = frame.at(0x40u);
     GT_LOCAL(Object_08AF4504_1, second, 0u);
-    copy_matrix4_vfpu(game, first, self + 0x80u);
+    copy_matrix4(game, first, self + 0x80u);
     set_look_at_pulled_back(game, output, first, 1.0f);
-    copy_matrix4_vfpu(game, address_of(second), self + 0xC0u);
+    copy_matrix4(game, address_of(second), self + 0xC0u);
     get_perspective_parameters(game, pointer_cast<Object_08872834_1>(output), &second);
     self->pending = 0u;
 }

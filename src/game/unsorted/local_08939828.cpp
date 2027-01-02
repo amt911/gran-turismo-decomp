@@ -10,17 +10,12 @@
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08C4.hpp"
 #include "gt/game/typed.hpp"
-#include "gt/vfpu.hpp"
 
 namespace gt::game {
 
 using namespace structured;
 
 namespace {
-
-namespace vfpu {
-using namespace gt::vfpu;
-}
 
 } // namespace
 

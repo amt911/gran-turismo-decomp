@@ -89,9 +89,9 @@ GT_FUNCTION(0x0886F0E0u, rebuild_camera_matrices, Void, (Game &game, Ptr<Object_
     build_perspective_from_parameters(game, second, member);
     func_08B4E9CC(game, second, second, object + 0x150u);
     func_088728B0(game, object);
-    copy_matrix4_vfpu(game, first, third);
+    copy_matrix4(game, first, third);
     set_look_at_pulled_back(game, pointer_cast<Object_08872548_1>(member), first, 1.0f);
-    copy_matrix4_vfpu(game, address_of(local_0), second);
+    copy_matrix4(game, address_of(local_0), second);
     get_perspective_parameters(game, member, &local_0);
 }
 
@@ -193,9 +193,9 @@ GT_FUNCTION(0x088723F4u, refresh_matrix_from_path, Void, (Game &game, Ptr<Object
 GT_FUNCTION(0x08872834u, copy_two_matrices, Void, (Game &game, Ptr<Object_08872834> object, Ptr<Object_08872834_1> source)) {
     GT_FRAME(0x90u);
     call_virtual(game, source, 0xCu, {frame.at(0x40u), source});
-    copy_matrix4_vfpu(game, object + 0x80u, frame.at(0x40u));
+    copy_matrix4(game, object + 0x80u, frame.at(0x40u));
     call_virtual(game, source, 8u, {frame.at(0u), source});
-    copy_matrix4_vfpu(game, object + 0xC0u, frame.at(0u));
+    copy_matrix4(game, object + 0xC0u, frame.at(0u));
     object->f74 = 1u;
 }
 

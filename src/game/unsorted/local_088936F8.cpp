@@ -13,7 +13,7 @@
 #include "gt/functions/08B5.hpp"
 #include "gt/functions/08BA.hpp"
 #include "gt/game/typed.hpp"
-#include "gt/vfpu.hpp"
+#include "gt/vector_math.hpp"
 
 namespace gt::game {
 
@@ -46,27 +46,8 @@ GT_FUNCTION(0x08982BA4u, update_scrolling_with_presets, Word, (Game &game, Ptr<m
 }
 
 // Packs a four-float colour (each saturated to 0..1, times 255) into four bytes of one word.
-GT_FUNCTION(0x08A4CDF4u, pack_float_colour, Word, (Game &game, float red, float green, float blue, float alpha)) {
-    GT_FRAME(0x10u);
-    GT_LOCAL(float, local_0, 0u);
-    GT_LOCAL(float, local_4, 4u);
-    GT_LOCAL(float, local_8, 8u);
-    GT_LOCAL(float, local_C, 0xCu);
-    local_0 = red;
-    local_4 = green;
-    local_8 = blue;
-    local_C = alpha;
-    vfpu::load_scalar(game.rt, game.ctx, 0x00u, address_of(local_0));
-    vfpu::load_scalar(game.rt, game.ctx, 0x20u, address_of(local_4));
-    vfpu::load_scalar(game.rt, game.ctx, 0x40u, address_of(local_8));
-    vfpu::load_scalar(game.rt, game.ctx, 0x60u, address_of(local_C));
-    vfpu::unary(game.ctx, 4u, 0u, 0u, 4u);
-    vfpu::load_half(game.ctx, 1u, 0x5BF8u);  // 255
-    vfpu::scale(game.ctx, 0u, 0u, 1u, 4u);
-    vfpu::float_to_int(game.ctx, 17u, 0u, 0u, 23u, 4u);
-    vfpu::pack_ints(game.ctx, 0u, 0u, 0u, 4u);
-    vfpu::store_scalar(game.rt, game.ctx, 0u, address_of(local_0));
-    return bits(local_0);
+GT_FUNCTION(0x08A4CDF4u, pack_float_colour, Word, (Game &, float red, float green, float blue, float alpha)) {
+    return math::colour_word<math::ToByte::Lower>({red, green, blue, alpha});
 }
 
 // Runs Class_08CC3528_get_record_word_value(self), then returns the float at self+0x10C as the high word (and in f0), after the callee's v0.

@@ -30,7 +30,7 @@
 #include "gt/functions/08B6.hpp"
 #include "gt/functions/08BF.hpp"
 #include "gt/game/typed.hpp"
-#include "gt/vfpu.hpp"
+#include "gt/vector_math.hpp"
 
 namespace gt::game {
 
@@ -220,9 +220,8 @@ GT_FUNCTION(0x089ACEE8u, set_object_if_point_inside, Void, (Game &game, Ptr<Obje
 // kinds 1 and 2 keep the previous orientation. The two position lanes go to translate_matrix(entry+0x10, ...). Then
 // func_08B4EBE0(entry+0x10, get_value_after_matrix_rebuild(car)+0x14) when that is set, set_object_if_point_inside(self, car) when +0xFC is set and
 // +0xF8 / +0xF9 are not, the counter self+0x13C (self->slot 0x124 first when it is 0) when the car's flags +0xE0 bit 13
-// or +0xE4 bit 7 are set, and forward_car_to_delegate(self, car). The vector work is VFPU code, one operation a line.
+// or +0xE4 bit 7 are set, and forward_car_to_delegate(self, car).
 GT_FUNCTION(0x089AD0E0u, push_car_history_entry, Void, (Game &game, Ptr<Object_08809BB0_1> self, Ptr<Object_08808D54> car)) {
-    using B = vfpu::Binary;
     GT_FRAME(0x40u);
     const u32 count = self->history_count + 1u;
     const Ptr<Object_089AD0E0_entry> entry = self->history_entries + (count << 6);
@@ -234,55 +233,19 @@ GT_FUNCTION(0x089AD0E0u, push_car_history_entry, Void, (Game &game, Ptr<Object_0
     entry->weight = weight;
     if (!(0.0f < weight)) return;
     const u32 kind = func_08965BD4(game, car);
-    const u32 lanes = frame.at(0u);
-    const auto keep_orientation = [&] {
-        vfpu::load_quad(game.rt, game.ctx, 0x00u, previous + 0x10u);   // lv.q C000
-        vfpu::load_quad(game.rt, game.ctx, 0x01u, previous + 0x20u);   // lv.q C010
-        vfpu::load_scalar(game.rt, game.ctx, 0x02u, previous + 0x30u); // lv.s S020
-        vfpu::store_quad(game.rt, game.ctx, 0x00u, entry + 0x10u);     // sv.q C000
-        vfpu::store_quad(game.rt, game.ctx, 0x01u, entry + 0x20u);     // sv.q C010
-        vfpu::store_scalar(game.rt, game.ctx, 0x02u, entry + 0x30u);   // sv.s S020
-    };
     if (kind == 2u || kind == 3u || kind == 1u) {
-        float first = 0.0f;
-        float second = 0.0f;
-        if (kind == 1u) {
-            vfpu::load_quad(game.rt, game.ctx, 0x01u, car + 0x70u);    // lv.q C010
-            vfpu::load_quad(game.rt, game.ctx, 0x02u, previous);       // lv.q C020
-            vfpu::prefix(game.ctx, 1u, 0xEEu);                         // vpfxt Z, W, Z, W
-            vfpu::binary(game.ctx, B::Mul, 0x01u, 0x01u, 0x02u, 4u);   // vmul.q C010, C010, C020
-            vfpu::prefix(game.ctx, 1u, 0xC004u);                       // vpfxt X, Y, 0, 0
-            vfpu::binary(game.ctx, B::Add, 0x00u, 0x01u, 0x02u, 4u);   // vadd.q C000, C010, C020
-            vfpu::store_quad(game.rt, game.ctx, 0x00u, entry);         // sv.q C000
-            vfpu::store_scalar(game.rt, game.ctx, 0x01u, lanes);       // sv.s S010
-            vfpu::store_scalar(game.rt, game.ctx, 0x21u, lanes + 4u);  // sv.s S011
-            keep_orientation();
-            first = float_at(game, lanes);
-            second = float_at(game, lanes + 4u);
-        } else if (kind == 2u) {
-            vfpu::load_quad(game.rt, game.ctx, 0x01u, car + 0x70u);    // lv.q C010
-            vfpu::load_quad(game.rt, game.ctx, 0x02u, previous);       // lv.q C020
-            vfpu::prefix(game.ctx, 1u, 0xC004u);                       // vpfxt X, Y, 0, 0
-            vfpu::binary(game.ctx, B::Add, 0x00u, 0x01u, 0x02u, 4u);   // vadd.q C000, C010, C020
-            vfpu::store_quad(game.rt, game.ctx, 0x00u, entry);         // sv.q C000
-            vfpu::store_scalar(game.rt, game.ctx, 0x01u, lanes + 4u);  // sv.s S010
-            vfpu::store_scalar(game.rt, game.ctx, 0x21u, lanes);       // sv.s S011
-            keep_orientation();
-            first = float_at(game, lanes + 4u);
-            second = float_at(game, lanes);
+        math::Vector moved = math::load_vector(game, car + 0x70u);
+        if (kind == 3u) {
+            math::store(game, entry, moved);
+            const float identity[9] = {1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 1.0f};
+            for (u32 i = 0u; i < 9u; ++i) math::store_float(game, entry + 0x10u + 4u * i, identity[i]);
         } else {
-            vfpu::load_quad(game.rt, game.ctx, 0x00u, car + 0x70u);    // lv.q C000
-            vfpu::store_quad(game.rt, game.ctx, 0x00u, entry);         // sv.q C000
-            vfpu::store_scalar(game.rt, game.ctx, 0x00u, lanes);       // sv.s S000
-            vfpu::store_scalar(game.rt, game.ctx, 0x20u, lanes + 4u);  // sv.s S001
-            vfpu::unit(game.ctx, 0x00u, 4u);                           // vidt.q C000
-            vfpu::store_quad(game.rt, game.ctx, 0x00u, entry + 0x10u); // sv.q C000
-            vfpu::store_quad(game.rt, game.ctx, 0x00u, entry + 0x20u); // sv.q C000
-            vfpu::store_scalar(game.rt, game.ctx, 0x00u, entry + 0x30u);  // sv.s S000
-            first = float_at(game, lanes);
-            second = float_at(game, lanes + 4u);
+            const math::Vector before = math::load_vector(game, previous);
+            if (kind == 1u) moved = moved * math::Vector{before.z, before.w, before.z, before.w};
+            math::store(game, entry, moved + math::Vector{before.x, before.y, 0.0f, 0.0f});
+            for (u32 i = 0u; i < 9u; ++i) put(game, entry + 0x10u + 4u * i, word(game, previous + 0x10u + 4u * i));
         }
-        translate_matrix(game, entry + 0x10u, first, second);
+        translate_matrix(game, entry + 0x10u, moved.x, moved.y);
     }
     const Ptr<Object_0896B0A8_result> shape = get_value_after_matrix_rebuild(game, car);
     if (shape != 0u) func_08B4EBE0(game, address_of(entry->transform), address_of(shape->f14));

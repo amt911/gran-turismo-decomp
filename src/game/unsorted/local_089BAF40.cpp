@@ -619,7 +619,7 @@ GT_FUNCTION(0x08C52F8Cu, solve_linear_system_4x4, Word, (Game &game, u32 matrix,
     const u32 columns = frame.at(0x10u);
     const u32 solution = frame.at(0u);
     put(game, frame.at(0x50u), out);
-    copy_matrix4_vfpu(game, columns, matrix);
+    copy_matrix4(game, columns, matrix);
     for (u32 row = 0u; row < 4u; ++row) put_float(game, solution + 4u * row, rhs[row]);
     for (u32 column = 0u; column < 4u; ++column) {
         const bool rows_below = column + 1u < 4u;

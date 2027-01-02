@@ -16540,7 +16540,7 @@
 08B4E660	is_matrix4_equal	-	ours	Tests whether two 16-float blocks compare equal (read by a model; sure)
 08B4E6BC	compute_outer_product2	-	ours	Writes the 2x2 outer product of two 2D vectors (read by a model; sure)
 08B4E700	copy_matrix4_transposed	-	ours	Copies a 4x4 matrix transposed (read by a model; sure)
-08B4E734	copy_matrix4_vfpu	-	ours	Copies a 4x4 matrix through VFPU registers (read by a model; sure)
+08B4E734	copy_matrix4	-	ours	Copies a 4x4 matrix (read by a model; sure)
 08B4E758	set_inverted_rigid_transform	-	ours	Copies a 4x4 matrix, then inverts it as a rigid transform (read by a model; sure)
 08B4E780	copy_and_translate_matrix	-	ours	Copies a matrix, adding the rotated vector to its translation column (read by a model; likely)
 08B4E878	copy_and_translate_by_vector	-	ours	Copies a matrix, adding the rotated vector to its translation column (read by a model; likely)

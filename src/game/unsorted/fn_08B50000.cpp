@@ -13,7 +13,6 @@
 #include "gt/functions/08B7.hpp"
 #include "gt/functions/08C5.hpp"
 #include "gt/game/typed.hpp"
-#include "gt/vfpu.hpp"
 
 #include <bit>
 

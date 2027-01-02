@@ -18,7 +18,7 @@
 #include "gt/functions/08A8.hpp"
 #include "gt/functions/08A9.hpp"
 #include "gt/game/typed.hpp"
-#include "gt/vfpu.hpp"
+#include "gt/vector_math.hpp"
 
 #include <bit>
 
@@ -33,10 +33,8 @@ GT_FUNCTION(0x08964124u, set_default_parameters_on_request, Word, (Game &game, u
 
 // func_089641DC(out, packed): the four bytes of `packed` as floats in [0, 1) (vuc2i into C000, vi2f 31), stored to out.
 GT_FUNCTION(0x089641DCu, func_089641DC, Void, (Game &game, u32 destination, u32 packed_colour)) {
-    vfpu::move_to(game.ctx, packed_colour, 0x01u);                  // mtv packed_colour, S010
-    vfpu::unpack_ints(game.ctx, 0u, 0x00u, 0x01u, 1u);           // vuc2ifs.s C000, S010
-    vfpu::int_to_float(game.ctx, 0x00u, 0x00u, 31u, 4u);         // vi2f.q C000, C000, 31
-    vfpu::store_quad(game.rt, game.ctx, 0x00u, destination);
+    const auto part = [&](u32 n) { return static_cast<float>((packed_colour >> (8u * n) & 0xFFu) * 0x01010101u >> 1u) * 0x1p-31f; };
+    math::store(game, destination, math::Vector{part(0u), part(1u), part(2u), part(3u)});
 }
 
 GT_FUNCTION(0x089641F4u, set_packed_colour, Word, (Game &game, u32 self, u32 packed_colour)) {

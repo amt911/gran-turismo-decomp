@@ -360,6 +360,17 @@ void cases() {
        }), "ab", "a case");
 }
 
+// As on the console: nothing is asked of the first instruction of the vector unit, neither in the first thread nor in another.
+void the_vector_unit_starts_in_order() {
+    const auto in_order = [](const psprecomp::AllegrexContext &ctx) { return ctx.vfpu_ctrl[0] == 0xE4u && ctx.vfpu_ctrl[1] == 0xE4u && ctx.vfpu_ctrl[2] == 0u; };
+    is(game([&](psprecomp::Runtime &rt) {
+           note(in_order(*gt::call_place.registers) ? "first " : "no ");
+           const u32 at = function(rt, [&](psprecomp::AllegrexContext &ctx) { note(in_order(ctx) ? "other" : "no"); });
+           host::start_thread(host::create_thread(0u, at, 20u, 0x1000, 0u, 0u), 0, 0u);
+       }),
+       "first other", "each thread starts with the vector unit's settings in order");
+}
+
 }  // namespace
 
 int main() {
@@ -374,6 +385,7 @@ int main() {
     reading();
     time_goes_on();
     cases();
+    the_vector_unit_starts_in_order();
     if (failures == 0) std::puts("platform_waits: ok");
     return failures == 0 ? 0 : 1;
 }
